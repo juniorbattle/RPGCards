@@ -11,6 +11,7 @@
  */
 import { cardDef } from '../catalog/cards';
 import type { GameEvent, PlayerId, SlotIndex, Stance } from '../model/types';
+import { tr } from '../../i18n';
 
 export interface AiMemory {
   /** Identités observées dans la main adverse et non encore vues la quitter. */
@@ -36,7 +37,7 @@ export function emptyMemory(): AiMemory {
 }
 
 /** Sources de regard sur la MAIN adverse. */
-const REGARDS_MAIN = ['Sondage', 'Éclaireur', 'Clairvoyance voilée', 'Détour', 'Écho', 'Fil d’ombre'];
+const REGARDS_MAIN = ['Sondage', tr('Éclaireur'), tr('Clairvoyance voilée'), tr('Détour'), tr('Écho'), tr('Fil d’ombre')];
 
 export function buildMemory(events: readonly GameEvent[], viewer: PlayerId): AiMemory {
   const opp: PlayerId = viewer === 'p1' ? 'p2' : 'p1';

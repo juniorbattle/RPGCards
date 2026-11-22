@@ -10,6 +10,7 @@ import { varianteDe } from './competitions';
 import { deF, FIGURES, figureDe, MAISONS, NEUTRES, RANGS, TECHNIQUES_RUE, type EtatFamille } from './modele';
 import { collectionDe, variantesIdentite, type Gain } from './registre';
 import { pointCollecte } from './collecteDonnees';
+import { tr } from '../i18n';
 
 export interface EntreeCollection {
   /** Définition (`Cendre-3-…`, `sig-Cendre`) ou Technique. */
@@ -43,20 +44,20 @@ export interface VueCollection {
 export function origineGain(g: Gain): string {
   const [k, a] = g.source.split(':');
   const f = a as Family;
-  if (g.source === 'P0') return 'Départ : la rue';
-  if (k === 'P7') return `Affiliation ${deF(f)}`;
-  if (k === 'engagement') return `Défi officiel ${deF(f)} engagé`;
-  if (k === 'epreuve') return `Épreuve du quartier ${deF(f)}`;
-  if (k === 'joute') return `Joute de la maison ${deF(f)}`;
-  if (k === 'championnat') return 'Titre du Championnat';
+  if (g.source === 'P0') return tr('Départ : la rue');
+  if (k === 'P7') return tr('Affiliation {deF}', { deF: deF(f) });
+  if (k === 'engagement') return tr('Défi officiel {deF} engagé', { deF: deF(f) });
+  if (k === 'epreuve') return tr('Épreuve du quartier {deF}', { deF: deF(f) });
+  if (k === 'joute') return tr('Joute de la maison {deF}', { deF: deF(f) });
+  if (k === 'championnat') return tr('Titre du Championnat');
   // M16 : trouvée en ville ; Techniques gagnées face à un cadet ou un chef
-  if (k === 'collecte') { const p = pointCollecte(a ?? ''); return p ? `Trouvée en ville, ${p.lieu}` : 'Trouvée en ville'; }
-  if (k === 'cadet' || k === 'chef') { const fig = FIGURES.find((x) => x.id === g.source.slice(k.length + 1)); return fig ? `Victoire contre ${fig.nom}` : 'Victoire en duel'; }
+  if (k === 'collecte') { const p = pointCollecte(a ?? ''); return p ? tr('Trouvée en ville, {lieu}', { lieu: p.lieu }) : tr('Trouvée en ville'); }
+  if (k === 'cadet' || k === 'chef') { const fig = FIGURES.find((x) => x.id === g.source.slice(k.length + 1)); return fig ? tr('Victoire contre {nom}', { nom: fig.nom }) : tr('Victoire en duel'); }
   if (k === 'duel') {
     const fig = g.kind === 'variante'
       ? FIGURES.find((x) => x.enjeu.kind === 'variante' && CATALOG[x.enjeu.defId]!.identity === CATALOG[g.items[0]!]?.identity)
       : g.family ? figureDe(g.family, 'chef') : undefined;
-    return fig ? `Victoire contre ${fig.nom}` : 'Victoire en duel';
+    return fig ? tr('Victoire contre {nom}', { nom: fig.nom }) : tr('Victoire en duel');
   }
   return g.source;
 }
@@ -71,12 +72,12 @@ export function voieVariante(defId: string, revanche = false): string {
   const fig = FIGURES.find((x) => x.enjeu.kind === 'variante' && CATALOG[x.enjeu.defId]!.identity === d.identity);
   const epreuve = CATALOG[varianteDe(d.family, 1)]!.identity === d.identity;
   if (revanche) {
-    const voie = fig ? `Battre de nouveau ${fig.nom} (revanche)` : epreuve ? `Regagner l’Épreuve du quartier ${deF(d.family)}` : `Regagner la Joute de la maison ${deF(d.family)}`;
-    return `${voie}, ou remporter le Championnat`;
+    const voie = fig ? tr('Battre de nouveau {nom} (revanche)', { nom: fig.nom }) : epreuve ? tr('Regagner l’Épreuve du quartier {deF}', { deF: deF(d.family) }) : tr('Regagner la Joute de la maison {deF}', { deF: deF(d.family) });
+    return tr('{voie}, ou remporter le Championnat', { voie });
   }
-  if (fig) return `Battre ${fig.nom}, ${fig.titre} (une variante au choix)`;
-  if (epreuve) return `Gagner l’Épreuve du quartier ${deF(d.family)} (trois victoires d’affilée ; une variante au choix)`;
-  return `Gagner la Joute de la maison ${deF(d.family)} (une variante au choix)`;
+  if (fig) return tr('Battre {nom}, {titre} (une variante au choix)', { nom: fig.nom, titre: fig.titre });
+  if (epreuve) return tr('Gagner l’Épreuve du quartier {deF} (trois victoires d’affilée ; une variante au choix)', { deF: deF(d.family) });
+  return tr('Gagner la Joute de la maison {deF} (une variante au choix)', { deF: deF(d.family) });
 }
 
 export function vueCollection(e: AventureEtat): VueCollection {
@@ -88,19 +89,19 @@ export function vueCollection(e: AventureEtat): VueCollection {
     const gb = gain(`basics:${f}`);
     const basics = RANGS.map((r) => ({
       id: `${f}-${r}-basic`, possedee: !!gb, dansDeck: deck.has(`${f}-${r}-basic`),
-      texte: gb ? origineGain(gb) : `À l’affiliation ${deF(f)}, ou à l’engagement de son défi officiel`,
+      texte: gb ? origineGain(gb) : tr('À l’affiliation {deF}, ou à l’engagement de son défi officiel', { deF: deF(f) }),
     }));
     const variantes = RANGS.flatMap((r) => {
       const ids = variantesIdentite(`${f}-${r}`);
       const une = ids.some((id) => gain(`variante:${id}`));
       return ids.map((id) => {
         const g = gain(`variante:${id}`);
-        return { id, possedee: !!g, dansDeck: deck.has(id), texte: g ? origineGain(g) : `${voieVariante(id, une)} ; ou la trouver en ville, en Promenade libre`, lettre: variantLetter(CATALOG[id]!) ?? undefined };
+        return { id, possedee: !!g, dansDeck: deck.has(id), texte: g ? origineGain(g) : tr('{voieVariante} ; ou la trouver en ville, en Promenade libre', { voieVariante: voieVariante(id, une) }), lettre: variantLetter(CATALOG[id]!) ?? undefined };
       });
     });
     const gs = gain(`signature:${f}`);
     const chef = figureDe(f, 'chef');
-    const signature = { id: `sig-${f}`, possedee: !!gs, dansDeck: e.deck.signature === f, texte: gs ? origineGain(gs) : `Battre ${chef.nom}, ${chef.titre}` };
+    const signature = { id: `sig-${f}`, possedee: !!gs, dansDeck: e.deck.signature === f, texte: gs ? origineGain(gs) : tr('Battre {nom}, {titre}', { nom: chef.nom, titre: chef.titre }) };
     possedees += [...basics, ...variantes, signature].filter((x) => x.possedee).length;
     return { famille: f, etat: e.familles[f], basics, variantes, signature };
   });
@@ -109,8 +110,8 @@ export function vueCollection(e: AventureEtat): VueCollection {
     const maison = FAMILIES.find((f) => MAISONS[f].technique === t);
     // M16 : au calendrier des Techniques gagnées, l'autre Technique de la rue au premier cadet, celle d'une famille à son chef
     const m16 = e.calendrier === 'm16';
-    const voie = TECHNIQUES_RUE.includes(t) ? (m16 ? 'Battre un premier cadet, ou la choisir au départ' : 'Départ : la rue')
-      : maison ? (m16 ? `Battre ${figureDe(maison, 'chef').nom}, ${figureDe(maison, 'chef').titre}` : `Avec les cartes de base ${deF(maison)}`) : 'Non enseignée dans l’aventure';
+    const voie = TECHNIQUES_RUE.includes(t) ? (m16 ? tr('Battre un premier cadet, ou la choisir au départ') : tr('Départ : la rue'))
+      : maison ? (m16 ? tr('Battre {nom}, {titre}', { nom: figureDe(maison, 'chef').nom, titre: figureDe(maison, 'chef').titre }) : tr('Avec les cartes de base {deF}', { deF: deF(maison) })) : tr('Non enseignée dans l’aventure');
     return { id: t, possedee: !!g, dansDeck: e.deck.techniques.includes(t), texte: g ? origineGain(g) : voie };
   });
   const neutres = RANGS.map((r) => ({ id: NEUTRES[r].defId, possedees: col.neutres[r], dansDeck: e.deck.cartes.filter((c) => c === NEUTRES[r].defId).length }));

@@ -18,6 +18,7 @@ import type { Disc, Ilot, Vec2, Zone } from './monde';
 import { BOOTH, BRAZIERS, GATE, P_FACADE_Z, P_FRONT_Z, P_LAMPS, P_NPCS, P_PROPS, P_X_MAX, P_X_MIN } from './parvis';
 import { NPC_RADIUS, TALK_RADIUS, type IlotNpc } from './quai';
 import { balisesRangs, cheminsRangs, ilotRangs, meuble, objet, planRangs, spotsRangs, zonesBalises, type MeubleRang, type QuartierRangs } from './rangs';
+import { tr } from '../i18n';
 
 export const PARVIS_RANGS: QuartierRangs = {
   rang1: { zFond: P_FACADE_Z, zAvant: P_FRONT_Z, x0: P_X_MIN, x1: P_X_MAX },
@@ -28,13 +29,13 @@ export const PARVIS_RANGS: QuartierRangs = {
     { profondeur: 7, passages: [[4.6, 7.6]] },
   ],
   ruelles: [
-    { id: 'rue-gradins', nom: 'la rue des Gradins', x0: -13.7, x1: 13.7, profondeur: 6, place: { id: 'place-paris', nom: 'la place des Paris', x0: 1.5, x1: 12.5, recul: 5 } },
-    { id: 'rue-lices', nom: 'la rue des Lices', x0: -11, x1: 11, profondeur: 4, place: { id: 'placette-tableau', nom: 'la placette du Tableau', x0: -11, x1: -5, recul: 5 } },
-    { id: 'cour-champions', nom: 'la cour des Champions', x0: -9, x1: 9, profondeur: 8 },
+    { id: 'rue-gradins', nom: tr('la rue des Gradins'), x0: -13.7, x1: 13.7, profondeur: 6, place: { id: 'place-paris', nom: tr('la place des Paris'), x0: 1.5, x1: 12.5, recul: 5 } },
+    { id: 'rue-lices', nom: tr('la rue des Lices'), x0: -11, x1: 11, profondeur: 4, place: { id: 'placette-tableau', nom: tr('la placette du Tableau'), x0: -11, x1: -5, recul: 5 } },
+    { id: 'cour-champions', nom: tr('la cour des Champions'), x0: -9, x1: 9, profondeur: 8 },
   ],
 };
 export const PLAN_PARVIS = planRangs(PARVIS_RANGS);
-export const BALISES_PARVIS = balisesRangs(PLAN_PARVIS, 'le Parvis');
+export const BALISES_PARVIS = balisesRangs(PLAN_PARVIS, tr('le Parvis'));
 /** Le cœur : devant la porte des Champions, au pied de l'arène. */
 export const COEUR_PARVIS: Vec2 = { x: 0, z: -42.4 };
 export const CHEMINS_PARVIS = cheminsRangs(PLAN_PARVIS, COEUR_PARVIS);
@@ -78,7 +79,7 @@ export const NPCS_PARVIS: readonly IlotNpc[] = [
 
 export const PARVIS_PROFOND: Ilot = ilotRangs(PLAN_PARVIS, {
   id: 'parvis',
-  name: 'le Parvis de l’arène (en rangs)',
+  name: tr('le Parvis de l’arène (en rangs)'),
   rects: MEUBLES_PARVIS.flatMap((m) => (m.rect ? [m.rect] : [])),
   discs: [
     ...[...BRAZIERS, ...BRASEROS_COUR].map((b): Disc => ({ ...b, r: 0.6 })),
@@ -87,12 +88,12 @@ export const PARVIS_PROFOND: Ilot = ilotRangs(PLAN_PARVIS, {
     ...NPCS_PARVIS.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    { id: 'porte-arene', kind: 'porte', label: 'Entrer dans l’arène', target: 'arene', area: { x0: GATE.x - GATE.half, z0: P_FACADE_Z, x1: GATE.x + GATE.half, z1: P_FACADE_Z + 1.2 } },
-    { id: 'sortie-quai', kind: 'sortie', label: 'Retour au Quai', target: 'quai', area: { x0: P_X_MIN, z0: -1.4, x1: P_X_MIN + 1.1, z1: 2.2 } },
-    { id: 'sortie-cour', kind: 'sortie', label: 'Monter vers la Grande Cour', target: 'cour', area: { x0: COUR.x0, z0: -43.4, x1: COUR.x0 + 0.9, z1: -40.6 } },
+    { id: 'porte-arene', kind: 'porte', label: tr('Entrer dans l’arène'), target: 'arene', area: { x0: GATE.x - GATE.half, z0: P_FACADE_Z, x1: GATE.x + GATE.half, z1: P_FACADE_Z + 1.2 } },
+    { id: 'sortie-quai', kind: 'sortie', label: tr('Retour au Quai'), target: 'quai', area: { x0: P_X_MIN, z0: -1.4, x1: P_X_MIN + 1.1, z1: 2.2 } },
+    { id: 'sortie-cour', kind: 'sortie', label: tr('Monter vers la Grande Cour'), target: 'cour', area: { x0: COUR.x0, z0: -43.4, x1: COUR.x0 + 0.9, z1: -40.6 } },
     ...spotsRangs(PLAN_PARVIS, { x0: -4, z0: COUR.z0, x1: 4, z1: COUR.z0 + 2.5 }),
     ...zonesBalises(BALISES_PARVIS),
-    ...NPCS_PARVIS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    ...NPCS_PARVIS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: -12.3, z: 0.5, face: 'droite' },

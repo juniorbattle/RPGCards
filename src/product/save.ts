@@ -17,6 +17,7 @@ import { STARTER_COLLECTION } from './collection';
 import type { Collection, DeckChoice } from './deck';
 import { deriveFromHistory, newProgress, type Progress } from './progression';
 import { GAME_VERSION } from './version';
+import { tr } from '../i18n';
 
 export const SAVE_KEY = 'lqv.save';
 export const BACKUP_KEY = 'lqv.save.backup';
@@ -117,9 +118,9 @@ const isNum = (x: unknown): x is number => typeof x === 'number' && Number.isFin
 const isIso = (x: unknown) => isStr(x) && !Number.isNaN(Date.parse(x));
 
 function checkDeck(x: unknown, errs: Errs, at: string): void {
-  if (!isObj(x)) { errs.push(`${at} : objet attendu`); return; }
+  if (!isObj(x)) { errs.push(tr('{at} : objet attendu', { at })); return; }
   if (!(FAMILIES as readonly unknown[]).includes(x.signature)) errs.push(`${at}.signature : famille inconnue`);
-  if (!Array.isArray(x.variants) || !x.variants.every(isStr)) errs.push(`${at}.variants : liste de définitions attendue`);
+  if (!Array.isArray(x.variants) || !x.variants.every(isStr)) errs.push(tr('{at}.variants : liste de définitions attendue', { at }));
   if (!Array.isArray(x.techniques) || !x.techniques.every((t) => (TECHNIQUE_IDS as readonly unknown[]).includes(t))) errs.push(`${at}.techniques : Techniques inconnues`);
 }
 
@@ -134,7 +135,7 @@ function checkOptions(x: unknown, errs: Errs): void {
 }
 
 function checkSummary(x: unknown, errs: Errs, at: string): void {
-  if (!isObj(x)) { errs.push(`${at} : objet attendu`); return; }
+  if (!isObj(x)) { errs.push(tr('{at} : objet attendu', { at })); return; }
   for (const k of ['id', 'encounterId', 'rival']) if (!isStr(x[k])) errs.push(`${at}.${k}`);
   if (!['victory', 'defeat', 'abandon'].includes(x.outcome as string)) errs.push(`${at}.outcome`);
   for (const k of ['turns', 'overtime', 'dealt', 'taken', 'seed']) if (!isInt(x[k])) errs.push(`${at}.${k}`);
@@ -173,7 +174,7 @@ function checkActiveDuel(x: unknown, errs: Errs): void {
 export function validateSave(x: unknown): Errs {
   const errs: Errs = [];
   if (!isObj(x)) return ['racine : objet attendu'];
-  if (x.schemaVersion !== SCHEMA_VERSION) errs.push(`schemaVersion : ${String(x.schemaVersion)} au lieu de ${SCHEMA_VERSION}`);
+  if (x.schemaVersion !== SCHEMA_VERSION) errs.push(tr('schemaVersion : {String} au lieu de {SCHEMA_VERSION}', { String: String(x.schemaVersion), SCHEMA_VERSION }));
   if (!isStr(x.gameVersion)) errs.push('gameVersion');
   if (!isIso(x.createdAt)) errs.push('createdAt');
   if (!isIso(x.updatedAt)) errs.push('updatedAt');
@@ -200,14 +201,14 @@ export type ParseResult =
  */
 export function parseSave(text: string): ParseResult {
   let raw: unknown;
-  try { raw = JSON.parse(text); } catch { return { ok: false, kind: 'syntax', reason: 'Fichier de sauvegarde illisible (JSON invalide).' }; }
-  if (!isObj(raw) || !isInt(raw.schemaVersion)) return { ok: false, kind: 'invalid', reason: 'Version de schéma absente.' };
+  try { raw = JSON.parse(text); } catch { return { ok: false, kind: 'syntax', reason: tr('Fichier de sauvegarde illisible (JSON invalide).') }; }
+  if (!isObj(raw) || !isInt(raw.schemaVersion)) return { ok: false, kind: 'invalid', reason: tr('Version de schéma absente.') };
   const from = raw.schemaVersion;
-  if (from > SCHEMA_VERSION) return { ok: false, kind: 'future', reason: `Sauvegarde créée par une version plus récente du jeu (schéma ${from}, ce jeu lit le schéma ${SCHEMA_VERSION}).` };
+  if (from > SCHEMA_VERSION) return { ok: false, kind: 'future', reason: tr('Sauvegarde créée par une version plus récente du jeu (schéma {from}, ce jeu lit le schéma {SCHEMA_VERSION}).', { from, SCHEMA_VERSION }) };
   let cur: unknown = raw;
   for (let v = from; v < SCHEMA_VERSION; v++) {
     const step = MIGRATIONS[v];
-    if (!step) return { ok: false, kind: 'invalid', reason: `Aucune migration depuis le schéma ${v}.` };
+    if (!step) return { ok: false, kind: 'invalid', reason: tr('Aucune migration depuis le schéma {v}.', { v }) };
     cur = step(cur as Record<string, unknown>);
   }
   const errs = validateSave(cur);
@@ -271,7 +272,7 @@ export class SaveStore {
   }
 
   load(): LoadResult {
-    if (!this.storage) return { status: 'unavailable', reason: 'Le stockage local de ce navigateur est indisponible : la progression ne pourra pas être conservée.' };
+    if (!this.storage) return { status: 'unavailable', reason: tr('Le stockage local de ce navigateur est indisponible : la progression ne pourra pas être conservée.') };
     const text = this.read(SAVE_KEY);
     if (text === null) {
       // Pas de sauvegarde principale mais une copie de secours valide : on la propose.
@@ -301,16 +302,16 @@ export class SaveStore {
    * En cas d’échec (quota, refus), l’ancienne sauvegarde reste intacte et l’erreur est rendue.
    */
   write(save: SaveData): WriteResult {
-    if (!this.storage) return { ok: false, reason: 'Stockage local indisponible.' };
+    if (!this.storage) return { ok: false, reason: tr('Stockage local indisponible.') };
     const next: SaveData = { ...save, gameVersion: GAME_VERSION, updatedAt: this.now().toISOString() };
     const errs = validateSave(next);
-    if (errs.length) return { ok: false, reason: `Sauvegarde refusée (données incohérentes) : ${errs.slice(0, 3).join(' ; ')}` };
+    if (errs.length) return { ok: false, reason: tr('Sauvegarde refusée (données incohérentes) : {join}', { join: errs.slice(0, 3).join(' ; ') }) };
     const text = JSON.stringify(next);
     try {
       const prev = this.storage.getItem(SAVE_KEY);
       if (prev !== null && prev !== text && parseSave(prev).ok) this.storage.setItem(BACKUP_KEY, prev);
       this.storage.setItem(SAVE_KEY, text);
-      if (this.storage.getItem(SAVE_KEY) !== text) return { ok: false, reason: 'Relecture de la sauvegarde différente de l’écriture.' };
+      if (this.storage.getItem(SAVE_KEY) !== text) return { ok: false, reason: tr('Relecture de la sauvegarde différente de l’écriture.') };
       Object.assign(save, { gameVersion: next.gameVersion, updatedAt: next.updatedAt });
       return { ok: true };
     } catch (err) {

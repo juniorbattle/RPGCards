@@ -8,6 +8,7 @@
  *   OPTIONS / HELP / DECK / COLLECTION → retour à l’écran d’où l’on vient
  */
 
+import { tr } from '../i18n';
 export type Screen = 'home' | 'deck' | 'collection' | 'board' | 'prep' | 'duel' | 'result' | 'options' | 'help';
 
 /** Fenêtres qui se superposent au duel sans le quitter (le duel reste en mémoire, figé). */
@@ -87,25 +88,25 @@ export function transition(s: FlowState, e: FlowEvent, ctx: FlowContext): FlowRe
       return ok({ ...s, screen: 'board', back: [], overlay: null });
     case 'continue':
       // Continuer : reprend le duel en cours s’il y en a un, sinon le tableau des rencontres.
-      if (!ctx.hasSave) return refuse('Aucune partie sauvegardée.');
+      if (!ctx.hasSave) return refuse(tr('Aucune partie sauvegardée.'));
       if (ctx.activeDuel) return ok({ ...s, screen: 'duel', encounterId: ctx.activeDuel, back: [], overlay: null });
       return ok({ ...s, screen: 'board', back: [], overlay: null });
     case 'prep':
-      if (!ctx.playable.includes(e.encounterId)) return refuse('Cette rencontre n’est pas encore disponible.');
-      if (ctx.activeDuel) return refuse('Un duel est déjà en cours : reprenez-le ou abandonnez-le d’abord.');
+      if (!ctx.playable.includes(e.encounterId)) return refuse(tr('Cette rencontre n’est pas encore disponible.'));
+      if (ctx.activeDuel) return refuse(tr('Un duel est déjà en cours : reprenez-le ou abandonnez-le d’abord.'));
       return ok({ ...s, screen: 'prep', encounterId: e.encounterId, back: [], overlay: null });
     case 'startDuel':
-      if (s.screen !== 'prep' || !s.encounterId) return refuse('Choisissez d’abord une rencontre.');
-      if (!ctx.deckLegal) return refuse('Votre deck n’est pas légal : corrigez-le avant de lancer un duel.');
-      if (ctx.activeDuel) return refuse('Un duel est déjà en cours.');
+      if (s.screen !== 'prep' || !s.encounterId) return refuse(tr('Choisissez d’abord une rencontre.'));
+      if (!ctx.deckLegal) return refuse(tr('Votre deck n’est pas légal : corrigez-le avant de lancer un duel.'));
+      if (ctx.activeDuel) return refuse(tr('Un duel est déjà en cours.'));
       return ok({ ...s, screen: 'duel', back: [], overlay: null });
     case 'resumeDuel':
-      if (!ctx.activeDuel) return refuse('Aucun duel en cours à reprendre.');
+      if (!ctx.activeDuel) return refuse(tr('Aucun duel en cours à reprendre.'));
       return ok({ ...s, screen: 'duel', encounterId: ctx.activeDuel, back: [], overlay: null });
     case 'duelEnded':
     case 'leaveDuel':
     case 'overlay':
-      return refuse('Aucun duel en cours.');
+      return refuse(tr('Aucun duel en cours.'));
   }
 }
 

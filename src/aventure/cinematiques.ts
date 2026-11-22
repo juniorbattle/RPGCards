@@ -10,6 +10,7 @@
 import type { Family } from '../game/catalog/cards';
 import type { IlotId } from '../ville/ilots';
 import type { Vec2 } from '../ville/monde';
+import { tr } from '../i18n';
 
 /**
  * Un plan : la caméra vise `at`, avec des réglages relatifs à ceux de l'îlot (`zoom` multiplie la distance, `hauteur`
@@ -29,22 +30,22 @@ export type ChapitreCarton = 'II' | 'III' | 'IV' | 'V';
 
 /** Cartons de chapitre : le titre et une ligne (ce qui reste à faire). */
 export const CARTONS_CHAPITRE: Readonly<Record<ChapitreCarton, { titre: string; ligne: string }>> = {
-  II: { titre: 'Chapitre II', ligne: 'les trois voies · trois maisons à défier' },
-  III: { titre: 'Chapitre III', ligne: 'les trois voies · deux maisons à défier' },
-  IV: { titre: 'Chapitre IV', ligne: 'les trois voies · une dernière maison' },
-  V: { titre: 'Chapitre V', ligne: 'le Championnat des Champions' },
+  II: { titre: tr('Chapitre II'), ligne: tr('les trois voies · trois maisons à défier') },
+  III: { titre: tr('Chapitre III'), ligne: tr('les trois voies · deux maisons à défier') },
+  IV: { titre: tr('Chapitre IV'), ligne: tr('les trois voies · une dernière maison') },
+  V: { titre: tr('Chapitre V'), ligne: tr('le Championnat des Champions') },
 };
 
 export const estChapitreCarton = (c: string): c is ChapitreCarton => c === 'II' || c === 'III' || c === 'IV' || c === 'V';
 
 /** Carton de la première arrivée dans un quartier : le nom vient de l'îlot, la ligne d'ici. */
 export const LIGNES_LIEU: Readonly<Record<IlotId, string>> = {
-  quai: 'soir de tournoi',
-  parvis: 'devant l’arène, sous les bannières des quatre familles',
-  ruelles: 'linge tendu, fontaine et canal',
-  cour: 'le cœur de la ville, au pied du Belvédère',
-  port: 'au pied du vieux phare',
-  haute: 'l’esplanade des Hôtels, en terrasse',
+  quai: tr('soir de tournoi'),
+  parvis: tr('devant l’arène, sous les bannières des quatre familles'),
+  ruelles: tr('linge tendu, fontaine et canal'),
+  cour: tr('le cœur de la ville, au pied du Belvédère'),
+  port: tr('au pied du vieux phare'),
+  haute: tr('l’esplanade des Hôtels, en terrasse'),
 };
 
 /** Durées (ms) : le travelling d'une arrivée, la mise au point sur Kaï, le retour au joueur. */

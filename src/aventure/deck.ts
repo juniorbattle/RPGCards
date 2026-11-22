@@ -12,6 +12,7 @@ import type { GameConfig } from '../game/model/types';
 import { validateDeck, type DeckChoice } from '../product/deck';
 import { deF, isNeutre, NEUTRES, RANGS, rangNeutre, TECHNIQUES_RUE } from './modele';
 import { variantesIdentite, type CollectionAv } from './registre';
+import { tr } from '../i18n';
 
 export interface DeckAv {
   /** 16 définitions : `neutre-<r>`, `<Famille>-<r>-basic` ou une variante. */
@@ -42,19 +43,19 @@ export function validerDeckAv(d: DeckAv, col: CollectionAv): ProblemeDeck[] {
     const def = CATALOG[c];
     if (!def || def.signature) { out.push({ code: 'inconnue', text: `Carte inconnue dans le deck : ${c}.` }); continue; }
     parRang[def.rank!]! += 1;
-    if (ids.has(def.identity)) out.push({ code: 'double', text: `Deux versions de ${def.name} : une seule par identité.` });
+    if (ids.has(def.identity)) out.push({ code: 'double', text: tr('Deux versions de {name} : une seule par identité.', { name: def.name }) });
     ids.add(def.identity);
-    if (!col.basics.includes(def.family)) out.push({ code: 'non-possedee', text: `${def.name} : cartes ${deF(def.family)} non possédées.` });
-    else if (def.rarity !== 'Basic' && !col.variantes.includes(c)) out.push({ code: 'non-possedee', text: `${def.name} — variante non possédée.` });
+    if (!col.basics.includes(def.family)) out.push({ code: 'non-possedee', text: tr('{name} : cartes {deF} non possédées.', { name: def.name, deF: deF(def.family) }) });
+    else if (def.rarity !== 'Basic' && !col.variantes.includes(c)) out.push({ code: 'non-possedee', text: tr('{name} — variante non possédée.', { name: def.name }) });
   }
   for (const r of RANGS) {
     if (parRang[r] !== 4) out.push({ code: 'rang', text: `Il faut exactement quatre cartes de Rang ${['', 'I', 'II', 'III', 'IV'][r]} (${parRang[r]}).` });
     if (neutres[r]! > col.neutres[r]) out.push({ code: 'neutres', text: `Plus de neutres de Rang ${['', 'I', 'II', 'III', 'IV'][r]} que possédées.` });
   }
-  if (d.signature !== null && !col.signatures.includes(d.signature)) out.push({ code: 'signature', text: `Signature ${d.signature} non possédée.` });
+  if (d.signature !== null && !col.signatures.includes(d.signature)) out.push({ code: 'signature', text: tr('Signature {signature} non possédée.', { signature: d.signature }) });
   // M16 (fiche T4, amendement de R-AV et d'ARB-M10-04) : une ou deux Techniques distinctes (le moteur en accepte deux au plus)
-  if (d.techniques.length < 1 || d.techniques.length > 2 || new Set(d.techniques).size !== d.techniques.length) out.push({ code: 'techniques', text: 'Équipez une ou deux Techniques distinctes.' });
-  for (const t of d.techniques) if (!(TECHNIQUE_IDS as readonly string[]).includes(t) || !col.techniques.includes(t)) out.push({ code: 'techniques', text: `Technique ${t} non apprise.` });
+  if (d.techniques.length < 1 || d.techniques.length > 2 || new Set(d.techniques).size !== d.techniques.length) out.push({ code: 'techniques', text: tr('Équipez une ou deux Techniques distinctes.') });
+  for (const t of d.techniques) if (!(TECHNIQUE_IDS as readonly string[]).includes(t) || !col.techniques.includes(t)) out.push({ code: 'techniques', text: tr('Technique {t} non apprise.', { t }) });
   return out;
 }
 

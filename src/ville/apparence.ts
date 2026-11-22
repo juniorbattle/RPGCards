@@ -10,6 +10,7 @@
  * chacune sa feuille. Passe 170 : trois visages de plus, chacun redessiné sur chaque feuille (`<feuille>-v<visage>`).
  */
 import { NPC_HAIRS, NPC_SKINS, type Tone } from '../presentation/npcs';
+import { tr } from '../i18n';
 
 export type Silhouette = 'a' | 'b';
 export interface Apparence {
@@ -20,7 +21,7 @@ export interface Apparence {
   visage?: number;
 }
 /** Visages : celui de chaque feuille, puis trois redessinés sur chaque feuille (`<feuille>-v<k>`, passe 170). */
-export const VISAGES: readonly string[] = ['d’origine', 'yeux en amande', 'rond', 'anguleux'];
+export const VISAGES: readonly string[] = [tr('d’origine'), tr('yeux en amande'), 'rond', 'anguleux'];
 /** Coupe d'une silhouette : sa feuille (clé du manifeste), son nom, la coupe du portrait du duel et celle de l'atlas par code. */
 /** Coupe du portrait du duel (dessiné par code, `scene/v2/joueur.ts`). */
 export type CoupePortrait = 'carre' | 'court' | 'queue' | 'chignon' | 'effilee' | 'rase' | 'boucles';
@@ -50,13 +51,13 @@ export const YEUX: readonly Yeux[] = [
 /** Coupes de chaque silhouette, la première d'origine. */
 export const COUPES: Readonly<Record<Silhouette, readonly Coupe[]>> = {
   a: [
-    { feuille: 'player', nom: 'carré', portrait: 'carre', atlas: 'carre-argent' }, { feuille: 'player-a2', nom: 'queue de cheval', portrait: 'queue', atlas: 'queue' },
+    { feuille: 'player', nom: tr('carré'), portrait: 'carre', atlas: 'carre-argent' }, { feuille: 'player-a2', nom: tr('queue de cheval'), portrait: 'queue', atlas: 'queue' },
     // passe 172
-    { feuille: 'player-a3', nom: 'chignon bas', portrait: 'chignon', atlas: 'chignon' }, { feuille: 'player-a4', nom: 'courte effilée', portrait: 'effilee', atlas: 'courte' },
+    { feuille: 'player-a3', nom: tr('chignon bas'), portrait: 'chignon', atlas: 'chignon' }, { feuille: 'player-a4', nom: tr('courte effilée'), portrait: 'effilee', atlas: 'courte' },
   ],
   b: [
     { feuille: 'player-b', nom: 'courte', portrait: 'court', atlas: 'courte' }, { feuille: 'player-b2', nom: 'mi-longue', portrait: 'carre', atlas: 'milongs' },
-    { feuille: 'player-b3', nom: 'côtés rasés', portrait: 'rase', atlas: 'rase' }, { feuille: 'player-b4', nom: 'bouclée', portrait: 'boucles', atlas: 'boucles' },
+    { feuille: 'player-b3', nom: tr('côtés rasés'), portrait: 'rase', atlas: 'rase' }, { feuille: 'player-b4', nom: tr('bouclée'), portrait: 'boucles', atlas: 'boucles' },
   ],
 };
 export const coupeDe = (a: Apparence): Coupe => COUPES[a.silhouette][a.coupe ?? 0]!;

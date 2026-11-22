@@ -12,6 +12,7 @@ import { EFFECT_SUMMARY } from '../game/catalog/cardText';
 import { TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
 import type { GameEvent, PlayerId, RevealedTactic, Stance } from '../game/model/types';
 import type { TriggerIcon } from './effectIcons';
+import { tr } from '../i18n';
 
 export type Side = 'me' | 'opp';
 
@@ -86,31 +87,31 @@ const DEF_BY_EFFECT: Readonly<Partial<Record<EffectId, string>>> = Object.fromEn
 
 /** Conséquence d'un effet réussi, en grand. */
 const CONSEQUENCE: Readonly<Record<EffectId | 'rupture', string>> = {
-  etincelle: '+2 DÉGÂTS', braise: '+2 DÉGÂTS', ferveur: '+1 INSIGHT', contrecoup: '3 DÉGÂTS EN RETOUR',
-  eclaireur: 'REGARD SUR LA MAIN', detour: 'REGARD SUR LA MAIN', dissimulation: 'SECONDAIRE MASQUÉE', silence: 'EFFET ÉTEINT',
-  racine: 'CARTE REPOUSSÉE VUE', ecaille: 'SOIN +2 PV', entrave: 'SOUS LA PIOCHE ADVERSE', tenacite: 'SOUS VOTRE PIOCHE',
-  repere: 'SOMMET DE LA PIOCHE', prisme: 'AFFINITÉ +1', relance: 'AU SOMMET DE LA PIOCHE', convergence: '×6',
-  flamme: 'REPOUSSE UNE SECONDAIRE', clairvoyance: 'REGARD SUR LA MAIN', emprise: 'REPOUSSE UNE SECONDAIRE', cycle: 'SOUTIEN AU SOMMET',
-  rupture: 'RENVOYÉE EN MAIN',
+  etincelle: tr('+2 DÉGÂTS'), braise: tr('+2 DÉGÂTS'), ferveur: '+1 INSIGHT', contrecoup: tr('3 DÉGÂTS EN RETOUR'),
+  eclaireur: tr('REGARD SUR LA MAIN'), detour: tr('REGARD SUR LA MAIN'), dissimulation: tr('SECONDAIRE MASQUÉE'), silence: tr('EFFET ÉTEINT'),
+  racine: tr('CARTE REPOUSSÉE VUE'), ecaille: 'SOIN +2 PV', entrave: tr('SOUS LA PIOCHE ADVERSE'), tenacite: tr('SOUS VOTRE PIOCHE'),
+  repere: tr('SOMMET DE LA PIOCHE'), prisme: tr('AFFINITÉ +1'), relance: tr('AU SOMMET DE LA PIOCHE'), convergence: '×6',
+  flamme: tr('REPOUSSE UNE SECONDAIRE'), clairvoyance: tr('REGARD SUR LA MAIN'), emprise: tr('REPOUSSE UNE SECONDAIRE'), cycle: tr('SOUTIEN AU SOMMET'),
+  rupture: tr('RENVOYÉE EN MAIN'),
   // avenant 09
-  tison: '2 DÉGÂTS POUR LUI', escarbille: 'UNE CARTE PIOCHÉE', percee: 'ABSORPTION −2', bravade: 'NI REPOUSSEMENT NI INSIGHT',
-  surenchere: '3 DÉGÂTS POUR LUI', brulure: '+2 DÉGÂTS', fournaise: 'ABSORPTION AU QUART', phenix: 'RETOUR EN MAIN',
-  leurre: 'INTERFÉRENCE DÉJOUÉE', murmure: 'SOMMET DE LA PIOCHE ADVERSE', echo: 'REGARD SUR LA MAIN', filombre: 'REGARD SUR LA MAIN',
-  ombre: 'SECONDAIRE CACHÉE VUE', contrejour: 'INTERFÈRE PLUS HAUT', eclipse: '−1 INSIGHT ADVERSE', miroirbrise: 'SECONDAIRES CACHÉES VUES',
-  epine: '+1 DÉGÂT', bouture: 'SOIN +2 PV', seve: 'SOIN +2 PV', lierre: 'RESTE EN JEU',
-  mur: 'RANG +2', profondes: 'RETOUR EN MAIN', rempart: 'ABSORBE LES TROIS QUARTS', herse: '+3 DÉGÂTS',
-  boussole: 'AFFINITÉ +1', comete: 'AU SOMMET DE LA PIOCHE', constellation: 'COEFFICIENT +1', sextant: 'SOMMET DE VOTRE PIOCHE',
-  equinoxe: 'GAGNE L’ÉGALITÉ', harmonie: 'RANG +2', zenith: 'AU SOMMET DE LA PIOCHE', solstice: '+1 INSIGHT',
+  tison: tr('2 DÉGÂTS POUR LUI'), escarbille: tr('UNE CARTE PIOCHÉE'), percee: 'ABSORPTION −2', bravade: tr('NI REPOUSSEMENT NI INSIGHT'),
+  surenchere: tr('3 DÉGÂTS POUR LUI'), brulure: tr('+2 DÉGÂTS'), fournaise: tr('ABSORPTION AU QUART'), phenix: tr('RETOUR EN MAIN'),
+  leurre: tr('INTERFÉRENCE DÉJOUÉE'), murmure: tr('SOMMET DE LA PIOCHE ADVERSE'), echo: tr('REGARD SUR LA MAIN'), filombre: tr('REGARD SUR LA MAIN'),
+  ombre: tr('SECONDAIRE CACHÉE VUE'), contrejour: tr('INTERFÈRE PLUS HAUT'), eclipse: '−1 INSIGHT ADVERSE', miroirbrise: tr('SECONDAIRES CACHÉES VUES'),
+  epine: tr('+1 DÉGÂT'), bouture: 'SOIN +2 PV', seve: 'SOIN +2 PV', lierre: tr('RESTE EN JEU'),
+  mur: 'RANG +2', profondes: tr('RETOUR EN MAIN'), rempart: tr('ABSORBE LES TROIS QUARTS'), herse: tr('+3 DÉGÂTS'),
+  boussole: tr('AFFINITÉ +1'), comete: tr('AU SOMMET DE LA PIOCHE'), constellation: 'COEFFICIENT +1', sextant: tr('SOMMET DE VOTRE PIOCHE'),
+  equinoxe: tr('GAGNE L’ÉGALITÉ'), harmonie: 'RANG +2', zenith: tr('AU SOMMET DE LA PIOCHE'), solstice: '+1 INSIGHT',
 };
 
 const TECHNIQUE_CONSEQUENCE: Readonly<Record<TechniqueId, string>> = {
-  Sondage: 'OBSERVE UNE CARTE', Recentrage: 'RECENTRE SA MAIN', Lecture: 'LIT LE MODE ADVERSE',
-  Ancrage: 'SECONDAIRE ANCRÉE', Rupture: 'RUPTURE ARMÉE', Dissipation: 'CAMOUFLAGE LEVÉ',
+  Sondage: tr('OBSERVE UNE CARTE'), Recentrage: tr('RECENTRE SA MAIN'), Lecture: tr('LIT LE MODE ADVERSE'),
+  Ancrage: tr('SECONDAIRE ANCRÉE'), Rupture: tr('RUPTURE ARMÉE'), Dissipation: tr('CAMOUFLAGE LEVÉ'),
 };
 
-const REPEL_TITLE: Readonly<Record<string, string>> = { basic: 'Repoussement', emprise: 'Emprise', flamme: 'Flamme conquérante', rupture: 'Rupture' };
+const REPEL_TITLE: Readonly<Record<string, string>> = { basic: 'Repoussement', emprise: 'Emprise', flamme: tr('Flamme conquérante'), rupture: 'Rupture' };
 const STANCE: Readonly<Record<Stance, string>> = { assault: 'ASSAUT', guard: 'GARDE' };
-const MASK_PHRASE: Readonly<Record<string, string>> = { heal: 'SOIN', insight: '+1 INSIGHT', peek: 'REGARD', neutralize: 'EFFET ÉTEINT' };
+const MASK_PHRASE: Readonly<Record<string, string>> = { heal: 'SOIN', insight: '+1 INSIGHT', peek: 'REGARD', neutralize: tr('EFFET ÉTEINT') };
 
 const upper = (s: string): string => s.toLocaleUpperCase('fr-FR');
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -149,8 +150,8 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
         const def = d.defId ? cardDef(d.defId) : null;
         if (def?.effect && effectsInBatch.has(`${d.player}|${def.effect}`)) break;
         out.push(base('revelation', d.player, e, {
-          defId: d.masked ? null : d.defId, family: d.family ?? familyOf(d.defId), title: 'Secondaire révélée',
-          consequence: d.masked ? 'MASQUÉE' : 'ACTIVE', detail: d.masked ? 'Identité, Rang et Puissance masqués par un effet.' : 'Elle est prête à servir ce tour.',
+          defId: d.masked ? null : d.defId, family: d.family ?? familyOf(d.defId), title: tr('Secondaire révélée'),
+          consequence: d.masked ? tr('MASQUÉE') : 'ACTIVE', detail: d.masked ? tr('Identité, Rang et Puissance masqués par un effet.') : tr('Elle est prête à servir ce tour.'),
           from: `${sideOf(d.player)}-slot-${d.slot}`, tone: 'neutral',
         }));
         break;
@@ -172,34 +173,34 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
         out.push(base('regard', d.player, e, {
           defId: seen[0] ?? null, family: familyOf(seen[0]), title: String(d.source), seen, technique: tech,
           trigger: eff ? (DEF_BY_EFFECT[eff] && cardDef(DEF_BY_EFFECT[eff]!).signature ? 'signature' : EFFECTS[eff].trigger) : null,
-          consequence: seen.length ? (d.source === 'Repère' || d.source === 'Sextant' ? 'SOMMET DE VOTRE PIOCHE' : d.deckTop ? 'SOMMET DE LA PIOCHE ADVERSE' : 'VOUS VOYEZ') : 'RIEN À OBSERVER',
-          detail: 'Privé : vous seul voyez cette carte.', private: true, tone: 'good',
+          consequence: seen.length ? (d.source === 'Repère' || d.source === 'Sextant' ? tr('SOMMET DE VOTRE PIOCHE') : d.deckTop ? tr('SOMMET DE LA PIOCHE ADVERSE') : tr('VOUS VOYEZ')) : tr('RIEN À OBSERVER'),
+          detail: tr('Privé : vous seul voyez cette carte.'), private: true, tone: 'good',
         }));
         break;
       }
       case 'lecture':
-        out.push(base('regard', d.player, e, { title: 'Lecture', consequence: `MODE ADVERSE : ${STANCE[d.opponentInitialStance as Stance] ?? '?'}`, detail: 'Privé : vous pouvez maintenant changer le mode de votre Primaire.', technique: 'Lecture', private: true, tone: 'good' }));
+        out.push(base('regard', d.player, e, { title: tr('Lecture'), consequence: `MODE ADVERSE : ${STANCE[d.opponentInitialStance as Stance] ?? '?'}`, detail: tr('Privé : vous pouvez maintenant changer le mode de votre Primaire.'), technique: 'Lecture', private: true, tone: 'good' }));
         break;
       case 'recentrage':
-        out.push(base('regard', d.player, e, { defId: d.defId, family: familyOf(d.defId), seen: d.defId ? [d.defId] : [], title: 'Recentrage', consequence: 'SOUS VOTRE PIOCHE', detail: 'Privé : cette carte passe sous votre pioche ; vous piochez une carte.', technique: 'Recentrage', private: true, tone: 'good' }));
+        out.push(base('regard', d.player, e, { defId: d.defId, family: familyOf(d.defId), seen: d.defId ? [d.defId] : [], title: tr('Recentrage'), consequence: tr('SOUS VOTRE PIOCHE'), detail: tr('Privé : cette carte passe sous votre pioche ; vous piochez une carte.'), technique: 'Recentrage', private: true, tone: 'good' }));
         break;
       case 'masking':
         out.push(base('camouflage', d.player, e, {
-          title: 'Dissimulation', consequence: 'MASQUÉE JUSQU’À LA FIN DU TOUR', detail: `${d.player === me ? 'Votre' : 'Une'} Secondaire${d.player === me ? '' : ' du rival'} en case ${Number(d.target) + 1} : identité, Rang et Puissance cachés.`,
+          title: tr('Dissimulation'), consequence: tr('MASQUÉE JUSQU’À LA FIN DU TOUR'), detail: `${d.player === me ? tr('Votre') : tr('Une')} Secondaire${d.player === me ? '' : tr(' du rival')} en case ${Number(d.target) + 1} : identité, Rang et Puissance cachés.`,
           family: 'Voile', from: `${sideOf(d.player)}-slot-${d.source}`, to: `${sideOf(d.player)}-slot-${d.target}`, trigger: 'secondary-reveal', tone: d.player === me ? 'good' : 'warn',
         }));
         break;
       case 'dissipation':
         out.push(base('dissipation', d.player, e, {
-          defId: d.defId ?? null, family: familyOf(d.defId), title: 'Dissipation', consequence: 'CAMOUFLAGE LEVÉ', technique: 'Dissipation',
-          detail: 'La Secondaire masquée redevient visible ; ce qui a déjà été observé reste acquis.', to: `${sideOf(d.target)}-slot-${d.slot}`, tone: d.player === me ? 'good' : 'warn',
+          defId: d.defId ?? null, family: familyOf(d.defId), title: tr('Dissipation'), consequence: tr('CAMOUFLAGE LEVÉ'), technique: 'Dissipation',
+          detail: tr('La Secondaire masquée redevient visible ; ce qui a déjà été observé reste acquis.'), to: `${sideOf(d.target)}-slot-${d.slot}`, tone: d.player === me ? 'good' : 'warn',
         }));
         break;
       case 'signatureAnnounced': {
         const c = cardDef(d.defId as string);
         out.push(base('signature', d.player, e, {
-          defId: c.defId, family: c.family, title: c.name, consequence: '∞ SIGNATURE ANNONCÉE', trigger: 'signature',
-          detail: d.player === me ? 'Le rival la voit ; votre mode reste secret.' : 'Son mode reste secret.', from: `${sideOf(d.player)}-primary`, tone: d.player === me ? 'good' : 'warn',
+          defId: c.defId, family: c.family, title: c.name, consequence: tr('∞ SIGNATURE ANNONCÉE'), trigger: 'signature',
+          detail: d.player === me ? 'Le rival la voit ; votre mode reste secret.' : tr('Son mode reste secret.'), from: `${sideOf(d.player)}-primary`, tone: d.player === me ? 'good' : 'warn',
         }));
         break;
       }
@@ -208,8 +209,8 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
         const ok = !!d.success;
         out.push(base('interference', d.player, e, {
           defId: src && !src.masked ? src.defId : null, family: src?.family ?? null, targetDefId: d.targetDefId ?? null,
-          title: 'Interférence', consequence: ok ? (d.cancelled ? 'ANNULÉES TOUTES DEUX' : 'SOUTIEN ANNULÉ') : 'ÉCHEC',
-          detail: ok ? `Le soutien visé (case ${Number(d.target) + 1}) ne compte pas.` : `Sans effet : ${d.reason}.`, trigger: 'use-interfere',
+          title: tr('Interférence'), consequence: ok ? (d.cancelled ? tr('ANNULÉES TOUTES DEUX') : tr('SOUTIEN ANNULÉ')) : tr('ÉCHEC'),
+          detail: ok ? tr('Le soutien visé (case {n}) ne compte pas.', { n: Number(d.target) + 1 }) : `Sans effet : ${d.reason}.`, trigger: 'use-interfere',
           from: `${sideOf(d.player)}-slot-${d.slot}`, to: `${sideOf(d.player === 'p1' ? 'p2' : 'p1')}-slot-${d.target}`,
           tone: ok ? (d.player === me ? 'good' : 'bad') : 'neutral',
         }));
@@ -245,15 +246,15 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
         const cancelled = d.status === 'cancelled';
         if (d.masked) {
           out.push(base('masque', d.player, e, {
-            family: d.family ?? null, title: 'Effet masqué', consequence: cancelled ? 'ANNULÉ' : upper(String(d.detail ?? '')),
-            detail: `Effet d’une Secondaire ${d.family ?? 'neutre'} masquée${d.player === me ? '' : ' du rival'} (case ${Number(d.slot) + 1}).`,
+            family: d.family ?? null, title: tr('Effet masqué'), consequence: cancelled ? tr('ANNULÉ') : upper(String(d.detail ?? '')),
+            detail: `Effet d’une Secondaire ${d.family ?? 'neutre'} masquée${d.player === me ? '' : tr(' du rival')} (case ${Number(d.slot) + 1}).`,
             from: `${sideOf(d.player)}-slot-${d.slot}`, tone: cancelled ? 'neutral' : d.player === me ? 'good' : 'bad',
           }));
           break;
         }
         if (d.technique) {
           out.push(base(cancelled ? 'annule' : 'effet', d.player, e, {
-            title: 'Rupture', consequence: cancelled ? 'ANNULÉE' : CONSEQUENCE.rupture, detail: String(d.detail ?? ''), technique: 'Rupture',
+            title: tr('Rupture'), consequence: cancelled ? tr('ANNULÉE') : CONSEQUENCE.rupture, detail: String(d.detail ?? ''), technique: 'Rupture',
             tone: d.player === me ? 'good' : 'bad',
           }));
           break;
@@ -265,7 +266,7 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
         const by = d.by ? ` (neutralisé par une Secondaire ${d.by.family ?? 'neutre'} masquée)` : '';
         out.push(base(cancelled ? 'annule' : 'effet', d.player, e, {
           defId: def?.defId ?? null, family: def?.family ?? null, title: EFFECTS[eff]?.name ?? String(eff),
-          consequence: cancelled ? (String(d.detail).includes('Silence') ? 'ÉTEINT PAR SILENCE' : 'ANNULÉ') : CONSEQUENCE[eff] ?? 'RÉUSSI',
+          consequence: cancelled ? (String(d.detail).includes('Silence') ? tr('ÉTEINT PAR SILENCE') : tr('ANNULÉ')) : CONSEQUENCE[eff] ?? tr('RÉUSSI'),
           detail: cancelled ? `${cap(String(d.detail ?? ''))}${by}.` : EFFECT_SUMMARY[eff] ?? '',
           trigger: def ? (def.signature ? 'signature' : EFFECTS[eff].trigger) : null,
           from: primaryEffect ? `${sideOf(d.player)}-primary` : slot !== null && slot !== undefined ? `${sideOf(d.player)}-slot-${slot}` : null,
@@ -277,21 +278,21 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
       }
       case 'insight':
         if (d.drain) {
-          out.push(base('insight', d.player, e, { title: 'Insight', consequence: `−${d.drain} INSIGHT`, detail: (d.reasons as string[] | undefined)?.join(', ') ?? '', to: `${sideOf(d.player)}-insight`, tone: d.player === me ? 'bad' : 'good' }));
+          out.push(base('insight', d.player, e, { title: tr('Insight'), consequence: tr('−{drain} INSIGHT', { drain: d.drain }), detail: (d.reasons as string[] | undefined)?.join(', ') ?? '', to: `${sideOf(d.player)}-insight`, tone: d.player === me ? 'bad' : 'good' }));
           break;
         }
         if (!d.gain || (!d.own && insightOwn.has(d.player))) break;
-        out.push(base('insight', d.player, e, { title: 'Insight', consequence: '+1 INSIGHT', detail: (d.reasons as string[] | undefined)?.join(', ') ?? '', to: `${sideOf(d.player)}-insight`, tone: d.player === me ? 'good' : 'warn' }));
+        out.push(base('insight', d.player, e, { title: tr('Insight'), consequence: '+1 INSIGHT', detail: (d.reasons as string[] | undefined)?.join(', ') ?? '', to: `${sideOf(d.player)}-insight`, tone: d.player === me ? 'good' : 'warn' }));
         break;
       case 'heal':
-        out.push(base('soin', d.player, e, { title: 'Soin', consequence: `+${d.amount} PV`, detail: `${d.hp} PV`, to: `${sideOf(d.player)}-hp`, tone: d.player === me ? 'good' : 'warn', private: !!d.own }));
+        out.push(base('soin', d.player, e, { title: tr('Soin'), consequence: tr('+{amount} PV', { amount: d.amount }), detail: tr('{hp} PV', { hp: d.hp }), to: `${sideOf(d.player)}-hp`, tone: d.player === me ? 'good' : 'warn', private: !!d.own }));
         break;
       case 'repel': {
         const owner = d.player === 'p1' ? 'p2' : 'p1';
         out.push(base('repousse', d.player, e, {
-          defId: d.defId ?? null, family: familyOf(d.defId), title: REPEL_TITLE[d.kind] ?? 'Repoussement',
-          consequence: d.dest === 'bottom' ? 'SOUS LA PIOCHE' : 'RENVOYÉE EN MAIN',
-          detail: `${d.defId ? cardDef(d.defId).name : 'Une Secondaire cachée'} retourne ${owner === me ? (d.dest === 'bottom' ? 'sous votre pioche' : 'dans votre main') : d.dest === 'bottom' ? 'sous la pioche du rival' : 'dans la main du rival'}.`,
+          defId: d.defId ?? null, family: familyOf(d.defId), title: REPEL_TITLE[d.kind] ?? tr('Repoussement'),
+          consequence: d.dest === 'bottom' ? tr('SOUS LA PIOCHE') : tr('RENVOYÉE EN MAIN'),
+          detail: `${d.defId ? cardDef(d.defId).name : tr('Une Secondaire cachée')} retourne ${owner === me ? (d.dest === 'bottom' ? tr('sous votre pioche') : tr('dans votre main')) : d.dest === 'bottom' ? tr('sous la pioche du rival') : tr('dans la main du rival')}.`,
           from: `${sideOf(owner)}-slot-${d.slot}`, tone: d.player === me ? 'good' : 'bad',
         }));
         break;
@@ -307,7 +308,7 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
       return `${name} (${d.player === me ? 'vous' : 'rival'}) : ${d.detail}`;
     });
     out.push({
-      kind: 'echec', side: 'me', defId: null, family: null, title: failed.length > 1 ? 'Conditions non remplies' : 'Condition non remplie',
+      kind: 'echec', side: 'me', defId: null, family: null, title: failed.length > 1 ? tr('Conditions non remplies') : tr('Condition non remplie'),
       consequence: '', detail: lines.join(' · '), trigger: null, technique: null, tone: 'neutral', from: null, to: null, private: false, seqs: failed.map((e) => e.seq),
     });
   }

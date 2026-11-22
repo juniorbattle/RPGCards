@@ -5,17 +5,18 @@
 import { CATALOG_VERSION, replay } from '../game/replay/replay';
 import { RULES_LABEL } from '../game/model/types';
 import type { ActiveDuel } from './save';
+import { tr } from '../i18n';
 
 /** Étiquette des règles (seule source : `RULES_LABEL`, `model/types.ts`). */
 export const RULES = RULES_LABEL;
 
 export function verifyActiveCore(a: ActiveDuel): { ok: true } | { ok: false; reason: string } {
-  if (a.catalog !== CATALOG_VERSION) return { ok: false, reason: `Catalogue différent (${a.catalog}).` };
-  if (a.rules !== RULES) return { ok: false, reason: `Règles différentes (${a.rules}).` };
+  if (a.catalog !== CATALOG_VERSION) return { ok: false, reason: tr('Catalogue différent ({catalog}).', { catalog: a.catalog }) };
+  if (a.rules !== RULES) return { ok: false, reason: tr('Règles différentes ({rules}).', { rules: a.rules }) };
   if (!a.commands.length) return { ok: true };
   try {
     const r = replay({ format: 'lqv-replay/1', rules: RULES, catalog: a.catalog, config: a.config, commands: a.commands });
-    return r.hash === a.hash ? { ok: true } : { ok: false, reason: 'Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).' };
+    return r.hash === a.hash ? { ok: true } : { ok: false, reason: tr('Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).') };
   } catch (err) {
     return { ok: false, reason: `Le rejeu du duel a échoué (${err instanceof Error ? err.message : 'erreur'}).` };
   }

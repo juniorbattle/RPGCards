@@ -44,6 +44,7 @@ import { aRevoir, conseilsEteints, ecrireLecons, leconsPermises, lireLecons, mar
 import { estLeconId, type LeconId } from '../lecons/catalogue';
 import { son } from '../son/moteur';
 import { musiqueEcran } from '../son/musique/chef';
+import { tr } from '../i18n';
 
 export interface ShellDeps {
   shellHost: HTMLElement;
@@ -118,7 +119,7 @@ export class Shell {
   }
 
   deckIssues(deck: DeckChoice | null = this.save?.deck ?? null) {
-    return deck ? validateDeck(deck, this.collection()) : [{ code: 'deck-shape' as const, text: 'Aucun deck.' }];
+    return deck ? validateDeck(deck, this.collection()) : [{ code: 'deck-shape' as const, text: tr('Aucun deck.') }];
   }
 
   playable(): string[] {
@@ -153,7 +154,7 @@ export class Shell {
     const w = this.store.write(this.save);
     if (!w.ok) {
       const now = Date.now();
-      if (now - this.lastPersistError > 60_000) this.toast(`Sauvegarde non enregistrée : ${w.reason} La partie continue en mémoire.`, 'error');
+      if (now - this.lastPersistError > 60_000) this.toast(tr('Sauvegarde non enregistrée : {reason} La partie continue en mémoire.', { reason: w.reason }), 'error');
       this.lastPersistError = now;
     }
     return w.ok;
@@ -231,14 +232,14 @@ export class Shell {
   }
 
   async eraseSave(): Promise<void> {
-    const r = await confirmDialog({ title: 'Effacer la sauvegarde ?', text: 'Profil, deck, options et historique seront supprimés de ce navigateur. Cette action est définitive.', confirm: 'Effacer', danger: true });
+    const r = await confirmDialog({ title: 'Effacer la sauvegarde ?', text: tr('Profil, deck, options et historique seront supprimés de ce navigateur. Cette action est définitive.'), confirm: tr('Effacer'), danger: true });
     if (r !== 'confirm') return;
     this.store.erase();
     this.save = null;
     this.load = this.store.load();
     this.flow = { ...INITIAL_FLOW };
     this.applyOptions();
-    this.toast('Sauvegarde effacée.', 'ok');
+    this.toast(tr('Sauvegarde effacée.'), 'ok');
     this.render();
   }
 
@@ -284,7 +285,7 @@ export class Shell {
   }
 
   private async unresumable(a: ActiveDuel, reason: string): Promise<void> {
-    const r = await confirmDialog({ title: 'Reprise exacte impossible', text: `${reason} Vous pouvez recommencer ce duel depuis le début (même rival, même seed) ou le retirer sans qu’il soit compté.`, confirm: 'Recommencer depuis le début', alt: { label: 'Retirer ce duel', key: 'drop' }, cancel: 'Plus tard' });
+    const r = await confirmDialog({ title: tr('Reprise exacte impossible'), text: tr('{reason} Vous pouvez recommencer ce duel depuis le début (même rival, même seed) ou le retirer sans qu’il soit compté.', { reason }), confirm: tr('Recommencer depuis le début'), alt: { label: tr('Retirer ce duel'), key: 'drop' }, cancel: tr('Plus tard') });
     if (!this.save) return;
     if (r === 'confirm') {
       this.save.activeDuel = { ...a, commands: [], hash: '', turn: 0, rules: RULES, catalog: CATALOG_VERSION };
@@ -293,7 +294,7 @@ export class Shell {
     } else if (r === 'drop') {
       this.save.activeDuel = null;
       this.persist();
-      this.toast('Duel en cours retiré (non compté).', 'info');
+      this.toast(tr('Duel en cours retiré (non compté).'), 'info');
       this.render();
     }
   }
@@ -305,7 +306,7 @@ export class Shell {
     const check = verifyActive(a);
     if (!check.ok) { void this.unresumable(a, check.reason); return; }
     const enc = encounterById(a.encounterId)!;
-    const r = await confirmDialog({ title: 'Abandonner le duel en cours ?', text: `Le duel contre ${personalityOf(enc.rival).name} (tour ${a.turn}) sera compté comme un ABANDON, distinct d’une défaite par K.-O.`, confirm: 'Abandonner', danger: true });
+    const r = await confirmDialog({ title: 'Abandonner le duel en cours ?', text: tr('Le duel contre {name} (tour {turn}) sera compté comme un ABANDON, distinct d’une défaite par K.-O.', { name: personalityOf(enc.rival).name, turn: a.turn }), confirm: tr('Abandonner'), danger: true });
     if (r !== 'confirm') return;
     const rep = replay({ format: 'lqv-replay/1', rules: a.rules as GameState['rules'], catalog: a.catalog, config: a.config, commands: a.commands });
     this.recordEnd({ id: a.id, encounter: enc, seed: a.seed }, viewFor(rep.state, 'p1'), rep.events, a.config.players.p1.signature!, true);
@@ -319,7 +320,7 @@ export class Shell {
     this.live = null;
     this.persist();
     this.flow = { ...INITIAL_FLOW, screen: 'board' };
-    this.toast('Duel sauvegardé : reprenez-le depuis le tableau ou l’accueil.', 'ok');
+    this.toast(tr('Duel sauvegardé : reprenez-le depuis le tableau ou l’accueil.'), 'ok');
     this.render();
   }
 
@@ -389,7 +390,7 @@ export class Shell {
   async abandon(): Promise<void> {
     const live = this.live;
     if (!live) return;
-    const r = await confirmDialog({ title: 'Abandonner le duel ?', text: `Le duel contre ${personalityOf(live.encounter.rival).name} sera compté comme un ABANDON (distinct d’une défaite par K.-O.).`, confirm: 'Abandonner', danger: true });
+    const r = await confirmDialog({ title: 'Abandonner le duel ?', text: tr('Le duel contre {name} sera compté comme un ABANDON (distinct d’une défaite par K.-O.).', { name: personalityOf(live.encounter.rival).name }), confirm: tr('Abandonner'), danger: true });
     if (r !== 'confirm') return;
     this.duelEnded(live.session.controller, true);
   }
@@ -504,14 +505,14 @@ export class Shell {
   private revoir(): void {
     if (this.seance || this.flow.screen === 'duel' || document.querySelector('.lecon-offre, .lecon-profil-overlay, .sh-confirm')) return;
     const ids = lireLecons(stockageLecons()).aRevoir;
-    if (ids.length) void offrirLecons(ids, 'Tu voulais revoir ce qui s’est passé pendant le duel : une minute à ma table ?').then((oui) => { if (oui) this.lancerLecons(ids); });
+    if (ids.length) void offrirLecons(ids, tr('Tu voulais revoir ce qui s’est passé pendant le duel : une minute à ma table ?')).then((oui) => { if (oui) this.lancerLecons(ids); });
   }
 
   /** M17 : la question du profil, une seule fois, puis les leçons de base de ce profil. */
   private async premiereFois(): Promise<void> {
     if (this.seance || document.querySelector('.lecon-profil-overlay') || lireLecons(stockageLecons()).demande) return;
     ecrireLecons(stockageLecons(), marquerDemande(lireLecons(stockageLecons())));
-    const p = await demanderProfil('Bienvenue. Les duels des Quatre Voies se jouent en Clashs. Pour que le maître de table t’explique ce qu’il faut, et seulement ce qu’il faut :');
+    const p = await demanderProfil(tr('Bienvenue. Les duels des Quatre Voies se jouent en Clashs. Pour que le maître de table t’explique ce qu’il faut, et seulement ce qu’il faut :'));
     if (p && this.flow.screen === 'home') this.lancerLecons(leconsAProposer(p));
   }
 
@@ -573,18 +574,18 @@ export class Shell {
 
   private duelMenu(): HTMLElement {
     const live = this.live;
-    const name = live ? personalityOf(live.encounter.rival).name : 'le rival';
+    const name = live ? personalityOf(live.encounter.rival).name : tr('le rival');
     return h('div', { class: 'sh-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sh-menu-t' },
       h('div', { class: 'sh-menu-box' },
-        h('h2', { id: 'sh-menu-t', class: 'sh-title' }, 'Duel en pause'),
-        h('p', { class: 'sh-sub' }, `Contre ${name}. Rien n’est décidé à votre place pendant la pause.`),
+        h('h2', { id: 'sh-menu-t', class: 'sh-title' }, tr('Duel en pause')),
+        h('p', { class: 'sh-sub' }, tr('Contre {name}. Rien n’est décidé à votre place pendant la pause.', { name })),
         h('div', { class: 'sh-menu-list' },
-          menuBtn('Reprendre le duel', () => this.setOverlay(null), 'menu-resume', true),
+          menuBtn(tr('Reprendre le duel'), () => this.setOverlay(null), 'menu-resume', true),
           menuBtn('Options', () => this.setOverlay('options'), 'menu-options'),
-          menuBtn('Aide et règles', () => this.setOverlay('help'), 'menu-help'),
-          menuBtn('Sauvegarder et quitter', () => this.saveAndQuit(), 'menu-quit'),
-          menuBtn('Abandonner le duel…', () => void this.abandon(), 'menu-abandon', false, true)),
-        h('p', { class: 'sh-note' }, 'Le duel est sauvegardé à chaque action : en le quittant (ou en fermant la page), vous le reprendrez exactement où il en est. Seuls vos choix non verrouillés du moment sont à refaire.')));
+          menuBtn(tr('Aide et règles'), () => this.setOverlay('help'), 'menu-help'),
+          menuBtn(tr('Sauvegarder et quitter'), () => this.saveAndQuit(), 'menu-quit'),
+          menuBtn(tr('Abandonner le duel…'), () => void this.abandon(), 'menu-abandon', false, true)),
+        h('p', { class: 'sh-note' }, tr('Le duel est sauvegardé à chaque action : en le quittant (ou en fermant la page), vous le reprendrez exactement où il en est. Seuls vos choix non verrouillés du moment sont à refaire.'))));
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -601,7 +602,7 @@ export class Shell {
   /** Quitter un écran consultatif (le deck demande confirmation s’il reste des changements). */
   async leaveConsult(): Promise<void> {
     if (this.flow.screen === 'deck' && this.deckDraft && this.save && JSON.stringify(this.deckDraft) !== JSON.stringify(this.save.deck)) {
-      const r = await confirmDialog({ title: 'Modifications non enregistrées', text: 'Quitter l’éditeur sans enregistrer ce deck ?', confirm: 'Quitter sans enregistrer' });
+      const r = await confirmDialog({ title: tr('Modifications non enregistrées'), text: tr('Quitter l’éditeur sans enregistrer ce deck ?'), confirm: tr('Quitter sans enregistrer') });
       if (r !== 'confirm') return;
     }
     this.go({ type: 'back' });
@@ -617,7 +618,7 @@ export const verifyActive = verifyActiveCore;
 /** M07 L4 (ADR 020) : plan de feux de la scène derrière chaque écran (galerie par défaut). */
 const STAGING_OF: Record<string, Staging> = { home: 'title', board: 'board', prep: 'portrait', result: 'portrait' };
 
-const TITLES: Record<string, string> ={ home: 'Accueil', new: 'Nouveau duelliste', deck: 'Deck', collection: 'Collection', board: 'Rencontres', prep: 'Préparation', duel: 'Duel', result: 'Résultat', options: 'Options', help: 'Aide' };
+const TITLES: Record<string, string> ={ home: 'Accueil', new: tr('Nouveau duelliste'), deck: tr('Deck'), collection: 'Collection', board: 'Rencontres', prep: tr('Préparation'), duel: tr('Duel'), result: tr('Résultat'), options: 'Options', help: 'Aide' };
 
 function menuBtn(label: string, onclick: () => void, key: string, primary = false, danger = false): HTMLElement {
   return h('button', { class: `sh-menu-item${danger ? ' danger' : ''}`, type: 'button', 'data-key': key, 'data-shell-primary': primary ? 'true' : null, onclick }, label);

@@ -5,6 +5,7 @@
  *
  * Seuls les lieux construits figurent ici (la rue a servi de porte de validation, validée le 2026-10-18).
  */
+import { tr } from '../i18n';
 export const VENUE_IDS = ['salle', 'rue', 'bar', 'arene'] as const;
 export type VenueId = (typeof VENUE_IDS)[number];
 
@@ -22,10 +23,10 @@ export interface VenueInfo {
 }
 
 export const VENUES: Record<VenueId, VenueInfo> = {
-  salle: { id: 'salle', name: 'Le Cercle', kind: 'Salle de jeu de cartes', mood: 'Cercle de jeu cossu, à la bougie : bannières des quatre familles, arches ouvertes sur la nuit.' },
-  rue: { id: 'rue', name: 'Le Quai', kind: 'Rue', mood: 'La rue des docks, la nuit : lanternes, pavés mouillés, brume du port.' },
-  bar: { id: 'bar', name: 'Le Fanal', kind: 'Bar', mood: 'La taverne du port : comptoir et bouteilles rétroéclairées, lampes basses, fumée, habitués en silhouette.' },
-  arene: { id: 'arene', name: 'L’Arène', kind: 'Arène', mood: 'Le grand duel en public : gradins et foule, braseros, faisceaux de projecteurs, bannières des quatre familles.' },
+  salle: { id: 'salle', name: tr('Le Cercle'), kind: tr('Salle de jeu de cartes'), mood: tr('Cercle de jeu cossu, à la bougie : bannières des quatre familles, arches ouvertes sur la nuit.') },
+  rue: { id: 'rue', name: tr('Le Quai'), kind: 'Rue', mood: tr('La rue des docks, la nuit : lanternes, pavés mouillés, brume du port.') },
+  bar: { id: 'bar', name: tr('Le Fanal'), kind: 'Bar', mood: tr('La taverne du port : comptoir et bouteilles rétroéclairées, lampes basses, fumée, habitués en silhouette.') },
+  arene: { id: 'arene', name: tr('L’Arène'), kind: tr('Arène'), mood: tr('Le grand duel en public : gradins et foule, braseros, faisceaux de projecteurs, bannières des quatre familles.') },
 };
 
 export function isVenueId(x: unknown): x is VenueId {

@@ -6,6 +6,7 @@ import { SERIES, personalityOf } from '../product/encounters';
 import type { Progress } from '../product/progression';
 import type { DuelSummary } from '../product/save';
 import { NPCS } from './quai';
+import { tr } from '../i18n';
 
 export interface DemoFacts {
   progress: Progress;
@@ -21,13 +22,13 @@ export function demoObjective(f: DemoFacts): string {
   const guide = personalityOf(NPCS.find((n) => n.role === 'guide')!.id).name;
   const docker = personalityOf('pnj-docker-1').name;
   const step = f.progress.series.step;
-  if (!f.guide) return `Parlez à ${guide}, la marchande, près des tonneaux.`;
-  if (!won(f, 'ville-pnj-docker-1') && step === 0) return `Défiez ${docker}, le docker, au milieu du quai.`;
+  if (!f.guide) return tr('Parlez à {guide}, la marchande, près des tonneaux.', { guide });
+  if (!won(f, 'ville-pnj-docker-1') && step === 0) return tr('Défiez {docker}, le docker, au milieu du quai.', { docker });
   if (step < SERIES.steps.length) {
     const next = personalityOf(SERIES.steps[step]!).name;
-    return `${SERIES.title}, manche ${step + 1} : ${next} vous attend dans la salle de jeu de cartes (porte aux quatre bannières).`;
+    return tr('{title}, manche {n} : {next} vous attend dans la salle de jeu de cartes (porte aux quatre bannières).', { title: SERIES.title, n: step + 1, next });
   }
-  return 'Le Quai est à vous : Kaï au bout du quai, Maëlle au Fanal, Sélène dans les Ruelles, Orin vers l’arène.';
+  return tr('Le Quai est à vous : Kaï au bout du quai, Maëlle au Fanal, Sélène dans les Ruelles, Orin vers l’arène.');
 }
 
 /** Rencontre proposée par une porte ou une sortie de l'îlot (la disponibilité reste celle du produit). */

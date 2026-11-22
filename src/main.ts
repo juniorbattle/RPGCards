@@ -15,6 +15,7 @@ import { prepStats, setPrepMode } from './scene/rival';
 import { playerFigure } from './art/portrait';
 import { DEFAULT_VENUE, type VenueId } from './presentation/venues';
 import { installerManette } from './entree/manette';
+import { tr } from './i18n';
 
 const params = readParams();
 // manette de console : rien ne change tant qu'aucune ne se signale (src/entree/manette.ts)
@@ -68,7 +69,7 @@ function makeConfig(p: AppParams, sig: Family, techs: TechniqueId[]): GameConfig
   return {
     seed: p.seed,
     players: {
-      p1: { name: 'Vous', hp: p.hp, signature: sig, variants: 'all', techniques: techs },
+      p1: { name: tr('Vous'), hp: p.hp, signature: sig, variants: 'all', techniques: techs },
       p2: { name: rival.name, hp: p.hp, signature: rival.family, variants: 'all', techniques: rival.techniques },
     },
   };
@@ -90,13 +91,13 @@ function start(config: GameConfig, scenarioId: string | null): void {
 function showHelp(): void {
   const o = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', onclick: (e: Event) => { if (e.target === o) o.remove(); } },
     h('div', { class: 'dialog' },
-      h('h2', null, 'Comment jouer'),
-      h('p', null, '1. Début de tour : la main se complète à 4. 2. Préparation : cliquez vos Secondaires cachées pour les révéler (elles deviennent ACTIVES). 3. Engagement : glissez (ou cliquez puis cliquez la case) une carte sur la Primaire et choisissez ASSAUT ou GARDE ; une nouvelle Secondaire facultative se pose face cachée en CHARGEMENT. 4. Les Primaires sont révélées simultanément. 5. Cliquez vos Secondaires ACTIVES pour choisir en secret : Conserver, Rang, Dégâts (Assaut) ou Interférer (puis cible). 6. Résolution : Rang = priorité ; Puissance = dégâts et absorption.'),
-      h('p', null, 'Vues : tout le duel se joue face au rival (vue Rival), pose des cartes comprise. V ou le bouton de vue incline la caméra vers la table (vue Plateau) à la demande ; la vue revient face au rival à la phase suivante. Les réactions et répliques du rival ne réagissent qu’à ce qui est public : ce ne sont pas des indices sur ses choix secrets.'),
-      h('p', null, 'Résolution : le Clash est présenté par étapes (Interférences, Rang, issue, blessures, conséquences). Les deux Primaires se font face (bandeau rouge ASSAUT, bleu GARDE), s’affrontent selon le résultat du moteur, puis partent toutes deux à la défausse. « Passer » saute la mise en scène ; « Tour suivant » reste toujours disponible ; « Rythme » accélère sans rien changer aux règles ; « Mvt réduit » supprime les déplacements.'),
-      h('p', null, 'Clavier : Tab pour naviguer, Entrée/Espace pour sélectionner et poser, 1-4 cartes de main, A/G mode, V vue, Échap annuler, N action principale. Tactile : glisser, ou toucher puis toucher la case ; appui long = inspection.'),
-      h('p', null, 'Règlement : V3.0 + avenant mandaté V3.2 (+1 d’affinité de famille en Amplifier le Rang) + avenant V3.3 (la Garde dominée absorbe la moitié de sa Puissance, au moins 1 dégât passe). Mise en scène, caméra et palette sont PROVISOIRES.'),
-      h('button', { class: 'btn', type: 'button', onclick: () => o.remove() }, 'Fermer'),
+      h('h2', null, tr('Comment jouer')),
+      h('p', null, tr('1. Début de tour : la main se complète à 4. 2. Préparation : cliquez vos Secondaires cachées pour les révéler (elles deviennent ACTIVES). 3. Engagement : glissez (ou cliquez puis cliquez la case) une carte sur la Primaire et choisissez ASSAUT ou GARDE ; une nouvelle Secondaire facultative se pose face cachée en CHARGEMENT. 4. Les Primaires sont révélées simultanément. 5. Cliquez vos Secondaires ACTIVES pour choisir en secret : Conserver, Rang, Dégâts (Assaut) ou Interférer (puis cible). 6. Résolution : Rang = priorité ; Puissance = dégâts et absorption.')),
+      h('p', null, tr('Vues : tout le duel se joue face au rival (vue Rival), pose des cartes comprise. V ou le bouton de vue incline la caméra vers la table (vue Plateau) à la demande ; la vue revient face au rival à la phase suivante. Les réactions et répliques du rival ne réagissent qu’à ce qui est public : ce ne sont pas des indices sur ses choix secrets.')),
+      h('p', null, tr('Résolution : le Clash est présenté par étapes (Interférences, Rang, issue, blessures, conséquences). Les deux Primaires se font face (bandeau rouge ASSAUT, bleu GARDE), s’affrontent selon le résultat du moteur, puis partent toutes deux à la défausse. « Passer » saute la mise en scène ; « Tour suivant » reste toujours disponible ; « Rythme » accélère sans rien changer aux règles ; « Mvt réduit » supprime les déplacements.')),
+      h('p', null, tr('Clavier : Tab pour naviguer, Entrée/Espace pour sélectionner et poser, 1-4 cartes de main, A/G mode, V vue, Échap annuler, N action principale. Tactile : glisser, ou toucher puis toucher la case ; appui long = inspection.')),
+      h('p', null, tr('Règlement : V3.0 + avenant mandaté V3.2 (+1 d’affinité de famille en Amplifier le Rang) + avenant V3.3 (la Garde dominée absorbe la moitié de sa Puissance, au moins 1 dégât passe). Mise en scène, caméra et palette sont PROVISOIRES.')),
+      h('button', { class: 'btn', type: 'button', onclick: () => o.remove() }, tr('Fermer')),
     ));
   document.body.append(o);
 }
@@ -106,22 +107,22 @@ function setupScreen(): void {
   let sig: Family = params.sig ?? 'Cendre';
   let techs: TechniqueId[] = params.techs ?? ['Lecture', 'Ancrage'];
   const rival = rivalFor(params.seed);
-  const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Préparer le duel' });
+  const overlay = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Préparer le duel') });
   const draw = () => {
     overlay.replaceChildren(h('div', { class: 'dialog' },
-      h('h1', null, 'Les Quatre Voies — Duel'),
-      h('p', null, `Deck standard : 16 identités (une variante par identité, catalogue initial) + 1 Signature ∞. PV ${params.hp} chacun · seed gameplay ${params.seed} · seed art ${params.artSeed}. Rival : ${rival.name}, ${rival.title} — Signature ${rival.family}, Techniques ${rival.techniques.join(' + ')}.`),
-      h('h2', { style: 'font-size:1rem' }, 'Votre Signature'),
+      h('h1', null, tr('Les Quatre Voies — Duel')),
+      h('p', null, tr('Deck standard : 16 identités (une variante par identité, catalogue initial) + 1 Signature ∞. PV {hp} chacun · seed gameplay {seed} · seed art {artSeed}. Rival : {name}, {title} — Signature {family}, Techniques {join}.', { hp: params.hp, seed: params.seed, artSeed: params.artSeed, name: rival.name, title: rival.title, family: rival.family, join: rival.techniques.join(' + ') })),
+      h('h2', { style: 'font-size:1rem' }, tr('Votre Signature')),
       h('div', { class: 'pick-row', role: 'group' }, FAMILIES.map((f) => h('button', { class: 'pick', type: 'button', 'aria-pressed': String(sig === f), 'data-key': `sig-${f}`, onclick: () => { sig = f; draw(); } },
         cardEl(`sig-${f}`, { artSeed: params.artSeed, tag: 'div' }), `${SIGNATURES[f].name} · P${SIGNATURES[f].power}`))),
-      h('h2', { style: 'font-size:1rem' }, 'Deux Techniques équipées'),
+      h('h2', { style: 'font-size:1rem' }, tr('Deux Techniques équipées')),
       h('div', { class: 'pick-row', role: 'group' }, TECHNIQUE_IDS.map((t) => h('button', {
         class: cls('tech-pick'), type: 'button', 'aria-pressed': String(techs.includes(t)), 'data-key': `tech-${t}`,
         onclick: () => { techs = techs.includes(t) ? techs.filter((x) => x !== t) : [...techs, t].slice(-2); draw(); },
-      }, h('b', null, `${t} · ${TECHNIQUES[t].cost} Insight`), h('small', null, `${TECHNIQUES[t].timing}. ${TECHNIQUES[t].text}`)))),
+      }, h('b', null, tr('{t} · {cost} Insight', { t, cost: TECHNIQUES[t].cost })), h('small', null, `${TECHNIQUES[t].timing}. ${TECHNIQUES[t].text}`)))),
       h('div', { class: 'btn-row' },
-        h('button', { class: 'btn', type: 'button', 'data-key': 'start-duel', disabled: techs.length !== 2, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), null); } }, 'Commencer le duel'),
-        ...Object.values(SCENARIOS).map((s) => h('button', { class: 'btn ghost', type: 'button', title: s.description, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), s.id); } }, `Démo : ${s.title}`)),
+        h('button', { class: 'btn', type: 'button', 'data-key': 'start-duel', disabled: techs.length !== 2, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), null); } }, tr('Commencer le duel')),
+        ...Object.values(SCENARIOS).map((s) => h('button', { class: tr('btn ghost'), type: 'button', title: s.description, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), s.id); } }, tr('Démo : {title}', { title: s.title }))),
       ),
     ));
   };
@@ -138,8 +139,8 @@ function gallery(): void {
   const ids = Object.keys(CATALOG);
   const t0 = performance.now();
   app.replaceChildren(h('div', { style: 'padding:16px' },
-    h('h1', { class: 'serif', style: 'color:#ffe7b0;margin:0 0 8px' }, `Galerie procédurale — artSeed ${params.artSeed}`),
-    h('p', { style: 'color:#b9ae9c;margin:0 0 12px;font-size:13px' }, `${ids.length} définitions (16 Basic, 48 variantes, 4 Signatures) + verso commun. 100 % Canvas 2D / SVG générés, aucune image téléchargée.`),
+    h('h1', { class: 'serif', style: 'color:#ffe7b0;margin:0 0 8px' }, tr('Galerie procédurale — artSeed {artSeed}', { artSeed: params.artSeed })),
+    h('p', { style: 'color:#b9ae9c;margin:0 0 12px;font-size:13px' }, tr('{length} définitions (16 Basic, 48 variantes, 4 Signatures) + verso commun. 100 % Canvas 2D / SVG générés, aucune image téléchargée.', { length: ids.length })),
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;--card-w:112px;--card-h:157px;--radius:8px' },
       ...ids.map((id) => cardEl(id, { artSeed: params.artSeed, tag: 'div' })),
       backEl(params.artSeed),

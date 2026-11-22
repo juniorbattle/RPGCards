@@ -12,6 +12,7 @@
 import { FAMILIES, type Family } from '../game/catalog/cards';
 import type { TechniqueId } from '../game/catalog/techniques';
 import { hashString, makeRng } from '../game/engine/rng';
+import { tr } from '../i18n';
 
 export const NPC_TEMPLATE_IDS = ['docker', 'marchande', 'commis', 'joueuse'] as const;
 export type NpcTemplateId = (typeof NPC_TEMPLATE_IDS)[number];
@@ -45,27 +46,27 @@ export interface NpcTemplate {
 
 export const NPC_TEMPLATES: Record<NpcTemplateId, NpcTemplate> = {
   docker: {
-    id: 'docker', label: 'Docker', title: 'docker du Quai', gender: 'm', face: 'carre',
+    id: 'docker', label: tr('Docker'), title: tr('docker du Quai'), gender: 'm', face: 'carre',
     cuts: ['rase', 'courte', 'plaquee'], accessories: ['aucun', 'bonnet', 'boucle', 'barbe'],
-    names: ['Bastien', 'Malo', 'Yvon', 'Théo', 'Gaël', 'Ronan', 'Lucas', 'Joël'],
+    names: ['Bastien', 'Malo', 'Yvon', tr('Théo'), tr('Gaël'), 'Ronan', 'Lucas', tr('Joël')],
     aiProfile: 'novice', expressiveness: 0.8, restMood: 'confident',
   },
   marchande: {
-    id: 'marchande', label: 'Marchande', title: 'marchande des halles', gender: 'f', face: 'ovale',
+    id: 'marchande', label: tr('Marchande'), title: tr('marchande des halles'), gender: 'f', face: 'ovale',
     cuts: ['chignon', 'queue', 'milongs'], accessories: ['aucun', 'fichu', 'fleur', 'boucle'],
-    names: ['Lise', 'Margot', 'Rose', 'Adèle', 'Jeanne', 'Nina', 'Céleste', 'Odile'],
+    names: ['Lise', 'Margot', 'Rose', tr('Adèle'), 'Jeanne', 'Nina', tr('Céleste'), 'Odile'],
     aiProfile: 'timide', expressiveness: 0.7, restMood: 'neutral',
   },
   commis: {
-    id: 'commis', label: 'Commis', title: 'commis de la ville', gender: 'm', face: 'doux',
+    id: 'commis', label: tr('Commis'), title: tr('commis de la ville'), gender: 'm', face: 'doux',
     cuts: ['raie', 'frange', 'boucles'], accessories: ['aucun', 'lunettes', 'casquette', 'cravate'],
-    names: ['Paul', 'Émile', 'Victor', 'Hugo', 'Félix', 'Léon', 'Arthur', 'Simon'],
+    names: ['Paul', tr('Émile'), 'Victor', 'Hugo', tr('Félix'), tr('Léon'), 'Arthur', 'Simon'],
     aiProfile: 'timide', expressiveness: 0.6, restMood: 'thinking',
   },
   joueuse: {
-    id: 'joueuse', label: 'Joueuse', title: 'habituée du tripot', gender: 'f', face: 'ovale',
+    id: 'joueuse', label: tr('Joueuse'), title: tr('habituée du tripot'), gender: 'f', face: 'ovale',
     cuts: ['carre', 'ondulee', 'garconne'], accessories: ['aucun', 'bandeau', 'boucle', 'broche'],
-    names: ['Inès', 'Clara', 'Louise', 'Mila', 'Elsa', 'Agathe', 'Salomé', 'Zoé'],
+    names: [tr('Inès'), 'Clara', 'Louise', 'Mila', 'Elsa', 'Agathe', tr('Salomé'), tr('Zoé')],
     aiProfile: 'novice', expressiveness: 0.75, restMood: 'focused',
   },
 };

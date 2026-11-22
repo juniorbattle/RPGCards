@@ -1,5 +1,6 @@
 /** Petits éléments communs aux écrans de l’enveloppe (M04) — DOM accessible, sans framework. */
 import { cls, h } from '../presentation/dom';
+import { tr } from '../i18n';
 
 export { cls, h };
 
@@ -44,7 +45,7 @@ export function confirmDialog(o: ConfirmOptions): Promise<string> {
     const prev = document.activeElement as HTMLElement | null;
     const close = (v: string) => { overlay.remove(); document.removeEventListener('keydown', onKey, true); prev?.focus?.(); resolve(v); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close('cancel'); } };
-    const cancel = btn(o.cancel ?? 'Annuler', () => close('cancel'), { ghost: true, key: 'confirm-cancel' });
+    const cancel = btn(o.cancel ?? tr('Annuler'), () => close('cancel'), { ghost: true, key: 'confirm-cancel' });
     const overlay = h('div', { class: 'overlay sh-confirm', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'sh-confirm-t', 'aria-describedby': 'sh-confirm-d' },
       h('div', { class: 'dialog sh-dialog' },
         h('h2', { id: 'sh-confirm-t' }, o.title),

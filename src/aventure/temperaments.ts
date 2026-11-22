@@ -7,10 +7,11 @@
  */
 import type { RivalPersonality } from '../presentation/personalities';
 import { chapitreDetaille, type AventureEtat, type Issue } from './aventure';
+import { tr } from '../i18n';
 
 export type Temperament = 'passif' | 'franc' | 'ruse' | 'agressif' | 'calculateur' | 'vicieux';
 export const TEMPERAMENTS: readonly Temperament[] = ['passif', 'franc', 'ruse', 'agressif', 'calculateur', 'vicieux'];
-export const NOM_TEMPERAMENT: Record<Temperament, string> = { passif: 'passif', franc: 'franc', ruse: 'rusé', agressif: 'agressif', calculateur: 'calculateur', vicieux: 'vicieux' };
+export const NOM_TEMPERAMENT: Record<Temperament, string> = { passif: 'passif', franc: 'franc', ruse: tr('rusé'), agressif: 'agressif', calculateur: 'calculateur', vicieux: 'vicieux' };
 
 /** Le jeu d'un tempérament : un profil d'IA (`PROFILES`) ; `ruse`, `agressif`, `tacticien` et `vicieux` sont de niveau 2 (ADR 041). */
 export const PROFIL_TEMPERAMENT: Record<Temperament, RivalPersonality['aiProfile']> = {

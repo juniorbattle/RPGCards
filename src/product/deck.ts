@@ -7,6 +7,7 @@
 import { buildDeck, CATALOG, cardDef, FAMILIES, type Family } from '../game/catalog/cards';
 import { TECHNIQUE_IDS, type TechniqueId } from '../game/catalog/techniques';
 import type { GameConfig } from '../game/model/types';
+import { tr } from '../i18n';
 
 export interface DeckChoice {
   signature: Family;
@@ -55,29 +56,29 @@ export function deckDefs(choice: DeckChoice): string[] {
 /** Contrôle complet ; liste vide = deck légal. Chaque problème porte une raison affichable. */
 export function validateDeck(choice: DeckChoice, owned: Collection): DeckIssue[] {
   const out: DeckIssue[] = [];
-  if (!(FAMILIES as readonly string[]).includes(choice.signature)) out.push({ code: 'signature', text: 'Signature inconnue.' });
-  else if (!owned.signatures.includes(choice.signature)) out.push({ code: 'signature', text: `Signature ${choice.signature} non possédée.`, ref: choice.signature });
+  if (!(FAMILIES as readonly string[]).includes(choice.signature)) out.push({ code: 'signature', text: tr('Signature inconnue.') });
+  else if (!owned.signatures.includes(choice.signature)) out.push({ code: 'signature', text: tr('Signature {signature} non possédée.', { signature: choice.signature }), ref: choice.signature });
   const seen = new Set<string>();
   for (const v of choice.variants) {
     const d = CATALOG[v];
     if (!d || d.rarity === 'Basic' || d.signature) { out.push({ code: 'variant-unknown', text: `Variante inconnue : ${v}.`, ref: v }); continue; }
-    if (seen.has(d.identity)) out.push({ code: 'variant-duplicate', text: `Deux versions de ${d.name} : une seule par identité.`, ref: d.identity });
+    if (seen.has(d.identity)) out.push({ code: 'variant-duplicate', text: tr('Deux versions de {name} : une seule par identité.', { name: d.name }), ref: d.identity });
     seen.add(d.identity);
-    if (!owned.variants.includes(v)) out.push({ code: 'variant-locked', text: `${d.name} — variante non possédée.`, ref: v });
+    if (!owned.variants.includes(v)) out.push({ code: 'variant-locked', text: tr('{name} — variante non possédée.', { name: d.name }), ref: v });
   }
   const techs = choice.techniques;
-  if (techs.length !== 2) out.push({ code: 'tech-count', text: `Équipez exactement deux Techniques (${techs.length}/2).` });
-  if (new Set(techs).size !== techs.length) out.push({ code: 'tech-duplicate', text: 'Une même Technique ne peut être équipée deux fois.' });
+  if (techs.length !== 2) out.push({ code: 'tech-count', text: tr('Équipez exactement deux Techniques ({length}/2).', { length: techs.length }) });
+  if (new Set(techs).size !== techs.length) out.push({ code: 'tech-duplicate', text: tr('Une même Technique ne peut être équipée deux fois.') });
   for (const t of techs) {
     if (!(TECHNIQUE_IDS as readonly string[]).includes(t)) out.push({ code: 'tech-unknown', text: `Technique inconnue : ${t}.`, ref: t });
-    else if (!owned.techniques.includes(t)) out.push({ code: 'tech-locked', text: `Technique ${t} non apprise.`, ref: t });
+    else if (!owned.techniques.includes(t)) out.push({ code: 'tech-locked', text: tr('Technique {t} non apprise.', { t }), ref: t });
   }
   // Forme du deck physique (§2.1) : vérifiée sur le deck réellement construit par le moteur.
   if (!out.some((i) => i.code === 'signature' || i.code === 'variant-unknown')) {
     const defs = deckDefs(choice);
     const ids = defs.map((d) => cardDef(d).identity);
     const sigs = defs.filter((d) => cardDef(d).signature).length;
-    if (defs.length !== 17 || new Set(ids).size !== 17 || sigs !== 1) out.push({ code: 'deck-shape', text: 'Le deck doit compter 17 cartes : 16 identités ordinaires uniques + 1 Signature.' });
+    if (defs.length !== 17 || new Set(ids).size !== 17 || sigs !== 1) out.push({ code: 'deck-shape', text: tr('Le deck doit compter 17 cartes : 16 identités ordinaires uniques + 1 Signature.') });
   }
   return out;
 }

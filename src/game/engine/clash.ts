@@ -5,6 +5,7 @@
  */
 import { EFFECTS, type CardDef, type EffectId } from '../catalog/cards';
 import type { PlayerId, SlotIndex, Stance, TacticMode } from '../model/types';
+import { tr } from '../../i18n';
 
 export interface ClashUse {
   slot: SlotIndex;
@@ -80,7 +81,7 @@ export type InsightSource =
 
 /** Libellé public ou privé d’un motif d’Insight (« Garde victorieuse », « Ferveur »…). */
 export function insightLabel(x: InsightSource): string {
-  return x.kind === 'guard-win' ? 'Garde victorieuse' : x.kind === 'interference' ? 'Interférence réussie' : EFFECTS[x.effect].name;
+  return x.kind === 'guard-win' ? tr('Garde victorieuse') : x.kind === 'interference' ? tr('Interférence réussie') : EFFECTS[x.effect].name;
 }
 
 export interface ClashOutcome {
@@ -286,13 +287,13 @@ export function computeClash(input: ClashInput): ClashOutcome {
     const eq = IDS.filter((p) => input[p].primary.effect === 'equinoxe');
     for (const p of eq) {
       const solo = eq.length === 1;
-      if (silenced[p]) effects.push({ player: p, effect: 'equinoxe', status: 'cancelled', detail: 'neutralisée par Silence', source: PRIMARY, ...muted(p) });
+      if (silenced[p]) effects.push({ player: p, effect: 'equinoxe', status: 'cancelled', detail: tr('neutralisée par Silence'), source: PRIMARY, ...muted(p) });
       else if (outcome === 'tie-assault' && solo) {
         outcome = 'win';
         winner = p;
         baseDamage[p] = 0;
-        effects.push({ player: p, effect: 'equinoxe', status: 'success', detail: 'gagne l’égalité : les dégâts adverses ne s’appliquent pas', source: PRIMARY });
-      } else effects.push({ player: p, effect: 'equinoxe', status: 'failed', detail: outcome === 'tie-assault' ? 'égalité contre une autre Équinoxe' : 'pas d’égalité de score', source: PRIMARY });
+        effects.push({ player: p, effect: 'equinoxe', status: 'success', detail: tr('gagne l’égalité : les dégâts adverses ne s’appliquent pas'), source: PRIMARY });
+      } else effects.push({ player: p, effect: 'equinoxe', status: 'failed', detail: outcome === 'tie-assault' ? tr('égalité contre une autre Équinoxe') : tr('pas d’égalité de score'), source: PRIMARY });
     }
   }
   // Avenant 09 : effets sur l'absorption de la Garde (le calcul est fait plus haut), annoncés ici.
@@ -303,18 +304,18 @@ export function computeClash(input: ClashInput): ClashOutcome {
     for (const u of uses[attacker]) {
       const e = u.def.effect;
       if ((e === 'percee' && u.mode === 'rank') || (e === 'fournaise' && u.mode === 'damage')) {
-        if (u.cancelled) effects.push({ player: attacker, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
-        else if (dominated) effects.push({ player: attacker, effect: e, status: 'success', detail: e === 'percee' ? 'la Garde absorbe 2 de moins' : 'la Garde n’absorbe que le quart de sa Puissance', source: sec(u), consequence: { kind: 'absorption' } });
-        else effects.push({ player: attacker, effect: e, status: 'failed', detail: 'victoire en Assaut contre une Garde requise', source: sec(u) });
+        if (u.cancelled) effects.push({ player: attacker, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
+        else if (dominated) effects.push({ player: attacker, effect: e, status: 'success', detail: e === 'percee' ? tr('la Garde absorbe 2 de moins') : tr('la Garde n’absorbe que le quart de sa Puissance'), source: sec(u), consequence: { kind: 'absorption' } });
+        else effects.push({ player: attacker, effect: e, status: 'failed', detail: tr('victoire en Assaut contre une Garde requise'), source: sec(u) });
       }
     }
     if (input[defender].primary.effect === 'rempart') {
-      if (silenced[defender]) effects.push({ player: defender, effect: 'rempart', status: 'cancelled', detail: 'neutralisé par Silence', source: PRIMARY, ...muted(defender) });
-      else effects.push({ player: defender, effect: 'rempart', status: dominated ? 'success' : 'failed', detail: dominated ? 'la Garde dominée absorbe les trois quarts de sa Puissance' : 'la Garde n’est pas dominée', source: PRIMARY });
+      if (silenced[defender]) effects.push({ player: defender, effect: 'rempart', status: 'cancelled', detail: tr('neutralisé par Silence'), source: PRIMARY, ...muted(defender) });
+      else effects.push({ player: defender, effect: 'rempart', status: dominated ? 'success' : 'failed', detail: dominated ? tr('la Garde dominée absorbe les trois quarts de sa Puissance') : tr('la Garde n’est pas dominée'), source: PRIMARY });
     }
   } else {
     for (const p of IDS) {
-      if (input[p].primary.effect === 'rempart' && input[p].stance === 'guard') effects.push({ player: p, effect: 'rempart', status: silenced[p] ? 'cancelled' : 'failed', detail: silenced[p] ? 'neutralisé par Silence' : 'aucun Assaut à absorber', source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
+      if (input[p].primary.effect === 'rempart' && input[p].stance === 'guard') effects.push({ player: p, effect: 'rempart', status: silenced[p] ? 'cancelled' : 'failed', detail: silenced[p] ? tr('neutralisé par Silence') : tr('aucun Assaut à absorber'), source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
     }
   }
 
@@ -327,51 +328,51 @@ export function computeClash(input: ClashInput): ClashOutcome {
     const prim = input[p].primary;
     const eff = prim.effect;
     if (eff === 'braise' && input[p].stance === 'assault') {
-      if (silenced[p]) effects.push({ player: p, effect: eff, status: 'cancelled', detail: 'neutralisée par Silence', source: PRIMARY, ...muted(p) });
+      if (silenced[p]) effects.push({ player: p, effect: eff, status: 'cancelled', detail: tr('neutralisée par Silence'), source: PRIMARY, ...muted(p) });
       else if (bothAssault && winner === p && !uses[p].some((u) => u.mode === 'damage' && !u.cancelled)) {
         fixedDamage[o] += 2;
-        effects.push({ player: p, effect: eff, status: 'success', detail: '+2 dégâts fixes', source: PRIMARY });
-      } else effects.push({ player: p, effect: eff, status: 'failed', detail: bothAssault && winner === p ? 'soutien Dégâts valide présent' : 'pas de victoire contre un Assaut', source: PRIMARY });
+        effects.push({ player: p, effect: eff, status: 'success', detail: tr('+2 dégâts fixes'), source: PRIMARY });
+      } else effects.push({ player: p, effect: eff, status: 'failed', detail: bothAssault && winner === p ? tr('soutien Dégâts valide présent') : tr('pas de victoire contre un Assaut'), source: PRIMARY });
     }
     if (eff === 'contrecoup' && input[p].stance === 'assault') {
-      if (silenced[p]) effects.push({ player: p, effect: eff, status: 'cancelled', detail: 'neutralisé par Silence', source: PRIMARY, ...muted(p) });
+      if (silenced[p]) effects.push({ player: p, effect: eff, status: 'cancelled', detail: tr('neutralisé par Silence'), source: PRIMARY, ...muted(p) });
       else if (bothAssault && winner === o) {
         fixedDamage[o] += 3;
-        effects.push({ player: p, effect: eff, status: 'success', detail: '3 dégâts fixes simultanés', source: PRIMARY });
-      } else effects.push({ player: p, effect: eff, status: 'failed', detail: 'pas de défaite contre un Assaut', source: PRIMARY });
+        effects.push({ player: p, effect: eff, status: 'success', detail: tr('3 dégâts fixes simultanés'), source: PRIMARY });
+      } else effects.push({ player: p, effect: eff, status: 'failed', detail: tr('pas de défaite contre un Assaut'), source: PRIMARY });
     }
     const etincelle = uses[p].find((u) => u.def.effect === 'etincelle' && u.mode === 'rank');
     if (etincelle && input[p].stance === 'assault') {
-      if (etincelle.cancelled) effects.push({ player: p, effect: 'etincelle', status: 'cancelled', detail: 'Interférée', source: sec(etincelle) });
+      if (etincelle.cancelled) effects.push({ player: p, effect: 'etincelle', status: 'cancelled', detail: tr('Interférée'), source: sec(etincelle) });
       else if (winner === p && baseDamage[o] > 0 && Number.isFinite(scores[p]) && Number.isFinite(scores[o]) && scores[p] - scores[o] === 1) {
         fixedDamage[o] += 2;
-        effects.push({ player: p, effect: 'etincelle', status: 'success', detail: '+2 dégâts fixes (avance exacte de 1)', source: sec(etincelle), consequence: { kind: 'fixed-damage', amount: 2 } });
-      } else effects.push({ player: p, effect: 'etincelle', status: 'failed', detail: 'victoire blessante avec exactement 1 point d’avance requise', source: sec(etincelle) });
+        effects.push({ player: p, effect: 'etincelle', status: 'success', detail: tr('+2 dégâts fixes (avance exacte de 1)'), source: sec(etincelle), consequence: { kind: 'fixed-damage', amount: 2 } });
+      } else effects.push({ player: p, effect: 'etincelle', status: 'failed', detail: tr('victoire blessante avec exactement 1 point d’avance requise'), source: sec(etincelle) });
     }
     // Avenant 09 : le prix d'une défaite (Tison, Surenchère), la brûlure d'une Interférence, les épines d'une Garde.
     for (const u of uses[p]) {
       const e = u.def.effect;
       if ((e === 'tison' && u.mode === 'damage') || (e === 'surenchere' && u.mode === 'rank')) {
         const n = e === 'tison' ? 2 : 3;
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
         else if (winner === o) {
           fixedDamage[p] += n;
-          effects.push({ player: p, effect: e, status: 'success', detail: `Primaire battue : ${n} dégâts fixes subis par son propriétaire`, source: sec(u), consequence: { kind: 'fixed-damage', amount: n, self: true } });
+          effects.push({ player: p, effect: e, status: 'success', detail: tr('Primaire battue : {n} dégâts fixes subis par son propriétaire', { n }), source: sec(u), consequence: { kind: 'fixed-damage', amount: n, self: true } });
         }
       }
       if (e === 'brulure' && u.mode === 'interfere') {
         if (u.success && !u.cancelled) {
           fixedDamage[o] += 2;
-          effects.push({ player: p, effect: e, status: 'success', detail: '+2 dégâts fixes à l’adversaire', source: sec(u), consequence: { kind: 'fixed-damage', amount: 2 } });
-        } else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? 'annulée' : 'Interférence sans succès', source: sec(u) });
+          effects.push({ player: p, effect: e, status: 'success', detail: tr('+2 dégâts fixes à l’adversaire'), source: sec(u), consequence: { kind: 'fixed-damage', amount: 2 } });
+        } else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? tr('annulée') : tr('Interférence sans succès'), source: sec(u) });
       }
       if ((e === 'epine' || e === 'herse') && u.mode === 'rank' && input[p].stance === 'guard') {
         const n = e === 'epine' ? 1 : 3;
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
         else if (guardWin && winner === p) {
           fixedDamage[o] += n;
           effects.push({ player: p, effect: e, status: 'success', detail: `+${n} dégât${n > 1 ? 's' : ''} fixe${n > 1 ? 's' : ''} à l’adversaire`, source: sec(u), consequence: { kind: 'fixed-damage', amount: n } });
-        } else effects.push({ player: p, effect: e, status: 'failed', detail: 'la Garde ne gagne pas contre un Assaut', source: sec(u) });
+        } else effects.push({ player: p, effect: e, status: 'failed', detail: tr('la Garde ne gagne pas contre un Assaut'), source: sec(u) });
       }
     }
   }
@@ -391,11 +392,11 @@ export function computeClash(input: ClashInput): ClashOutcome {
   for (const p of IDS) {
     const o = OPP[p];
     if (input[o].primary.effect !== 'bravade' || input[o].stance !== 'assault') continue;
-    if (silenced[o]) effects.push({ player: o, effect: 'bravade', status: 'cancelled', detail: 'neutralisée par Silence', source: PRIMARY, ...muted(o) });
+    if (silenced[o]) effects.push({ player: o, effect: 'bravade', status: 'cancelled', detail: tr('neutralisée par Silence'), source: PRIMARY, ...muted(o) });
     else if (guardWin && winner === p) {
       bravade[p] = true;
-      effects.push({ player: o, effect: 'bravade', status: 'success', detail: 'la Garde victorieuse ne Repousse pas et ne gagne pas d’Insight', source: PRIMARY });
-    } else effects.push({ player: o, effect: 'bravade', status: 'failed', detail: 'pas de défaite contre une Garde', source: PRIMARY });
+      effects.push({ player: o, effect: 'bravade', status: 'success', detail: tr('la Garde victorieuse ne Repousse pas et ne gagne pas d’Insight'), source: PRIMARY });
+    } else effects.push({ player: o, effect: 'bravade', status: 'failed', detail: tr('pas de défaite contre une Garde'), source: PRIMARY });
   }
 
   for (const p of IDS) {
@@ -407,64 +408,64 @@ export function computeClash(input: ClashInput): ClashOutcome {
     for (const u of uses[p]) {
       const e = u.def.effect;
       if (e === 'ecaille' && u.mode === 'rank' && side.stance === 'guard') {
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
-        else if (guardWin && winner === p) { heal[p] += 2; effects.push({ player: p, effect: e, status: 'success', detail: 'soin 2 PV', source: sec(u), consequence: { kind: 'heal' } }); }
-        else effects.push({ player: p, effect: e, status: 'failed', detail: 'la Garde ne gagne pas', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
+        else if (guardWin && winner === p) { heal[p] += 2; effects.push({ player: p, effect: e, status: 'success', detail: tr('soin 2 PV'), source: sec(u), consequence: { kind: 'heal' } }); }
+        else effects.push({ player: p, effect: e, status: 'failed', detail: tr('la Garde ne gagne pas'), source: sec(u) });
       }
       if (e === 'ferveur' && u.mode === 'damage') {
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
         else if (winner === p && side.primary.family === 'Cendre' && damage[o] > 0) { insightSources[p].push({ kind: 'effect', effect: e, slot: u.slot }); effects.push({ player: p, effect: e, status: 'success', detail: '+1 Insight (sous limite)', source: sec(u), consequence: { kind: 'insight' } }); }
-        else effects.push({ player: p, effect: e, status: 'failed', detail: 'Primaire Cendre gagnante et blessante requise', source: sec(u) });
+        else effects.push({ player: p, effect: e, status: 'failed', detail: tr('Primaire Cendre gagnante et blessante requise'), source: sec(u) });
       }
       if (e === 'detour' && u.mode === 'interfere') {
-        if (u.success && !u.cancelled) { detourPeek[p] = true; effects.push({ player: p, effect: e, status: 'success', detail: 'observe une carte de main adverse', source: sec(u), consequence: { kind: 'peek' } }); }
-        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? 'annulée' : 'Interférence sans succès', source: sec(u) });
+        if (u.success && !u.cancelled) { detourPeek[p] = true; effects.push({ player: p, effect: e, status: 'success', detail: tr('observe une carte de main adverse'), source: sec(u), consequence: { kind: 'peek' } }); }
+        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? tr('annulée') : tr('Interférence sans succès'), source: sec(u) });
       }
       if (e === 'silence' && u.mode === 'interfere') {
-        if (silencer[o]?.slot === u.slot && silenced[o]) effects.push({ player: p, effect: e, status: 'success', detail: 'effet de Primaire adverse en attente neutralisé', source: sec(u), consequence: { kind: 'neutralize' } });
-        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? 'annulée' : 'succès contre une Secondaire de Rang IV requis', source: sec(u) });
+        if (silencer[o]?.slot === u.slot && silenced[o]) effects.push({ player: p, effect: e, status: 'success', detail: tr('effet de Primaire adverse en attente neutralisé'), source: sec(u), consequence: { kind: 'neutralize' } });
+        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? tr('annulée') : tr('succès contre une Secondaire de Rang IV requis'), source: sec(u) });
       }
       // Avenant 09 — soin d'une Interférence (Bouture), regards (Murmure, Fil d'ombre), Insight retiré (Éclipse), bonus
       // conditionnels annoncés (Harmonie, Constellation).
       if (e === 'leurre' && u.mode === 'rank' && uses[o].some((x) => x.mode === 'interfere' && x.target === u.slot && x.targetProtected)) {
-        effects.push({ player: p, effect: e, status: 'success', detail: 'Interférence adverse déjouée', source: sec(u), consequence: { kind: 'none' } });
+        effects.push({ player: p, effect: e, status: 'success', detail: tr('Interférence adverse déjouée'), source: sec(u), consequence: { kind: 'none' } });
       }
       if (e === 'bouture' && u.mode === 'interfere') {
-        if (u.success && !u.cancelled) { heal[p] += 2; effects.push({ player: p, effect: e, status: 'success', detail: 'soin 2 PV', source: sec(u), consequence: { kind: 'heal' } }); }
-        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? 'annulée' : 'Interférence sans succès', source: sec(u) });
+        if (u.success && !u.cancelled) { heal[p] += 2; effects.push({ player: p, effect: e, status: 'success', detail: tr('soin 2 PV'), source: sec(u), consequence: { kind: 'heal' } }); }
+        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? tr('annulée') : tr('Interférence sans succès'), source: sec(u) });
       }
       if (e === 'murmure' && u.mode === 'interfere') {
-        if (u.success && !u.cancelled) { peeks[p].push({ effect: e, what: 'deck-top' }); effects.push({ player: p, effect: e, status: 'success', detail: 'observe le sommet de la pioche adverse', source: sec(u), consequence: { kind: 'peek' } }); }
-        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? 'annulée' : 'Interférence sans succès', source: sec(u) });
+        if (u.success && !u.cancelled) { peeks[p].push({ effect: e, what: 'deck-top' }); effects.push({ player: p, effect: e, status: 'success', detail: tr('observe le sommet de la pioche adverse'), source: sec(u), consequence: { kind: 'peek' } }); }
+        else effects.push({ player: p, effect: e, status: u.cancelled ? 'cancelled' : 'failed', detail: u.cancelled ? tr('annulée') : tr('Interférence sans succès'), source: sec(u) });
       }
       if (e === 'filombre' && u.mode === 'rank') {
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interféré', source: sec(u) });
-        else if (winner === p) { peeks[p].push({ effect: e, what: 'hand' }); effects.push({ player: p, effect: e, status: 'success', detail: 'observe une carte de main adverse', source: sec(u), consequence: { kind: 'peek' } }); }
-        else effects.push({ player: p, effect: e, status: 'failed', detail: 'victoire de la Primaire requise', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interféré'), source: sec(u) });
+        else if (winner === p) { peeks[p].push({ effect: e, what: 'hand' }); effects.push({ player: p, effect: e, status: 'success', detail: tr('observe une carte de main adverse'), source: sec(u), consequence: { kind: 'peek' } }); }
+        else effects.push({ player: p, effect: e, status: 'failed', detail: tr('victoire de la Primaire requise'), source: sec(u) });
       }
       if (e === 'eclipse' && u.mode === 'damage') {
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
-        else if (winner === p && damage[o] > 0) { insightDrain[o] = 1; effects.push({ player: p, effect: e, status: 'success', detail: 'l’adversaire perd 1 Insight et n’en gagne aucun ce tour', source: sec(u), consequence: { kind: 'insight-drain' } }); }
-        else effects.push({ player: p, effect: e, status: 'failed', detail: 'victoire blessante requise', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
+        else if (winner === p && damage[o] > 0) { insightDrain[o] = 1; effects.push({ player: p, effect: e, status: 'success', detail: tr('l’adversaire perd 1 Insight et n’en gagne aucun ce tour'), source: sec(u), consequence: { kind: 'insight-drain' } }); }
+        else effects.push({ player: p, effect: e, status: 'failed', detail: tr('victoire blessante requise'), source: sec(u) });
       }
       if ((e === 'harmonie' && u.mode === 'rank') || (e === 'constellation' && u.mode === 'damage')) {
-        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: 'Interférée', source: sec(u) });
+        if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
         else if (otherFamilySupport(u, uses[p].filter((x) => !x.cancelled))) effects.push({ player: p, effect: e, status: 'success', detail: e === 'harmonie' ? 'soutien +2 au score' : 'coefficient +1', source: sec(u), consequence: { kind: 'none' } });
-        else effects.push({ player: p, effect: e, status: 'failed', detail: 'autre soutien d’une autre famille requis', source: sec(u) });
+        else effects.push({ player: p, effect: e, status: 'failed', detail: tr('autre soutien d’une autre famille requis'), source: sec(u) });
       }
     }
     // Avenant 09 — effets de la Primaire : Solstice (Insight), Écho (regard), Phénix et Racines profondes (retour en main).
     const pe = side.primary.effect;
     if (pe === 'solstice' || pe === 'echo' || pe === 'phenix' || (pe === 'profondes' && side.stance === 'guard')) {
       const ok = pe === 'solstice' ? winner === p : pe === 'profondes' ? guardWin && winner === p : winner === o;
-      if (silenced[p]) effects.push({ player: p, effect: pe, status: 'cancelled', detail: 'neutralisé par Silence', source: PRIMARY, ...muted(p) });
+      if (silenced[p]) effects.push({ player: p, effect: pe, status: 'cancelled', detail: tr('neutralisé par Silence'), source: PRIMARY, ...muted(p) });
       else if (ok) {
         if (pe === 'solstice') insightSources[p].push({ kind: 'effect', effect: pe, slot: null });
         if (pe === 'echo') peeks[p].push({ effect: pe, what: 'hand' });
         if (pe === 'phenix' || pe === 'profondes') primaryToHand[p] = true;
-        const detail = pe === 'solstice' ? '+1 Insight (sous limite)' : pe === 'echo' ? 'observe une carte de main adverse' : 'retourne dans la main de son propriétaire';
+        const detail = pe === 'solstice' ? '+1 Insight (sous limite)' : pe === 'echo' ? tr('observe une carte de main adverse') : tr('retourne dans la main de son propriétaire');
         effects.push({ player: p, effect: pe, status: 'success', detail, source: PRIMARY });
-      } else effects.push({ player: p, effect: pe, status: 'failed', detail: pe === 'solstice' ? 'victoire requise' : pe === 'profondes' ? 'Garde victorieuse requise' : 'pas de défaite', source: PRIMARY });
+      } else effects.push({ player: p, effect: pe, status: 'failed', detail: pe === 'solstice' ? tr('victoire requise') : pe === 'profondes' ? tr('Garde victorieuse requise') : tr('pas de défaite'), source: PRIMARY });
     }
 
     // Destinations : Ancrage (carte annulée) > effet propre > Signature > défausse.
@@ -472,23 +473,23 @@ export function computeClash(input: ClashInput): ClashOutcome {
     const cycleOk = side.primary.effect === 'cycle' && !silenced[p] && winner === p && valid.length === 1 &&
       (valid[0]!.mode === 'damage' || (valid[0]!.mode === 'interfere' && valid[0]!.success));
     if (side.primary.effect === 'cycle') {
-      effects.push({ player: p, effect: 'cycle', status: silenced[p] ? 'cancelled' : cycleOk ? 'success' : 'failed', detail: silenced[p] ? 'neutralisé par Silence' : cycleOk ? 'soutien replacé au sommet de la pioche' : 'victoire avec exactement un soutien valide requise', source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
+      effects.push({ player: p, effect: 'cycle', status: silenced[p] ? 'cancelled' : cycleOk ? 'success' : 'failed', detail: silenced[p] ? tr('neutralisé par Silence') : cycleOk ? tr('soutien replacé au sommet de la pioche') : tr('victoire avec exactement un soutien valide requise'), source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
     }
     for (const u of uses[p]) {
       let dest: 'discard' | 'top' | 'bottom' | 'stay' = 'discard';
       if (side.ancrageSlot === u.slot && u.cancelled) dest = 'stay';
       else if (u.def.effect === 'tenacite' && u.mode === 'rank' && !u.cancelled && side.stance === 'guard' && winner === o) {
         dest = 'bottom';
-        effects.push({ player: p, effect: 'tenacite', status: 'success', detail: 'retour sous la pioche', source: sec(u), consequence: { kind: 'destination', dest: 'bottom' } });
+        effects.push({ player: p, effect: 'tenacite', status: 'success', detail: tr('retour sous la pioche'), source: sec(u), consequence: { kind: 'destination', dest: 'bottom' } });
       } else if (u.def.effect === 'relance' && u.mode === 'interfere' && u.success && !u.cancelled && u.targetRank === 3) {
         dest = 'top';
-        effects.push({ player: p, effect: 'relance', status: 'success', detail: 'retour au sommet de la pioche', source: sec(u), consequence: { kind: 'destination', dest: 'top' } });
+        effects.push({ player: p, effect: 'relance', status: 'success', detail: tr('retour au sommet de la pioche'), source: sec(u), consequence: { kind: 'destination', dest: 'top' } });
       } else if (u.def.effect === 'lierre' && u.mode === 'interfere' && u.success && !u.cancelled) {
         dest = 'stay';
-        effects.push({ player: p, effect: 'lierre', status: 'success', detail: 'reste active dans sa case', source: sec(u), consequence: { kind: 'destination', dest: 'stay' } });
+        effects.push({ player: p, effect: 'lierre', status: 'success', detail: tr('reste active dans sa case'), source: sec(u), consequence: { kind: 'destination', dest: 'stay' } });
       } else if (((u.def.effect === 'comete' && u.mode === 'damage') || (u.def.effect === 'zenith' && u.mode === 'rank')) && !u.cancelled && winner === p) {
         dest = 'top';
-        effects.push({ player: p, effect: u.def.effect, status: 'success', detail: 'retour au sommet de la pioche', source: sec(u), consequence: { kind: 'destination', dest: 'top' } });
+        effects.push({ player: p, effect: u.def.effect, status: 'success', detail: tr('retour au sommet de la pioche'), source: sec(u), consequence: { kind: 'destination', dest: 'top' } });
       } else if (cycleOk && u === valid[0]) dest = 'top';
       destinations[p][u.slot] = dest;
     }
@@ -516,13 +517,13 @@ export function computeClash(input: ClashInput): ClashOutcome {
   for (const p of IDS) {
     const eff = input[p].primary.effect;
     if (eff === 'flamme' && !(repelRight?.kind === 'flamme' && repelRight.owner === p)) {
-      effects.push({ player: p, effect: eff, status: silenced[p] ? 'cancelled' : 'failed', detail: silenced[p] ? 'neutralisée par Silence' : 'victoire en Assaut blessante avec soutien Dégâts valide requise', source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
+      effects.push({ player: p, effect: eff, status: silenced[p] ? 'cancelled' : 'failed', detail: silenced[p] ? tr('neutralisée par Silence') : tr('victoire en Assaut blessante avec soutien Dégâts valide requise'), source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
     }
     if (eff === 'emprise' && !(repelRight?.kind === 'emprise' && repelRight.owner === p)) {
-      effects.push({ player: p, effect: eff, status: silenced[p] ? 'cancelled' : 'failed', detail: silenced[p] ? 'neutralisée par Silence' : 'Garde victorieuse requise', source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
+      effects.push({ player: p, effect: eff, status: silenced[p] ? 'cancelled' : 'failed', detail: silenced[p] ? tr('neutralisée par Silence') : tr('Garde victorieuse requise'), source: PRIMARY, ...(silenced[p] ? muted(p) : {}) });
     }
     if (eff === 'entrave' && input[p].stance === 'guard' && silenced[p]) {
-      effects.push({ player: p, effect: eff, status: 'cancelled', detail: 'neutralisée par Silence', source: PRIMARY, ...muted(p) });
+      effects.push({ player: p, effect: eff, status: 'cancelled', detail: tr('neutralisée par Silence'), source: PRIMARY, ...muted(p) });
     }
   }
 

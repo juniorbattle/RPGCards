@@ -13,6 +13,7 @@ import { finEpreuve, finFinale, finJoute, finMiroir, finPoule, manche, nouvelles
 import type { TechniqueId } from '../game/catalog/techniques';
 import { pointCollecte } from './collecteDonnees';
 import { gardienPresent, pointActif, varianteValable, variantesATrouver } from './collecte';
+import { tr } from '../i18n';
 
 /** Faits PUBLICS d'un duel (journal public du joueur) : aucun secret (ADR 011, ADR 029 §5). */
 export interface FaitsPublics {
@@ -152,10 +153,10 @@ export function premierEmissaire(f: FaitsPublics): Family {
 
 /** Une famille peut-elle être rejointe maintenant (écran de confirmation) ? Raison affichable sinon. */
 export function peutConfirmer(e: AventureEtat, f: Family): { ok: true } | { ok: false; raison: string } {
-  if (e.familles[f] === 'inconnue' || e.familles[f] === 'remarque') return { ok: false, raison: `${capitale(leF(f))} ne vous a pas encore adressé d’invitation.` };
-  if (e.affiliation === f) return { ok: false, raison: `Vous êtes déjà ${deF(f)}.` };
-  if (e.affiliation !== null) return { ok: false, raison: `Vous êtes ${deF(e.affiliation)} : changez d’abord d’affiliation auprès de votre émissaire.` };
-  if (e.familles[f] !== 'invite') return { ok: false, raison: `L’invitation ${deF(f)} n’est plus ouverte.` };
+  if (e.familles[f] === 'inconnue' || e.familles[f] === 'remarque') return { ok: false, raison: tr('{capitale} ne vous a pas encore adressé d’invitation.', { capitale: capitale(leF(f)) }) };
+  if (e.affiliation === f) return { ok: false, raison: tr('Vous êtes déjà {deF}.', { deF: deF(f) }) };
+  if (e.affiliation !== null) return { ok: false, raison: tr('Vous êtes {deF} : changez d’abord d’affiliation auprès de votre émissaire.', { deF: deF(e.affiliation) }) };
+  if (e.familles[f] !== 'invite') return { ok: false, raison: tr('L’invitation {deF} n’est plus ouverte.', { deF: deF(f) }) };
   return { ok: true };
 }
 
@@ -175,22 +176,22 @@ export function statutDefi(e: AventureEtat, fig: Figure): { ouvert: boolean; rai
   const deja = e.vaincues.includes(fig.id);
   const fam = fig.famille;
   if (!aGain(e.registre, `basics:${fam}`) || (e.familles[fam] !== 'affilie' && e.familles[fam] !== 'defiee' && e.familles[fam] !== 'chef')) {
-    const raison = e.affiliation === null ? 'Choisissez d’abord votre voie.'
-      : !aGain(e.registre, `signature:${e.affiliation}`) ? `Battez d’abord ${leChef(e.affiliation)} ${deF(e.affiliation)} ; ensuite, engagez le défi officiel ${deF(fam)} à la Salle des Bannières.`
-      : `Engagez d’abord le défi officiel ${deF(fam)} à la Salle des Bannières.`;
+    const raison = e.affiliation === null ? tr('Choisissez d’abord votre voie.')
+      : !aGain(e.registre, `signature:${e.affiliation}`) ? tr('Battez d’abord {leChef} {deF} ; ensuite, engagez le défi officiel {deF2} à la Salle des Bannières.', { leChef: leChef(e.affiliation), deF: deF(e.affiliation), deF2: deF(fam) })
+      : tr('Engagez d’abord le défi officiel {deF} à la Salle des Bannières.', { deF: deF(fam) });
     return { ouvert: false, deja, raison };
   }
-  if (fig.role === 'brasDroit' && !e.vaincues.includes(figureDe(fam, 'cadet').id)) return { ouvert: false, deja, raison: `Battez d’abord ${figureDe(fam, 'cadet').nom}, ${roleDe(figureDe(fam, 'cadet'))} ${deF(fam)}.` };
-  if (fig.role === 'chef' && !e.vaincues.includes(figureDe(fam, 'brasDroit').id)) return { ouvert: false, deja, raison: `Battez d’abord ${figureDe(fam, 'brasDroit').nom}, ${roleDe(figureDe(fam, 'brasDroit'))} ${deF(fam)}.` };
-  return { ouvert: true, deja, raison: deja ? 'Revanche (sans récompense)' : 'Défi de progression' };
+  if (fig.role === 'brasDroit' && !e.vaincues.includes(figureDe(fam, 'cadet').id)) return { ouvert: false, deja, raison: tr('Battez d’abord {nom}, {roleDe} {deF}.', { nom: figureDe(fam, 'cadet').nom, roleDe: roleDe(figureDe(fam, 'cadet')), deF: deF(fam) }) };
+  if (fig.role === 'chef' && !e.vaincues.includes(figureDe(fam, 'brasDroit').id)) return { ouvert: false, deja, raison: tr('Battez d’abord {nom}, {roleDe} {deF}.', { nom: figureDe(fam, 'brasDroit').nom, roleDe: roleDe(figureDe(fam, 'brasDroit')), deF: deF(fam) }) };
+  return { ouvert: true, deja, raison: deja ? tr('Revanche (sans récompense)') : tr('Défi de progression') };
 }
 
 /** Défi officiel d'une autre famille (ADR 031 §4) : après la Signature de sa famille d'accueil (A-6, proposé). */
 export function peutEngager(e: AventureEtat, f: Family): { ok: true } | { ok: false; raison: string } {
-  if (e.affiliation === null) return { ok: false, raison: 'Choisissez d’abord votre voie.' };
-  if (f === e.affiliation) return { ok: false, raison: `${capitale(leF(f))} est votre famille.` };
-  if (e.familles[f] === 'defiee' || e.familles[f] === 'chef') return { ok: false, raison: `Le défi ${deF(f)} est déjà engagé.` };
-  if (!aGain(e.registre, `signature:${e.affiliation}`)) return { ok: false, raison: `Battez d’abord ${leChef(e.affiliation)} ${deF(e.affiliation)} : on n’engage les autres familles qu’après avoir fait ses preuves dans la sienne.` };
+  if (e.affiliation === null) return { ok: false, raison: tr('Choisissez d’abord votre voie.') };
+  if (f === e.affiliation) return { ok: false, raison: tr('{capitale} est votre famille.', { capitale: capitale(leF(f)) }) };
+  if (e.familles[f] === 'defiee' || e.familles[f] === 'chef') return { ok: false, raison: tr('Le défi {deF} est déjà engagé.', { deF: deF(f) }) };
+  if (!aGain(e.registre, `signature:${e.affiliation}`)) return { ok: false, raison: tr('Battez d’abord {leChef} {deF} : on n’engage les autres familles qu’après avoir fait ses preuves dans la sienne.', { leChef: leChef(e.affiliation), deF: deF(e.affiliation) }) };
   return { ok: true };
 }
 
@@ -204,11 +205,11 @@ export interface Banniere { famille: Family; etat: EtatBanniere; texte: string }
 export function bannieres(e: AventureEtat): Banniere[] {
   return FAMILIES.map((f): Banniere => {
     const prochain = ROLES_ORDRE.map((r) => figureDe(f, r)).find((x) => !e.vaincues.includes(x.id));
-    if (f === e.affiliation) return { famille: f, etat: 'accueil', texte: e.familles[f] === 'chef' ? `Votre famille : ${chefVaincu(f)}.` : `Votre famille : ${prochain ? `défiez ${prochain.nom}` : chefVaincu(f)}.` };
-    if (e.familles[f] === 'chef') return { famille: f, etat: 'conquise', texte: `${capitale(chefVaincu(f))} : sa Signature est à vous.` };
-    if (e.familles[f] === 'defiee') return { famille: f, etat: 'engagee', texte: `Défi engagé : ${prochain ? `défiez ${prochain.nom}, ${prochain.titre}` : chefVaincu(f)}.` };
+    if (f === e.affiliation) return { famille: f, etat: 'accueil', texte: e.familles[f] === 'chef' ? `Votre famille : ${chefVaincu(f)}.` : `Votre famille : ${prochain ? tr('défiez {nom}', { nom: prochain.nom }) : chefVaincu(f)}.` };
+    if (e.familles[f] === 'chef') return { famille: f, etat: 'conquise', texte: tr('{capitale} : sa Signature est à vous.', { capitale: capitale(chefVaincu(f)) }) };
+    if (e.familles[f] === 'defiee') return { famille: f, etat: 'engagee', texte: `Défi engagé : ${prochain ? tr('défiez {nom}, {titre}', { nom: prochain.nom, titre: prochain.titre }) : chefVaincu(f)}.` };
     const ok = peutEngager(e, f);
-    return ok.ok ? { famille: f, etat: 'engageable', texte: `Défi officiel à engager (${MAISONS[f].nom}).` } : { famille: f, etat: 'fermee', texte: ok.raison };
+    return ok.ok ? { famille: f, etat: 'engageable', texte: tr('Défi officiel à engager ({nom}).', { nom: MAISONS[f].nom }) } : { famille: f, etat: 'fermee', texte: ok.raison };
   });
 }
 
@@ -304,10 +305,10 @@ function appliquerBrut(e0: AventureEtat, ev: Evenement, at: string): Resultat {
     }
 
     case 'changer': {
-      if (!peutChanger(e)) return refuse('Votre voie est engagée : vous avez déjà défié un lieutenant de votre famille.');
+      if (!peutChanger(e)) return refuse(tr('Votre voie est engagée : vous avez déjà défié un lieutenant de votre famille.'));
       const de = e.affiliation!;
-      if (de === ev.famille) return refuse(`Vous êtes déjà ${deF(de)}.`);
-      if (e.familles[ev.famille] !== 'invite') return refuse(`${capitale(leF(ev.famille))} ne vous a pas adressé d’invitation.`);
+      if (de === ev.famille) return refuse(tr('Vous êtes déjà {deF}.', { deF: deF(de) }));
+      if (e.familles[ev.famille] !== 'invite') return refuse(tr('{capitale} ne vous a pas adressé d’invitation.', { capitale: capitale(leF(ev.famille)) }));
       // P-N6 : seule régression d'état permise, explicite ; les cartes reçues restent (gains définitifs).
       e.familles[de] = 'invite';
       e.affiliation = null;
@@ -337,13 +338,13 @@ function appliquerBrut(e0: AventureEtat, ev: Evenement, at: string): Resultat {
 
     case 'duelStructurant': {
       const fig = figure(ev.figure);
-      if (!e.engages.includes(fig.id)) return refuse('Ce défi n’a pas été lancé.');
+      if (!e.engages.includes(fig.id)) return refuse(tr('Ce défi n’a pas été lancé.'));
       if (ev.issue !== 'victoire') return { etat: e, gains }; // défaite, abandon : rien de perdu, le défi reste ouvert
       const premiere = !e.vaincues.includes(fig.id);
       if (premiere) e.vaincues.push(fig.id);
       // Récompense de progression : à la PREMIÈRE victoire (une revanche ne duplique rien, ADR 031) ; avenant 09 : la
       // variante choisie (A, B ou C de l'identité de l'enjeu), puis, à chaque revanche gagnée, la suivante qui manque.
-      const src = `duel:${ev.duel}`;
+      const src = tr('duel:{duel}', { duel: ev.duel });
       // le même duel rejoué (rechargement, reprise) ne donne jamais deux fois : un gain par duel
       if (fig.enjeu.kind === 'variante' && !e.registre.some((g) => g.source === src)) {
         const identite = CATALOG[fig.enjeu.defId]!.identity;
@@ -390,11 +391,11 @@ function appliquerBrut(e0: AventureEtat, ev: Evenement, at: string): Resultat {
     }
 
     case 'championnat': {
-      if (!ouvertChampionnat(e.familles)) return refuse('Le Championnat s’ouvre quand les quatre chefs sont vaincus.');
+      if (!ouvertChampionnat(e.familles)) return refuse(tr('Le Championnat s’ouvre quand les quatre chefs sont vaincus.'));
       // M10-E : les contraintes de la manche se vérifient ici, dans la logique pure (l'écran ne fait que les montrer)
       const m = manche(e.competitions);
-      if (m !== ev.manche) return refuse(m === 'titre' ? 'Le Championnat est remporté.' : `Le Championnat en est à la manche « ${m} ».`);
-      const st = ev.manche === 'poule' ? (ev.chef ? statutPoule(e.competitions, ev.chef, ev.signature) : { ouvert: false, texte: 'Un duel de poule se joue contre un chef.' })
+      if (m !== ev.manche) return refuse(m === 'titre' ? tr('Le Championnat est remporté.') : tr('Le Championnat en est à la manche « {m} ».', { m }));
+      const st = ev.manche === 'poule' ? (ev.chef ? statutPoule(e.competitions, ev.chef, ev.signature) : { ouvert: false, texte: tr('Un duel de poule se joue contre un chef.') })
         : ev.manche === 'finale' ? statutFinale(e.competitions, ev.signature) : { ouvert: true, texte: '' };
       if (!st.ouvert) return refuse(st.texte);
       const v = ev.issue === 'victoire';
@@ -440,22 +441,22 @@ function appliquerBrut(e0: AventureEtat, ev: Evenement, at: string): Resultat {
       // M16 (fiche C1 à C5) : un point allumé, pas encore ramassé, son gardien battu s'il en a un ; la variante doit manquer
       // et venir d'une famille rejointe ou engagée ; s'il n'y a plus rien à trouver, le point s'éteint sans carte
       const p = pointCollecte(ev.point);
-      if (!p) return refuse('Point de collecte inconnu.');
-      if (!pointActif(e, p)) return refuse('Ce point de collecte n’est pas allumé.');
-      if (gardienPresent(e, p)) return refuse(`${capitale(p.gardien!.nom)} garde cette carte : battez-le d’abord.`);
+      if (!p) return refuse(tr('Point de collecte inconnu.'));
+      if (!pointActif(e, p)) return refuse(tr('Ce point de collecte n’est pas allumé.'));
+      if (gardienPresent(e, p)) return refuse(tr('{capitale} garde cette carte : battez-le d’abord.', { capitale: capitale(p.gardien!.nom) }));
       const c = collecteDe(e);
       if (ev.variante) {
-        if (!varianteValable(e, ev.variante)) return refuse('Cette carte ne peut pas se trouver ici.');
+        if (!varianteValable(e, ev.variante)) return refuse(tr('Cette carte ne peut pas se trouver ici.'));
         const refus = grant(gainVariante(ev.variante, `collecte:${p.id}`, at));
         if (refus) return refuse(refus);
-      } else if (variantesATrouver(e).length) return refuse('Ce point a une carte à donner.');
+      } else if (variantesATrouver(e).length) return refuse(tr('Ce point a une carte à donner.'));
       e.collecte = { ...c, trouves: [...c.trouves, p.id] };
       return { etat: e, gains };
     }
 
     case 'gardien': {
       const p = pointCollecte(ev.point);
-      if (!p || p.garde !== 'gardien') return refuse('Ce point n’a pas de gardien.');
+      if (!p || p.garde !== 'gardien') return refuse(tr('Ce point n’a pas de gardien.'));
       const c = collecteDe(e);
       if (ev.issue === 'victoire' && !c.gardiens.includes(p.id)) e.collecte = { ...c, gardiens: [...c.gardiens, p.id] };
       return { etat: e, gains };
@@ -509,11 +510,11 @@ export function controlerEtat(e: AventureEtat): string[] {
   const col = collectionDe(e.registre);
   for (const f of FAMILIES) {
     const st = e.familles[f];
-    if (col.basics.includes(f) && ORDRE_ETAT[st] < 2) out.push(`${f} : cartes de base sans invitation`);
-    if (col.signatures.includes(f) && st !== 'chef') out.push(`${f} : Signature sans chef vaincu`);
+    if (col.basics.includes(f) && ORDRE_ETAT[st] < 2) out.push(tr('{f} : cartes de base sans invitation', { f }));
+    if (col.signatures.includes(f) && st !== 'chef') out.push(tr('{f} : Signature sans chef vaincu', { f }));
   }
-  if (e.affiliation && e.familles[e.affiliation] !== 'affilie' && e.familles[e.affiliation] !== 'chef') out.push('affiliation incohérente');
-  if (FAMILIES.filter((f) => e.familles[f] === 'affilie').length > 1) out.push('plusieurs familles affiliées');
-  if (e.deck.signature && !col.signatures.includes(e.deck.signature)) out.push('Signature équipée non possédée');
+  if (e.affiliation && e.familles[e.affiliation] !== 'affilie' && e.familles[e.affiliation] !== 'chef') out.push(tr('affiliation incohérente'));
+  if (FAMILIES.filter((f) => e.familles[f] === 'affilie').length > 1) out.push(tr('plusieurs familles affiliées'));
+  if (e.deck.signature && !col.signatures.includes(e.deck.signature)) out.push(tr('Signature équipée non possédée'));
   return out;
 }

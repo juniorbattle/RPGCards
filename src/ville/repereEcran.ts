@@ -9,6 +9,7 @@
  */
 import type { Vec2 } from './monde';
 import type { Town } from './ville';
+import { tr } from '../i18n';
 
 /** Le côté où se range un repère : dans le cadre (au-dessus de sa cible) ou contre un bord de l'écran. */
 export type CoteRepere = 'dessus' | 'haut' | 'bas' | 'gauche' | 'droite';

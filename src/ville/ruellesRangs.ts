@@ -18,6 +18,7 @@ import type { Disc, Ilot, Vec2, Zone } from './monde';
 import { NPC_RADIUS, TALK_RADIUS, type IlotNpc } from './quai';
 import { balisesRangs, cheminsRangs, ilotRangs, meuble, objet, planRangs, spotsRangs, zonesBalises, type MeubleRang, type QuartierRangs } from './rangs';
 import { FOUNTAIN, R_EDGE_Z, R_FACADE_Z, R_LAMPS, R_NPCS, R_X_MAX, R_X_MIN, SEER } from './ruelles';
+import { tr } from '../i18n';
 
 export const RUELLES_RANGS: QuartierRangs = {
   rang1: { zFond: R_FACADE_Z, zAvant: R_EDGE_Z, x0: R_X_MIN, x1: R_X_MAX },
@@ -28,13 +29,13 @@ export const RUELLES_RANGS: QuartierRangs = {
     { profondeur: 7, passages: [[-6.4, -3.6]] },
   ],
   ruelles: [
-    { id: 'ruelle-tanneurs', nom: 'la ruelle des Tanneurs', x0: -12.5, x1: 12.5, profondeur: 4, place: { id: 'placette-olivier', nom: 'la placette de l’Olivier', x0: 6.5, x1: 12.5, recul: 5 } },
-    { id: 'ruelle-voile', nom: 'la ruelle du Voile', x0: -11, x1: 11, profondeur: 4 },
-    { id: 'cour-guilde', nom: 'la cour de la Guilde', x0: -9, x1: 9, profondeur: 7 },
+    { id: 'ruelle-tanneurs', nom: tr('la ruelle des Tanneurs'), x0: -12.5, x1: 12.5, profondeur: 4, place: { id: 'placette-olivier', nom: tr('la placette de l’Olivier'), x0: 6.5, x1: 12.5, recul: 5 } },
+    { id: 'ruelle-voile', nom: tr('la ruelle du Voile'), x0: -11, x1: 11, profondeur: 4 },
+    { id: 'cour-guilde', nom: tr('la cour de la Guilde'), x0: -9, x1: 9, profondeur: 7 },
   ],
 };
 export const PLAN_RUELLES = planRangs(RUELLES_RANGS);
-export const BALISES_RUELLES = balisesRangs(PLAN_RUELLES, 'les Ruelles');
+export const BALISES_RUELLES = balisesRangs(PLAN_RUELLES, tr('les Ruelles'));
 /** Le cœur : devant la halle de la Guilde. */
 export const COEUR_RUELLES: Vec2 = { x: 1.5, z: -36.4 };
 export const CHEMINS_RUELLES = cheminsRangs(PLAN_RUELLES, COEUR_RUELLES);
@@ -71,7 +72,7 @@ export const NPCS_RUELLES: readonly IlotNpc[] = [
 
 export const RUELLES_PROFOND: Ilot = ilotRangs(PLAN_RUELLES, {
   id: 'ruelles',
-  name: 'les Ruelles (en rangs)',
+  name: tr('les Ruelles (en rangs)'),
   rects: MEUBLES_RUELLES.flatMap((m) => (m.rect ? [m.rect] : [])),
   discs: [
     FOUNTAIN,
@@ -80,12 +81,12 @@ export const RUELLES_PROFOND: Ilot = ilotRangs(PLAN_RUELLES, {
     ...NPCS_RUELLES.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    { id: 'sortie-quai', kind: 'sortie', label: 'Retour au Quai', target: 'quai', area: { x0: R_X_MAX - 1.1, z0: -1.2, x1: R_X_MAX, z1: 2.0 } },
-    { id: 'sortie-cour', kind: 'sortie', label: 'Monter vers la Grande Cour', target: 'cour', area: { x0: COUR.x1 - 0.9, z0: -37.2, x1: COUR.x1, z1: -34.2 } },
-    { id: 'fontaine', kind: 'info', label: 'La fontaine du Voile', area: { x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r + 0.9 } },
+    { id: 'sortie-quai', kind: 'sortie', label: tr('Retour au Quai'), target: 'quai', area: { x0: R_X_MAX - 1.1, z0: -1.2, x1: R_X_MAX, z1: 2.0 } },
+    { id: 'sortie-cour', kind: 'sortie', label: tr('Monter vers la Grande Cour'), target: 'cour', area: { x0: COUR.x1 - 0.9, z0: -37.2, x1: COUR.x1, z1: -34.2 } },
+    { id: 'fontaine', kind: 'info', label: tr('La fontaine du Voile'), area: { x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r + 0.9 } },
     ...spotsRangs(PLAN_RUELLES, { x0: -4, z0: COUR.z0, x1: 4, z1: COUR.z0 + 2.5 }),
     ...zonesBalises(BALISES_RUELLES),
-    ...NPCS_RUELLES.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    ...NPCS_RUELLES.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: 11.4, z: 0.6, face: 'gauche' },

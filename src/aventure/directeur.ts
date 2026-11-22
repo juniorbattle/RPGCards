@@ -20,6 +20,7 @@ import { ELITE_JOUTE, manche, MEMBRES_EPREUVE, ouvertChampionnat } from './compe
 import { aGain } from './registre';
 import { personalityById } from '../presentation/personalities';
 import type { Vu } from './vue';
+import { tr } from '../i18n';
 
 /** Place d'une rencontre ; au Quai, dans le Quai en quatre rangs (ARB-M10-12), avec sa place dans l'ancien Quai en
  *  bande (`bande`, le secours tant que le Quai en rangs n'est pas affiché ; absente : la même) ; `rangs` : une place des
@@ -117,18 +118,18 @@ export const RENCONTRES: readonly RencontreDef[] = [
   })),
   // Facultatives : duels de rue (aucune récompense), un docker et une joueuse de passage.
   {
-    id: 'rue-docker', genre: 'facultative', apparence: 'pnj-docker-1', nom: 'un docker du Quai',
+    id: 'rue-docker', genre: 'facultative', apparence: 'pnj-docker-1', nom: tr('un docker du Quai'),
     lieux: [{ ilot: 'quai', at: { x: -2.4, z: 1.4 }, facing: 'gauche' }, { ilot: 'quai', at: { x: 2.2, z: -13.4 }, facing: 'face', bande: { at: { x: 2.2, z: 1.8 }, facing: 'face' } }],
     dispo: (e) => e.prologue !== null, delai: 2, poids: 2, repere: () => '!',
   },
   {
-    id: 'rue-joueuse', genre: 'facultative', apparence: 'pnj-joueuse-5', nom: 'une joueuse du Parvis',
+    id: 'rue-joueuse', genre: 'facultative', apparence: 'pnj-joueuse-5', nom: tr('une joueuse du Parvis'),
     // M10-E : aussi sur la place des Paris (deuxième rang du Parvis)
     lieux: [{ ilot: 'parvis', at: { x: -2.8, z: 1.2 }, facing: 'face' }, { ilot: 'parvis', at: { x: 4.4, z: -21.4 }, facing: 'droite', rangs: true }],
     dispo: (e) => e.prologue !== null, delai: 2, poids: 2, repere: () => '!',
   },
   {
-    id: 'rue-commis', genre: 'facultative', apparence: 'pnj-commis-5', nom: 'un commis des Ruelles',
+    id: 'rue-commis', genre: 'facultative', apparence: 'pnj-commis-5', nom: tr('un commis des Ruelles'),
     // M10-E : aussi dans la ruelle du Voile (troisième rang des Ruelles)
     lieux: [{ ilot: 'ruelles', at: { x: -8.4, z: 0.9 }, facing: 'droite' }, { ilot: 'ruelles', at: { x: -0.6, z: -22.8 }, facing: 'droite', rangs: true }],
     dispo: (e) => e.prologue !== null, delai: 2, poids: 1, repere: () => '!',
@@ -143,7 +144,7 @@ export const RENCONTRES: readonly RencontreDef[] = [
     ['Voile', [{ ilot: 'ruelles', at: { x: -2.0, z: -35.6 }, facing: 'face', rangs: true }]],
     ['Astre', [{ ilot: 'parvis', at: { x: -5.6, z: -33.0 }, facing: 'gauche', rangs: true }, { ilot: 'haute', at: { x: -3.0, z: -32.6 }, facing: 'face', rangs: true }]],
   ] as const).map(([f, ls]): RencontreDef => ({
-    id: `membre-${f}`, genre: 'facultative', apparence: MEMBRES_EPREUVE[f][1]!, nom: `${personalityById(MEMBRES_EPREUVE[f][1]!)?.gender === 'f' ? 'une membre' : 'un membre'} ${deF(f)}`,
+    id: `membre-${f}`, genre: 'facultative', apparence: MEMBRES_EPREUVE[f][1]!, nom: `${personalityById(MEMBRES_EPREUVE[f][1]!)?.gender === 'f' ? tr('une membre') : tr('un membre')} ${deF(f)}`,
     lieux: [...ls], dispo: (e) => aGain(e.registre, `basics:${f}`), delai: 2, poids: 1, repere: () => '!',
   }))),
   // M10-E : les rumeurs (ambiance, VILLE_RENCONTRES §7) : un passant par îlot, une réplique « ? » qui suit l'aventure,
@@ -154,12 +155,12 @@ export const RENCONTRES: readonly RencontreDef[] = [
     ['ruelles', 'pnj-marchande-17', { x: 7.0, z: -12.0 }, 'gauche'],
     ['cour', 'pnj-marchande-25', { x: 11.2, z: 0.2 }, 'gauche'],
   ] as const).map(([il, ap, at, facing]): RencontreDef => ({
-    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: `${personalityById(ap)?.gender === 'f' ? 'une passante' : 'un passant'}`,
+    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: `${personalityById(ap)?.gender === 'f' ? tr('une passante') : tr('un passant')}`,
     lieux: [{ ilot: il, at, facing, rangs: true }], dispo: (e) => e.prologue !== null, delai: 1, poids: 1, repere: () => '?',
   }))),
   // M10-E : une joueuse de la Grande Cour (la place n'existe que dans la ville en rangs)
   {
-    id: 'rue-cour', genre: 'facultative', apparence: 'pnj-joueuse-31', nom: 'une joueuse de la Grande Cour',
+    id: 'rue-cour', genre: 'facultative', apparence: 'pnj-joueuse-31', nom: tr('une joueuse de la Grande Cour'),
     lieux: [{ ilot: 'cour', at: { x: 7.6, z: -9.8 }, facing: 'droite', rangs: true }, { ilot: 'cour', at: { x: 3.2, z: 0.8 }, facing: 'gauche', rangs: true }],
     dispo: (e) => e.prologue !== null, delai: 2, poids: 2, repere: () => '!',
   },
@@ -167,12 +168,12 @@ export const RENCONTRES: readonly RencontreDef[] = [
   // d'élite de la Joute, posés dans le quartier de leur famille dès qu'elles sont ouvertes (pas de tirage).
   ...(['Cendre', 'Ronce', 'Voile', 'Astre'] as const).flatMap((f): RencontreDef[] => [
     {
-      id: `epreuve-${f}`, genre: 'competition', apparence: MEMBRES_EPREUVE[f][0], nom: `${personalityById(MEMBRES_EPREUVE[f][0])?.gender === 'f' ? 'l’organisatrice' : 'l’organisateur'} de l’Épreuve ${deF(f)}`,
+      id: `epreuve-${f}`, genre: 'competition', apparence: MEMBRES_EPREUVE[f][0], nom: `${personalityById(MEMBRES_EPREUVE[f][0])?.gender === 'f' ? tr('l’organisatrice') : tr('l’organisateur')} de l’Épreuve ${deF(f)}`,
       lieux: [PLACES_EPREUVE[f]], dispo: (e) => aGain(e.registre, `basics:${f}`), delai: 0, poids: 1,
       repere: (e) => (e.competitions.epreuves[f]?.gagnee ? null : '!'),
     },
     {
-      id: `joute-${f}`, genre: 'competition', apparence: ELITE_JOUTE[f], nom: `${personalityById(ELITE_JOUTE[f])?.gender === 'f' ? 'la championne' : 'le champion'} de la Joute ${deF(f)}`,
+      id: `joute-${f}`, genre: 'competition', apparence: ELITE_JOUTE[f], nom: `${personalityById(ELITE_JOUTE[f])?.gender === 'f' ? tr('la championne') : tr('le champion')} de la Joute ${deF(f)}`,
       lieux: [PLACES_JOUTE[f]], dispo: (e) => e.vaincues.includes(`brasDroit-${f}`), delai: 0, poids: 1,
       repere: (e) => (e.competitions.joutes[f]?.gagnee ? null : '!'),
     },
@@ -180,7 +181,7 @@ export const RENCONTRES: readonly RencontreDef[] = [
   // M10-E : le héraut du Tournoi, devant l'estrade de la Grande Cour, dès que le Championnat est ouvert : il en ouvre les
   // duels et en proclame le titre (ouverture et clôture dans la Grande Cour, PROGRESSION §4) ; ville en rangs seulement.
   {
-    id: 'heraut', genre: 'structurante', apparence: 'pnj-commis-40', nom: 'le héraut du Tournoi',
+    id: 'heraut', genre: 'structurante', apparence: 'pnj-commis-40', nom: tr('le héraut du Tournoi'),
     lieux: [{ ilot: 'cour', at: { x: -7.5, z: -6.9 }, facing: 'face', rangs: true }],
     dispo: (e) => ouvertChampionnat(e.familles), delai: 0, poids: 1,
     repere: (e) => (manche(e.competitions) === 'titre' ? null : '!'),
@@ -200,12 +201,12 @@ export const RENCONTRES: readonly RencontreDef[] = [
   // seulement ; un quartier fermé n'est jamais visité). Places des personnages de démo de ces quartiers (passe 129), sauf
   // les rumeurs, écartées des lampadaires de la placette des Filets et du jardin des Sphères (vues au navigateur).
   {
-    id: 'rue-port', genre: 'facultative', apparence: 'pnj-docker-91', nom: 'un docker du Port',
+    id: 'rue-port', genre: 'facultative', apparence: 'pnj-docker-91', nom: tr('un docker du Port'),
     lieux: [{ ilot: 'port', at: { x: 4.0, z: -1.0 }, facing: 'gauche', rangs: true }],
     dispo: (e) => e.prologue !== null, delai: 2, poids: 2, repere: () => '!',
   },
   {
-    id: 'rue-haute', genre: 'facultative', apparence: 'pnj-joueuse-92', nom: 'une joueuse de la Ville haute',
+    id: 'rue-haute', genre: 'facultative', apparence: 'pnj-joueuse-92', nom: tr('une joueuse de la Ville haute'),
     lieux: [{ ilot: 'haute', at: { x: 3.0, z: -2.2 }, facing: 'gauche', rangs: true }],
     dispo: (e) => e.prologue !== null, delai: 2, poids: 2, repere: () => '!',
   },
@@ -213,7 +214,7 @@ export const RENCONTRES: readonly RencontreDef[] = [
     ['port', 'pnj-commis-93', { x: 11.0, z: -22.2 }, 'gauche'],
     ['haute', 'pnj-marchande-94', { x: -6.6, z: -22.2 }, 'droite'],
   ] as const).map(([il, ap, at, facing]): RencontreDef => ({
-    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: `${personalityById(ap)?.gender === 'f' ? 'une passante' : 'un passant'}`,
+    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: `${personalityById(ap)?.gender === 'f' ? tr('une passante') : tr('un passant')}`,
     lieux: [{ ilot: il, at, facing, rangs: true }], dispo: (e) => e.prologue !== null, delai: 1, poids: 1, repere: () => '?',
   }))),
 ];

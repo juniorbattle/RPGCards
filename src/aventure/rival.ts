@@ -5,6 +5,7 @@
  */
 import type { IlotId } from '../ville/ilots';
 import { chapitreDetaille, type AventureEtat } from './aventure';
+import { tr } from '../i18n';
 
 export type KId = 'K1' | 'K2' | 'K3' | 'K4' | 'K5' | 'K6';
 export const K_IDS: readonly KId[] = ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'];
@@ -25,12 +26,12 @@ export interface EvenementRival {
 }
 
 export const EVENEMENTS_RIVAL: readonly EvenementRival[] = [
-  { id: 'K1', titre: 'La Braise', chapitre: 'I', ilots: ['quai'], secours: ['quai'], duel: true, faits: (e) => !!e.affiliation && e.vaincues.includes(`cadet-${e.affiliation}`) },
-  { id: 'K2', titre: 'Les Bannières', chapitre: 'II', ilots: ['quai', 'cour'], secours: ['quai'], duel: true },
-  { id: 'K3', titre: 'À mi-chemin', chapitre: 'III', ilots: ['ruelles', 'parvis', 'port', 'haute'], secours: ['ruelles', 'parvis'], duel: true },
-  { id: 'K4', titre: 'La dernière voie', chapitre: 'IV', ilots: ['quai', 'ruelles', 'parvis'], secours: ['quai', 'ruelles', 'parvis'], duel: true },
-  { id: 'K5', titre: 'Le finaliste', chapitre: 'V', ilots: ['cour'], secours: ['parvis'], duel: true },
-  { id: 'K6', titre: 'La main tendue', chapitre: 'titre', ilots: ['cour', 'parvis'], secours: ['parvis'], duel: false },
+  { id: 'K1', titre: tr('La Braise'), chapitre: 'I', ilots: ['quai'], secours: ['quai'], duel: true, faits: (e) => !!e.affiliation && e.vaincues.includes(`cadet-${e.affiliation}`) },
+  { id: 'K2', titre: tr('Les Bannières'), chapitre: 'II', ilots: ['quai', 'cour'], secours: ['quai'], duel: true },
+  { id: 'K3', titre: tr('À mi-chemin'), chapitre: 'III', ilots: ['ruelles', 'parvis', 'port', 'haute'], secours: ['ruelles', 'parvis'], duel: true },
+  { id: 'K4', titre: tr('La dernière voie'), chapitre: 'IV', ilots: ['quai', 'ruelles', 'parvis'], secours: ['quai', 'ruelles', 'parvis'], duel: true },
+  { id: 'K5', titre: tr('Le finaliste'), chapitre: 'V', ilots: ['cour'], secours: ['parvis'], duel: true },
+  { id: 'K6', titre: tr('La main tendue'), chapitre: 'titre', ilots: ['cour', 'parvis'], secours: ['parvis'], duel: false },
 ];
 export const evenementDef = (id: KId): EvenementRival => EVENEMENTS_RIVAL.find((k) => k.id === id)!;
 

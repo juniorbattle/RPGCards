@@ -11,6 +11,7 @@ import { cardDef } from '../game/catalog/cards';
 import { guardAbsorption, guardHalf } from '../game/engine/clash';
 import type { ClashReport, GameEvent, PlayerId, SlotIndex, Stance } from '../game/model/types';
 import type { BeatKind } from './beats';
+import { tr } from '../i18n';
 
 export type Side = 'me' | 'opp';
 
@@ -127,7 +128,7 @@ export function scriptFromReport(
   const overtime = publicEvents.some((e) => e.kind === 'overtime');
   const victory = publicEvents.find((e) => e.kind === 'victory');
   const finalBlow = victory ? s(victory.data.winner as PlayerId) : null;
-  const you = (side: Side | null) => (side === 'me' ? 'Vous' : 'Le rival');
+  const you = (side: Side | null) => (side === 'me' ? tr('Vous') : tr('Le rival'));
   let verdict: string;
   let detail: string;
   let tone: ClashScript['tone'];
@@ -137,25 +138,25 @@ export function scriptFromReport(
       const loser: Side = winner === 'me' ? 'opp' : 'me';
       const w = actors[winner!];
       const l = actors[loser];
-      verdict = winner === 'me' ? 'VOUS DOMINEZ AU RANG' : 'LE RIVAL DOMINE AU RANG';
-      detail = `Rang ${w.score} contre ${l.score} : ${l.damageTaken > 0 ? `${l.damageTaken} blessure(s) pour ${loser === 'me' ? 'vous' : 'le rival'}` : 'aucune blessure'}${w.damageTaken > 0 ? ` ; ${w.damageTaken} en retour (effet fixe)` : ''}.`;
+      verdict = winner === 'me' ? tr('VOUS DOMINEZ AU RANG') : tr('LE RIVAL DOMINE AU RANG');
+      detail = `Rang ${w.score} contre ${l.score} : ${l.damageTaken > 0 ? `${l.damageTaken} blessure(s) pour ${loser === 'me' ? 'vous' : tr('le rival')}` : tr('aucune blessure')}${w.damageTaken > 0 ? tr(' ; {damageTaken} en retour (effet fixe)', { damageTaken: w.damageTaken }) : ''}.`;
       tone = winner === 'me' ? 'good' : 'bad';
       break;
     }
     case 'aa-tie':
-      verdict = 'ÉGALITÉ — IMPACTS SIMULTANÉS';
-      detail = `Rang ${actors.me.score} contre ${actors.opp.score} : aucun vainqueur, chacun blesse l’autre (vous ${actors.me.damageTaken}, rival ${actors.opp.damageTaken}).`;
+      verdict = tr('ÉGALITÉ — IMPACTS SIMULTANÉS');
+      detail = tr('Rang {score} contre {score2} : aucun vainqueur, chacun blesse l’autre (vous {damageTaken}, rival {damageTaken2}).', { score: actors.me.score, score2: actors.opp.score, damageTaken: actors.me.damageTaken, damageTaken2: actors.opp.damageTaken });
       tone = 'warn';
       break;
     case 'guard-holds': {
-      verdict = 'GARDE VICTORIEUSE';
+      verdict = tr('GARDE VICTORIEUSE');
       detail = `${you(winner)} ${winner === 'me' ? 'tenez' : 'tient'} : Rang ${actors[winner!].score} contre ${actors[attacker!].score} (égalité gagnée par la Garde). Assaut repoussé, 0 dégât.`;
       tone = winner === 'me' ? 'good' : 'bad';
       break;
     }
     case 'guard-breaks': {
       const g = actors[attacker === 'me' ? 'opp' : 'me'];
-      verdict = 'LA GARDE CÈDE';
+      verdict = tr('LA GARDE CÈDE');
       detail = `${you(attacker)} ${attacker === 'me' ? 'gagnez' : 'gagne'} au Rang (${actors[attacker!].score} contre ${g.score}) : Puissance ${actors[attacker!].power} contre Garde ${g.power} → ${g.damageTaken} blessure${g.damageTaken > 1 ? 's' : ''}.`;
       tone = attacker === 'me' ? 'good' : 'bad';
       absorption = { assault: actors[attacker!].power, guard: g.power, absorbed: r.absorbed ?? guardAbsorption(actors[attacker!].power, g.power) };
@@ -163,15 +164,15 @@ export function scriptFromReport(
     }
     case 'guard-absorbs': {
       const g = actors[attacker === 'me' ? 'opp' : 'me'];
-      verdict = 'VICTOIRE AU RANG · 0 BLESSURE · ABSORPTION';
+      verdict = tr('VICTOIRE AU RANG · 0 BLESSURE · ABSORPTION');
       detail = `${you(attacker)} ${attacker === 'me' ? 'gagnez' : 'gagne'} au Rang (${actors[attacker!].score} contre ${g.score}), mais la Garde absorbe tout : Puissance ${actors[attacker!].power} − ${r.absorbed} = 0.`;
       tone = 'warn';
       absorption = { assault: actors[attacker!].power, guard: g.power, absorbed: r.absorbed ?? actors[attacker!].power };
       break;
     }
     default:
-      verdict = 'DEUX GARDES — AUCUN CLASH';
-      detail = 'Neutralité : aucun vainqueur, aucune blessure, aucun Repoussement.';
+      verdict = tr('DEUX GARDES — AUCUN CLASH');
+      detail = tr('Neutralité : aucun vainqueur, aucune blessure, aucun Repoussement.');
       tone = 'neutral';
   }
   if (overtime) detail += ' Double K.-O. : prolongation, 1 PV chacun.';
@@ -180,19 +181,19 @@ export function scriptFromReport(
   // des deux Primaires en défausse est montré sur les cartes elles-mêmes (scène, temps « nettoyage »).
   const bullets: string[] = [];
   if (outcome === 'gg-neutral') bullets.push('Deux Gardes : aucun Clash offensif.');
-  else if (outcome === 'aa-tie') bullets.push(`Égalité de Rang (${actors.me.score} contre ${actors.opp.score}) : aucun vainqueur.`);
-  else if (outcome === 'guard-holds') bullets.push(`${winner === 'me' ? 'Votre Garde gagne' : 'La Garde du rival gagne'} au Rang (${actors[winner!].score} contre ${actors[attacker!].score}${actors[winner!].score === actors[attacker!].score ? ', égalité pour la Garde' : ''}).`);
-  else bullets.push(`${winner === 'me' ? 'Vous gagnez' : 'Le rival gagne'} au Rang (${actors[winner!].score} contre ${actors[winner === 'me' ? 'opp' : 'me'].score}).`);
+  else if (outcome === 'aa-tie') bullets.push(tr('Égalité de Rang ({score} contre {score2}) : aucun vainqueur.', { score: actors.me.score, score2: actors.opp.score }));
+  else if (outcome === 'guard-holds') bullets.push(`${winner === 'me' ? tr('Votre Garde gagne') : tr('La Garde du rival gagne')} au Rang (${actors[winner!].score} contre ${actors[attacker!].score}${actors[winner!].score === actors[attacker!].score ? tr(', égalité pour la Garde') : ''}).`);
+  else bullets.push(`${winner === 'me' ? tr('Vous gagnez') : tr('Le rival gagne')} au Rang (${actors[winner!].score} contre ${actors[winner === 'me' ? 'opp' : 'me'].score}).`);
   if (absorption && outcome === 'guard-absorbs') bullets.push(`La Garde absorbe toute la Puissance (${absorption.assault}).`);
   if (absorption && outcome === 'guard-breaks') bullets.push(`La Garde absorbe ${absorption.absorbed} sur ${absorption.assault} : ${absorption.assault - absorption.absorbed} de Puissance passe${absorption.absorbed < guardHalf(absorption.guard) ? ' (au moins 1)' : ''}.`);
-  if (outcome === 'guard-holds') bullets.push('Assaut repoussé : aucune blessure.');
+  if (outcome === 'guard-holds') bullets.push(tr('Assaut repoussé : aucune blessure.'));
   const hurt = (side: Side) => actors[side].damageTaken;
   if (outcome !== 'guard-holds') {
-    if (hurt('me') === 0 && hurt('opp') === 0) bullets.push('Aucune blessure infligée.');
-    else if (hurt('opp') > 0 && hurt('me') > 0) bullets.push(`Blessures simultanées : vous −${hurt('me')} PV, rival −${hurt('opp')} PV.`);
-    else bullets.push(hurt('opp') > 0 ? `Le rival perd ${hurt('opp')} PV.` : `Vous perdez ${hurt('me')} PV.`);
+    if (hurt('me') === 0 && hurt('opp') === 0) bullets.push(tr('Aucune blessure infligée.'));
+    else if (hurt('opp') > 0 && hurt('me') > 0) bullets.push(tr('Blessures simultanées : vous −{hurt} PV, rival −{hurt2} PV.', { hurt: hurt('me'), hurt2: hurt('opp') }));
+    else bullets.push(hurt('opp') > 0 ? tr('Le rival perd {hurt} PV.', { hurt: hurt('opp') }) : tr('Vous perdez {hurt} PV.', { hurt: hurt('me') }));
   }
-  if (overtime) bullets.push('Double K.-O. : prolongation à 1 PV chacun.');
+  if (overtime) bullets.push(tr('Double K.-O. : prolongation à 1 PV chacun.'));
   return {
     turn: r.turn, outcome, winner, attacker, actors, verdict, detail, bullets, tone, absorption, overtime, finalBlow,
     cancelled: { me: r.cancelled?.[viewer] ?? [], opp: r.cancelled?.[opp] ?? [] },

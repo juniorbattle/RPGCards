@@ -12,6 +12,7 @@
 import type { Family } from '../catalog/cards';
 import { other, type PlayerId, type PublicEffect, type SlotIndex } from '../model/types';
 import { insightLabel, type EffectOutcome, type InsightSource } from './clash';
+import { tr } from '../../i18n';
 
 /** Situation légale fournie par le moteur, évaluée au verrouillage (avant toute consommation). */
 export interface Concealment {
@@ -40,7 +41,7 @@ export function publicEffect(e: EffectOutcome, all: readonly EffectOutcome[], c:
     const by = e.silencedBy;
     // Neutralisée par une Silence camouflée : statut public (effet d’une Primaire publique), cause générique.
     if (by && c.hidden(by.player, by.slot)) {
-      return { player: e.player, effect: e.effect, status: e.status, detail: 'neutralisation par l’effet d’une Secondaire masquée', by: { player: by.player, family: c.family(by.player, by.slot), slot: by.slot } };
+      return { player: e.player, effect: e.effect, status: e.status, detail: tr('neutralisation par l’effet d’une Secondaire masquée'), by: { player: by.player, family: c.family(by.player, by.slot), slot: by.slot } };
     }
     return { player: e.player, effect: e.effect, status: e.status, detail: e.detail };
   }
@@ -49,18 +50,18 @@ export function publicEffect(e: EffectOutcome, all: readonly EffectOutcome[], c:
   if (e.status !== 'success' || !q) return null;
   let detail: string | null = null;
   switch (q.kind) {
-    case 'fixed-damage': detail = q.self ? `${q.amount} dégâts fixes subis par son propriétaire` : `+${q.amount} dégâts fixes`; break;
+    case 'fixed-damage': detail = q.self ? tr('{amount} dégâts fixes subis par son propriétaire', { amount: q.amount }) : tr('+{amount} dégâts fixes', { amount: q.amount }); break;
     case 'heal': detail = seen.healed[e.player] > 0 ? `soin de ${seen.healed[e.player]} PV` : null; break;
     case 'insight': detail = seen.insightOnlyHidden[e.player] ? '+1 Insight' : null; break;
-    case 'destination': detail = q.dest === 'top' ? 'retour au sommet de la pioche' : q.dest === 'stay' ? 'reste active dans sa case' : 'retour sous la pioche'; break;
+    case 'destination': detail = q.dest === 'top' ? tr('retour au sommet de la pioche') : q.dest === 'stay' ? tr('reste active dans sa case') : tr('retour sous la pioche'); break;
     case 'neutralize':
       detail = all.some((x) => x.player === other(e.player) && x.status === 'cancelled' && x.silencedBy?.player === e.player && x.silencedBy.slot === slot)
-        ? 'effet en attente de la Primaire adverse neutralisé' : null;
+        ? tr('effet en attente de la Primaire adverse neutralisé') : null;
       break;
     case 'peek': detail = null; break; // observation privée : aucune conséquence publique
     // avenant 09 : l'absorption se lit sur les dégâts ; l'Insight retiré est public ; un bonus dans un score masqué reste caché
-    case 'absorption': detail = 'la Garde adverse absorbe moins'; break;
-    case 'insight-drain': detail = 'l’adversaire perd 1 Insight et n’en gagne aucun ce tour'; break;
+    case 'absorption': detail = tr('la Garde adverse absorbe moins'); break;
+    case 'insight-drain': detail = tr('l’adversaire perd 1 Insight et n’en gagne aucun ce tour'); break;
     case 'none': detail = null; break;
   }
   if (detail === null) return null;
@@ -85,7 +86,7 @@ export function publishInsight(player: PlayerId, sources: readonly InsightSource
   const hidden = sources.filter(isHidden);
   let pub: Record<string, unknown> | null = null;
   if (gained) {
-    const reasons = shown.length ? shown.map(insightLabel) : hidden.map((x) => `effet de la ${maskedOrigin(c.family(player, x.slot), x.slot)}`);
+    const reasons = shown.length ? shown.map(insightLabel) : hidden.map((x) => tr('effet de la {maskedOrigin}', { maskedOrigin: maskedOrigin(c.family(player, x.slot), x.slot) }));
     pub = { player, gain: 1, reasons, insight };
   } else if (shown.length) pub = { player, gain: 0, reasons: shown.map(insightLabel), insight, capped: true };
   const own = hidden.length ? { player, gain: gained ? 1 : 0, reasons: sources.map(insightLabel), insight, ...(gained ? {} : { capped: true }), own: true } : null;

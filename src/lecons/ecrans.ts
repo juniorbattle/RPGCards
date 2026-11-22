@@ -7,6 +7,7 @@ import { LECONS, LECONS_BASE, LECONS_ELEMENTS, PARTENAIRE, type LeconId } from '
 import { avecProfil, ecrireLecons, leconsDuProfil, lireLecons, marquerProposee, PROFILS, stockageLecons, type Profil } from './progression';
 import { bouton } from './seance';
 import { installerStylesLecons } from './styles';
+import { tr } from '../i18n';
 
 function fenetre(contenu: Array<Node | null>, cle: string, onEchap: () => void): { fermer: () => void; el: HTMLElement } {
   installerStylesLecons();
@@ -50,10 +51,10 @@ export function demanderProfil(intro?: string): Promise<Profil | null> {
     }
     const f = fenetre([
       txt('div', 'lecon-plaque', PARTENAIRE),
-      txt('h2', null, 'Avant de jouer, une question'),
-      txt('p', null, intro ?? 'Les duels des Quatre Voies se jouent en Clashs. Pour que je t’explique ce qu’il faut, et seulement ce qu’il faut :'),
+      txt('h2', null, tr('Avant de jouer, une question')),
+      txt('p', null, intro ?? tr('Les duels des Quatre Voies se jouent en Clashs. Pour que je t’explique ce qu’il faut, et seulement ce qu’il faut :')),
       liste,
-      txt('p', 'sh-note', 'Tu pourras changer de réponse dans le menu « Leçons ». Cela ne change ni les adversaires ni la difficulté.'),
+      txt('p', 'sh-note', tr('Tu pourras changer de réponse dans le menu « Leçons ». Cela ne change ni les adversaires ni la difficulté.')),
     ], 'lecon-profil-overlay', () => choisir(null));
   });
 }
@@ -76,26 +77,26 @@ export function bibliotheque(jouer: (ids: LeconId[]) => void, onFerme?: () => vo
     const corps = document.createElement('div');
     const titre = txt('b', null, l.titre);
     corps.append(titre);
-    if (e.aRevoir.includes(id)) corps.append(txt('span', 'badge', 'conseillée'));
+    if (e.aRevoir.includes(id)) corps.append(txt('span', 'badge', tr('conseillée')));
     corps.append(txt('small', null, l.resume));
-    d.append(txt('span', 'ok', e.faites.includes(id) ? '✓' : ''), corps, bouton(e.faites.includes(id) ? 'Rejouer' : 'Jouer', `lecon-jouer-${id}`, () => { f.fermer(); jouer([id]); }, e.faites.includes(id) ? 'ghost' : ''));
+    d.append(txt('span', 'ok', e.faites.includes(id) ? '✓' : ''), corps, bouton(e.faites.includes(id) ? tr('Rejouer') : tr('Jouer'), `lecon-jouer-${id}`, () => { f.fermer(); jouer([id]); }, e.faites.includes(id) ? 'ghost' : ''));
     return d;
   };
   const liste = (ids: readonly LeconId[]) => { const d = document.createElement('div'); d.className = 'lecon-liste'; d.append(...ids.map(ligne)); return d; };
   const profil = PROFILS.find((p) => p.id === e.profil);
   const tete = document.createElement('div');
   tete.className = 'lecon-tete';
-  tete.append(txt('span', 'sh-note', `Profil : ${profil?.label ?? 'non choisi'}`), bouton(profil ? 'Changer de profil' : 'Choisir un profil', 'lecon-changer-profil', () => { f.fermer(); void demanderProfil().then(() => bibliotheque(jouer, onFerme)); }, 'ghost'));
+  tete.append(txt('span', 'sh-note', `Profil : ${profil?.label ?? tr('non choisi')}`), bouton(profil ? tr('Changer de profil') : tr('Choisir un profil'), 'lecon-changer-profil', () => { f.fermer(); void demanderProfil().then(() => bibliotheque(jouer, onFerme)); }, 'ghost'));
   const f = fenetre([
     txt('div', 'lecon-plaque', PARTENAIRE),
-    txt('h2', null, 'Leçons'),
+    txt('h2', null, tr('Leçons')),
     tete,
     txt('div', 'lecon-groupe', `Les bases du duel (${LECONS_BASE.filter((id) => e.faites.includes(id)).length} / ${LECONS_BASE.length})`),
     liste(LECONS_BASE),
-    (() => { const r = document.createElement('div'); r.className = 'btn-row'; r.append(bouton('Jouer toutes les bases', 'lecon-jouer-bases', () => { f.fermer(); jouer([...LECONS_BASE]); })); return r; })(),
-    txt('div', 'lecon-groupe', 'Les nouveaux éléments'),
+    (() => { const r = document.createElement('div'); r.className = 'btn-row'; r.append(bouton(tr('Jouer toutes les bases'), 'lecon-jouer-bases', () => { f.fermer(); jouer([...LECONS_BASE]); })); return r; })(),
+    txt('div', 'lecon-groupe', tr('Les nouveaux éléments')),
     liste(LECONS_ELEMENTS),
-    (() => { const r = document.createElement('div'); r.className = 'btn-row'; r.append(bouton('Fermer', 'lecon-fermer', fermer, 'ghost')); return r; })(),
+    (() => { const r = document.createElement('div'); r.className = 'btn-row'; r.append(bouton(tr('Fermer'), 'lecon-fermer', fermer, 'ghost')); return r; })(),
   ], 'lecon-biblio', fermer);
 }
 
@@ -111,15 +112,15 @@ export function offrirLecons(ids: readonly LeconId[], intro?: string): Promise<b
     const noms = ids.map((id) => LECONS[id].titre);
     const r = document.createElement('div');
     r.className = 'btn-row';
-    const plusTard = bouton('Plus tard', 'lecon-plus-tard', () => fin(false), 'ghost');
-    const oui = bouton('Essayer maintenant', 'lecon-essayer', () => fin(true));
+    const plusTard = bouton(tr('Plus tard'), 'lecon-plus-tard', () => fin(false), 'ghost');
+    const oui = bouton(tr('Essayer maintenant'), 'lecon-essayer', () => fin(true));
     oui.dataset.premier = '';
     r.append(plusTard, oui);
     const f = fenetre([
       txt('div', 'lecon-plaque', PARTENAIRE),
-      txt('h2', null, ids.length > 1 ? 'Nouvelles leçons' : `Nouvelle leçon : ${noms[0]}`),
+      txt('h2', null, ids.length > 1 ? tr('Nouvelles leçons') : tr('Nouvelle leçon : {noms}', { noms: noms[0] ?? '' })),
       txt('p', null, intro ?? `${ids.length > 1 ? `Du nouveau dans ton jeu : ${noms.join(', ')}.` : `${LECONS[ids[0]!].resume}`} Une minute à ma table pour l’essayer, avant de la jouer pour de bon ?`),
-      txt('p', 'sh-note', 'Elles restent dans le menu « Leçons ».'),
+      txt('p', 'sh-note', tr('Elles restent dans le menu « Leçons ».')),
       r,
     ], 'lecon-offre', () => fin(false));
   });

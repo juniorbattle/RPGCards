@@ -4,6 +4,7 @@
  * relâché sans glisser ouvre l’inspection. Les cibles déclarent `data-drop`.
  */
 import type { Controller, DropKey } from '../app/controller';
+import { tr } from '../i18n';
 
 export class DragManager {
   dragging = false;
@@ -59,7 +60,7 @@ export class DragManager {
       if (Math.hypot(dx, dy) < 6) return;
       window.clearTimeout(this.longPress);
       if (!this.c.editingCommit()) {
-        this.c.toast('Les cartes se posent pendant la phase d’Engagement.');
+        this.c.toast(tr('Les cartes se posent pendant la phase d’Engagement.'));
         this.start = null;
         return;
       }

@@ -21,10 +21,11 @@ import { FIGURES, SCENES } from './modele';
 import { isKId } from './rival';
 import type { TechniqueId } from '../game/catalog/techniques';
 import { collectionDe, controlerRegistre } from './registre';
+import { tr } from '../i18n';
 
-export const CLE_AVENTURE = 'lqv.aventure';
-export const CLE_SECOURS = 'lqv.aventure.backup';
-export const CLE_ECART = 'lqv.aventure.corrupt';
+export const CLE_AVENTURE = tr('lqv.aventure');
+export const CLE_SECOURS = tr('lqv.aventure.backup');
+export const CLE_ECART = tr('lqv.aventure.corrupt');
 export const CLE_V1 = 'lqv.aventure.v1';
 /**
  * M11-A : schéma `aventure/2` (rival en événements fixes, rencontres en vue, mémoire des dialogues : champs facultatifs).
@@ -101,17 +102,17 @@ const FIGURE_IDS = new Set(FIGURES.map((f) => f.id));
 function formeEtat(e: Record<string, unknown>): string[] {
   const errs: string[] = [];
   const d = e.deck;
-  if (!isObj(d) || !tableauDe(d.cartes, chaine) || !tableauDe(d.techniques, chaine) || !(d.signature === null || (FAMILIES as readonly unknown[]).includes(d.signature))) errs.push('etat.deck invalide');
-  if (!tableauDe(e.registre, (g) => isObj(g) && chaine(g.key) && GAINS.includes(g.kind as string) && tableauDe(g.items, chaine) && (g.family === null || (FAMILIES as readonly unknown[]).includes(g.family)) && chaine(g.source) && chaine(g.at))) errs.push('etat.registre invalide');
-  for (const k of ['vaincues', 'engages'] as const) if (!tableauDe(e[k], (id) => chaine(id) && FIGURE_IDS.has(id))) errs.push(`etat.${k} invalide`);
-  for (const k of ['visites', 'rencontres'] as const) if (!tableauDe(e[k], chaine)) errs.push(`etat.${k} invalide`);
-  if (!Array.isArray(e.changements)) errs.push('etat.changements invalide');
-  if (e.ombres !== undefined && !tableauDe(e.ombres, chaine)) errs.push('etat.ombres invalide');
+  if (!isObj(d) || !tableauDe(d.cartes, chaine) || !tableauDe(d.techniques, chaine) || !(d.signature === null || (FAMILIES as readonly unknown[]).includes(d.signature))) errs.push(tr('etat.deck invalide'));
+  if (!tableauDe(e.registre, (g) => isObj(g) && chaine(g.key) && GAINS.includes(g.kind as string) && tableauDe(g.items, chaine) && (g.family === null || (FAMILIES as readonly unknown[]).includes(g.family)) && chaine(g.source) && chaine(g.at))) errs.push(tr('etat.registre invalide'));
+  for (const k of ['vaincues', 'engages'] as const) if (!tableauDe(e[k], (id) => chaine(id) && FIGURE_IDS.has(id))) errs.push(tr('etat.{k} invalide', { k }));
+  for (const k of ['visites', 'rencontres'] as const) if (!tableauDe(e[k], chaine)) errs.push(tr('etat.{k} invalide', { k }));
+  if (!Array.isArray(e.changements)) errs.push(tr('etat.changements invalide'));
+  if (e.ombres !== undefined && !tableauDe(e.ombres, chaine)) errs.push(tr('etat.ombres invalide'));
   const r = e.rival;
-  if (r !== undefined && !(isObj(r) && isObj(r.faits) && Object.entries(r.faits).every(([k, v]) => isKId(k) && ['victoire', 'defaite', 'scene'].includes(v as string)) && (r.perdus === undefined || tableauDe(r.perdus, (x) => chaine(x) && isKId(x))))) errs.push('etat.rival invalide');
+  if (r !== undefined && !(isObj(r) && isObj(r.faits) && Object.entries(r.faits).every(([k, v]) => isKId(k) && ['victoire', 'defaite', 'scene'].includes(v as string)) && (r.perdus === undefined || tableauDe(r.perdus, (x) => chaine(x) && isKId(x))))) errs.push(tr('etat.rival invalide'));
   const c = e.collecte;
-  if (c !== undefined && !(isObj(c) && tableauDe(c.trouves, chaine) && tableauDe(c.gardiens, chaine) && tableauDe(c.pistes, chaine))) errs.push('etat.collecte invalide');
-  if (e.calendrier !== undefined && e.calendrier !== 'm16') errs.push('etat.calendrier invalide');
+  if (c !== undefined && !(isObj(c) && tableauDe(c.trouves, chaine) && tableauDe(c.gardiens, chaine) && tableauDe(c.pistes, chaine))) errs.push(tr('etat.collecte invalide'));
+  if (e.calendrier !== undefined && e.calendrier !== 'm16') errs.push(tr('etat.calendrier invalide'));
   return errs;
 }
 
@@ -119,26 +120,26 @@ function formeEtat(e: Record<string, unknown>): string[] {
 export function validerSauvegarde(x: unknown): string[] {
   const errs: string[] = [];
   if (!isObj(x)) return ['racine : objet attendu'];
-  if (x.schema !== SCHEMA_AVENTURE) errs.push(`schema : ${String(x.schema)}`);
-  if (!isObj(x.profil) || typeof x.profil.nom !== 'string' || !Number.isInteger(x.profil.graine)) errs.push('profil invalide');
-  else if (x.profil.apparence !== undefined && !apparenceValable(x.profil.apparence)) errs.push('profil.apparence invalide');
+  if (x.schema !== SCHEMA_AVENTURE) errs.push(tr('schema : {String}', { String: String(x.schema) }));
+  if (!isObj(x.profil) || typeof x.profil.nom !== 'string' || !Number.isInteger(x.profil.graine)) errs.push(tr('profil invalide'));
+  else if (x.profil.apparence !== undefined && !apparenceValable(x.profil.apparence)) errs.push(tr('profil.apparence invalide'));
   const e = x.etat as AventureEtat | undefined;
   if (!isObj(e)) return [...errs, 'etat : objet attendu'];
-  if (!Array.isArray(e.scenes) || e.scenes.some((s) => !(SCENES as readonly string[]).includes(s))) errs.push('etat.scenes invalide');
-  if (!isObj(e.familles) || FAMILIES.some((f) => typeof e.familles[f] !== 'string')) errs.push('etat.familles invalide');
+  if (!Array.isArray(e.scenes) || e.scenes.some((s) => !(SCENES as readonly string[]).includes(s))) errs.push(tr('etat.scenes invalide'));
+  if (!isObj(e.familles) || FAMILIES.some((f) => typeof e.familles[f] !== 'string')) errs.push(tr('etat.familles invalide'));
   errs.push(...formeEtat(e as unknown as Record<string, unknown>));
-  if (!isObj(e.competitions) || !isObj(e.competitions.championnat)) errs.push('etat.competitions invalide');
-  if (!Number.isInteger(e.combats) || e.combats < 0) errs.push('etat.combats invalide');
+  if (!isObj(e.competitions) || !isObj(e.competitions.championnat)) errs.push(tr('etat.competitions invalide'));
+  if (!Number.isInteger(e.combats) || e.combats < 0) errs.push(tr('etat.combats invalide'));
   if (errs.length) return errs;
   errs.push(...controlerRegistre(e.registre), ...controlerEtat(e));
   const col = collectionDe(e.registre);
-  errs.push(...validerDeckAv(e.deck, col).map((p) => `deck : ${p.text}`));
-  if (!isObj(x.directeur) || !Number.isInteger((x.directeur as unknown as EtatDirecteur).battement)) errs.push('directeur invalide');
-  if (!isObj(x.ville) || !isIlotId((x.ville as AventureSave['ville']).ilot)) errs.push('ville invalide');
-  if (!Array.isArray(x.historique)) errs.push('historique invalide');
-  if (x.recit !== undefined && x.recit !== 'guide') errs.push('recit invalide');
+  errs.push(...validerDeckAv(e.deck, col).map((p) => tr('deck : {text}', { text: p.text })));
+  if (!isObj(x.directeur) || !Number.isInteger((x.directeur as unknown as EtatDirecteur).battement)) errs.push(tr('directeur invalide'));
+  if (!isObj(x.ville) || !isIlotId((x.ville as AventureSave['ville']).ilot)) errs.push(tr('ville invalide'));
+  if (!Array.isArray(x.historique)) errs.push(tr('historique invalide'));
+  if (x.recit !== undefined && x.recit !== 'guide') errs.push(tr('recit invalide'));
   const duel = x.duel as DuelAventure | null | undefined;
-  if (duel !== null && duel !== undefined && !(isObj(duel) && chaine(duel.id) && chaine(duel.rencontre) && Array.isArray(duel.commands) && isObj(duel.config))) errs.push('duel invalide');
+  if (duel !== null && duel !== undefined && !(isObj(duel) && chaine(duel.id) && chaine(duel.rencontre) && Array.isArray(duel.commands) && isObj(duel.config))) errs.push(tr('duel invalide'));
   return errs;
 }
 
@@ -156,9 +157,9 @@ export type ChargeAventure =
 
 function lire(text: string): { ok: true; save: AventureSave } | { ok: false; future: boolean; raison: string } {
   let x: unknown;
-  try { x = JSON.parse(text); } catch { return { ok: false, future: false, raison: 'Sauvegarde illisible (JSON).' }; }
+  try { x = JSON.parse(text); } catch { return { ok: false, future: false, raison: tr('Sauvegarde illisible (JSON).') }; }
   if (isObj(x) && typeof x.schema === 'string' && x.schema.startsWith('aventure/') && !SCHEMAS_LUS.includes(x.schema)) {
-    return { ok: false, future: true, raison: `Sauvegarde d’une version plus récente (${x.schema}) : elle n’est pas modifiée.` };
+    return { ok: false, future: true, raison: tr('Sauvegarde d’une version plus récente ({schema}) : elle n’est pas modifiée.', { schema: x.schema }) };
   }
   // M11-A : aventure/1 → aventure/2 (champs ajoutés facultatifs : rien à convertir)
   if (isObj(x) && x.schema === 'aventure/1') x.schema = SCHEMA_AVENTURE;
@@ -167,7 +168,7 @@ function lire(text: string): { ok: true; save: AventureSave } | { ok: false; fut
   // aventure/1 d'avant les PV qui montent (avenant M10-A, AV-08) : combats menés à terme retrouvés dans l'historique.
   if (isObj(x) && isObj(x.etat) && !('combats' in x.etat)) (x.etat as Record<string, unknown>).combats = Array.isArray(x.historique) ? (x.historique as DuelResume[]).filter((d) => d.issue !== 'abandon').length : 0;
   const errs = validerSansException(x);
-  return errs.length ? { ok: false, future: false, raison: `Sauvegarde incohérente : ${errs.slice(0, 3).join(' ; ')}` } : { ok: true, save: x as AventureSave };
+  return errs.length ? { ok: false, future: false, raison: tr('Sauvegarde incohérente : {join}', { join: errs.slice(0, 3).join(' ; ') }) } : { ok: true, save: x as AventureSave };
 }
 
 export class MagasinAventure {
@@ -189,10 +190,10 @@ export class MagasinAventure {
 
   /** Écriture vérifiée (validation, copie de secours de la précédente valide, relecture). */
   ecrire(save: AventureSave): { ok: true } | { ok: false; raison: string } {
-    if (!this.storage) return { ok: false, raison: 'Stockage local indisponible.' };
+    if (!this.storage) return { ok: false, raison: tr('Stockage local indisponible.') };
     const next: AventureSave = { ...save, gameVersion: GAME_VERSION, updatedAt: this.now().toISOString() };
     const errs = validerSansException(next);
-    if (errs.length) return { ok: false, raison: `Sauvegarde refusée : ${errs.slice(0, 3).join(' ; ')}` };
+    if (errs.length) return { ok: false, raison: tr('Sauvegarde refusée : {join}', { join: errs.slice(0, 3).join(' ; ') }) };
     const text = JSON.stringify(next);
     try {
       const prev = this.storage.getItem(CLE_AVENTURE);
@@ -200,7 +201,7 @@ export class MagasinAventure {
       // M11-A : la sauvegarde d'origine d'avant la migration est gardée telle quelle, une fois
       if (prev !== null && prev.includes('"schema":"aventure/1"') && this.storage.getItem(CLE_V1) === null) this.storage.setItem(CLE_V1, prev);
       this.storage.setItem(CLE_AVENTURE, text);
-      if (this.storage.getItem(CLE_AVENTURE) !== text) return { ok: false, raison: 'Relecture différente de l’écriture.' };
+      if (this.storage.getItem(CLE_AVENTURE) !== text) return { ok: false, raison: tr('Relecture différente de l’écriture.') };
       save.updatedAt = next.updatedAt;
       save.gameVersion = next.gameVersion;
       return { ok: true };
@@ -241,11 +242,11 @@ export const duelCompatible = (d: DuelAventure): boolean => d.rules === RULES &&
  * catalogue standard) : versions, puis rejeu des commandes sur le moteur pur et comparaison de l'empreinte.
  */
 export function verifierDuel(d: DuelAventure): { ok: true } | { ok: false; reason: string } {
-  if (!duelCompatible(d)) return { ok: false, reason: 'Version des règles ou du catalogue différente.' };
+  if (!duelCompatible(d)) return { ok: false, reason: tr('Version des règles ou du catalogue différente.') };
   if (!d.commands.length) return { ok: true };
   try {
     const r = replay({ format: 'lqv-replay/1', rules: RULES, catalog: d.catalog, config: d.config, commands: d.commands });
-    return r.hash === d.hash ? { ok: true } : { ok: false, reason: 'Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).' };
+    return r.hash === d.hash ? { ok: true } : { ok: false, reason: tr('Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).') };
   } catch (err) {
     return { ok: false, reason: `Le rejeu du duel a échoué (${err instanceof Error ? err.message : 'erreur'}).` };
   }

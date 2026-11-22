@@ -13,6 +13,7 @@ import { NPC_TEMPLATES, type NpcId } from '../presentation/npcs';
 import { PERSONALITIES, isSignatureRival, personalityById, type OpponentId, type RivalPersonality, type SignatureRivalId } from '../presentation/personalities';
 import { DEFAULT_VENUE, type VenueId } from '../presentation/venues';
 import { playerSeat, type DeckChoice } from './deck';
+import { tr } from '../i18n';
 
 /** PV du duelliste joueur : repère « quartier » (§9.1), fixe tant qu’aucune progression de PV n’est ratifiée. */
 export const PLAYER_HP = 90;
@@ -33,19 +34,19 @@ const ids = (fam: Family, ranks: number[]) => ranks.map((r) => `${fam}-${r}`);
 export const RIVALS: Record<SignatureRivalId, RivalSheet> = {
   braise: {
     id: 'braise', hp: 80, variants: [...ids('Cendre', [1, 2, 3, 4]), 'Astre-1'], techniques: ['Sondage', 'Lecture'], difficulty: 1,
-    style: 'Attaque souvent, soutient peu ses Assauts et garde rarement ses Secondaires.',
+    style: tr('Attaque souvent, soutient peu ses Assauts et garde rarement ses Secondaires.'),
   },
   ronce: {
     id: 'ronce', hp: 95, variants: [...ids('Ronce', [1, 2, 3, 4]), 'Cendre-1', 'Voile-1', 'Astre-1', 'Astre-2'], techniques: ['Ancrage', 'Rupture'], difficulty: 2,
-    style: 'Prudente : Gardes renforcées, Secondaires conservées longtemps, Interférences de protection.',
+    style: tr('Prudente : Gardes renforcées, Secondaires conservées longtemps, Interférences de protection.'),
   },
   voile: {
     id: 'voile', hp: 100, variants: FAMILIES.flatMap((f) => ids(f, [1, 2, 3, 4])), techniques: ['Lecture', 'Dissipation'], difficulty: 3,
-    style: 'Lectrice : observe vos habitudes publiques, interfère volontiers et camoufle ses soutiens.',
+    style: tr('Lectrice : observe vos habitudes publiques, interfère volontiers et camoufle ses soutiens.'),
   },
   astre: {
     id: 'astre', hp: 110, variants: FAMILIES.flatMap((f) => ids(f, [1, 2, 3, 4])), techniques: ['Recentrage', 'Ancrage'], difficulty: 3,
-    style: 'Équilibré : alterne Assauts et Gardes, recycle ses soutiens et protège ses Secondaires engagées.',
+    style: tr('Équilibré : alterne Assauts et Gardes, recycle ses soutiens et protège ses Secondaires engagées.'),
   },
 };
 
@@ -81,7 +82,7 @@ export interface Encounter {
 }
 
 /** Mini-série rejouable de trois duels (M05) : difficulté croissante, déclarative (données ci-dessus). */
-export const SERIES = { id: 'quai', title: 'Tournoi du Quai', steps: ['braise', 'ronce', 'voile'] as SignatureRivalId[] };
+export const SERIES = { id: 'quai', title: tr('Tournoi du Quai'), steps: ['braise', 'ronce', 'voile'] as SignatureRivalId[] };
 
 /** M08 C3 — « Duels de la ville » de prototype : un duelliste PNJ par gabarit (identifiants `pnj-<gabarit>-<graine>`). */
 export const TOWN_DUELS: readonly NpcId[] = ['pnj-docker-1', 'pnj-marchande-9', 'pnj-commis-5', 'pnj-joueuse-5'];
@@ -95,8 +96,8 @@ export const TOWN_DUELS: readonly NpcId[] = ['pnj-docker-1', 'pnj-marchande-9', 
 const FREE_VENUE: Partial<Record<RivalPersonality['id'], VenueId>> = { braise: 'rue', ronce: 'bar', astre: 'arene' };
 
 export const ENCOUNTERS: Encounter[] = [
-  ...SERIES.steps.map((rival, i) => ({ id: `quai-${i + 1}`, rival, kind: 'series' as const, step: i + 1, title: `${SERIES.title} — manche ${i + 1} sur ${SERIES.steps.length}`, venue: DEFAULT_VENUE })),
-  ...PERSONALITIES.map((p) => ({ id: `libre-${p.id}`, rival: p.id, kind: 'free' as const, title: `Duel libre — ${p.name}`, venue: FREE_VENUE[p.id] ?? DEFAULT_VENUE })),
+  ...SERIES.steps.map((rival, i) => ({ id: `quai-${i + 1}`, rival, kind: 'series' as const, step: i + 1, title: tr('{title} — manche {n} sur {length}', { title: SERIES.title, n: i + 1, length: SERIES.steps.length }), venue: DEFAULT_VENUE })),
+  ...PERSONALITIES.map((p) => ({ id: `libre-${p.id}`, rival: p.id, kind: 'free' as const, title: tr('Duel libre — {name}', { name: p.name }), venue: FREE_VENUE[p.id] ?? DEFAULT_VENUE })),
   ...TOWN_DUELS.map((id) => { const p = personalityOf(id); return { id: `ville-${id}`, rival: id, kind: 'town' as const, venue: 'rue' as const, title: `Duel de la ville — ${p.name}, ${NPC_TEMPLATES[p.npc!].label.toLowerCase()}` }; }),
 ];
 
@@ -118,7 +119,7 @@ export function encounterConfig(enc: Encounter, deck: DeckChoice, seed: number):
   return {
     seed,
     players: {
-      p1: playerSeat(deck, 'Vous', PLAYER_HP),
+      p1: playerSeat(deck, tr('Vous'), PLAYER_HP),
       p2: { name: p.name, hp: r.hp, signature: p.family, variants: [...r.variants], techniques: [...r.techniques] },
     },
   };

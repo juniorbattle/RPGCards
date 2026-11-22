@@ -9,6 +9,7 @@
 import { CATALOG, FAMILIES, type Family } from '../game/catalog/cards';
 import { TECHNIQUE_IDS, type TechniqueId } from '../game/catalog/techniques';
 import { COPIES_NEUTRES, deF, RANGS } from './modele';
+import { tr } from '../i18n';
 
 export type GainKind = 'neutres' | 'basics' | 'variante' | 'signature' | 'technique';
 
@@ -62,7 +63,7 @@ export function accorder(reg: readonly Gain[], g: Gain): { registre: Gain[]; nou
   if (g.kind === 'variante') {
     const d = CATALOG[g.items[0]!];
     if (!d || d.rarity === 'Basic' || d.signature) return { registre: [...reg], nouveau: false, refus: `Variante inconnue : ${g.items[0]}.` };
-    if (!aGain(reg, `basics:${d.family}`)) return { registre: [...reg], nouveau: false, refus: `Variante de ${d.name} refusée : les cartes de base ${deF(d.family)} ne sont pas possédées.` };
+    if (!aGain(reg, `basics:${d.family}`)) return { registre: [...reg], nouveau: false, refus: tr('Variante de {name} refusée : les cartes de base {deF} ne sont pas possédées.', { name: d.name, deF: deF(d.family) }) };
   }
   return { registre: [...reg, structuredClone(g)], nouveau: true };
 }
@@ -88,11 +89,11 @@ export function controlerRegistre(reg: readonly Gain[]): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   for (const g of reg) {
-    if (seen.has(g.key)) out.push(`clé en double : ${g.key}`);
+    if (seen.has(g.key)) out.push(tr('clé en double : {key}', { key: g.key }));
     seen.add(g.key);
-    if (g.kind === 'variante' && !CATALOG[g.items[0] ?? '']) out.push(`variante inconnue : ${g.items[0]}`);
-    if (g.kind === 'technique' && !(TECHNIQUE_IDS as readonly string[]).includes(g.items[0] ?? '')) out.push(`technique inconnue : ${g.items[0]}`);
-    if ((g.kind === 'basics' || g.kind === 'signature') && !(FAMILIES as readonly (string | null)[]).includes(g.family)) out.push(`famille inconnue : ${g.key}`);
+    if (g.kind === 'variante' && !CATALOG[g.items[0] ?? '']) out.push(tr('variante inconnue : {v}', { v: g.items[0] ?? '' }));
+    if (g.kind === 'technique' && !(TECHNIQUE_IDS as readonly string[]).includes(g.items[0] ?? '')) out.push(tr('technique inconnue : {v}', { v: g.items[0] ?? '' }));
+    if ((g.kind === 'basics' || g.kind === 'signature') && !(FAMILIES as readonly (string | null)[]).includes(g.family)) out.push(tr('famille inconnue : {key}', { key: g.key }));
   }
   return out;
 }

@@ -18,6 +18,7 @@
 import type { Disc, Ilot, Rect, Vec2, Zone } from './monde';
 import { BOLLARDS, FACADE_Z, LAMPS, NPC_RADIUS, NPCS, QUAY_Z, STALL, TALK_RADIUS, X_MAX, X_MIN, type IlotNpc } from './quai';
 import { balisesRangs, cheminsRangs, ilotRangs, meuble, objet, planRangs, spotsRangs, zonesBalises, type MeubleRang, type QuartierRangs } from './rangs';
+import { tr } from '../i18n';
 
 export type { MeubleRang } from './rangs';
 
@@ -32,14 +33,14 @@ export const QUAI_RANGS: QuartierRangs = {
     { profondeur: 7, passages: [[5.5, 8.5]] },
   ],
   ruelles: [
-    { id: 'rue-haute', nom: 'la rue Haute', x0: -17, x1: 17, profondeur: 6, place: { id: 'place-halle', nom: 'la place de la Halle', x0: 1, x1: 13, recul: 6 } },
-    { id: 'ruelle-lanternes', nom: 'la ruelle des Lanternes', x0: -14, x1: 14, profondeur: 4, place: { id: 'placette-puits', nom: 'la placette du Puits', x0: -14, x1: -8, recul: 5 } },
-    { id: 'cour-chapelle', nom: 'la cour de la Chapelle', x0: -10, x1: 10, profondeur: 7 },
+    { id: 'rue-haute', nom: tr('la rue Haute'), x0: -17, x1: 17, profondeur: 6, place: { id: 'place-halle', nom: tr('la place de la Halle'), x0: 1, x1: 13, recul: 6 } },
+    { id: 'ruelle-lanternes', nom: tr('la ruelle des Lanternes'), x0: -14, x1: 14, profondeur: 4, place: { id: 'placette-puits', nom: tr('la placette du Puits'), x0: -14, x1: -8, recul: 5 } },
+    { id: 'cour-chapelle', nom: tr('la cour de la Chapelle'), x0: -10, x1: 10, profondeur: 7 },
   ],
 };
 export const PLAN_QUAI = planRangs(QUAI_RANGS);
 /** Bouches des passages (passe 67) : le nom du rang où l'on va, aller ou retour, en zone « info » (bulle en approchant). */
-export const BALISES_QUAI = balisesRangs(PLAN_QUAI, 'le Quai');
+export const BALISES_QUAI = balisesRangs(PLAN_QUAI, tr('le Quai'));
 /** Chemins lumineux (passe 68) : au travers des passages, d'un passage au suivant, et jusqu'au cœur (devant la fontaine). */
 export const CHEMINS_QUAI = cheminsRangs(PLAN_QUAI, { x: 2.8, z: -39.2 });
 
@@ -104,7 +105,7 @@ const spots: Zone[] = spotsRangs(PLAN_QUAI, { x0: -4, z0: COUR.z0, x1: 4, z1: CO
 
 export const QUAI_PROFOND: Ilot = ilotRangs(PLAN_QUAI, {
   id: 'quai',
-  name: 'le Quai (en rangs, preuve)',
+  name: tr('le Quai (en rangs, preuve)'),
   rects: [STALL, ...PROPS_PROFOND, ...MEUBLES_RANGS.flatMap((m) => (m.rect ? [m.rect] : []))],
   discs: [
     ...LAMPS.map((p): Disc => ({ ...p, r: 0.16 })),
@@ -113,17 +114,17 @@ export const QUAI_PROFOND: Ilot = ilotRangs(PLAN_QUAI, {
     ...NPCS_PROFOND.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    { id: 'porte-salle', kind: 'porte', label: 'Entrer dans la salle de jeu de cartes', target: 'salle', area: { x0: -7.6, z0: FACADE_Z, x1: -5.9, z1: FACADE_Z + 1.1 } },
-    { id: 'porte-fanal', kind: 'porte', label: 'Entrer au Fanal', target: 'fanal', area: { x0: 6.35, z0: FACADE_Z, x1: 8.05, z1: FACADE_Z + 1.1 } },
-    { id: 'sortie-arene', kind: 'sortie', label: 'Vers le Parvis de l’arène', target: 'arene', area: { x0: X_MAX - 1.1, z0: -1.4, x1: X_MAX, z1: 2.2 } },
-    { id: 'sortie-ruelles', kind: 'sortie', label: 'Vers les Ruelles', target: 'ruelles', area: { x0: X_MIN, z0: -1.4, x1: X_MIN + 0.9, z1: 2.2 } },
+    { id: 'porte-salle', kind: 'porte', label: tr('Entrer dans la salle de jeu de cartes'), target: 'salle', area: { x0: -7.6, z0: FACADE_Z, x1: -5.9, z1: FACADE_Z + 1.1 } },
+    { id: 'porte-fanal', kind: 'porte', label: tr('Entrer au Fanal'), target: 'fanal', area: { x0: 6.35, z0: FACADE_Z, x1: 8.05, z1: FACADE_Z + 1.1 } },
+    { id: 'sortie-arene', kind: 'sortie', label: tr('Vers le Parvis de l’arène'), target: 'arene', area: { x0: X_MAX - 1.1, z0: -1.4, x1: X_MAX, z1: 2.2 } },
+    { id: 'sortie-ruelles', kind: 'sortie', label: tr('Vers les Ruelles'), target: 'ruelles', area: { x0: X_MIN, z0: -1.4, x1: X_MIN + 0.9, z1: 2.2 } },
     // le cœur s'ouvre sur la Grande Cour (proposition C1 de la passe 65) : par la porte cochère du bout est de la cour
-    { id: 'sortie-cour', kind: 'sortie', label: 'Monter vers la Grande Cour', target: 'cour', area: { x0: COUR.x1 - 0.9, z0: -41, x1: COUR.x1, z1: -38 } },
+    { id: 'sortie-cour', kind: 'sortie', label: tr('Monter vers la Grande Cour'), target: 'cour', area: { x0: COUR.x1 - 0.9, z0: -41, x1: COUR.x1, z1: -38 } },
     // deuxième reprise de M09 : par la porte cochère du bout ouest, la Place du Fanal (quartier ajouté, ouvert si admis)
-    { id: 'sortie-port', kind: 'sortie', label: 'Passer à la Place du Fanal', target: 'port', area: { x0: COUR.x0, z0: -41, x1: COUR.x0 + 0.9, z1: -38 } },
+    { id: 'sortie-port', kind: 'sortie', label: tr('Passer à la Place du Fanal'), target: 'port', area: { x0: COUR.x0, z0: -41, x1: COUR.x0 + 0.9, z1: -38 } },
     ...spots,
     ...zonesBalises(BALISES_QUAI),
-    ...NPCS_PROFOND.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    ...NPCS_PROFOND.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: -17.4, z: 0.6, face: 'droite' },

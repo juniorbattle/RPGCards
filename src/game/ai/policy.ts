@@ -10,6 +10,7 @@ import { hashString, makeRng } from '../engine/rng';
 import type { PlayerCommand, SlotIndex, Stance, StartTechnique, TacticPlan, TacticsTechnique } from '../model/types';
 import type { PlayerView, SlotView } from '../visibility/view';
 import { assaultPrior, assaultPriorByRank, type AiMemory } from './memory';
+import { tr } from '../../i18n';
 
 export interface AiProfile {
   name: string;
@@ -36,22 +37,22 @@ export interface AiProfile {
 }
 
 export const PROFILES: Record<string, AiProfile> = {
-  equilibre: { name: 'Équilibré', aggression: 1, caution: 0.9, bluff: 0.12, techniqueRate: 0.55, stanceBias: 0, keepValue: 1.2, interfereBonus: 0, memoryWeight: 0.4 },
-  offensif: { name: 'Offensif', aggression: 1.35, caution: 0.55, bluff: 0.05, techniqueRate: 0.4, stanceBias: 4, keepValue: 0.6, interfereBonus: 0, memoryWeight: 0.3 },
-  prudent: { name: 'Prudent', aggression: 0.8, caution: 1.4, bluff: 0.2, techniqueRate: 0.7, stanceBias: -3, keepValue: 2.2, interfereBonus: 0.5, memoryWeight: 0.4 },
-  lecteur: { name: 'Lecteur / interférent', aggression: 1, caution: 1, bluff: 0.3, techniqueRate: 0.8, stanceBias: 0, keepValue: 1.4, interfereBonus: 3, memoryWeight: 0.75 },
+  equilibre: { name: tr('Équilibré'), aggression: 1, caution: 0.9, bluff: 0.12, techniqueRate: 0.55, stanceBias: 0, keepValue: 1.2, interfereBonus: 0, memoryWeight: 0.4 },
+  offensif: { name: tr('Offensif'), aggression: 1.35, caution: 0.55, bluff: 0.05, techniqueRate: 0.4, stanceBias: 4, keepValue: 0.6, interfereBonus: 0, memoryWeight: 0.3 },
+  prudent: { name: tr('Prudent'), aggression: 0.8, caution: 1.4, bluff: 0.2, techniqueRate: 0.7, stanceBias: -3, keepValue: 2.2, interfereBonus: 0.5, memoryWeight: 0.4 },
+  lecteur: { name: tr('Lecteur / interférent'), aggression: 1, caution: 1, bluff: 0.3, techniqueRate: 0.8, stanceBias: 0, keepValue: 1.4, interfereBonus: 3, memoryWeight: 0.75 },
   // M08 C3 — profils génériques des duellistes PNJ de la ville (difficulté basse) : mêmes règles et même vue que les
   // rivaux, mais peu de Techniques, presque pas de mémoire des cartes vues et des Secondaires moins bien gérées.
-  novice: { name: 'Novice franc', aggression: 1.15, caution: 0.6, bluff: 0.03, techniqueRate: 0.2, stanceBias: 2, keepValue: 0.5, interfereBonus: 0, memoryWeight: 0.1 },
-  timide: { name: 'Novice prudent', aggression: 0.85, caution: 1.15, bluff: 0.08, techniqueRate: 0.25, stanceBias: -2, keepValue: 1.6, interfereBonus: 0, memoryWeight: 0.1 },
+  novice: { name: tr('Novice franc'), aggression: 1.15, caution: 0.6, bluff: 0.03, techniqueRate: 0.2, stanceBias: 2, keepValue: 0.5, interfereBonus: 0, memoryWeight: 0.1 },
+  timide: { name: tr('Novice prudent'), aggression: 0.85, caution: 1.15, bluff: 0.08, techniqueRate: 0.25, stanceBias: -2, keepValue: 1.6, interfereBonus: 0, memoryWeight: 0.1 },
   // M11-D (ADR 041) : profils de niveau 2, choisis seulement par l'aventure (tempéraments, ADR 039) ; le Duel standard
   // ne les tire jamais.
-  tacticien: { name: 'Tacticien', aggression: 1, caution: 0.95, bluff: 0.15, techniqueRate: 0.75, stanceBias: 0, keepValue: 1.3, interfereBonus: 0.8, memoryWeight: 0.7, niveau: 2 },
-  agressif: { name: 'Agressif', aggression: 1.4, caution: 0.6, bluff: 0.06, techniqueRate: 0.55, stanceBias: 3, keepValue: 0.7, interfereBonus: 0, memoryWeight: 0.5, niveau: 2 },
+  tacticien: { name: tr('Tacticien'), aggression: 1, caution: 0.95, bluff: 0.15, techniqueRate: 0.75, stanceBias: 0, keepValue: 1.3, interfereBonus: 0.8, memoryWeight: 0.7, niveau: 2 },
+  agressif: { name: tr('Agressif'), aggression: 1.4, caution: 0.6, bluff: 0.06, techniqueRate: 0.55, stanceBias: 3, keepValue: 0.7, interfereBonus: 0, memoryWeight: 0.5, niveau: 2 },
   // réglés sur mesure (passe 144) : un bluff élevé affaiblit (Secondaires gardées sans soutien) ; le vice est dans la
   // Garde patiente, les Interférences et la lecture des habitudes
-  ruse: { name: 'Rusé', aggression: 0.8, caution: 1.4, bluff: 0.2, techniqueRate: 0.8, stanceBias: -3, keepValue: 2.2, interfereBonus: 0.8, memoryWeight: 0.8, niveau: 2 },
-  vicieux: { name: 'Vicieux', aggression: 1, caution: 1.2, bluff: 0.1, techniqueRate: 0.95, stanceBias: -3, keepValue: 2.2, interfereBonus: 1, memoryWeight: 0.9, niveau: 2 },
+  ruse: { name: tr('Rusé'), aggression: 0.8, caution: 1.4, bluff: 0.2, techniqueRate: 0.8, stanceBias: -3, keepValue: 2.2, interfereBonus: 0.8, memoryWeight: 0.8, niveau: 2 },
+  vicieux: { name: tr('Vicieux'), aggression: 1, caution: 1.2, bluff: 0.1, techniqueRate: 0.95, stanceBias: -3, keepValue: 2.2, interfereBonus: 1, memoryWeight: 0.9, niveau: 2 },
 };
 
 /**
@@ -61,7 +62,7 @@ export const PROFILES: Record<string, AiProfile> = {
 export const PROFILS_HISTORIQUES: readonly string[] = ['equilibre', 'offensif', 'prudent', 'lecteur', 'novice', 'timide'];
 
 const RANKS: OrdinaryRank[] = [1, 2, 3, 4];
-const GENERIC_MASKED: CardDef = { defId: 'masked', identity: 'masked', family: 'Voile', rank: 2, power: 6, rarity: 'Basic', name: 'Masquée', effect: null, signature: false };
+const GENERIC_MASKED: CardDef = { defId: 'masked', identity: 'masked', family: 'Voile', rank: 2, power: 6, rarity: 'Basic', name: tr('Masquée'), effect: null, signature: false };
 
 function basicDef(family: Family, rank: OrdinaryRank): CardDef {
   return cardDef(`${family}-${rank}-basic`);

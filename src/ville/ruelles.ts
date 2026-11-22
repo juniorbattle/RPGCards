@@ -6,6 +6,7 @@
  */
 import type { Disc, Ilot, Rect, Vec2, Zone } from './monde';
 import type { IlotNpc } from './quai';
+import { tr } from '../i18n';
 
 export const R_FACADE_Z = -2.2;
 export const R_EDGE_Z = 2.6;
@@ -37,14 +38,14 @@ export const R_NPCS: readonly IlotNpc[] = [
 
 export const RUELLES: Ilot = {
   id: 'ruelles',
-  name: 'les Ruelles',
+  name: tr('les Ruelles'),
   bounds: { x0: R_X_MIN, z0: R_FACADE_Z, x1: R_X_MAX, z1: R_EDGE_Z },
   rects: [SEER],
   discs: [FOUNTAIN, ...R_LAMPS.map((p): Disc => ({ ...p, r: 0.16 })), ...R_NPCS.map((n): Disc => ({ ...n.at, r: 0.32 }))],
   zones: [
-    { id: 'sortie-quai', kind: 'sortie', label: 'Retour au Quai', target: 'quai', area: { x0: R_X_MAX - 1.1, z0: -1.2, x1: R_X_MAX, z1: 2.0 } },
-    { id: 'fontaine', kind: 'info', label: 'La fontaine du Voile', area: { x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r + 0.9 } },
-    ...R_NPCS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: 1.35 } })),
+    { id: 'sortie-quai', kind: 'sortie', label: tr('Retour au Quai'), target: 'quai', area: { x0: R_X_MAX - 1.1, z0: -1.2, x1: R_X_MAX, z1: 2.0 } },
+    { id: 'fontaine', kind: 'info', label: tr('La fontaine du Voile'), area: { x: FOUNTAIN.x, z: FOUNTAIN.z, r: FOUNTAIN.r + 0.9 } },
+    ...R_NPCS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: 1.35 } })),
   ],
   spawns: {
     arrivee: { x: 11.4, z: 0.6, face: 'gauche' },

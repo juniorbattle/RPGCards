@@ -5,6 +5,7 @@
  * glissent le long des murs (résolution axe par axe). Déterministe : mêmes entrées, même trajectoire (tests).
  */
 
+import { tr } from '../i18n';
 export interface Vec2 { x: number; z: number }
 /** Rectangle aligné sur les axes, coins (x0, z0) – (x1, z1), x0 < x1, z0 < z1. */
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
@@ -183,7 +184,7 @@ export function nearestFree(ilot: Ilot, p: Vec2, maxR = 2): Vec2 | null {
 /** Vérifie la cohérence d'un îlot : apparitions praticables, zones atteignables (un point praticable dans chacune). */
 export function validateIlot(ilot: Ilot): string[] {
   const issues: string[] = [];
-  for (const [k, s] of Object.entries(ilot.spawns)) if (blocked(ilot, s)) issues.push(`apparition « ${k} » bloquée`);
+  for (const [k, s] of Object.entries(ilot.spawns)) if (blocked(ilot, s)) issues.push(tr('apparition « {k} » bloquée', { k }));
   for (const z of ilot.zones) {
     const a = z.area;
     let ok = false;
@@ -191,7 +192,7 @@ export function validateIlot(ilot: Ilot): string[] {
       ? Array.from({ length: 24 }, (_, i) => ({ x: a.x + Math.cos(i / 24 * Math.PI * 2) * a.r * 0.8, z: a.z + Math.sin(i / 24 * Math.PI * 2) * a.r * 0.8 }))
       : Array.from({ length: 25 }, (_, i) => ({ x: a.x0 + ((i % 5) + 0.5) / 5 * (a.x1 - a.x0), z: a.z0 + (Math.floor(i / 5) + 0.5) / 5 * (a.z1 - a.z0) }));
     for (const p of pts) if (!blocked(ilot, p)) { ok = true; break; }
-    if (!ok) issues.push(`zone « ${z.id} » inatteignable`);
+    if (!ok) issues.push(tr('zone « {id} » inatteignable', { id: z.id }));
   }
   return issues;
 }

@@ -13,6 +13,7 @@
 import type { Disc, Ilot, Vec2, Zone } from './monde';
 import { NPC_RADIUS, TALK_RADIUS, type IlotNpc } from './quai';
 import { balisesRangs, cheminsRangs, ilotRangs, objet, planRangs, spotsRangs, zonesBalises, type MeubleRang, type QuartierRangs } from './rangs';
+import { tr } from '../i18n';
 
 export const HAUTE_RANGS: QuartierRangs = {
   rang1: { zFond: -6, zAvant: 3.4, x0: -15, x1: 15 },
@@ -22,12 +23,12 @@ export const HAUTE_RANGS: QuartierRangs = {
     { profondeur: 7, passages: [[3.6, 6.2]] },
   ],
   ruelles: [
-    { id: 'rue-astronomes', nom: 'la rue des Astronomes', x0: -13, x1: 13, profondeur: 6, place: { id: 'jardin-spheres', nom: 'le jardin des Sphères', x0: -12, x1: -2, recul: 5 } },
-    { id: 'parvis-observatoire', nom: 'le parvis de l’Observatoire', x0: -10, x1: 10, profondeur: 8 },
+    { id: 'rue-astronomes', nom: tr('la rue des Astronomes'), x0: -13, x1: 13, profondeur: 6, place: { id: 'jardin-spheres', nom: tr('le jardin des Sphères'), x0: -12, x1: -2, recul: 5 } },
+    { id: 'parvis-observatoire', nom: tr('le parvis de l’Observatoire'), x0: -10, x1: 10, profondeur: 8 },
   ],
 };
 export const PLAN_HAUTE = planRangs(HAUTE_RANGS);
-export const BALISES_HAUTE = balisesRangs(PLAN_HAUTE, 'l’esplanade des Hôtels');
+export const BALISES_HAUTE = balisesRangs(PLAN_HAUTE, tr('l’esplanade des Hôtels'));
 /** Le cœur : devant la porte de l'Observatoire. */
 export const COEUR_HAUTE: Vec2 = { x: 0, z: -32.2 };
 export const CHEMINS_HAUTE = cheminsRangs(PLAN_HAUTE, COEUR_HAUTE);
@@ -63,7 +64,7 @@ export const NPCS_HAUTE: readonly IlotNpc[] = [
 
 export const VILLE_HAUTE: Ilot = ilotRangs(PLAN_HAUTE, {
   id: 'haute',
-  name: 'la Ville haute',
+  name: tr('la Ville haute'),
   rects: MEUBLES_HAUTE.flatMap((m) => (m.rect ? [m.rect] : [])),
   discs: [
     ...BRASEROS.map((b): Disc => ({ ...b, r: 0.6 })),
@@ -71,10 +72,10 @@ export const VILLE_HAUTE: Ilot = ilotRangs(PLAN_HAUTE, {
     ...NPCS_HAUTE.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    { id: 'sortie-cour', kind: 'sortie', label: 'Descendre vers la Grande Cour', target: 'cour', area: { x0: -15, z0: -3, x1: -14.1, z1: 1 } },
+    { id: 'sortie-cour', kind: 'sortie', label: tr('Descendre vers la Grande Cour'), target: 'cour', area: { x0: -15, z0: -3, x1: -14.1, z1: 1 } },
     ...spotsRangs(PLAN_HAUTE, { x0: -4, z0: COUR.z0, x1: 4, z1: COUR.z0 + 2.5 }),
     ...zonesBalises(BALISES_HAUTE),
-    ...NPCS_HAUTE.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    ...NPCS_HAUTE.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: -14.2, z: -1, face: 'droite' },

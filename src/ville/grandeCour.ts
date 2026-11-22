@@ -15,15 +15,16 @@
 import type { Disc, Ilot, Vec2, Zone } from './monde';
 import { NPC_RADIUS, TALK_RADIUS, type IlotNpc } from './quai';
 import { balisesRangs, cheminsRangs, ilotRangs, objet, planRangs, spotsRangs, zonesBalises, type CheminSegment, type MeubleRang, type QuartierRangs } from './rangs';
+import { tr } from '../i18n';
 
 export const COUR_RANGS: QuartierRangs = {
   rang1: { zFond: -12, zAvant: 4, x0: -16, x1: 16 },
   decor: { x0: -34, x1: 34 },
   bandes: [{ profondeur: 8, passages: [[-15.4, -12.8], [12.8, 15.4]] }],
-  ruelles: [{ id: 'belvedere', nom: 'le Belvédère', x0: -15.9, x1: 15.9, profondeur: 5 }],
+  ruelles: [{ id: 'belvedere', nom: tr('le Belvédère'), x0: -15.9, x1: 15.9, profondeur: 5 }],
 };
 export const PLAN_COUR = planRangs(COUR_RANGS);
-export const BALISES_COUR = balisesRangs(PLAN_COUR, 'la Grande Cour');
+export const BALISES_COUR = balisesRangs(PLAN_COUR, tr('la Grande Cour'));
 /** Le cœur du Belvédère : au milieu de sa balustrade. */
 export const COEUR_COUR: Vec2 = { x: 0, z: -22.6 };
 export const CHEMINS_COUR = cheminsRangs(PLAN_COUR, COEUR_COUR);
@@ -73,7 +74,7 @@ export const NPCS_COUR: readonly IlotNpc[] = [
 
 export const GRANDE_COUR: Ilot = ilotRangs(PLAN_COUR, {
   id: 'cour',
-  name: 'la Grande Cour',
+  name: tr('la Grande Cour'),
   rects: MEUBLES_COUR.flatMap((m) => (m.rect ? [m.rect] : [])),
   discs: [
     ...BRASEROS.map((b): Disc => ({ ...b, r: 0.6 })),
@@ -81,17 +82,17 @@ export const GRANDE_COUR: Ilot = ilotRangs(PLAN_COUR, {
     ...NPCS_COUR.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    { id: 'sortie-ruelles', kind: 'sortie', label: 'Descendre vers les Ruelles', target: 'ruelles', area: { x0: -16, z0: -7, x1: -15.1, z1: -3 } },
-    { id: 'sortie-parvis', kind: 'sortie', label: 'Descendre vers le Parvis de l’arène', target: 'parvis', area: { x0: 15.1, z0: -7, x1: 16, z1: -3 } },
-    { id: 'sortie-quai', kind: 'sortie', label: 'Descendre vers le Quai', target: 'quai', area: { x0: ESCALIER[0] + 0.2, z0: 3.1, x1: ESCALIER[1] - 0.2, z1: 4 } },
+    { id: 'sortie-ruelles', kind: 'sortie', label: tr('Descendre vers les Ruelles'), target: 'ruelles', area: { x0: -16, z0: -7, x1: -15.1, z1: -3 } },
+    { id: 'sortie-parvis', kind: 'sortie', label: tr('Descendre vers le Parvis de l’arène'), target: 'parvis', area: { x0: 15.1, z0: -7, x1: 16, z1: -3 } },
+    { id: 'sortie-quai', kind: 'sortie', label: tr('Descendre vers le Quai'), target: 'quai', area: { x0: ESCALIER[0] + 0.2, z0: 3.1, x1: ESCALIER[1] - 0.2, z1: 4 } },
     // deuxième reprise de M09 : par la porte cochère du bout ouest du Belvédère, la Ville haute (quartier ajouté)
-    { id: 'sortie-haute', kind: 'sortie', label: 'Monter vers la Ville haute', target: 'haute', area: { x0: BELVEDERE.x0, z0: BELVEDERE.z0 + 1, x1: BELVEDERE.x0 + 0.9, z1: BELVEDERE.z1 - 1 } },
-    { id: 'monument', kind: 'info', label: 'Le monument des Quatre Voies', area: { x0: -3.2, z0: -6.4, x1: 3.2, z1: -1.8 } },
-    { id: 'estrade', kind: 'info', label: 'L’estrade des duels', area: { x0: -10.8, z0: -8.2, x1: -4.2, z1: -6.6 } },
-    { id: 'tableau', kind: 'info', label: 'Le tableau des annonces', area: { x0: 7.6, z0: -11.4, x1: 10.4, z1: -10.2 } },
+    { id: 'sortie-haute', kind: 'sortie', label: tr('Monter vers la Ville haute'), target: 'haute', area: { x0: BELVEDERE.x0, z0: BELVEDERE.z0 + 1, x1: BELVEDERE.x0 + 0.9, z1: BELVEDERE.z1 - 1 } },
+    { id: 'monument', kind: 'info', label: tr('Le monument des Quatre Voies'), area: { x0: -3.2, z0: -6.4, x1: 3.2, z1: -1.8 } },
+    { id: 'estrade', kind: 'info', label: tr('L’estrade des duels'), area: { x0: -10.8, z0: -8.2, x1: -4.2, z1: -6.6 } },
+    { id: 'tableau', kind: 'info', label: tr('Le tableau des annonces'), area: { x0: 7.6, z0: -11.4, x1: 10.4, z1: -10.2 } },
     ...spotsRangs(PLAN_COUR, { x0: -4, z0: BELVEDERE.z0, x1: 4, z1: BELVEDERE.z0 + 2.5 }),
     ...zonesBalises(BALISES_COUR),
-    ...NPCS_COUR.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    ...NPCS_COUR.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: 0, z: 2.4, face: 'dos' },

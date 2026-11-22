@@ -19,6 +19,7 @@
  * Mêmes conventions que les îlots (mètres ; x de l'ouest à l'est ; z vers la caméra, le fond en z négatif).
  */
 import type { Ilot, Rect, Zone } from './monde';
+import { tr } from '../i18n';
 
 /** Place d'un rang : la ruelle déborde dans la bande suivante, qui recule de `recul` m sur la largeur [x0, x1]. */
 export interface PlaceRang { id: string; nom: string; x0: number; x1: number; recul: number }
@@ -96,13 +97,13 @@ export function minus(a: number, b: number, holes: readonly (readonly [number, n
 export function checkRangs(q: QuartierRangs): string[] {
   const out: string[] = [];
   const n = q.ruelles.length;
-  if (q.bandes.length !== n) out.push(`${q.bandes.length} bandes pour ${n} ruelles (une bande devant chaque ruelle)`);
-  if (n < 1 || n + 1 > RANGS.maxRangs) out.push(`${n + 1} rangs (de 2 à ${RANGS.maxRangs})`);
-  if (q.decor.x0 > q.rang1.x0 || q.decor.x1 < q.rang1.x1) out.push('décor des côtés plus étroit que le premier rang');
-  const rues = [{ id: 'rang 1', x0: q.rang1.x0, x1: q.rang1.x1 }, ...q.ruelles];
+  if (q.bandes.length !== n) out.push(tr('{length} bandes pour {n} ruelles (une bande devant chaque ruelle)', { length: q.bandes.length, n }));
+  if (n < 1 || n + 1 > RANGS.maxRangs) out.push(tr('{n} rangs (de 2 à {maxRangs})', { n: n + 1, maxRangs: RANGS.maxRangs }));
+  if (q.decor.x0 > q.rang1.x0 || q.decor.x1 < q.rang1.x1) out.push(tr('décor des côtés plus étroit que le premier rang'));
+  const rues = [{ id: tr('rang 1'), x0: q.rang1.x0, x1: q.rang1.x1 }, ...q.ruelles];
   q.bandes.forEach((b, i) => {
-    if (b.profondeur < RANGS.bande[0] || b.profondeur > RANGS.bande[1]) out.push(`bande ${i + 1} : ${b.profondeur} m de profondeur (de ${RANGS.bande[0]} à ${RANGS.bande[1]})`);
-    if (!b.passages.length) out.push(`bande ${i + 1} : aucun passage (le rang suivant serait inaccessible)`);
+    if (b.profondeur < RANGS.bande[0] || b.profondeur > RANGS.bande[1]) out.push(tr('bande {n} : {profondeur} m de profondeur (de {v} à {v2})', { n: i + 1, profondeur: b.profondeur, v: RANGS.bande[0], v2: RANGS.bande[1] }));
+    if (!b.passages.length) out.push(tr('bande {n} : aucun passage (le rang suivant serait inaccessible)', { n: i + 1 }));
     const front = rues[i]!;
     const back = rues[i + 1];
     for (const [a, c] of b.passages) {
@@ -114,19 +115,19 @@ export function checkRangs(q: QuartierRangs): string[] {
     const prev = q.bandes[i - 1];
     if (prev) {
       for (const [a, c] of b.passages) for (const [d, e] of prev.passages) {
-        if (Math.abs((a + c) / 2 - (d + e) / 2) < RANGS.decalage) out.push(`bandes ${i} et ${i + 1} : passages alignés (axes à moins de ${RANGS.decalage} m)`);
+        if (Math.abs((a + c) / 2 - (d + e) / 2) < RANGS.decalage) out.push(tr('bandes {i} et {n} : passages alignés (axes à moins de {decalage} m)', { i, n: i + 1, decalage: RANGS.decalage }));
       }
     }
   });
   q.ruelles.forEach((r, i) => {
-    if (r.profondeur < RANGS.ruelle[0] || r.profondeur > RANGS.ruelle[1]) out.push(`${r.id} : ${r.profondeur} m de profondeur (de ${RANGS.ruelle[0]} à ${RANGS.ruelle[1]})`);
-    if (r.x0 < q.rang1.x0 || r.x1 > q.rang1.x1 || r.x1 - r.x0 < RANGS.placeMin) out.push(`${r.id} : étendue [${r.x0}, ${r.x1}] hors du quartier`);
+    if (r.profondeur < RANGS.ruelle[0] || r.profondeur > RANGS.ruelle[1]) out.push(tr('{id} : {profondeur} m de profondeur (de {v} à {v2})', { id: r.id, profondeur: r.profondeur, v: RANGS.ruelle[0], v2: RANGS.ruelle[1] }));
+    if (r.x0 < q.rang1.x0 || r.x1 > q.rang1.x1 || r.x1 - r.x0 < RANGS.placeMin) out.push(tr('{id} : étendue [{x0}, {x1}] hors du quartier', { id: r.id, x0: r.x0, x1: r.x1 }));
     const p = r.place;
     if (!p) return;
     if (p.x0 < r.x0 || p.x1 > r.x1 || p.x1 - p.x0 < RANGS.placeMin) out.push(`${p.id} : largeur [${p.x0}, ${p.x1}] hors de ${r.id} ou de moins de ${RANGS.placeMin} m`);
     const behind = q.bandes[i + 1];
-    if (behind && (p.recul <= 0 || p.recul > behind.profondeur - 1)) out.push(`${p.id} : recul de ${p.recul} m (de 0 à ${behind.profondeur - 1} m, la bande qui suit garde une façade)`);
-    if (!behind && (p.recul <= 0 || p.recul > 12)) out.push(`${p.id} : recul de ${p.recul} m (de 0 à 12 m au fond du quartier)`);
+    if (behind && (p.recul <= 0 || p.recul > behind.profondeur - 1)) out.push(tr('{id} : recul de {recul} m (de 0 à {n} m, la bande qui suit garde une façade)', { id: p.id, recul: p.recul, n: behind.profondeur - 1 }));
+    if (!behind && (p.recul <= 0 || p.recul > 12)) out.push(tr('{id} : recul de {recul} m (de 0 à 12 m au fond du quartier)', { id: p.id, recul: p.recul }));
   });
   return out;
 }
@@ -137,7 +138,7 @@ export function checkRangs(q: QuartierRangs): string[] {
  * côtés des places, bouts des ruelles), obstacles et bornes du plan où l'on marche.
  */
 export function planRangs(q: QuartierRangs): PlanRangs {
-  const rangs: RangPlan[] = [{ n: 1, id: 'rang-1', nom: 'rang 1', x0: q.rang1.x0, x1: q.rang1.x1, z0: q.rang1.zFond, z1: q.rang1.zAvant }];
+  const rangs: RangPlan[] = [{ n: 1, id: 'rang-1', nom: tr('rang 1'), x0: q.rang1.x0, x1: q.rang1.x1, z0: q.rang1.zFond, z1: q.rang1.zAvant }];
   const bandes: BandePlan[] = [];
   let z = q.rang1.zFond;
   q.bandes.forEach((b, i) => {
@@ -236,8 +237,8 @@ const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 export function balisesRangs(plan: PlanRangs, nomRang1: string): Balise[] {
   const nom = (n: number) => (n === 1 ? nomRang1 : plan.rangs[n - 1]!.nom);
   return plan.bandes.flatMap((b) => b.passages.flatMap(([a, c], i): Balise[] => [
-    { id: `balise-${b.n}-${i + 1}-avant`, x: r3((a + c) / 2), z: r3(b.z1 + 0.9), largeur: r3(c - a), sens: -1, vers: b.n + 1, label: `${capital(`vers ${nom(b.n + 1)}`)}` },
-    { id: `balise-${b.n}-${i + 1}-retour`, x: r3((a + c) / 2), z: r3(b.z0 - 0.9), largeur: r3(c - a), sens: 1, vers: b.n, label: `Retour vers ${nom(b.n)}` },
+    { id: `balise-${b.n}-${i + 1}-avant`, x: r3((a + c) / 2), z: r3(b.z1 + 0.9), largeur: r3(c - a), sens: -1, vers: b.n + 1, label: `${capital(tr('vers {nom}', { nom: nom(b.n + 1) }))}` },
+    { id: `balise-${b.n}-${i + 1}-retour`, x: r3((a + c) / 2), z: r3(b.z0 - 0.9), largeur: r3(c - a), sens: 1, vers: b.n, label: tr('Retour vers {nom}', { nom: nom(b.n) }) },
   ]));
 }
 

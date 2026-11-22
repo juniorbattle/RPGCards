@@ -11,9 +11,10 @@ import { APPARENCE_DEFAUT, CHEVEUX, COUPES, PEAUX, VISAGES, YEUX, estOrigine, fe
 import { recolorTargets } from '../ville/sprites';
 import { RAMP_STEPS, RECOLOR_KEYS, RECOLOR_LEVELS, admit, spritePolicy, type SpriteManifest } from '../ville/spritesExternes';
 import { classerTeintes, repeindre } from '../ville/teintes';
+import { tr } from '../i18n';
 
-const NOMS_PEAU = ['très claire', 'claire', 'mate', 'dorée', 'brune', 'foncée'];
-const NOMS_CHEVEUX = ['argent', 'noir', 'brun foncé', 'châtain', 'auburn', 'blond foncé', 'brun cendré', 'gris', 'roux vif', 'bleu nuit'];
+const NOMS_PEAU = [tr('très claire'), 'claire', 'mate', tr('dorée'), 'brune', tr('foncée')];
+const NOMS_CHEVEUX = ['argent', 'noir', tr('brun foncé'), tr('châtain'), 'auburn', tr('blond foncé'), tr('brun cendré'), 'gris', tr('roux vif'), tr('bleu nuit')];
 const NOMS_YEUX = ['bleus', 'verts', 'bruns', 'ambre', 'gris', 'violets'];
 
 interface FeuilleLue { im: HTMLImageElement; cell: [number, number]; scale: number }
@@ -122,31 +123,31 @@ export function editeurApparence(o: { valeur: Apparence; tenue: string; dispo: D
     racine.replaceChildren(
       ...(o.apercu ? [] : [h('div', { class: 'av-ap-apercu' }, vignette(a, o.tenue, 2))]),
       h('div', { class: 'av-ap-choix' },
-        silhouettes.length > 1 ? ligne('Silhouette', a.silhouette.toUpperCase(), silhouettes.map((s) => {
+        silhouettes.length > 1 ? ligne(tr('Silhouette'), a.silhouette.toUpperCase(), silhouettes.map((s) => {
           const c0 = d.coupes[s][0]!;
-          const b = h('button', { type: 'button', class: `av-ap-sil${a.silhouette === s ? ' choisi' : ''}`, 'data-key': `av-ap-sil-${s}`, 'aria-pressed': a.silhouette === s ? 'true' : 'false', 'aria-label': `Silhouette ${s.toUpperCase()}`, onclick: () => choisir(avec({ ...APPARENCE_DEFAUT[s], ...(c0 ? { coupe: c0 } : {}), ...(a.visage ? { visage: a.visage } : {}) })) },
+          const b = h('button', { type: 'button', class: `av-ap-sil${a.silhouette === s ? ' choisi' : ''}`, 'data-key': `av-ap-sil-${s}`, 'aria-pressed': a.silhouette === s ? 'true' : 'false', 'aria-label': tr('Silhouette {toUpperCase}', { toUpperCase: s.toUpperCase() }), onclick: () => choisir(avec({ ...APPARENCE_DEFAUT[s], ...(c0 ? { coupe: c0 } : {}), ...(a.visage ? { visage: a.visage } : {}) })) },
             vignette({ silhouette: s, peau: a.peau, cheveux: a.cheveux, yeux: a.yeux, ...(c0 ? { coupe: c0 } : {}) }, o.tenue, 1));
           return b;
         })) : null,
-        d.coupes[a.silhouette].length > 1 ? ligne('Coupe', COUPES[a.silhouette][a.coupe ?? 0]!.nom, d.coupes[a.silhouette].map((i) => {
+        d.coupes[a.silhouette].length > 1 ? ligne(tr('Coupe'), COUPES[a.silhouette][a.coupe ?? 0]!.nom, d.coupes[a.silhouette].map((i) => {
           const nom = COUPES[a.silhouette][i]!.nom;
           const choisie = (a.coupe ?? 0) === i;
           const { coupe: _, ...reste } = a;
           const n = avec({ ...reste, ...(i ? { coupe: i } : {}) });
-          return h('button', { type: 'button', class: `av-ap-sil${choisie ? ' choisi' : ''}`, 'data-key': `av-ap-coupe-${i}`, 'aria-pressed': choisie ? 'true' : 'false', 'aria-label': `Coupe ${nom}`, title: nom, onclick: () => choisir(n) },
+          return h('button', { type: 'button', class: `av-ap-sil${choisie ? ' choisi' : ''}`, 'data-key': `av-ap-coupe-${i}`, 'aria-pressed': choisie ? 'true' : 'false', 'aria-label': tr('Coupe {nom}', { nom }), title: nom, onclick: () => choisir(n) },
             vignette(n, o.tenue, 2, true));
         })) : null,
-        visagesDe(d, a).length > 1 ? ligne('Visage', VISAGES[a.visage ?? 0]!, visagesDe(d, a).map((k) => {
+        visagesDe(d, a).length > 1 ? ligne(tr('Visage'), VISAGES[a.visage ?? 0]!, visagesDe(d, a).map((k) => {
           const nom = VISAGES[k]!;
           const choisi = (a.visage ?? 0) === k;
           const { visage: _, ...reste } = a;
           const n = { ...reste, ...(k ? { visage: k } : {}) };
-          return h('button', { type: 'button', class: `av-ap-sil${choisi ? ' choisi' : ''}`, 'data-key': `av-ap-visage-${k}`, 'aria-pressed': choisi ? 'true' : 'false', 'aria-label': `Visage ${nom}`, title: nom, onclick: () => choisir(n) },
+          return h('button', { type: 'button', class: `av-ap-sil${choisi ? ' choisi' : ''}`, 'data-key': `av-ap-visage-${k}`, 'aria-pressed': choisi ? 'true' : 'false', 'aria-label': tr('Visage {nom}', { nom }), title: nom, onclick: () => choisir(n) },
             vignette(n, o.tenue, 2, true));
         })) : null,
-        ligne('Peau', NOMS_PEAU[a.peau] ?? '', PEAUX.map((t, i) => pastille(t.base, `Peau ${NOMS_PEAU[i] ?? i + 1}`, a.peau === i, `av-ap-peau-${i}`, () => choisir({ ...a, peau: i })))),
-        ligne('Cheveux', NOMS_CHEVEUX[a.cheveux] ?? '', CHEVEUX.map((t, i) => pastille(t.base, `Cheveux ${NOMS_CHEVEUX[i] ?? i + 1}`, a.cheveux === i, `av-ap-cheveux-${i}`, () => choisir({ ...a, cheveux: i })))),
-        ligne('Yeux', NOMS_YEUX[a.yeux] ?? '', YEUX.map((y, i) => pastille(y.iris, `Yeux ${NOMS_YEUX[i] ?? i + 1}`, a.yeux === i, `av-ap-yeux-${i}`, () => choisir({ ...a, yeux: i })))),
+        ligne(tr('Peau'), NOMS_PEAU[a.peau] ?? '', PEAUX.map((t, i) => pastille(t.base, `Peau ${NOMS_PEAU[i] ?? i + 1}`, a.peau === i, `av-ap-peau-${i}`, () => choisir({ ...a, peau: i })))),
+        ligne(tr('Cheveux'), NOMS_CHEVEUX[a.cheveux] ?? '', CHEVEUX.map((t, i) => pastille(t.base, `Cheveux ${NOMS_CHEVEUX[i] ?? i + 1}`, a.cheveux === i, `av-ap-cheveux-${i}`, () => choisir({ ...a, cheveux: i })))),
+        ligne(tr('Yeux'), NOMS_YEUX[a.yeux] ?? '', YEUX.map((y, i) => pastille(y.iris, `Yeux ${NOMS_YEUX[i] ?? i + 1}`, a.yeux === i, `av-ap-yeux-${i}`, () => choisir({ ...a, yeux: i })))),
       ),
     );
   };

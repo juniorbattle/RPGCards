@@ -9,6 +9,7 @@
 import type { Family } from '../game/catalog/cards';
 import type { TechniqueId } from '../game/catalog/techniques';
 import { NPC_TEMPLATES, npcIdentity, npcLook, type NpcId, type NpcTemplateId } from './npcs';
+import { tr } from '../i18n';
 
 /** Les quatre rivaux signatures (personnages uniques). */
 export type SignatureRivalId = 'braise' | 'ronce' | 'voile' | 'astre';
@@ -45,21 +46,21 @@ export type Mood =
 
 export const PERSONALITIES: RivalPersonality[] = [
   {
-    id: 'braise', name: 'Kaï', title: 'la Braise du quai', gender: 'm', family: 'Cendre', aiProfile: 'offensif',
+    id: 'braise', name: 'Kaï', title: tr('la Braise du quai'), gender: 'm', family: 'Cendre', aiProfile: 'offensif',
     techniques: ['Sondage', 'Lecture'], expressiveness: 1, restMood: 'confident',
   },
   {
-    id: 'ronce', name: 'Maëlle', title: 'gardienne des Ronces', gender: 'f', family: 'Ronce', aiProfile: 'prudent',
+    id: 'ronce', name: 'Maëlle', title: tr('gardienne des Ronces'), gender: 'f', family: 'Ronce', aiProfile: 'prudent',
     techniques: ['Ancrage', 'Rupture'], expressiveness: 0.55, restMood: 'neutral',
   },
   {
-    id: 'voile', name: 'Sélène', title: 'liseuse du Voile', gender: 'f', family: 'Voile', aiProfile: 'lecteur',
+    id: 'voile', name: 'Sélène', title: tr('liseuse du Voile'), gender: 'f', family: 'Voile', aiProfile: 'lecteur',
     techniques: ['Lecture', 'Dissipation'], expressiveness: 0.75, restMood: 'smug',
   },
   // M05 : quatrième rival (famille Astre, profil « équilibré » déjà présent dans l’IA). Ajouté EN FIN
   // de liste : `personalityFor(seed)` (entrées QA historiques) ne choisit toujours que parmi les trois premiers.
   {
-    id: 'astre', name: 'Orin', title: 'l’arpenteur des Astres', gender: 'm', family: 'Astre', aiProfile: 'equilibre',
+    id: 'astre', name: 'Orin', title: tr('l’arpenteur des Astres'), gender: 'm', family: 'Astre', aiProfile: 'equilibre',
     techniques: ['Recentrage', 'Ancrage'], expressiveness: 0.65, restMood: 'thinking',
   },
 ];
@@ -69,10 +70,10 @@ export const PERSONALITIES: RivalPersonality[] = [
  * `PERSONALITIES` : le jeu standard (rencontres, `personalityFor`) ne les voit pas ; seul `personalityById` les trouve.
  */
 export const CHEF_PERSONALITIES: RivalPersonality[] = [
-  { id: 'chef-cendre', name: 'Bran', title: 'le Premier Feu', gender: 'm', family: 'Cendre', aiProfile: 'lecteur', techniques: ['Lecture', 'Sondage'], expressiveness: 0.7, restMood: 'confident' },
-  { id: 'chef-ronce', name: 'Mère Aubépine', title: 'la Gardienne du Fanal', gender: 'f', family: 'Ronce', aiProfile: 'lecteur', techniques: ['Ancrage', 'Rupture'], expressiveness: 0.5, restMood: 'neutral' },
-  { id: 'chef-voile', name: 'Ilse', title: 'la Dame aux Voiles', gender: 'f', family: 'Voile', aiProfile: 'lecteur', techniques: ['Lecture', 'Dissipation'], expressiveness: 0.6, restMood: 'smug' },
-  { id: 'chef-astre', name: 'Halvard', title: 'le Cartographe', gender: 'm', family: 'Astre', aiProfile: 'lecteur', techniques: ['Recentrage', 'Ancrage'], expressiveness: 0.55, restMood: 'thinking' },
+  { id: 'chef-cendre', name: 'Bran', title: tr('le Premier Feu'), gender: 'm', family: 'Cendre', aiProfile: 'lecteur', techniques: ['Lecture', 'Sondage'], expressiveness: 0.7, restMood: 'confident' },
+  { id: 'chef-ronce', name: 'Mère Aubépine', title: tr('la Gardienne du Fanal'), gender: 'f', family: 'Ronce', aiProfile: 'lecteur', techniques: ['Ancrage', 'Rupture'], expressiveness: 0.5, restMood: 'neutral' },
+  { id: 'chef-voile', name: 'Ilse', title: tr('la Dame aux Voiles'), gender: 'f', family: 'Voile', aiProfile: 'lecteur', techniques: ['Lecture', 'Dissipation'], expressiveness: 0.6, restMood: 'smug' },
+  { id: 'chef-astre', name: 'Halvard', title: tr('le Cartographe'), gender: 'm', family: 'Astre', aiProfile: 'lecteur', techniques: ['Recentrage', 'Ancrage'], expressiveness: 0.55, restMood: 'thinking' },
 ];
 
 const NPC_CACHE = new Map<string, RivalPersonality>();

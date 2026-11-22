@@ -19,6 +19,7 @@ import { NOM_TEMPERAMENT, profilTemperament, temperamentDe } from './temperament
 import { adversaire, adversaireMiroir, PALIER_NOM, pvJoueur, type Adversaire, type RoleAdverse } from './paliers';
 import { collectionDe, prochaineVariante } from './registre';
 import { pointCollecte } from './collecteDonnees';
+import { tr } from '../i18n';
 
 export interface DuelPrevu {
   rencontre: string;
@@ -55,7 +56,7 @@ export const techniquesAdverses = (e: AventureEtat): number => Math.max(1, Math.
 /** Configuration d'un duel : le joueur (deck d'aventure, PV de ses combats) contre l'adversaire de son palier. */
 function config(e: AventureEtat, seed: number, adv: Adversaire, nom: string): GameConfig {
   const deck = { ...adv.deck, techniques: adv.deck.techniques.slice(0, techniquesAdverses(e)) };
-  return { seed, players: { p1: siegeAventure(e.deck, 'Vous', pvJoueur(e.combats)), p2: siegeAventure(deck, nom, adv.pv) } };
+  return { seed, players: { p1: siegeAventure(e.deck, tr('Vous'), pvJoueur(e.combats)), p2: siegeAventure(deck, nom, adv.pv) } };
 }
 
 /**
@@ -69,10 +70,10 @@ export function duelGardien(pointId: string, e: AventureEtat, seed: number): Due
   const base = personalityById(g.apparence)!;
   const adv = adversaire('rue', base.family, niveauDe(e));
   const nom = g.nom.charAt(0).toUpperCase() + g.nom.slice(1);
-  const pers = personnalite(g.apparence, { nom, titre: 'garde une carte trouvée en ville', profil: adv.profil });
+  const pers = personnalite(g.apparence, { nom, titre: tr('garde une carte trouvée en ville'), profil: adv.profil });
   return {
-    rencontre: `gardien:${p.id}`, titre: `Une carte en jeu — ${nom}`, personnalite: pers, venue: 'rue', enjeu: null,
-    config: config(e, seed, adv, nom), note: `${note(nom, adv)} En jeu : la carte qu’il garde, ${p.lieu}.`,
+    rencontre: `gardien:${p.id}`, titre: tr('Une carte en jeu — {nom}', { nom }), personnalite: pers, venue: 'rue', enjeu: null,
+    config: config(e, seed, adv, nom), note: tr('{note} En jeu : la carte qu’il garde, {lieu}.', { note: note(nom, adv), lieu: p.lieu }),
   };
 }
 const note = (nom: string, adv: Adversaire): string => `${nom} (palier : ${PALIER_NOM[adv.palier]}) joue ${adv.texte}.`;
@@ -82,9 +83,9 @@ export function duelPrologue(seed: number, e: AventureEtat = nouvelleAventure(''
   const adv = adversaire('prologue', null, 0, [...TECHNIQUES_RUE]);
   const p = personnalite(KAI_PROLOGUE.apparence, { nom: KAI_PROLOGUE.nom, titre: KAI_PROLOGUE.titre, techniques: [...TECHNIQUES_RUE], profil: adv.profil });
   return {
-    rencontre: 'prologue', titre: 'Duel public — Kaï, le gris du Quai', personnalite: p, venue: KAI_PROLOGUE.venue, enjeu: null,
+    rencontre: 'prologue', titre: tr('Duel public — Kaï, le gris du Quai'), personnalite: p, venue: KAI_PROLOGUE.venue, enjeu: null,
     config: config(e, seed, adv, p.name),
-    note: 'Kaï joue, comme vous, les seize cartes grises de la populace : sans famille, sans effet, sans Signature.',
+    note: tr('Kaï joue, comme vous, les seize cartes grises de la populace : sans famille, sans effet, sans Signature.'),
   };
 }
 
@@ -95,7 +96,7 @@ export function duelFigure(id: string, e: AventureEtat, seed: number, revanche: 
   const p = personnalite(fig.apparence, { nom: fig.nom, titre: fig.titre, famille: fig.famille, techniques: fig.techniques, gender: fig.gender, profil: adv.profil });
   const enjeu = revanche ? null : fig.enjeu.kind === 'variante' ? fig.enjeu.defId : `sig-${fig.famille}`;
   return {
-    rencontre: fig.id, titre: `${revanche ? 'Revanche' : 'Défi'} — ${fig.nom}, ${fig.titre}`, personnalite: p, venue: fig.venue, enjeu,
+    rencontre: fig.id, titre: `${revanche ? 'Revanche' : tr('Défi')} — ${fig.nom}, ${fig.titre}`, personnalite: p, venue: fig.venue, enjeu,
     config: config(e, seed, adv, fig.nom), note: note(fig.nom, adv),
   };
 }
@@ -112,9 +113,9 @@ export function duelFacultatif(id: string, e: AventureEtat, seed: number, histor
   const kai = id === 'rival-kai';
   const adv0 = kai ? adversaire('rival', 'Cendre', niveauDe(e), ['Sondage', 'Lecture']) : adversaire('rue', base.family, niveauDe(e));
   const adv = { ...adv0, profil: profilTemperament(id, e, historique) ?? adv0.profil };
-  const p = kai ? personnalite('braise', { nom: 'Kaï', titre: 'la Braise du quai', profil: adv.profil }) : personnalite(r.apparence, { nom: base.name, titre: base.title, profil: adv.profil });
+  const p = kai ? personnalite('braise', { nom: 'Kaï', titre: tr('la Braise du quai'), profil: adv.profil }) : personnalite(r.apparence, { nom: base.name, titre: base.title, profil: adv.profil });
   return {
-    rencontre: id, titre: kai ? 'Kaï vous défie' : `Duel de rue — ${base.name}`, personnalite: p, venue: 'rue', enjeu: null,
+    rencontre: id, titre: kai ? tr('Kaï vous défie') : tr('Duel de rue — {name}', { name: base.name }), personnalite: p, venue: 'rue', enjeu: null,
     // M11-B : le tempérament du chapitre se dit dans la préparation (il règle le jeu de l'adversaire)
     config: config(e, seed, adv, p.name), note: `${note(p.name, adv)}${temperamentDe(id, e, historique) ? ` Tempérament : ${NOM_TEMPERAMENT[temperamentDe(id, e, historique)!]}.` : ''}`,
   };
@@ -124,9 +125,9 @@ export function duelFacultatif(id: string, e: AventureEtat, seed: number, histor
 export function duelRival(id: KId, e: AventureEtat, seed: number): DuelPrevu {
   const k = evenementDef(id);
   const adv = adversaire('rival', 'Cendre', niveauDe(e), ['Sondage', 'Lecture']);
-  const p = personnalite('braise', { nom: 'Kaï', titre: 'la Braise du quai', profil: adv.profil });
+  const p = personnalite('braise', { nom: 'Kaï', titre: tr('la Braise du quai'), profil: adv.profil });
   return {
-    rencontre: `rival:${id}`, titre: `Kaï surgit — ${k.titre}`, personnalite: p, venue: id === 'K5' ? 'arene' : 'rue', enjeu: null,
+    rencontre: `rival:${id}`, titre: tr('Kaï surgit — {titre}', { titre: k.titre }), personnalite: p, venue: id === 'K5' ? 'arene' : 'rue', enjeu: null,
     config: config(e, seed, adv, p.name), note: note(p.name, adv),
   };
 }
@@ -135,9 +136,9 @@ export function duelRival(id: KId, e: AventureEtat, seed: number): DuelPrevu {
 export function duelEpreuve(f: Family, etape: number, e: AventureEtat, seed: number, rejouee: boolean): DuelPrevu {
   const id = MEMBRES_EPREUVE[f][Math.min(2, etape)]!;
   const adv = adversaire('epreuve', f, niveauDe(e));
-  const p = personnalite(id, { nom: personalityById(id)!.name, titre: `membre ${deF(f)}`, famille: f, profil: adv.profil });
+  const p = personnalite(id, { nom: personalityById(id)!.name, titre: tr('membre {deF}', { deF: deF(f) }), famille: f, profil: adv.profil });
   return {
-    rencontre: `epreuve:${f}`, titre: `Épreuve du quartier ${deF(f)} — duel ${etape + 1} sur 3 — ${p.name}`, personnalite: p, venue: VENUE_DE[f], enjeu: etape < 2 ? null : rejouee ? prochaineVariante(e.registre, `${f}-1`) : varianteDe(f, 1),
+    rencontre: `epreuve:${f}`, titre: tr('Épreuve du quartier {deF} — duel {n} sur 3 — {name}', { deF: deF(f), n: etape + 1, name: p.name }), personnalite: p, venue: VENUE_DE[f], enjeu: etape < 2 ? null : rejouee ? prochaineVariante(e.registre, `${f}-1`) : varianteDe(f, 1),
     config: config(e, seed, adv, p.name), note: note(p.name, adv),
   };
 }
@@ -148,7 +149,7 @@ export function duelJoute(f: Family, e: AventureEtat, seed: number, rejouee: boo
   const adv = adversaire('joute', f, niveauDe(e));
   const p = personnalite(id, { nom: personalityById(id)!.name, titre: `${personalityById(id)!.gender === 'f' ? 'championne' : 'champion'} de la Joute ${deF(f)}`, famille: f, profil: adv.profil });
   return {
-    rencontre: `joute:${f}`, titre: `Joute de la maison ${deF(f)} — ${p.name}`, personnalite: p, venue: VENUE_DE[f], enjeu: rejouee ? prochaineVariante(e.registre, `${f}-2`) : varianteDe(f, 2),
+    rencontre: `joute:${f}`, titre: tr('Joute de la maison {deF} — {name}', { deF: deF(f), name: p.name }), personnalite: p, venue: VENUE_DE[f], enjeu: rejouee ? prochaineVariante(e.registre, `${f}-2`) : varianteDe(f, 2),
     config: config(e, seed, adv, p.name), note: note(p.name, adv),
   };
 }
@@ -167,27 +168,27 @@ export function duelChampionnat(m: 'poule' | 'miroir' | 'finale', e: AventureEta
     const fig = figure(`chef-${chef!}`);
     adv = adversaire('championnat', fig.famille, niveauDe(e), [...fig.techniques]);
     p = personnalite(fig.apparence, { nom: fig.nom, titre: fig.titre, famille: fig.famille, techniques: fig.techniques, gender: fig.gender, profil: adv.profil });
-    titre = `Championnat — les Quatre Bannières — ${fig.nom}`;
+    titre = tr('Championnat — les Quatre Bannières — {nom}', { nom: fig.nom });
   } else if (m === 'miroir') {
     const dom = famillesDominantes(historique, e.affiliation);
     if (e.affiliation !== 'Cendre') {
       adv = adversaireMiroir([...dom, 'Cendre'], 'Cendre', niveauDe(e), ['Sondage', 'Lecture']);
-      p = personnalite('braise', { nom: 'Kaï', titre: 'la Braise du quai, finaliste', profil: adv.profil });
-      titre = 'Championnat — le Miroir — Kaï';
+      p = personnalite('braise', { nom: 'Kaï', titre: tr('la Braise du quai, finaliste'), profil: adv.profil });
+      titre = tr('Championnat — le Miroir — Kaï');
     } else {
       const fig = figure(`brasDroit-${dom.find((f) => f !== 'Cendre') ?? 'Ronce'}`);
       adv = adversaireMiroir([...dom, fig.famille], fig.famille, niveauDe(e), [...fig.techniques]);
-      p = personnalite(fig.apparence, { nom: fig.nom, titre: `${fig.titre}, finaliste`, famille: fig.famille, techniques: fig.techniques, gender: fig.gender, profil: adv.profil });
-      titre = `Championnat — le Miroir — ${fig.nom}`;
+      p = personnalite(fig.apparence, { nom: fig.nom, titre: tr('{titre}, finaliste', { titre: fig.titre }), famille: fig.famille, techniques: fig.techniques, gender: fig.gender, profil: adv.profil });
+      titre = tr('Championnat — le Miroir — {nom}', { nom: fig.nom });
     }
   } else {
     adv = adversaire('finale', signatureTenante(e.competitions), niveauDe(e), ['Lecture', 'Ancrage']);
     p = personnalite(TENANTE.apparence, { nom: TENANTE.nom, titre: TENANTE.titre, famille: TENANTE.famille, techniques: ['Lecture', 'Ancrage'], profil: adv.profil });
-    titre = `Championnat — la Finale — ${TENANTE.nom}, ${TENANTE.titre}`;
+    titre = tr('Championnat — la Finale — {nom}, {titre}', { nom: TENANTE.nom, titre: TENANTE.titre });
   }
   return {
     rencontre: m === 'poule' ? `champ:poule:${chef}` : `champ:${m}`, titre, personnalite: p, venue: 'arene', enjeu: null,
-    config: config(e, seed, adv, p.name), note: `${note(p.name, adv)} Votre Signature suit les contraintes de la manche.`,
+    config: config(e, seed, adv, p.name), note: tr('{note} Votre Signature suit les contraintes de la manche.', { note: note(p.name, adv) }),
   };
 }
 

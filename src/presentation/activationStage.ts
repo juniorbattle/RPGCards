@@ -20,6 +20,7 @@ import { ACTIVATION_MS, attendClic } from './activations';
 import { backEl, cardEl } from './cardView';
 import { cls, h } from './dom';
 import { techniqueSeal, triggerIcon } from './effectIcons';
+import { tr } from '../i18n';
 
 export interface ActivationStageDeps {
   artSeed: number;
@@ -184,7 +185,7 @@ export class ActivationStage {
     // la pose exacte (une image lente, en rendu logiciel, laisse les animations en attente de leur départ)
     for (const an of c.anims) { an.pause(); an.currentTime = c.ms * POSE; }
     c.el.classList.add('wait-click');
-    c.el.append(h('div', { class: 'act-next', 'data-key': 'act-next' }, 'Cliquer pour continuer'));
+    c.el.append(h('div', { class: 'act-next', 'data-key': 'act-next' }, tr('Cliquer pour continuer')));
   }
 
   /** QA : fige le premier temps fort de chacun de ces genres à la fraction `at` de sa durée (jusqu'à `release`). */
@@ -212,19 +213,19 @@ export class ActivationStage {
   private card(defId: string | null, family: Family | null, cls2: string[] = []): HTMLElement {
     const el = defId
       ? cardEl(defId, { artSeed: this.deps.artSeed, tag: 'div', banner: false, classes: ['act-copy', ...cls2] })
-      : backEl(this.deps.artSeed, { classes: ['act-copy', ...cls2, family ? `fam-${family}` : 'fam-neutre'], label: 'Carte masquée' });
+      : backEl(this.deps.artSeed, { classes: ['act-copy', ...cls2, family ? `fam-${family}` : 'fam-neutre'], label: tr('Carte masquée') });
     el.setAttribute('aria-hidden', 'true');
     el.removeAttribute('tabindex');
     return el;
   }
 
   private build(a: Activation): HTMLElement {
-    const who = a.side === 'me' ? 'Vous' : 'Rival';
+    const who = a.side === 'me' ? tr('Vous') : 'Rival';
     const icon = a.technique ? techniqueSeal(a.technique, 22) : a.trigger ? triggerIcon(a.trigger, 22) : '';
     const banner = h('div', { class: 'act-banner' },
       icon ? h('span', { class: 'act-ico', html: icon }) : null,
       h('b', { class: 'act-title' }, a.title),
-      h('span', { class: 'act-who' }, a.private ? `${who} · privé` : who));
+      h('span', { class: 'act-who' }, a.private ? tr('{who} · privé', { who }) : who));
     const cons = a.consequence ? h('div', { class: 'act-cons' }, a.consequence) : null;
     const detail = a.detail ? h('div', { class: 'act-detail' }, a.detail) : null;
     const root = h('div', {
@@ -254,7 +255,7 @@ export class ActivationStage {
         const seen = a.seen ?? [];
         if (seen.length) for (const id of seen) center.append(this.card(id, null, ['act-main', seen.length > 1 ? 'act-pair' : '']));
         else center.append(h('div', { class: 'act-seal' }, h('span', { class: 'act-seal-ring' }), h('span', { class: 'act-seal-ico', html: techniqueSeal(a.technique ?? 'Sondage', 120) })));
-        root.append(h('div', { class: 'act-private' }, 'PRIVÉ — vous seul voyez'));
+        root.append(h('div', { class: 'act-private' }, tr('PRIVÉ — vous seul voyez')));
         break;
       }
       case 'interference':
@@ -273,8 +274,8 @@ export class ActivationStage {
       default:
         center.append(this.card(a.kind === 'masque' ? null : a.defId, a.family, ['act-main']));
     }
-    if (a.kind === 'annule' || (a.kind === 'masque' && a.consequence === 'ANNULÉ')) center.append(h('div', { class: 'act-stamp' }, 'ANNULÉ'));
-    if (a.kind === 'interference' && a.tone !== 'neutral') center.append(h('div', { class: 'act-stamp act-stamp-tgt' }, 'ANNULÉ'));
+    if (a.kind === 'annule' || (a.kind === 'masque' && a.consequence === 'ANNULÉ')) center.append(h('div', { class: 'act-stamp' }, tr('ANNULÉ')));
+    if (a.kind === 'interference' && a.tone !== 'neutral') center.append(h('div', { class: 'act-stamp act-stamp-tgt' }, tr('ANNULÉ')));
     root.append(center, banner);
     if (cons) root.append(cons);
     if (detail) root.append(detail);
@@ -310,10 +311,10 @@ export class ActivationStage {
     out.push(el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: ms, easing: 'linear', fill: 'both' }));
     if (SMALL.has(a.kind)) {
       // `translate` et `scale` (propriétés propres) se composent avec la position du bandeau ou de la pastille
-      run('.act-strip, .act-chip', [{ translate: '0 10px', scale: '0.9' }, { translate: '0 0', scale: '1.06', offset: 0.2 }, { translate: '0 0', scale: '1', offset: 0.3 }, { translate: '0 -6px', scale: '1' }]);
+      run(tr('.act-strip, .act-chip'), [{ translate: '0 10px', scale: '0.9' }, { translate: '0 0', scale: '1.06', offset: 0.2 }, { translate: '0 0', scale: '1', offset: 0.3 }, { translate: '0 -6px', scale: '1' }]);
       return out;
     }
-    run('.act-rings i', [{ transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0.95 }, { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 }], { all: true, stagger: 0.16, dur: ms * 0.62, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    run(tr('.act-rings i'), [{ transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0.95 }, { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 }], { all: true, stagger: 0.16, dur: ms * 0.62, easing: 'cubic-bezier(.2,.7,.3,1)' });
     run('.act-center', [
       { transform: 'translate(-50%, -50%) scale(0.55)' },
       { transform: 'translate(-50%, -50%) scale(1.08)', offset: 0.18 },

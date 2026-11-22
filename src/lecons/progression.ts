@@ -9,13 +9,14 @@
 import type { TechniqueId } from '../game/catalog/techniques';
 import { cardDef } from '../game/catalog/cards';
 import { estLeconId, LECONS, LECONS_BASE, type LeconId } from './catalogue';
+import { tr } from '../i18n';
 
 export const CLE_LECONS = 'lqv.lecons';
 export type Profil = 'decouverte' | 'habitue' | 'connaisseur';
 export const PROFILS: ReadonlyArray<{ id: Profil; label: string; detail: string }> = [
-  { id: 'decouverte', label: 'Je découvre les jeux de cartes', detail: 'Les six leçons, dans l’ordre, avec toutes les explications.' },
-  { id: 'habitue', label: 'J’ai l’habitude des jeux de cartes', detail: 'Les trois leçons de ce qui diffère des autres jeux, phrases courtes.' },
-  { id: 'connaisseur', label: 'Je connais Les Quatre Voies', detail: 'Rien d’imposé : les leçons restent dans le menu.' },
+  { id: 'decouverte', label: tr('Je découvre les jeux de cartes'), detail: tr('Les six leçons, dans l’ordre, avec toutes les explications.') },
+  { id: 'habitue', label: tr('J’ai l’habitude des jeux de cartes'), detail: tr('Les trois leçons de ce qui diffère des autres jeux, phrases courtes.') },
+  { id: 'connaisseur', label: tr('Je connais Les Quatre Voies'), detail: tr('Rien d’imposé : les leçons restent dans le menu.') },
 ];
 export const estProfil = (x: unknown): x is Profil => x === 'decouverte' || x === 'habitue' || x === 'connaisseur';
 

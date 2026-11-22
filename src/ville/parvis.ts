@@ -5,6 +5,7 @@
  */
 import type { Disc, Ilot, Rect, Vec2, Zone } from './monde';
 import type { IlotNpc } from './quai';
+import { tr } from '../i18n';
 
 export const P_FACADE_Z = -5.2;
 export const P_FRONT_Z = 3.4;
@@ -30,7 +31,7 @@ const TALK = 1.35;
 
 export const PARVIS: Ilot = {
   id: 'parvis',
-  name: 'le Parvis de l’arène',
+  name: tr('le Parvis de l’arène'),
   bounds: { x0: P_X_MIN, z0: P_FACADE_Z, x1: P_X_MAX, z1: P_FRONT_Z },
   rects: [BOOTH, ...P_PROPS],
   discs: [
@@ -39,9 +40,9 @@ export const PARVIS: Ilot = {
     ...P_NPCS.map((n): Disc => ({ ...n.at, r: 0.32 })),
   ],
   zones: [
-    { id: 'porte-arene', kind: 'porte', label: 'Entrer dans l’arène', target: 'arene', area: { x0: GATE.x - GATE.half, z0: P_FACADE_Z, x1: GATE.x + GATE.half, z1: P_FACADE_Z + 1.2 } },
-    { id: 'sortie-quai', kind: 'sortie', label: 'Retour au Quai', target: 'quai', area: { x0: P_X_MIN, z0: -1.4, x1: P_X_MIN + 1.1, z1: 2.2 } },
-    ...P_NPCS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK } })),
+    { id: 'porte-arene', kind: 'porte', label: tr('Entrer dans l’arène'), target: 'arene', area: { x0: GATE.x - GATE.half, z0: P_FACADE_Z, x1: GATE.x + GATE.half, z1: P_FACADE_Z + 1.2 } },
+    { id: 'sortie-quai', kind: 'sortie', label: tr('Retour au Quai'), target: 'quai', area: { x0: P_X_MIN, z0: -1.4, x1: P_X_MIN + 1.1, z1: 2.2 } },
+    ...P_NPCS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK } })),
   ],
   spawns: {
     arrivee: { x: -12.3, z: 0.5, face: 'droite' },

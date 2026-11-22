@@ -8,6 +8,7 @@
  * plateau ne l'interrompent jamais). Mouvement réduit (réglage du jeu) : un fondu d'opacité seul, sans glissement.
  */
 import type { Phase } from '../game/model/types';
+import { tr } from '../i18n';
 
 export interface Annonce { cle: string; titre: string; texte: string }
 
@@ -27,19 +28,19 @@ export function annonceDe(s: SituationAnnonce): Annonce | null {
   if (!s.awaitingMe && !(s.phase === 'REPEL' && s.repelMine)) return null;
   const texte = (() => {
     switch (s.phase) {
-      case 'START': return s.handCount > 4 ? 'Début du tour : défausse jusqu’à 4 cartes' : 'Début du tour : une Technique est prête';
-      case 'PREPARE': return 'Préparation : révèle ou garde tes réserves';
-      case 'DISSIPATION': return 'Dissipation possible';
+      case 'START': return s.handCount > 4 ? tr('Début du tour : défausse jusqu’à 4 cartes') : tr('Début du tour : une Technique est prête');
+      case 'PREPARE': return tr('Préparation : révèle ou garde tes réserves');
+      case 'DISSIPATION': return tr('Dissipation possible');
       case 'COMMIT': return 'Engagement : choisis ta Primaire';
-      case 'REVISION': return 'Le rival a annoncé sa Signature : tu peux réviser';
-      case 'LECTURE': return 'Lecture possible';
+      case 'REVISION': return tr('Le rival a annoncé sa Signature : tu peux réviser');
+      case 'LECTURE': return tr('Lecture possible');
       case 'LECTURE_CHANGE': return `Lecture : le rival est en ${s.lectureSeen === 'assault' ? 'ASSAUT' : 'GARDE'}`;
-      case 'TACTICS': return s.activeSlots > 0 ? (s.activeSlots > 1 ? 'Choisis l’action de chaque Secondaire' : 'Choisis l’action de ta Secondaire') : 'Rupture possible';
+      case 'TACTICS': return s.activeSlots > 0 ? (s.activeSlots > 1 ? tr('Choisis l’action de chaque Secondaire') : tr('Choisis l’action de ta Secondaire')) : tr('Rupture possible');
       case 'REPEL': return 'Repoussement : choisis une Secondaire adverse';
       default: return null;
     }
   })();
-  return texte ? { cle: `${s.seed}:${s.turn}:${s.phase}`, titre: `Tour ${s.turn}`, texte } : null;
+  return texte ? { cle: `${s.seed}:${s.turn}:${s.phase}`, titre: tr('Tour {turn}', { turn: s.turn }), texte } : null;
 }
 
 /** Durées du bandeau (ms) : entrée, tenue, sortie (environ une seconde en tout). */
@@ -83,7 +84,7 @@ export class Annonceur {
 
   /** QA : une étape annoncée par son panneau de décision plutôt que par le bandeau. */
   noter(a: Annonce): void {
-    this.vues.push(`${a.titre} · ${a.texte} (panneau)`);
+    this.vues.push(tr('{titre} · {texte} (panneau)', { titre: a.titre, texte: a.texte }));
   }
 
   effacer(): void {

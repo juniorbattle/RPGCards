@@ -5,24 +5,25 @@ import { cardArtUrl, cardArtVersion, cardBackUrl } from '../art/cardArt';
 import { emblemSvg } from '../art/emblems';
 import { cls, h } from './dom';
 import { triggerIcon, type TriggerIcon } from './effectIcons';
+import { tr } from '../i18n';
 
 export type CardVisualState = 'charging' | 'hidden' | 'active' | 'draft' | 'masked' | null;
 
 /** État décrit en entier (nom accessible, aide). */
 const STATE_TEXT: Record<Exclude<CardVisualState, null>, string> = {
-  charging: 'CHARGEMENT · INUTILISABLE',
-  hidden: 'RÉSERVE CACHÉE · INACTIVE',
-  active: 'ACTIVE · PRÊTE',
-  draft: 'NON VERROUILLÉE',
-  masked: 'ACTIVE · MASQUÉE',
+  charging: tr('CHARGEMENT · INUTILISABLE'),
+  hidden: tr('RÉSERVE CACHÉE · INACTIVE'),
+  active: tr('ACTIVE · PRÊTE'),
+  draft: tr('NON VERROUILLÉE'),
+  masked: tr('ACTIVE · MASQUÉE'),
 };
 /** M07 : un seul mot sur la carte, lisible d’un coup d’œil ; le même pour les deux camps. */
 export const STATE_WORD: Record<Exclude<CardVisualState, null>, string> = {
   charging: 'CHARGEMENT',
-  hidden: 'RÉSERVE',
+  hidden: tr('RÉSERVE'),
   active: 'ACTIVE',
-  draft: 'À VERROUILLER',
-  masked: 'MASQUÉE',
+  draft: tr('À VERROUILLER'),
+  masked: tr('MASQUÉE'),
 };
 
 /** M12 : moment de déclenchement d'une carte à effet (pastille, inspecteur, mises en avant) ; null pour une Basic. */
@@ -32,9 +33,9 @@ export function triggerOf(def: CardDef): TriggerIcon | null {
 }
 
 export function cardAria(def: CardDef, state: CardVisualState = null): string {
-  const parts = [cardTitle(def), def.family ? `famille ${def.family}` : 'neutre, sans famille', def.signature ? 'Signature, priorité infinie' : `Rang ${def.rank}`, `Puissance ${def.power}`, `rareté ${def.rarity}`];
+  const parts = [cardTitle(def), def.family ? tr('famille {family}', { family: def.family }) : tr('neutre, sans famille'), def.signature ? tr('Signature, priorité infinie') : tr('Rang {rank}', { rank: def.rank ?? 0 }), tr('Puissance {power}', { power: def.power }), tr('rareté {rarity}', { rarity: def.rarity })];
   if (def.effect) parts.push(`effet ${EFFECTS[def.effect].name} (${TRIGGER_LABEL[EFFECTS[def.effect].trigger].toLowerCase()}) : ${EFFECT_SUMMARY[def.effect]}. ${EFFECTS[def.effect].text}`);
-  if (state) parts.push(`état ${STATE_TEXT[state]}`);
+  if (state) parts.push(tr('état {STATE_TEXT}', { STATE_TEXT: STATE_TEXT[state] }));
   return parts.join(', ');
 }
 
@@ -76,8 +77,8 @@ function cardFace(def: CardDef, artSeed: number): Node {
       h('span', { class: 'plate' },
         def.rarity !== 'Basic' ? h('span', { class: 'gem', 'aria-hidden': 'true' }) : null,
         h('span', { class: cls('name', nameSize(def.name)) }, def.name),
-        h('span', { class: cls('variant', def.effect && EFFECTS[def.effect].name.length > 14 && 'long') }, def.effect ? EFFECTS[def.effect].name : def.family ? 'Basic' : 'Sans famille'),
-        h('span', { class: 'stats' }, h('span', { class: 'r', title: 'Rang : priorité du Clash' }, `R ${def.rank ?? '∞'}`), h('span', { class: 'p', title: 'Puissance : dégâts / absorption' }, `P ${def.power}`)),
+        h('span', { class: cls('variant', def.effect && EFFECTS[def.effect].name.length > 14 && 'long') }, def.effect ? EFFECTS[def.effect].name : def.family ? tr('Basic') : tr('Sans famille')),
+        h('span', { class: 'stats' }, h('span', { class: 'r', title: tr('Rang : priorité du Clash') }, `R ${def.rank ?? '∞'}`), h('span', { class: 'p', title: tr('Puissance : dégâts / absorption') }, `P ${def.power}`)),
       ),
     );
     FACES.set(key, face);
@@ -92,8 +93,8 @@ function cardFace(def: CardDef, artSeed: number): Node {
       h('span', { class: 'fam', html: def.family ? emblemSvg(def.family, 24) : '' }),
       h('span', { class: 'plate' },
         h('span', { class: 'name' }, def.signature ? def.name : def.name),
-        h('span', { class: 'variant' }, def.signature ? `Signature · ${def.effect ? EFFECTS[def.effect].name : ''}` : def.effect ? EFFECTS[def.effect].name : def.family ? 'Basic' : 'Sans famille'),
-        h('span', { class: 'stats' }, h('span', { class: 'r', title: 'Rang : priorité du Clash' }, `R ${def.rank ?? '∞'}`), h('span', { class: 'p', title: 'Puissance : dégâts / absorption' }, `P ${def.power}`)),
+        h('span', { class: 'variant' }, def.signature ? `Signature · ${def.effect ? EFFECTS[def.effect].name : ''}` : def.effect ? EFFECTS[def.effect].name : def.family ? tr('Basic') : tr('Sans famille')),
+        h('span', { class: 'stats' }, h('span', { class: 'r', title: tr('Rang : priorité du Clash') }, `R ${def.rank ?? '∞'}`), h('span', { class: 'p', title: tr('Puissance : dégâts / absorption') }, `P ${def.power}`)),
       ),
     );
     FACES.set(key, face);
@@ -123,7 +124,7 @@ export function cardEl(defId: string, o: CardOpts): HTMLElement {
 export function backEl(artSeed: number, o: { state?: 'charging' | 'hidden' | 'masked' | null; banner?: string | null; classes?: string[]; label?: string } = {}): HTMLElement {
   const st = o.state ?? null;
   const banner = o.banner ?? (st ? STATE_WORD[st] : null);
-  return h('div', { class: cls('card', 'back', st && `st-${st}`, ...(o.classes ?? [])), 'aria-label': o.label ?? 'Carte face cachée' },
+  return h('div', { class: cls('card', 'back', st && `st-${st}`, ...(o.classes ?? [])), 'aria-label': o.label ?? tr('Carte face cachée') },
     h('img', { class: 'art', src: cardBackUrl(artSeed), alt: '', draggable: 'false' }),
     h('span', { class: 'frame' }),
     banner ? h('span', { class: 'state-banner' }, banner) : null,

@@ -16,10 +16,11 @@ import type { TechniqueId } from '../game/catalog/techniques';
 import type { RivalPersonality } from '../presentation/personalities';
 import type { DeckAv } from './deck';
 import { MAISONS, NEUTRES, RANGS, TECHNIQUES_RUE } from './modele';
+import { tr } from '../i18n';
 
 /** Paliers de la note du responsable : populace, membres de famille, duellistes avancés, élite, champions. */
 export type PalierId = 'populace' | 'membre' | 'avance' | 'elite' | 'champion';
-export const PALIER_NOM: Record<PalierId, string> = { populace: 'populace', membre: 'membre de famille', avance: 'duelliste avancé', elite: 'élite', champion: 'champions' };
+export const PALIER_NOM: Record<PalierId, string> = { populace: 'populace', membre: tr('membre de famille'), avance: tr('duelliste avancé'), elite: tr('élite'), champion: 'champions' };
 
 
 /** PV du joueur : départ, puis gain par victoire qui apporte quelque chose (fiche de clôture, B3 : première victoire de chaque
@@ -139,11 +140,11 @@ export interface Adversaire {
 /** Description d'un deck (préparation du duel). */
 export function texteDeck(d: DeckAv): string {
   const n = d.cartes.filter((c) => c.startsWith('neutre-')).length;
-  if (n === 16) return `les seize cartes grises de la populace${d.signature ? ' et une Signature' : ', sans Signature'}`;
+  if (n === 16) return `les seize cartes grises de la populace${d.signature ? tr(' et une Signature') : ', sans Signature'}`;
   const v = d.cartes.filter((c) => !c.startsWith('neutre-') && !c.endsWith('-basic')).length;
   const fams = new Set(d.cartes.filter((c) => !c.startsWith('neutre-')).map((c) => c.split('-')[0])).size;
-  const fam = `${16 - n} cartes de ${fams > 1 ? `${fams} familles` : 'sa famille'}${v ? ` (dont ${v} variante${v > 1 ? 's' : ''})` : ''}`;
-  return `${fam}${n ? `, ${n} carte${n > 1 ? 's' : ''} grise${n > 1 ? 's' : ''}` : ''}${d.signature ? ' et sa Signature' : ', sans Signature'}`;
+  const fam = `${16 - n} cartes de ${fams > 1 ? tr('{fams} familles', { fams }) : tr('sa famille')}${v ? ` (dont ${v} variante${v > 1 ? 's' : ''})` : ''}`;
+  return `${fam}${n ? `, ${n} carte${n > 1 ? 's' : ''} grise${n > 1 ? 's' : ''}` : ''}${d.signature ? tr(' et sa Signature') : ', sans Signature'}`;
 }
 
 /** Palier d'un deck adverse : populace (16 neutres), membre (neutres et cartes de famille), avancé (quatre familles,

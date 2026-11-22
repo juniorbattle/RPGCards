@@ -12,6 +12,7 @@ import { cardEl } from './cardView';
 import type { ClashScript, MotionStep, Side } from './clashMotion';
 import { cls, h } from './dom';
 import { STANCE_ICON, stanceBanner } from './stance';
+import { tr } from '../i18n';
 
 export interface StageDeps {
   artSeed: number;
@@ -145,14 +146,14 @@ export class ClashStage {
       const a = sc.actors[side];
       const hit = h('div', { class: 'cs-hit' });
       const wrap = h('div', { class: 'cs-cardwrap' }, cardEl(a.defId, { artSeed: this.deps.artSeed, tag: 'div', attrs: { 'aria-hidden': 'true', tabindex: '-1' } }), hit);
-      const score = h('div', { class: cls('cs-score', a.signature && 'inf'), title: 'Rang (score public)' }, h('small', null, 'Rang'), h('b', null, a.score), h('span', { class: 'cs-check', 'aria-hidden': 'true' }, '✓'));
+      const score = h('div', { class: cls('cs-score', a.signature && 'inf'), title: tr('Rang (score public)') }, h('small', null, tr('Rang')), h('b', null, a.score), h('span', { class: 'cs-check', 'aria-hidden': 'true' }, '✓'));
       const shield = a.stance === 'guard' ? h('div', { class: 'cs-shield', 'aria-hidden': 'true' },
         h('span', { class: 'cs-shield-shape', html: STANCE_ICON.guard }),
         h('span', { class: 'cs-crack', html: '<svg viewBox="0 0 24 24"><path d="M12 3 L10.5 8 L13 10.5 L10 14 L12.5 17 L11 21" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M13 10.5 L17 9 M10 14 L6.5 13" fill="none" stroke="#fff" stroke-width=".9"/></svg>' }),
         h('span', { class: 'cs-absorb' }),
       ) : null;
       const body = h('div', { class: 'cs-body' },
-        h('div', { class: cls('cs-owner', side) }, side === 'me' ? 'VOUS' : this.deps.rivalName.toUpperCase()),
+        h('div', { class: cls('cs-owner', side) }, side === 'me' ? tr('VOUS') : this.deps.rivalName.toUpperCase()),
         wrap, score, stanceBanner(a.stance), shield);
       const dmg = h('div', { class: 'cs-dmg', 'aria-hidden': 'true' }, a.damageTaken > 0 ? `−${a.damageTaken}` : '');
       const slot = h('div', { class: cls('cs-slot', side, a.stance) }, body, dmg);
@@ -363,7 +364,7 @@ export class ClashStage {
           const sh = P[G].shield!;
           this.anim(sh, [{ filter: 'none', transform: 'scale(1)' }, { filter: 'brightness(1.8)', transform: 'scale(1.12)', offset: 0.25 }, { filter: 'brightness(1)', transform: 'scale(1)', offset: 0.5 }, { filter: 'brightness(1.5)', transform: 'scale(1.07)', offset: 0.72 }, { filter: 'none', transform: 'scale(1)' }], 700, { delay: 600, instant });
           const absorb = sh.querySelector<HTMLElement>('.cs-absorb')!;
-          absorb.textContent = sc.absorption ? `ABSORBE ${sc.absorption.absorbed}` : 'ABSORBE';
+          absorb.textContent = sc.absorption ? tr('ABSORBE {absorbed}', { absorbed: sc.absorption.absorbed }) : 'ABSORBE';
           this.anim(absorb, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 320, { delay: 700, instant });
           burst(600, 'blue');
           rankWin(A, 620);
@@ -420,7 +421,7 @@ export class ClashStage {
         this.anim(p.body, [{ transform: `translate(${dx}px, ${dy}px) scale(0.12)`, opacity: 0 }], 620, { easing: 'cubic-bezier(.5,0,.8,.4)', delay: s === 'me' ? 60 : 0 });
       } else this.anim(p.body, [{ opacity: 0 }], 260, { instant });
       // Les DEUX Primaires partent en défausse, gagnante comprise : dit sur la carte elle-même.
-      const tag = h('div', { class: 'cs-discard-tag', 'aria-hidden': 'true' }, '→ DÉFAUSSE');
+      const tag = h('div', { class: 'cs-discard-tag', 'aria-hidden': 'true' }, tr('→ DÉFAUSSE'));
       p.body.append(tag);
       this.anim(tag, [{ opacity: 0, transform: 'translate(-50%, 6px)' }, { opacity: 1, transform: 'translate(-50%, 0)', offset: 0.25 }, { opacity: 1, transform: 'translate(-50%, 0)' }], 420, { instant });
       this.anim(p.dmg, [{ opacity: 0 }], 260, { instant });

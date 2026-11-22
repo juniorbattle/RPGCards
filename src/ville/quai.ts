@@ -4,6 +4,7 @@
  * Données de prototype, non canoniques : placement proposé pour le laboratoire de caméra et la démo (M09 V1/V2).
  */
 import type { Disc, Facing, Ilot, Rect, Vec2, Zone } from './monde';
+import { tr } from '../i18n';
 
 /** Pied des façades (le personnage ne va pas au-delà). */
 export const FACADE_Z = -3.0;
@@ -78,7 +79,7 @@ const facade = (id: string) => FACADES.find((f) => f.id === id)!;
 
 export const QUAI: Ilot = {
   id: 'quai',
-  name: 'le Quai',
+  name: tr('le Quai'),
   bounds: { x0: X_MIN, z0: FACADE_Z, x1: X_MAX, z1: QUAY_Z },
   rects: [STALL, ...PROPS],
   discs: [
@@ -87,11 +88,11 @@ export const QUAI: Ilot = {
     ...NPCS.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    door(facade('salle'), 'Entrer dans la salle de jeu de cartes', 'salle'),
-    door(facade('fanal'), 'Entrer au Fanal', 'fanal'),
-    { id: 'sortie-arene', kind: 'sortie', label: 'Vers le Parvis de l’arène', target: 'arene', area: { x0: X_MAX - 1.1, z0: -1.4, x1: X_MAX, z1: 2.2 } },
-    { id: 'sortie-ruelles', kind: 'sortie', label: 'Vers les Ruelles', target: 'ruelles', area: { x0: X_MIN, z0: -1.4, x1: X_MIN + 0.9, z1: 2.2 } },
-    ...NPCS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    door(facade('salle'), tr('Entrer dans la salle de jeu de cartes'), 'salle'),
+    door(facade('fanal'), tr('Entrer au Fanal'), 'fanal'),
+    { id: 'sortie-arene', kind: 'sortie', label: tr('Vers le Parvis de l’arène'), target: 'arene', area: { x0: X_MAX - 1.1, z0: -1.4, x1: X_MAX, z1: 2.2 } },
+    { id: 'sortie-ruelles', kind: 'sortie', label: tr('Vers les Ruelles'), target: 'ruelles', area: { x0: X_MIN, z0: -1.4, x1: X_MIN + 0.9, z1: 2.2 } },
+    ...NPCS.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: -17.4, z: 0.6, face: 'droite' },

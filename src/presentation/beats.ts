@@ -8,6 +8,7 @@
 import { cardDef, cardTitle, EFFECTS, type EffectId } from '../game/catalog/cards';
 import type { ClashReport, GameEvent, PlayerId, RevealedTactic, Stance } from '../game/model/types';
 import { verdictText } from '../game/visibility/journal';
+import { tr } from '../i18n';
 
 export type BeatKind = 'tactics' | 'interference' | 'rank' | 'outcome' | 'damage' | 'heal' | 'effect' | 'insight' | 'destination' | 'repel' | 'overtime' | 'victory';
 
@@ -25,7 +26,7 @@ export interface Beat {
 /** Ordre pédagogique des temps (le moteur reste l’ordre de vérité ; ici on présente). */
 export const BEAT_ORDER: BeatKind[] = ['tactics', 'interference', 'rank', 'outcome', 'damage', 'heal', 'effect', 'insight', 'destination', 'repel', 'overtime', 'victory'];
 const ORDER = BEAT_ORDER;
-const MODE: Record<string, string> = { keep: 'conserve', rank: 'Rang', damage: 'Dégâts', interfere: 'Interférence' };
+const MODE: Record<string, string> = { keep: 'conserve', rank: tr('Rang'), damage: tr('Dégâts'), interfere: tr('Interférence') };
 
 export interface BeatContext {
   viewer: PlayerId;
@@ -42,7 +43,7 @@ export function resolutionStart(events: readonly GameEvent[]): number {
 export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatContext): Beat[] {
   const me = ctx.viewer;
   const opp = otherOf(me);
-  const who = (p: unknown) => (p === me ? 'Vous' : 'Le rival');
+  const who = (p: unknown) => (p === me ? tr('Vous') : tr('Le rival'));
   const side = (p: unknown) => (p === me ? 'me' : 'opp');
   const beats: Beat[] = [];
   const vis = events.filter((e) => e.vis === 'public' || e.vis === me);
@@ -56,22 +57,22 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
     const fmt = (p: PlayerId) => {
       const list = (d[p] ?? []).filter(Boolean) as RevealedTactic[];
       const used = list.filter((x) => x.mode !== 'keep');
-      if (!list.length) return 'aucune Secondaire active';
-      if (!used.length) return 'conserve tout';
+      if (!list.length) return tr('aucune Secondaire active');
+      if (!used.length) return tr('conserve tout');
       return used.map((x) => `${x.masked ? `${x.family ?? 'neutre'} masquée` : cardDef(x.defId!).name} → ${MODE[x.mode]}${x.mode === 'interfere' ? ` (case ${(x.target ?? 0) + 1})` : x.value !== null ? ` ${x.mode === 'rank' ? '+' : '×'}${x.value}` : ''}`).join(', ');
     };
-    beats.push({ kind: 'tactics', title: 'Choix secrets révélés', detail: `Vous : ${fmt(me)}. Rival : ${fmt(opp)}.`, tone: 'neutral', focus: ['me-slots', 'opp-slots'], events: [tactics] });
+    beats.push({ kind: 'tactics', title: tr('Choix secrets révélés'), detail: `Vous : ${fmt(me)}. Rival : ${fmt(opp)}.`, tone: 'neutral', focus: ['me-slots', 'opp-slots'], events: [tactics] });
   }
 
   // 2. Interférences (une passe, simultanées)
   for (const e of vis.filter((x) => x.kind === 'interference')) {
     const d = e.data as Record<string, any>;
-    const target = d.targetDefId ? cardDef(d.targetDefId).name : d.targetFamily ? `${d.targetFamily} masquée` : 'carte masquée';
+    const target = d.targetDefId ? cardDef(d.targetDefId).name : d.targetFamily ? tr('{targetFamily} masquée', { targetFamily: d.targetFamily }) : tr('carte masquée');
     const ok = !!d.success;
     beats.push({
       kind: 'interference',
-      title: `${who(d.player)} ${d.player === me ? 'Interférez' : 'Interfère'} sur ${target} : ${ok ? 'RÉUSSIE' : 'ÉCHEC'}`,
-      detail: ok ? `Le soutien visé est ANNULÉ (il ne compte pas).${d.cancelled ? ' Cette Interférence est elle-même annulée en retour (passe simultanée unique).' : ''}` : `Sans effet : ${d.reason}.`,
+      title: `${who(d.player)} ${d.player === me ? tr('Interférez') : tr('Interfère')} sur ${target} : ${ok ? tr('RÉUSSIE') : tr('ÉCHEC')}`,
+      detail: ok ? `Le soutien visé est ANNULÉ (il ne compte pas).${d.cancelled ? tr(' Cette Interférence est elle-même annulée en retour (passe simultanée unique).') : ''}` : `Sans effet : ${d.reason}.`,
       tone: ok ? (d.player === me ? 'good' : 'bad') : 'neutral',
       focus: [`${side(otherOf(d.player))}-slot-${d.target}`, `${side(d.player)}-slot-${d.slot}`],
       events: [e],
@@ -91,14 +92,14 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
         if (t.mode !== 'rank') continue;
         const cancelled = report.cancelled?.[p]?.includes(t.slot);
         const name = t.masked ? `${t.family ?? 'neutre'} masquée` : cardDef(t.defId!).name;
-        parts.push(cancelled ? `${name} (annulé)` : `${name} +${t.value ?? '?'}${t.affinity ? ' (affinité +1)' : ''}`);
+        parts.push(cancelled ? tr('{name} (annulé)', { name }) : `${name} +${t.value ?? '?'}${t.affinity ? tr(' (affinité +1)') : ''}`);
       }
       return `${report.publicScores[p]} = ${parts.join(' + ')}`;
     };
     beats.push({
       kind: 'rank',
-      title: `Rang : Vous ${report.publicScores[me]} contre ${report.publicScores[opp]}`,
-      detail: `Vous : ${scoreParts(me)}. Rival : ${scoreParts(opp)}. Le Rang décide la priorité ; la Puissance décide les blessures.`,
+      title: tr('Rang : Vous {v} contre {v2}', { v: report.publicScores[me], v2: report.publicScores[opp] }),
+      detail: tr('Vous : {scoreParts}. Rival : {scoreParts2}. Le Rang décide la priorité ; la Puissance décide les blessures.', { scoreParts: scoreParts(me), scoreParts2: scoreParts(opp) }),
       tone: 'neutral',
       focus: ['me-primary', 'opp-primary'],
       events: [],
@@ -108,11 +109,11 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
     const zero = report.zeroDamageRankWin;
     const w = report.winner;
     let title: string;
-    if (report.outcome === 'tie-assault') title = 'Égalité de priorité : impacts simultanés';
+    if (report.outcome === 'tie-assault') title = tr('Égalité de priorité : impacts simultanés');
     else if (report.outcome === 'double-guard') title = 'Deux Gardes : aucun Clash offensif';
-    else if (report.guardWin) title = w === me ? 'Votre Garde tient : Assaut bloqué' : 'La Garde du rival tient : Assaut bloqué';
-    else if (zero) title = w === me ? 'Vous gagnez au Rang… mais 0 blessure' : 'Le rival gagne au Rang… mais 0 blessure';
-    else title = w === me ? 'Vous dominez le Clash' : 'Le rival domine le Clash';
+    else if (report.guardWin) title = w === me ? tr('Votre Garde tient : Assaut bloqué') : tr('La Garde du rival tient : Assaut bloqué');
+    else if (zero) title = w === me ? tr('Vous gagnez au Rang… mais 0 blessure') : tr('Le rival gagne au Rang… mais 0 blessure');
+    else title = w === me ? tr('Vous dominez le Clash') : tr('Le rival domine le Clash');
     beats.push({
       kind: 'outcome',
       title,
@@ -130,13 +131,13 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
   if (dmg.length) {
     const parts = dmg.map((e) => {
       const d = e.data as Record<string, any>;
-      return `${who(d.player)} ${d.player === me ? 'perdez' : 'perd'} ${d.amount} PV${d.fixed ? ` (dont ${d.fixed} fixes)` : ''}`;
+      return `${who(d.player)} ${d.player === me ? 'perdez' : 'perd'} ${d.amount} PV${d.fixed ? tr(' (dont {fixed} fixes)', { fixed: d.fixed }) : ''}`;
     });
     const mult = report ? `Multiplicateur : vous ×${report.publicMultipliers[me]}, rival ×${report.publicMultipliers[opp]}.` : '';
     beats.push({
       kind: 'damage',
       title: parts.join(' · '),
-      detail: `${dmg.length > 1 ? 'Impacts simultanés. ' : ''}${mult}`,
+      detail: `${dmg.length > 1 ? tr('Impacts simultanés. ') : ''}${mult}`,
       tone: dmg.some((e) => e.data.player === me) && dmg.length === 1 ? 'bad' : 'good',
       focus: dmg.map((e) => `${side(e.data.player)}-hp`),
       events: dmg,
@@ -144,7 +145,7 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
   }
   for (const e of vis.filter((x) => x.kind === 'heal')) {
     const d = e.data as Record<string, any>;
-    beats.push({ kind: 'heal', title: `${who(d.player)} ${d.player === me ? 'récupérez' : 'récupère'} ${d.amount} PV`, detail: 'Soin appliqué après le Clash (sans dépasser le maximum).', tone: d.player === me ? 'good' : 'bad', focus: [`${side(d.player)}-hp`], events: [e] });
+    beats.push({ kind: 'heal', title: `${who(d.player)} ${d.player === me ? tr('récupérez') : tr('récupère')} ${d.amount} PV`, detail: tr('Soin appliqué après le Clash (sans dépasser le maximum).'), tone: d.player === me ? 'good' : 'bad', focus: [`${side(d.player)}-hp`], events: [e] });
   }
 
   // 6. Effets nommés (ARMÉ → RÉUSSI / CONDITION NON REMPLIE / ANNULÉ). L’effet d’une Secondaire
@@ -154,10 +155,10 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
   const effects = vis.filter((x) => x.kind === 'effect' && !(x.data.masked && owned.has(ownSlot(x))));
   const effLine = (e: GameEvent): string => {
     const d = e.data as Record<string, any>;
-    const st = d.status === 'success' ? 'RÉUSSI' : d.status === 'cancelled' ? 'ANNULÉ' : 'non rempli';
+    const st = d.status === 'success' ? tr('RÉUSSI') : d.status === 'cancelled' ? tr('ANNULÉ') : tr('non rempli');
     if (d.masked) return `Effet masqué (${d.player === me ? 'vous' : 'rival'}, ${d.family ?? 'neutre'}) : ${st}`;
     const name = d.technique ? String(d.effect).replace(/^./, (c: string) => c.toUpperCase()) : EFFECTS[d.effect as EffectId]?.name ?? String(d.effect);
-    return `${name} (${d.own ? 'vous, masquée' : d.player === me ? 'vous' : 'rival'}) : ${st}`;
+    return `${name} (${d.own ? tr('vous, masquée') : d.player === me ? 'vous' : 'rival'}) : ${st}`;
   };
   // M12 (contrat 2) : un temps par effet réussi, annulé ou masqué (sa mise en avant au premier plan) ; les conditions
   // non remplies, regroupées en un seul temps discret.
@@ -174,10 +175,10 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
   // Insight : la forme privée complète (propriétaire d’une carte masquée) remplace la forme publique.
   const insOwn = new Set(vis.filter((x) => x.kind === 'insight' && x.data.own).map((x) => x.data.player));
   const ins = vis.filter((x) => x.kind === 'insight' && x.data.gain && (x.data.own || !insOwn.has(x.data.player)));
-  if (ins.length) beats.push({ kind: 'insight', title: ins.map((e) => `${who(e.data.player)} : +1 Insight`).join(' · '), detail: ins.map((e) => `${who(e.data.player)} (${(e.data.reasons as string[]).join(', ')})`).join(' · '), tone: 'neutral', focus: ins.map((e) => `${side(e.data.player)}-insight`), events: ins });
+  if (ins.length) beats.push({ kind: 'insight', title: ins.map((e) => tr('{who} : +1 Insight', { who: who(e.data.player) })).join(' · '), detail: ins.map((e) => `${who(e.data.player)} (${(e.data.reasons as string[]).join(', ')})`).join(' · '), tone: 'neutral', focus: ins.map((e) => `${side(e.data.player)}-insight`), events: ins });
   // Avenant 09 : Insight retiré (Éclipse).
   const drains = vis.filter((x) => x.kind === 'insight' && x.data.drain);
-  if (drains.length) beats.push({ kind: 'insight', title: drains.map((e) => `${who(e.data.player)} : −${e.data.drain} Insight`).join(' · '), detail: drains.map((e) => `${who(e.data.player)} (${(e.data.reasons as string[]).join(', ')}) → ${e.data.insight}/2`).join(' · '), tone: drains.some((e) => e.data.player === me) ? 'bad' : 'good', focus: drains.map((e) => `${side(e.data.player)}-insight`), events: drains });
+  if (drains.length) beats.push({ kind: 'insight', title: drains.map((e) => tr('{who} : −{drain} Insight', { who: who(e.data.player), drain: String(e.data.drain) })).join(' · '), detail: drains.map((e) => `${who(e.data.player)} (${(e.data.reasons as string[]).join(', ')}) → ${e.data.insight}/2`).join(' · '), tone: drains.some((e) => e.data.player === me) ? 'bad' : 'good', focus: drains.map((e) => `${side(e.data.player)}-insight`), events: drains });
 
   // 7. Destinations des Secondaires engagées, Repoussement
   const dest = vis.filter((x) => x.kind === 'destination' || x.kind === 'primaryReturned');
@@ -187,19 +188,19 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
       kind: 'destination',
       title: `${dest.filter((e) => e.kind === 'destination').length} Secondaire(s) engagée(s) consommée(s)`,
       detail: special.length ? special.map((e) => e.kind === 'primaryReturned'
-        ? `Primaire ${cardTitle(cardDef(e.data.defId as string))} (${who(e.data.player).toLowerCase()}) → retour en main`
-        : `${e.data.defId ? cardDef(e.data.defId as string).name : 'carte masquée'} → ${e.data.dest === 'top' ? 'sommet de la pioche' : e.data.dest === 'bottom' ? 'sous la pioche' : `reste active (${e.data.reason ?? 'Ancrage'})`}`).join(' · ') : 'Toutes rejoignent leur défausse ; les Secondaires conservées restent en jeu.',
+        ? tr('Primaire {cardTitle} ({toLowerCase}) → retour en main', { cardTitle: cardTitle(cardDef(e.data.defId as string)), toLowerCase: who(e.data.player).toLowerCase() })
+        : `${e.data.defId ? cardDef(e.data.defId as string).name : tr('carte masquée')} → ${e.data.dest === 'top' ? tr('sommet de la pioche') : e.data.dest === 'bottom' ? tr('sous la pioche') : `reste active (${e.data.reason ?? 'Ancrage'})`}`).join(' · ') : tr('Toutes rejoignent leur défausse ; les Secondaires conservées restent en jeu.'),
       tone: 'neutral', focus: ['me-slots', 'opp-slots'], events: dest,
     });
   }
   for (const e of vis.filter((x) => x.kind === 'repel' || x.kind === 'repelSkipped')) {
     const d = e.data as Record<string, any>;
-    beats.push({ kind: 'repel', title: e.kind === 'repelSkipped' ? `${who(d.player)} renonce au Repoussement` : `Repoussement : ${d.defId ? cardTitle(cardDef(d.defId)) : 'une Secondaire cachée'} renvoyée`, detail: d.dest === 'bottom' ? 'Sous la pioche de son propriétaire.' : 'Dans la main de son propriétaire : elle devra être reposée et rechargée.', tone: 'neutral', focus: [], events: [e] });
+    beats.push({ kind: 'repel', title: e.kind === 'repelSkipped' ? tr('{who} renonce au Repoussement', { who: who(d.player) }) : `Repoussement : ${d.defId ? cardTitle(cardDef(d.defId)) : tr('une Secondaire cachée')} renvoyée`, detail: d.dest === 'bottom' ? tr('Sous la pioche de son propriétaire.') : tr('Dans la main de son propriétaire : elle devra être reposée et rechargée.'), tone: 'neutral', focus: [], events: [e] });
   }
 
   // 8. Prolongation / fin
-  for (const e of vis.filter((x) => x.kind === 'overtime')) beats.push({ kind: 'overtime', title: 'DOUBLE K.-O. — prolongation', detail: '1 PV chacun ; cartes, terrain et Insight conservés.', tone: 'warn', focus: ['me-hp', 'opp-hp'], events: [e] });
-  for (const e of vis.filter((x) => x.kind === 'victory')) beats.push({ kind: 'victory', title: e.data.winner === me ? 'Victoire !' : 'Défaite', detail: e.data.winner === me ? 'Le rival tombe à 0 PV.' : 'Vous tombez à 0 PV.', tone: e.data.winner === me ? 'good' : 'bad', focus: [], events: [e] });
+  for (const e of vis.filter((x) => x.kind === 'overtime')) beats.push({ kind: 'overtime', title: tr('DOUBLE K.-O. — prolongation'), detail: tr('1 PV chacun ; cartes, terrain et Insight conservés.'), tone: 'warn', focus: ['me-hp', 'opp-hp'], events: [e] });
+  for (const e of vis.filter((x) => x.kind === 'victory')) beats.push({ kind: 'victory', title: e.data.winner === me ? 'Victoire !' : tr('Défaite'), detail: e.data.winner === me ? tr('Le rival tombe à 0 PV.') : tr('Vous tombez à 0 PV.'), tone: e.data.winner === me ? 'good' : 'bad', focus: [], events: [e] });
 
   // Ordre pédagogique stable (le moteur reste l’ordre de vérité ; ici on présente).
   return beats.map((b, i) => ({ b, i })).sort((x, y) => ORDER.indexOf(x.b.kind) - ORDER.indexOf(y.b.kind) || x.i - y.i).map((x) => x.b);

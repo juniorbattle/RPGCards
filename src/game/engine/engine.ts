@@ -15,12 +15,13 @@ import { computeClash, damageBonus, interferenceReaches, rankBonus, rankSupport,
 import { hiddenSource, maskedOrigin, ownerEffect, publicEffect, publishInsight, type Concealment, type Observed } from './publication';
 import { nextInt, seedToState, shuffleInPlace } from './rng';
 import { assertInvariants } from './invariants';
+import { tr } from '../../i18n';
 
 export const DEFAULT_CONFIG: GameConfig = {
   seed: 20261016,
   players: {
-    p1: { name: 'Vous', hp: 90, signature: 'Cendre', variants: 'all', techniques: ['Lecture', 'Ancrage'] },
-    p2: { name: 'Rival', hp: 90, signature: 'Ronce', variants: 'all', techniques: ['Sondage', 'Rupture'] },
+    p1: { name: tr('Vous'), hp: 90, signature: 'Cendre', variants: 'all', techniques: ['Lecture', 'Ancrage'] },
+    p2: { name: tr('Rival'), hp: 90, signature: 'Ronce', variants: 'all', techniques: ['Sondage', 'Rupture'] },
   },
 };
 
@@ -527,16 +528,16 @@ function applyPrepare(ctx: Ctx): void {
       const announce = (data: Record<string, unknown>) => (concealed(s, pid, i) ? ctx.emit(pid, 'effect', { ...data, own: true, slot: i }) : ctx.emit('public', 'effect', data));
       if (def.effect === 'eclaireur') {
         const seen = randomHandCard(ctx, other(pid));
-        announce({ player: pid, effect: 'eclaireur', status: 'success', detail: 'une carte de main adverse observée' });
-        ctx.emit(pid, 'peek', { player: pid, source: 'Éclaireur', defIds: seen ? [ctx.def(seen).defId] : [] });
+        announce({ player: pid, effect: 'eclaireur', status: 'success', detail: tr('une carte de main adverse observée') });
+        ctx.emit(pid, 'peek', { player: pid, source: tr('Éclaireur'), defIds: seen ? [ctx.def(seen).defId] : [] });
       } else if (def.effect === 'repere') {
         const top = p.deck[p.deck.length - 1];
-        announce({ player: pid, effect: 'repere', status: 'success', detail: 'sommet de pioche observé' });
-        ctx.emit(pid, 'peek', { player: pid, source: 'Repère', defIds: top ? [ctx.def(top).defId] : [], own: true });
+        announce({ player: pid, effect: 'repere', status: 'success', detail: tr('sommet de pioche observé') });
+        ctx.emit(pid, 'peek', { player: pid, source: tr('Repère'), defIds: top ? [ctx.def(top).defId] : [], own: true });
       } else if (def.effect === 'dissimulation') {
-        ctx.emit('public', 'effect', { player: pid, effect: 'dissimulation', status: p.mask ? 'success' : 'failed', detail: p.mask ? 'l’autre Secondaire est masquée jusqu’à la fin du tour' : 'aucune autre Secondaire active' });
+        ctx.emit('public', 'effect', { player: pid, effect: 'dissimulation', status: p.mask ? 'success' : 'failed', detail: p.mask ? tr('l’autre Secondaire est masquée jusqu’à la fin du tour') : tr('aucune autre Secondaire active') });
       } else if (def.effect === 'sextant') {
-        announce({ player: pid, effect: 'sextant', status: 'success', detail: 'deux cartes du sommet de pioche observées' });
+        announce({ player: pid, effect: 'sextant', status: 'success', detail: tr('deux cartes du sommet de pioche observées') });
         ctx.emit(pid, 'peek', { player: pid, source: 'Sextant', defIds: p.deck.slice(-2).reverse().map((c) => ctx.def(c).defId), own: true });
       } else if (def.effect === 'escarbille' || def.effect === 'seve') {
         // Conséquences publiques (PV, pioche) : une carte camouflée les annonce sous une origine générique (ADR 011).
@@ -549,17 +550,17 @@ function applyPrepare(ctx: Ctx): void {
           p.hp -= 1;
           ctx.emit('public', 'damage', { player: pid, amount: 1, base: 0, fixed: 1, before, hp: p.hp });
           if (drawOne(ctx, pid)) ctx.emit('public', 'draw', { player: pid, count: 1 });
-          data.detail = '1 dégât fixe subi, une carte piochée';
+          data.detail = tr('1 dégât fixe subi, une carte piochée');
         } else if (ok) {
           const before = p.hp;
           p.hp = Math.min(p.maxHp, p.hp + 2);
           ctx.emit('public', 'heal', { player: pid, amount: p.hp - before, hp: p.hp });
-          data.detail = `soin de ${p.hp - before} PV`;
-        } else data.detail = def.effect === 'escarbille' ? '1 PV seulement' : 'pas moins de PV que l’adversaire';
+          data.detail = tr('soin de {n} PV', { n: p.hp - before });
+        } else data.detail = def.effect === 'escarbille' ? tr('1 PV seulement') : tr('pas moins de PV que l’adversaire');
         if (!masked) ctx.emit('public', 'effect', data);
         else {
           ctx.emit(pid, 'effect', { ...data, own: true, slot: i });
-          if (ok) ctx.emit('public', 'effect', { player: pid, effect: null, masked: true, family: def.family, slot: i, status: 'success', detail: def.effect === 'escarbille' ? '1 dégât fixe subi par son propriétaire, une carte piochée' : data.detail });
+          if (ok) ctx.emit('public', 'effect', { player: pid, effect: null, masked: true, family: def.family, slot: i, status: 'success', detail: def.effect === 'escarbille' ? tr('1 dégât fixe subi par son propriétaire, une carte piochée') : data.detail });
         }
       }
     }
@@ -715,8 +716,8 @@ function revealPrimaries(ctx: Ctx): void {
     if (h) seen.push(ctx.def(h).defId);
     const hidden = SLOTS.map((i) => ({ i, sl: o.slots[i] })).filter((x) => x.sl && !x.sl.active)
       .sort((a, b) => a.sl!.placedTurn - b.sl!.placedTurn || a.i - b.i)[0];
-    ctx.emit('public', 'effect', { player: pid, effect: 'clairvoyance', status: 'success', detail: 'des informations adverses ont été révélées au propriétaire' });
-    ctx.emit(pid, 'peek', { player: pid, source: 'Clairvoyance voilée', defIds: seen, hiddenSlot: hidden ? { slot: hidden.i, defId: ctx.def(hidden.sl!.cardId).defId } : null });
+    ctx.emit('public', 'effect', { player: pid, effect: 'clairvoyance', status: 'success', detail: tr('des informations adverses ont été révélées au propriétaire') });
+    ctx.emit(pid, 'peek', { player: pid, source: tr('Clairvoyance voilée'), defIds: seen, hiddenSlot: hidden ? { slot: hidden.i, defId: ctx.def(hidden.sl!.cardId).defId } : null });
   }
   // Avenant 09 : Ombre portée (la plus ancienne Secondaire adverse cachée) et Miroir brisé (toutes, deux au plus), immédiats.
   for (const pid of PLAYERS) {
@@ -726,7 +727,7 @@ function revealPrimaries(ctx: Ctx): void {
     const hidden = SLOTS.map((i) => ({ i, sl: o.slots[i] })).filter((x) => x.sl && !x.sl.active)
       .sort((a, b) => a.sl!.placedTurn - b.sl!.placedTurn || a.i - b.i);
     const seen = (def.effect === 'ombre' ? hidden.slice(0, 1) : hidden).map((x) => ({ slot: x.i, defId: ctx.def(x.sl!.cardId).defId }));
-    ctx.emit('public', 'effect', { player: pid, effect: def.effect, status: 'success', detail: seen.length ? 'des Secondaires adverses cachées ont été révélées au propriétaire' : 'aucune Secondaire adverse cachée' });
+    ctx.emit('public', 'effect', { player: pid, effect: def.effect, status: 'success', detail: seen.length ? tr('des Secondaires adverses cachées ont été révélées au propriétaire') : tr('aucune Secondaire adverse cachée') });
     ctx.emit(pid, 'peek', { player: pid, source: EFFECTS[def.effect].name, defIds: [], hiddenSlots: seen });
   }
   openPhase(ctx, 'TACTICS');
@@ -788,7 +789,7 @@ function resolveClash(ctx: Ctx): void {
       // Leurre comprise, ne se déduisent de la raison publique).
       ctx.emit('public', 'interference', {
         player: pid, slot: u.slot, target: u.target, success: u.success, cancelled: u.cancelled,
-        reason: u.success ? 'cible engagée annulée' : !u.targetEngaged ? 'cible Conservée' : tMasked ? 'sans succès contre une Secondaire masquée' : u.targetProtected ? 'cible protégée par son effet' : 'Rang imprimé insuffisant',
+        reason: u.success ? tr('cible engagée annulée') : !u.targetEngaged ? tr('cible Conservée') : tMasked ? tr('sans succès contre une Secondaire masquée') : u.targetProtected ? tr('cible protégée par son effet') : tr('Rang imprimé insuffisant'),
         targetDefId: tMasked ? null : u.targetRank !== null ? ctx.def(o.slots[u.target!]!.cardId).defId : null,
         targetFamily: u.targetRank !== null ? ctx.def(o.slots[u.target!]!.cardId).family : null,
       });
@@ -863,7 +864,7 @@ function resolveClash(ctx: Ctx): void {
     const lost = Math.min(p.insight, out.insightDrain[pid]);
     p.insight -= lost;
     const src = out.effects.find((e) => e.effect === 'eclipse' && e.status === 'success' && e.player === other(pid));
-    const reason = src && hiddenSource(src, conceal) && src.source.kind === 'secondary' ? `effet de la ${maskedOrigin(conceal.family(src.player, src.source.slot), src.source.slot)}` : EFFECTS.eclipse.name;
+    const reason = src && hiddenSource(src, conceal) && src.source.kind === 'secondary' ? tr('effet de la {maskedOrigin}', { maskedOrigin: maskedOrigin(conceal.family(src.player, src.source.slot), src.source.slot) }) : EFFECTS.eclipse.name;
     ctx.emit('public', 'insight', { player: pid, gain: 0, drain: lost, reasons: [reason], insight: p.insight });
   }
   const publicEffects: PublicEffect[] = [];
@@ -878,7 +879,7 @@ function resolveClash(ctx: Ctx): void {
   for (const pid of PLAYERS) {
     if (!out.detourPeek[pid]) continue;
     const seen = randomHandCard(ctx, other(pid));
-    ctx.emit(pid, 'peek', { player: pid, source: 'Détour', defIds: seen ? [ctx.def(seen).defId] : [] });
+    ctx.emit(pid, 'peek', { player: pid, source: tr('Détour'), defIds: seen ? [ctx.def(seen).defId] : [] });
   }
   // Avenant 09 : regards privés (Écho, Fil d'ombre : main adverse ; Murmure : sommet de la pioche adverse).
   for (const pid of PLAYERS) {
@@ -954,7 +955,7 @@ function resolveClash(ctx: Ctx): void {
   for (const pid of PLAYERS) {
     if (input[pid].ruptureTarget === null || input[pid].ruptureTarget === undefined) continue;
     if (s.repel?.kind === 'rupture' && s.repel.owner === pid) continue;
-    const detail = !(out.guardWin && out.winner === pid) ? 'la Garde ne gagne pas contre un Assaut' : 'une autre cible de Repoussement existe ou la cible n’est plus active';
+    const detail = !(out.guardWin && out.winner === pid) ? tr('la Garde ne gagne pas contre un Assaut') : tr('une autre cible de Repoussement existe ou la cible n’est plus active');
     ctx.emit('public', 'effect', { player: pid, effect: 'rupture', status: 'failed', detail, technique: true });
   }
   finishPrimaries(ctx, out.primaryToHand);
@@ -1023,10 +1024,10 @@ function applyRepel(ctx: Ctx): void {
       // Une carte cachée repoussée n’est pas révélée publiquement ; une active l’était déjà.
       defId: wasHidden || wasMasked ? null : ctx.def(sl.cardId).defId,
     });
-    if (r.kind === 'rupture') ctx.emit('public', 'effect', { player: r.owner, effect: 'rupture', status: 'success', detail: 'Secondaire active renvoyée en main adverse', technique: true });
-    if (r.toBottom && wasHidden) ctx.emit('public', 'effect', { player: r.owner, effect: 'entrave', status: 'success', detail: 'carte repoussée placée sous la pioche adverse' });
+    if (r.kind === 'rupture') ctx.emit('public', 'effect', { player: r.owner, effect: 'rupture', status: 'success', detail: tr('Secondaire active renvoyée en main adverse'), technique: true });
+    if (r.toBottom && wasHidden) ctx.emit('public', 'effect', { player: r.owner, effect: 'entrave', status: 'success', detail: tr('carte repoussée placée sous la pioche adverse') });
     if (r.racine && wasHidden) {
-      const data = { player: r.owner, effect: 'racine', status: 'success', detail: 'identité de la carte repoussée observée' };
+      const data = { player: r.owner, effect: 'racine', status: 'success', detail: tr('identité de la carte repoussée observée') };
       // Observation privée d’une Racine camouflée : aucune conséquence publique (ADR 011).
       if (r.racineHiddenSlot !== undefined) ctx.emit(r.owner, 'effect', { ...data, own: true, slot: r.racineHiddenSlot });
       else ctx.emit('public', 'effect', data);

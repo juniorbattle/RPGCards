@@ -16,6 +16,7 @@ import type { AventureEtat } from './aventure';
 import type { Pose } from './directeur';
 import { etapeRecit } from './guide';
 import { evenementRival } from './rival';
+import { tr } from '../i18n';
 
 /** Hauteur du repère : au-dessus d'une tête, au-dessus d'une porte, ou au passage vers un autre quartier. */
 export type HauteurRepere = 'tete' | 'porte' | 'passage';
@@ -120,7 +121,7 @@ function ciblesEtape(e: AventureEtat, m: MondeGuide): Cible[] {
       const ou = m.ilots.filter((x) => evenementRival(e, x, m.quaiRangs ?? true));
       // déjà dans un quartier où il surgit : il viendra au joueur (au prochain point de décision), le guide montre l'étape
       if (ou.length && !ou.includes(m.ici)) {
-        const detail = perdu !== undefined ? 'Kaï · une revanche à prendre' : 'Kaï vous attend';
+        const detail = perdu !== undefined ? tr('Kaï · une revanche à prendre') : tr('Kaï vous attend');
         return ou.map((ilot) => ({ ilot, repere: { id: `kai:${ilot}`, at: { x: 0, z: 0 }, hauteur: 'passage', nom: 'Kaï', detail } }));
       }
     }
@@ -128,12 +129,12 @@ function ciblesEtape(e: AventureEtat, m: MondeGuide): Cible[] {
   if (!etape) return [];
   if (etape.kind === 'personne') { const c = cherchePersonne(m, etape.id); return c ? [c] : []; }
   if (etape.kind === 'choix') return etape.ids.flatMap((id) => { const c = cherchePersonne(m, id); return c ? [c] : []; });
-  if (etape.kind === 'bannieres') { const c = cherchePorte(m, 'salle', 'La Salle des Bannières'); return c ? [c] : []; }
+  if (etape.kind === 'bannieres') { const c = cherchePorte(m, 'salle', tr('La Salle des Bannières')); return c ? [c] : []; }
   // le Championnat : le héraut s'il est en ville (la Grande Cour), sinon la porte de l'arène
   const h = cherchePersonne(m, 'heraut');
-  if (h) return [{ ...h, repere: { ...h.repere, detail: 'Championnat des Champions' } }];
-  const a = cherchePorte(m, 'arene', 'L’arène');
-  return a ? [{ ...a, repere: { ...a.repere, detail: 'Championnat des Champions' } }] : [];
+  if (h) return [{ ...h, repere: { ...h.repere, detail: tr('Championnat des Champions') } }];
+  const a = cherchePorte(m, 'arene', tr('L’arène'));
+  return a ? [{ ...a, repere: { ...a.repere, detail: tr('Championnat des Champions') } }] : [];
 }
 
 /**

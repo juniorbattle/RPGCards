@@ -15,6 +15,7 @@ import { STARTER_COLLECTION } from './collection';
 import { variantsOf, type Collection } from './deck';
 import { ENCOUNTERS, SERIES, encounterById, personalityOf, type Encounter } from './encounters';
 import type { DuelSummary } from './save';
+import { tr } from '../i18n';
 
 /** Seuls les rivaux signatures entrent dans la progression ; un duelliste PNJ de la ville n’y laisse rien (M08 C3). */
 type RivalId = SignatureRivalId;
@@ -62,17 +63,17 @@ export interface EncounterStatus {
 /** Disponibilité d’une rencontre (règle de prototype, déclarative). */
 export function encounterStatus(enc: Encounter, p: Progress): EncounterStatus {
   // M08 C3 : les duels de la ville sont ouverts d’emblée (entraînement, sans récompense).
-  if (enc.kind === 'town') return { open: true, state: 'open', reason: 'Duel de la ville' };
+  if (enc.kind === 'town') return { open: true, state: 'open', reason: tr('Duel de la ville') };
   if (enc.kind === 'series') {
     const step = enc.step!;
-    if (p.series.step >= step) return { open: false, state: 'done', reason: 'Manche remportée' };
-    if (p.series.step === step - 1) return { open: true, state: 'open', reason: 'Manche suivante' };
+    if (p.series.step >= step) return { open: false, state: 'done', reason: tr('Manche remportée') };
+    if (p.series.step === step - 1) return { open: true, state: 'open', reason: tr('Manche suivante') };
     const prev = personalityOf(SERIES.steps[step - 2]!);
-    return { open: false, state: 'locked', reason: `Battez d’abord ${prev.name} dans la série` };
+    return { open: false, state: 'locked', reason: tr('Battez d’abord {name} dans la série', { name: prev.name }) };
   }
-  if (enc.rival === 'braise' || (isSignatureRival(enc.rival) && p.met.includes(enc.rival))) return { open: true, state: 'open', reason: 'Rencontre libre' };
-  if (enc.rival === 'astre') return p.series.completed > 0 ? { open: true, state: 'open', reason: 'Défi débloqué' } : { open: false, state: 'locked', reason: `Remportez le ${SERIES.title} pour défier Orin` };
-  return { open: false, state: 'locked', reason: `Rencontrez d’abord ${personalityOf(enc.rival).name} dans le ${SERIES.title}` };
+  if (enc.rival === 'braise' || (isSignatureRival(enc.rival) && p.met.includes(enc.rival))) return { open: true, state: 'open', reason: tr('Rencontre libre') };
+  if (enc.rival === 'astre') return p.series.completed > 0 ? { open: true, state: 'open', reason: tr('Défi débloqué') } : { open: false, state: 'locked', reason: tr('Remportez le {title} pour défier Orin', { title: SERIES.title }) };
+  return { open: false, state: 'locked', reason: tr('Rencontrez d’abord {name} dans le {title}', { name: personalityOf(enc.rival).name, title: SERIES.title }) };
 }
 
 export function playableEncounters(p: Progress): string[] {
@@ -140,15 +141,15 @@ export function deriveFromHistory(history: readonly DuelSummary[]): { collection
 /** Comment obtenir une carte / Technique non possédée (texte affichable). */
 export function unlockSource(id: string): string {
   for (const [rival, r] of Object.entries(FIRST_WIN_REWARDS) as Array<[RivalId, Reward]>) {
-    if (r.variants.includes(id) || r.techniques.includes(id as TechniqueId)) return `Première victoire contre ${personalityOf(rival).name} (prototype)`;
+    if (r.variants.includes(id) || r.techniques.includes(id as TechniqueId)) return tr('Première victoire contre {name} (prototype)', { name: personalityOf(rival).name });
   }
-  return CATALOG[id]?.rarity === 'Basic' ? 'Possédée' : 'Non disponible dans ce prototype';
+  return CATALOG[id]?.rarity === 'Basic' ? tr('Possédée') : tr('Non disponible dans ce prototype');
 }
 
 /** Libellé lisible d’un élément débloqué. */
 export function unlockLabel(id: string): string {
   const d = CATALOG[id];
-  return d ? `${d.name}${d.effect ? ` — ${EFFECTS[d.effect].name}` : ''}` : `Technique ${id}`;
+  return d ? `${d.name}${d.effect ? ` — ${EFFECTS[d.effect].name}` : ''}` : tr('Technique {id}', { id });
 }
 
 /** Vérification de cohérence : toute variante / Technique de la collection existe au catalogue. */

@@ -25,6 +25,7 @@ import { BEAT_ORDER, buildResolutionBeats, hpAfterBeat, hpBeforeSequence, resolu
 import { buildActivations, type Activation } from '../presentation/activations';
 import type { AppParams } from './params';
 import type { Scenario } from './scenarios';
+import { tr } from '../i18n';
 
 export type DropKey = 'primary' | 'slot0' | 'slot1' | 'hand';
 
@@ -129,10 +130,10 @@ export interface Preview {
 
 /** M18 : ce qu'une hypothèse change au Clash, en quelques mots (« tu gagnes 6 contre 4 : 5 dégâts »). */
 export function resumeApercu(p: Preview): string {
-  const score = `${p.myScore} contre ${p.oppScore}`;
+  const score = tr('{myScore} contre {oppScore}', { myScore: p.myScore, oppScore: p.oppScore });
   // gagner sans blesser, c'est la Garde qui l'emporte (un Assaut victorieux inflige toujours au moins 1, avenant 07)
-  if (p.gagne === 'me') return p.dealt > 0 ? `tu gagnes ${score} : ${p.dealt} dégât${p.dealt > 1 ? 's' : ''}` : `ta Garde tient ${score} : aucun dégât`;
-  if (p.gagne === 'opp') return p.taken > 0 ? `tu perds ${score} : −${p.taken} PV` : `sa Garde tient ${score} : aucun dégât`;
+  if (p.gagne === 'me') return p.dealt > 0 ? `tu gagnes ${score} : ${p.dealt} dégât${p.dealt > 1 ? 's' : ''}` : tr('ta Garde tient {score} : aucun dégât', { score });
+  if (p.gagne === 'opp') return p.taken > 0 ? tr('tu perds {score} : −{taken} PV', { score, taken: p.taken }) : tr('sa Garde tient {score} : aucun dégât', { score });
   return `${p.outcome.toLowerCase()} (${score})`;
 }
 
@@ -621,7 +622,7 @@ export class Controller {
   }
 
   private showExpression(e: Expression): void {
-    if (this.params.pose) e = { mood: this.params.pose as Expression['mood'], intensity: 1, gaze: 'player', gesture: null, hold: 0, cause: 'pose de revue (QA)' };
+    if (this.params.pose) e = { mood: this.params.pose as Expression['mood'], intensity: 1, gaze: 'player', gesture: null, hold: 0, cause: tr('pose de revue (QA)') };
     this.rivalExpression = e;
     this.arena?.expression(e);
     this.exprFn?.();
@@ -763,13 +764,13 @@ export class Controller {
   dropCheck(cardId: string, key: DropKey): string | null {
     const v = this.view;
     if (key === 'hand') return null;
-    if (!this.editingCommit()) return 'Les cartes se posent pendant la phase d’Engagement.';
+    if (!this.editingCommit()) return tr('Les cartes se posent pendant la phase d’Engagement.');
     if (key === 'primary') return null;
     const def = cardDef(this.defIdOf(cardId));
-    if (def.signature) return 'Une Signature ne peut jamais être Secondaire (Primaire uniquement).';
+    if (def.signature) return tr('Une Signature ne peut jamais être Secondaire (Primaire uniquement).');
     const slot: SlotIndex = key === 'slot0' ? 0 : 1;
     const full = v.me.slots.every((s) => s !== null);
-    if (v.me.slots[slot] && !full) return 'Emplacement occupé : utilisez l’emplacement libre.';
+    if (v.me.slots[slot] && !full) return tr('Emplacement occupé : utilisez l’emplacement libre.');
     return null;
   }
 
@@ -812,7 +813,7 @@ export class Controller {
         this.ui.defausseFaite = false;
         if (this.assiste && this.ui.startTech?.id === 'Recentrage') this.ui.startTech = null;
       } else if (this.assiste && this.questionTech() === 'Recentrage') {
-        this.toast('Recentrage : réponds d’abord « Utiliser » (puis choisis la carte) ou « Non ».', 'info');
+        this.toast(tr('Recentrage : réponds d’abord « Utiliser » (puis choisis la carte) ou « Non ».'), 'info');
         return;
       }
       // au tour assisté, la carte du Recentrage choisie après « Utiliser » conclut le Début (la défausse déjà conclue)
@@ -870,7 +871,7 @@ export class Controller {
       this.renderFn();
       return;
     }
-    if (!this.editingCommit() || !this.ui.draft.primaryId) { this.toast('Posez d’abord une Primaire.'); return; }
+    if (!this.editingCommit() || !this.ui.draft.primaryId) { this.toast(tr('Posez d’abord une Primaire.')); return; }
     this.ui.draft.stance = st;
     this.renderFn();
   }
@@ -893,7 +894,7 @@ export class Controller {
 
   lockCommit(): void {
     const dr = this.ui.draft;
-    if (!dr.primaryId) return this.toast('Une Primaire est obligatoire.');
+    if (!dr.primaryId) return this.toast(tr('Une Primaire est obligatoire.'));
     if (!dr.stance) return this.toast('Choisissez le mode de la Primaire : ASSAUT ou GARDE.');
     const full = this.view.me.slots.every((s) => s !== null);
     const choice = {
@@ -933,7 +934,7 @@ export class Controller {
     if (t === 'Sondage') this.ui.startTech = this.ui.startTech?.id === 'Sondage' ? null : { id: 'Sondage' };
     if (t === 'Recentrage') {
       if (this.ui.startTech?.id === 'Recentrage') this.ui.startTech = null;
-      else { this.ui.recentrageArmed = !this.ui.recentrageArmed; if (this.ui.recentrageArmed && !this.assiste) this.toast('Recentrage : cliquez la carte de main à placer sous la pioche.', 'info'); }
+      else { this.ui.recentrageArmed = !this.ui.recentrageArmed; if (this.ui.recentrageArmed && !this.assiste) this.toast(tr('Recentrage : cliquez la carte de main à placer sous la pioche.'), 'info'); }
     }
     this.renderFn();
   }
@@ -945,8 +946,8 @@ export class Controller {
   toggleReveal(slot: SlotIndex): void {
     const s = this.view.me.slots[slot];
     if (!s) return;
-    if (s.state === 'charging') return this.toast('Secondaire en chargement : révélation possible au tour suivant seulement.');
-    if (s.state === 'active') return this.toast('Cette Secondaire est déjà active.');
+    if (s.state === 'charging') return this.toast(tr('Secondaire en chargement : révélation possible au tour suivant seulement.'));
+    if (s.state === 'active') return this.toast(tr('Cette Secondaire est déjà active.'));
     if (this.refuse({ k: 'case', cle: slot === 0 ? 'slot0' : 'slot1' })) return;
     this.ui.reveal = this.ui.reveal.includes(slot) ? this.ui.reveal.filter((x) => x !== slot) : [...this.ui.reveal, slot];
     this.renderFn();
@@ -980,7 +981,7 @@ export class Controller {
       if (this.refuse({ k: 'case', cle: slot === 0 ? 'slot0' : 'slot1' })) return;
       if (this.ui.techTargeting === 'Ancrage') {
         const plan = this.ui.plans[slot];
-        if (!s || s.state !== 'active' || !plan || plan.mode === 'keep') return this.toast('Ancrage : désignez une de vos Secondaires engagées (Rang, Dégâts ou Interférer).');
+        if (!s || s.state !== 'active' || !plan || plan.mode === 'keep') return this.toast(tr('Ancrage : désignez une de vos Secondaires engagées (Rang, Dégâts ou Interférer).'));
         this.ui.tacticsTech = { id: 'Ancrage', slot };
         this.ui.techTargeting = null;
         if (this.suiteTactique()) return;
@@ -988,7 +989,7 @@ export class Controller {
       }
       if (!s) return;
       if (s.state === 'charging') return this.toast('Secondaire en chargement : inutilisable ce tour.');
-      if (s.state === 'hidden') return this.toast('Réserve cachée inactive : révélez-la au début d’un tour pour l’utiliser.');
+      if (s.state === 'hidden') return this.toast(tr('Réserve cachée inactive : révélez-la au début d’un tour pour l’utiliser.'));
       // M18 : refermer un menu ouvert d'office, c'est garder « Conserver » (le menu suivant s'ouvre)
       if (this.assiste && this.ui.menuSlot === slot) return this.cancel();
       this.ui.menuSlot = this.ui.menuSlot === slot ? null : slot;
@@ -1001,10 +1002,10 @@ export class Controller {
   /** Raison d’indisponibilité d’un mode pour un emplacement (null = disponible). */
   modeBlocked(slot: SlotIndex, mode: TacticPlan['mode']): string | null {
     const v = this.view;
-    if (mode === 'damage' && v.me.primary?.stance !== 'assault') return 'Dégâts exige une Primaire en Assaut';
+    if (mode === 'damage' && v.me.primary?.stance !== 'assault') return tr('Dégâts exige une Primaire en Assaut');
     if (mode === 'interfere') {
       const legal = this.legalTargets(slot);
-      if (!legal.length) return v.opp.slots.some((s) => s?.state === 'active') ? 'Rang imprimé insuffisant' : 'Aucune Secondaire adverse active';
+      if (!legal.length) return v.opp.slots.some((s) => s?.state === 'active') ? tr('Rang imprimé insuffisant') : tr('Aucune Secondaire adverse active');
     }
     return null;
   }
@@ -1037,7 +1038,7 @@ export class Controller {
       }
       this.ui.targetingFor = slot;
       this.ui.menuSlot = null;
-      if (!this.assiste) this.toast('Interférer : cliquez une Secondaire adverse active (surlignée).', 'info');
+      if (!this.assiste) this.toast(tr('Interférer : cliquez une Secondaire adverse active (surlignée).'), 'info');
       return this.renderFn();
     }
     this.ui.plans[slot] = { mode };
@@ -1057,7 +1058,7 @@ export class Controller {
       return this.renderFn();
     }
     if (v.phase === 'REPEL' && v.repel?.mine) {
-      if (!v.repel.choices.includes(slot)) return this.toast('Cible de Repoussement non admissible (seules les Secondaires cachées, sauf Emprise/Rupture).');
+      if (!v.repel.choices.includes(slot)) return this.toast(tr('Cible de Repoussement non admissible (seules les Secondaires cachées, sauf Emprise/Rupture).'));
       return void this.apply({ type: 'repel', player: 'p1', targetSlot: slot });
     }
     if (v.phase === 'TACTICS' && v.awaitingMe) {
@@ -1070,8 +1071,8 @@ export class Controller {
       }
       if (this.ui.targetingFor !== null) {
         const from = this.ui.targetingFor;
-        if (!s || s.state !== 'active') return this.toast('Interférence : la cible doit être une Secondaire adverse ACTIVE (pas cachée ni en chargement).');
-        if (!this.legalTargets(from).includes(slot)) return this.toast('Interférence : Rang imprimé insuffisant contre cette cible.');
+        if (!s || s.state !== 'active') return this.toast(tr('Interférence : la cible doit être une Secondaire adverse ACTIVE (pas cachée ni en chargement).'));
+        if (!this.legalTargets(from).includes(slot)) return this.toast(tr('Interférence : Rang imprimé insuffisant contre cette cible.'));
         this.ui.plans[from] = { mode: 'interfere', target: slot };
         this.ui.targetingFor = null;
         this.menuFait(from);
@@ -1087,10 +1088,10 @@ export class Controller {
       this.ui.tacticsTech = null;
       this.ui.techTargeting = null;
     } else {
-      if (t === 'Rupture' && this.view.me.primary?.stance !== 'guard') return this.toast('Rupture exige une Primaire en Garde.');
+      if (t === 'Rupture' && this.view.me.primary?.stance !== 'guard') return this.toast(tr('Rupture exige une Primaire en Garde.'));
       this.ui.techTargeting = t;
       this.ui.tacticsTech = null;
-      if (!this.assiste) this.toast(t === 'Ancrage' ? 'Ancrage : cliquez une de vos Secondaires engagées.' : 'Rupture : cliquez une Secondaire adverse active.', 'info');
+      if (!this.assiste) this.toast(t === 'Ancrage' ? tr('Ancrage : cliquez une de vos Secondaires engagées.') : 'Rupture : cliquez une Secondaire adverse active.', 'info');
     }
     this.renderFn();
   }
@@ -1289,7 +1290,7 @@ export class Controller {
         return;
       case 'DISSIPATION': {
         const cible = v.opp.slots.findIndex((s) => !!s?.maskSource);
-        if (cible < 0) return this.toast('Dissipation : aucune Dissimulation adverse à viser.');
+        if (cible < 0) return this.toast(tr('Dissipation : aucune Dissimulation adverse à viser.'));
         if (this.ui.dissipTarget !== cible) this.clickOppSlot(cible as SlotIndex);
         if (this.ui.dissipTarget === cible) this.lockDissipation(true);
         return;
@@ -1354,7 +1355,7 @@ export class Controller {
     if (!prim || v.phase !== 'TACTICS') return null;
     const visibles = v.opp.slots.filter((x) => x?.state === 'active' && x.card && !x.masked).map((x) => ({ slot: x!.slot, def: cardDef(x!.card!.defId) }));
     const masquee = v.opp.slots.some((x) => x?.state === 'active' && (!x.card || x.masked));
-    if (!visibles.length) return masquee ? 'sa Secondaire masquée peut changer l’issue' : null;
+    if (!visibles.length) return masquee ? tr('sa Secondaire masquée peut changer l’issue') : null;
     const modes: Array<'rank' | 'damage'> = prim.opp.stance === 'assault' ? ['rank', 'damage'] : ['rank'];
     let combos: ClashUse[][] = [[]];
     for (const a of visibles) combos = combos.flatMap((u) => modes.map((m) => [...u, { slot: a.slot, def: a.def, mode: m }]));
@@ -1365,7 +1366,7 @@ export class Controller {
       const p = this.preview(plans, uses);
       if (p && (!pire || p.taken - p.dealt > pire.taken - pire.dealt)) pire = p;
     }
-    return pire ? `${resumeApercu(pire)}${masquee ? ' (sans sa Secondaire masquée)' : ''}` : null;
+    return pire ? `${resumeApercu(pire)}${masquee ? tr(' (sans sa Secondaire masquée)') : ''}` : null;
   }
 
   canUseTech(t: TechniqueId): boolean {
@@ -1398,9 +1399,9 @@ export class Controller {
     const fmt = (n: number) => (Number.isFinite(n) ? String(n) : '∞');
     let outcome = '';
     if (out.outcome === 'double-guard') outcome = 'Deux Gardes : aucune blessure';
-    else if (out.outcome === 'tie-assault') outcome = 'Égalité d’Assauts : impacts simultanés';
-    else if (out.guardWin) outcome = out.winner === 'p1' ? 'Votre Garde l’emporte' : 'La Garde adverse l’emporte';
-    else outcome = out.winner === 'p1' ? (out.zeroDamageRankWin ? 'Vous dominez au Rang mais la Garde absorbe tout (0)' : 'Vous dominez au Rang') : 'Le rival domine au Rang';
+    else if (out.outcome === 'tie-assault') outcome = tr('Égalité d’Assauts : impacts simultanés');
+    else if (out.guardWin) outcome = out.winner === 'p1' ? tr('Votre Garde l’emporte') : tr('La Garde adverse l’emporte');
+    else outcome = out.winner === 'p1' ? (out.zeroDamageRankWin ? 'Vous dominez au Rang mais la Garde absorbe tout (0)' : tr('Vous dominez au Rang')) : tr('Le rival domine au Rang');
     return { myScore: fmt(out.scores.p1), oppScore: fmt(out.scores.p2), myMult: out.multipliers.p1, dealt: out.damage.p2, taken: out.damage.p1, outcome, gagne: out.winner === 'p1' ? 'me' : out.winner === 'p2' ? 'opp' : null };
   }
 
@@ -1413,15 +1414,15 @@ export class Controller {
     const pd = cardDef(prim);
     // avenant M10-A (AV-02) : l'affinité exige une famille (jamais pour une carte neutre)
     const affinite = sd.family !== null && sd.family === pd.family;
-    if (mode === 'rank') return `+${rankSupport(sd, pd)}${affinite ? ' (affinité +1)' : ''}`;
-    return `×${damageCoefficient(sd, pd)}${affinite ? ' (même famille)' : sd.effect === 'prisme' ? ' (Prisme)' : sd.effect === 'convergence' ? ' (Convergence)' : ''}`;
+    if (mode === 'rank') return `+${rankSupport(sd, pd)}${affinite ? tr(' (affinité +1)') : ''}`;
+    return `×${damageCoefficient(sd, pd)}${affinite ? tr(' (même famille)') : sd.effect === 'prisme' ? ' (Prisme)' : sd.effect === 'convergence' ? ' (Convergence)' : ''}`;
   }
 }
 
 const MOOD_LABEL: Record<string, string> = {
-  neutral: 'impassible', focused: 'concentré·e', confident: 'sûr·e de soi', smug: 'narquois·e', pleased: 'satisfait·e',
-  triumphant: 'triomphant·e', surprised: 'surpris·e', pained: 'touché·e', annoyed: 'contrarié·e', angry: 'furieux·se',
-  relieved: 'soulagé·e', defeated: 'abattu·e', thinking: 'réfléchit', shocked: 'stupéfait·e',
+  neutral: 'impassible', focused: tr('concentré·e'), confident: tr('sûr·e de soi'), smug: 'narquois·e', pleased: 'satisfait·e',
+  triumphant: 'triomphant·e', surprised: 'surpris·e', pained: tr('touché·e'), annoyed: tr('contrarié·e'), angry: 'furieux·se',
+  relieved: tr('soulagé·e'), defeated: 'abattu·e', thinking: tr('réfléchit'), shocked: tr('stupéfait·e'),
 };
 
 /** Légende lisible de l’expression du rival (faits publics uniquement). */

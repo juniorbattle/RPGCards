@@ -11,18 +11,19 @@ import { rencontreDef, type EtatDirecteur } from './directeur';
 import { figureDe, KAI_PROLOGUE, ROLES } from './modele';
 import { evenementRival, type EvenementRival } from './rival';
 import { GUETTEURS } from './vue';
+import { tr } from '../i18n';
 
 /** Promenade libre (défaut, champ absent de la sauvegarde) ou Récit guidé. */
 export type ModeRecit = 'libre' | 'guide';
 
-export const NOM_RECIT: Readonly<Record<ModeRecit, string>> = { libre: 'Promenade libre', guide: 'Récit guidé' };
+export const NOM_RECIT: Readonly<Record<ModeRecit, string>> = { libre: tr('Promenade libre'), guide: tr('Récit guidé') };
 
 /** Passe 209 : l'accroche visible sur la carte du choix ; le texte entier au survol. */
-export const ACCROCHE_RECIT: Readonly<Record<ModeRecit, string>> = { libre: 'La ville à pied, à votre rythme.', guide: 'La trame, scène après scène.' };
+export const ACCROCHE_RECIT: Readonly<Record<ModeRecit, string>> = { libre: tr('La ville à pied, à votre rythme.'), guide: tr('La trame, scène après scène.') };
 
 export const TEXTE_RECIT: Readonly<Record<ModeRecit, string>> = {
-  libre: 'Parcourez la ville à pied et affrontez tous les joueurs de rue en menant votre quête.',
-  guide: 'Vivez la trame comme un film, d’événement en événement : ses scènes s’enchaînent, avec une Préparation avant chaque duel.',
+  libre: tr('Parcourez la ville à pied et affrontez tous les joueurs de rue en menant votre quête.'),
+  guide: tr('Vivez la trame comme un film, d’événement en événement : ses scènes s’enchaînent, avec une Préparation avant chaque duel.'),
 };
 
 /**
@@ -40,7 +41,7 @@ export function etapeRecit(e: AventureEtat): EtapeRecit | null {
   if (!e.scenes.includes('P2') || e.prologue === null) return { kind: 'personne', id: KAI_PROLOGUE.id };
   if (e.affiliation === null) {
     if (e.premier && !e.scenes.includes('P6')) return { kind: 'personne', id: `emissaire-${e.premier}` };
-    return { kind: 'choix', titre: 'Choisir sa voie', texte: 'Les quatre familles vous invitent. Qui allez-vous écouter ?', ids: FAMILIES.map((f) => `emissaire-${f}`) };
+    return { kind: 'choix', titre: tr('Choisir sa voie'), texte: tr('Les quatre familles vous invitent. Qui allez-vous écouter ?'), ids: FAMILIES.map((f) => `emissaire-${f}`) };
   }
   const f = e.affiliation;
   const ch = chapitre(e);
@@ -52,7 +53,7 @@ export function etapeRecit(e: AventureEtat): EtapeRecit | null {
     const ouvertes = FAMILIES.filter((x) => e.familles[x] === 'defiee');
     const defis = ouvertes.flatMap((x) => ROLES.map((r) => figureDe(x, r)).filter((fig) => !e.vaincues.includes(fig.id) && statutDefi(e, fig).ouvert).slice(0, 1));
     if (defis.length === 1) return { kind: 'personne', id: defis[0]!.id };
-    if (defis.length > 1) return { kind: 'choix', titre: 'Le prochain défi', texte: 'Plusieurs familles attendent votre défi. Qui affronter ?', ids: defis.map((x) => x.id) };
+    if (defis.length > 1) return { kind: 'choix', titre: tr('Le prochain défi'), texte: tr('Plusieurs familles attendent votre défi. Qui affronter ?'), ids: defis.map((x) => x.id) };
     return { kind: 'bannieres' };
   }
   return ch === 'championnat' ? { kind: 'championnat' } : null;

@@ -14,6 +14,7 @@
 import type { Disc, Ilot, Vec2, Zone } from './monde';
 import { NPC_RADIUS, TALK_RADIUS, type IlotNpc } from './quai';
 import { balisesRangs, cheminsRangs, ilotRangs, meuble, objet, planRangs, spotsRangs, zonesBalises, type MeubleRang, type QuartierRangs } from './rangs';
+import { tr } from '../i18n';
 
 export const PORT_RANGS: QuartierRangs = {
   rang1: { zFond: -6, zAvant: 3.4, x0: -16, x1: 16 },
@@ -23,12 +24,12 @@ export const PORT_RANGS: QuartierRangs = {
     { profondeur: 7, passages: [[-6.6, -4]] },
   ],
   ruelles: [
-    { id: 'rue-cordiers', nom: 'la rue des Cordiers', x0: -14, x1: 14, profondeur: 6, place: { id: 'placette-filets', nom: 'la placette des Filets', x0: 2, x1: 12, recul: 5 } },
-    { id: 'cour-ronce', nom: 'la cour de la Ronce', x0: -10, x1: 10, profondeur: 7 },
+    { id: 'rue-cordiers', nom: tr('la rue des Cordiers'), x0: -14, x1: 14, profondeur: 6, place: { id: 'placette-filets', nom: tr('la placette des Filets'), x0: 2, x1: 12, recul: 5 } },
+    { id: 'cour-ronce', nom: tr('la cour de la Ronce'), x0: -10, x1: 10, profondeur: 7 },
   ],
 };
 export const PLAN_PORT = planRangs(PORT_RANGS);
-export const BALISES_PORT = balisesRangs(PLAN_PORT, 'la Place du Fanal');
+export const BALISES_PORT = balisesRangs(PLAN_PORT, tr('la Place du Fanal'));
 /** Le cœur : devant la maison de la Ronce. */
 export const COEUR_PORT: Vec2 = { x: 0, z: -31.4 };
 export const CHEMINS_PORT = cheminsRangs(PLAN_PORT, COEUR_PORT);
@@ -62,17 +63,17 @@ export const NPCS_PORT: readonly IlotNpc[] = [
 
 export const PLACE_FANAL: Ilot = ilotRangs(PLAN_PORT, {
   id: 'port',
-  name: 'la Place du Fanal',
+  name: tr('la Place du Fanal'),
   rects: MEUBLES_PORT.flatMap((m) => (m.rect ? [m.rect] : [])),
   discs: [
     ...LAMPES_PORT.map((p): Disc => ({ ...p, r: 0.16 })),
     ...NPCS_PORT.map((n): Disc => ({ ...n.at, r: NPC_RADIUS })),
   ],
   zones: [
-    { id: 'sortie-quai', kind: 'sortie', label: 'Retour au Quai', target: 'quai', area: { x0: 15.1, z0: -3, x1: 16, z1: 1 } },
+    { id: 'sortie-quai', kind: 'sortie', label: tr('Retour au Quai'), target: 'quai', area: { x0: 15.1, z0: -3, x1: 16, z1: 1 } },
     ...spotsRangs(PLAN_PORT, { x0: -4, z0: COUR.z0, x1: 4, z1: COUR.z0 + 2.5 }),
     ...zonesBalises(BALISES_PORT),
-    ...NPCS_PORT.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: 'Parler', target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
+    ...NPCS_PORT.map((n): Zone => ({ id: `npc-${n.id}`, kind: 'parler', label: tr('Parler'), target: n.id, area: { x: n.at.x, z: n.at.z, r: TALK_RADIUS } })),
   ],
   spawns: {
     arrivee: { x: 14.4, z: -1, face: 'gauche' },
