@@ -676,7 +676,7 @@ function command(c: Controller): HTMLElement {
       if (v.awaitingMe) {
         const excess = Math.max(0, v.me.handCount - 4);
         msg.append(title(tr('Début du tour')), sub(excess ? tr('Main de {count} cartes : cliquez {excess} carte(s) à défausser pour revenir à 4.', { count: v.me.handCount, excess }) : tr('Techniques précoces (Sondage / Recentrage) facultatives, ci-dessous.')));
-        if (c.ui.startTech) msg.append(sub(tr(' · Technique armée : {id}', { id: c.ui.startTech.id })));
+        if (c.ui.startTech) msg.append(sub(tr(' · Technique armée : {id}', { id: nomTechnique(c.ui.startTech.id) })));
         actions.append(btn(tr('Valider'), () => c.lockStart(), { key: 'act-start', disabled: c.ui.trim.length !== excess, next: true }));
       } else waitOpp();
       break;

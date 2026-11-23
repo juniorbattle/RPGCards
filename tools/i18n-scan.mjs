@@ -51,7 +51,7 @@ export function lireEcran() {
 }
 
 const ACCENTS = /[àâäçéèêëîïôöùûüÿœæ]/i;
-const NOMS_PROPRES = /\b(Kaï|Maëlle|Sélène|Aubépine|Mère|Cendre|Voile|Ronce|Astre|Orin|Halvard|Ysolde|Tessa|Bran|Gaspard|Lior|Ilse|Mira|Les Quatre Voies|Français|English|Fanal)\b/g;
+const NOMS_PROPRES = /(?<!\p{L})(Kaï|Maëlle|Sélène|Aubépine|Mère|Cendre|Voile|Ronce|Astre|Orin|Halvard|Ysolde|Tessa|Bran|Gaspard|Lior|Ilse|Mira|Théo|Gaël|Joël|Adèle|Céleste|Émile|Félix|Léon|Inès|Salomé|Zoé|Les Quatre Voies|Français|English|Fanal)(?!\p{L})/gu;
 const MOTS_FR = new Set(['le', 'la', 'les', 'des', 'du', 'est', 'pour', 'vous', 'votre', 'vos', 'avec', 'dans', 'sur', 'une', 'qui', 'que', 'pas', 'cette', 'ces', 'son', 'sa', 'ses', 'au', 'aux', 'nous', 'elle', 'ton', 'ta', 'tes', 'toi', 'tu', 'et', 'ou', 'mais', 'donc', 'sans', 'sous', 'chez', 'tour', 'carte', 'cartes', 'duel', 'jeu', 'famille', 'voie', 'aventure', 'retour', 'suite', 'fermer', 'valider', 'annuler', 'continuer', 'nouvelle', 'partie', 'choisir', 'jouer', 'rival']);
 
 /** Ce texte a-t-il l'air français ? (accent hors noms propres, ou mot français courant) */
