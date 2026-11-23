@@ -20,6 +20,7 @@ import { ecartGeste, gesteDe, leconFinie, LECONS, nomCarte, modeNom, PARTENAIRE,
 import { ecrireLecons, lireLecons, marquerFaite, stockageLecons, texteCourt } from './progression';
 import { installerStylesLecons } from './styles';
 import { tr } from '../i18n';
+import { nomTechnique } from '../game/catalog/techniques';
 
 export interface HoteSeance {
   app: HTMLElement;
@@ -42,7 +43,8 @@ const sel = {
   opp: (i: number) => `[data-focus-key="opp-slot-${i}"]`,
   btn: (k: string) => `[data-key="${k}"]`,
 };
-const MODE = { assault: 'ASSAUT', guard: 'GARDE' } as const;
+/** « Choisis ASSAUT. » / « Choisis GARDE. » : une phrase entière par mode. */
+const choisisMode = (st: 'assault' | 'guard'): string => (st === 'assault' ? tr('Choisis ASSAUT.') : tr('Choisis GARDE.'));
 
 /** Ce que le maître de table montre maintenant (`continuer` : M18, tour assisté, le Clash expliqué attend le joueur). */
 interface Guide { dire: string; faire: string; cibles: string[]; cle: string; continuer?: boolean }
@@ -152,18 +154,18 @@ export class Seance {
       case 'commande':
         if (geste.apresPartenaire && s.awaiting.includes('p2') && !s.pending.p2) return tr('Attends que le maître de table ait engagé sa carte.');
         return ecartGeste(s, a, g.cmd as PlayerCommand);
-      case 'carte': return cartesPermises(s, a).includes(defDe(s, g.id) ?? '') ? null : `Pas cette carte : ${cartesPermises(s, a).map(nomCarte).join(', ') || tr('suis la consigne')}.`;
+      case 'carte': return cartesPermises(s, a).includes(defDe(s, g.id) ?? '') ? null : tr('Pas cette carte : {cartes}.', { cartes: cartesPermises(s, a).map(nomCarte).join(', ') || tr('suis la consigne') });
       case 'case': return casesPermises(s, a).includes(g.cle) ? null : tr('Pas ici : suis la lumière.');
       case 'posture': {
         const st = a.type === 'commit' || a.type === 'lectureStance' ? a.stance : a.type === 'revise' ? a.commit?.stance ?? null : null;
-        return st === g.st ? null : `Le mode attendu : ${st ? MODE[st] : '—'}.`;
+        return st === g.st ? null : st === 'assault' ? tr('Le mode attendu : ASSAUT.') : st === 'guard' ? tr('Le mode attendu : GARDE.') : tr('Le mode attendu : —.');
       }
-      case 'mode': return a.type === 'tactics' && (a.plans[g.slot]?.mode ?? 'keep') === g.mode ? null : `Ta Secondaire ${g.slot + 1} : ${a.type === 'tactics' ? modeNom(a.plans[g.slot]) : '—'}.`;
+      case 'mode': return a.type === 'tactics' && (a.plans[g.slot]?.mode ?? 'keep') === g.mode ? null : tr('Ta Secondaire {numero} : {mode}.', { numero: g.slot + 1, mode: a.type === 'tactics' ? modeNom(a.plans[g.slot]) : '—' });
       case 'tech': return (a.type === 'start' || a.type === 'tactics') && a.technique?.id === g.t ? null : tr('Pas de cette Technique ici.');
       // M18 (tour assisté) : « Non » à une question facultative, permis si le geste attendu ne s'en sert pas
       case 'refus':
         if (g.quoi === 'reserve') return a.type === 'prepare' && !a.reveal.includes(g.slot) ? null : tr('Révèle ta Secondaire {n}.', { n: g.slot + 1 });
-        if (a.type === 'start' || a.type === 'tactics') return a.technique?.id === g.t ? `Utilise ${g.t}.` : null;
+        if (a.type === 'start' || a.type === 'tactics') return a.technique?.id === g.t ? tr('Utilise {technique}.', { technique: nomTechnique(g.t) }) : null;
         if (a.type === 'lecture') return a.use ? tr('Utilise Lecture.') : null;
         if (a.type === 'dissipate') return a.targetSlot !== null ? tr('Utilise Dissipation.') : null;
         return null;
@@ -222,7 +224,7 @@ export class Seance {
   private peindreCoach(g: Guide): void {
     const n = this.ids.length;
     this.coach.replaceChildren(
-      el('div', 'lecon-plaque', [el('b', null, PARTENAIRE), el('span', 'lecon-titre', `${n > 1 ? tr('Leçon {n} / {n2} · ', { n: this.i + 1, n2: n }) : tr('Leçon · ')}${this.lecon.titre}`)]),
+      el('div', 'lecon-plaque', [el('b', null, PARTENAIRE), el('span', 'lecon-titre', `${n > 1 ? tr('Leçon {n} / {total} · ', { n: this.i + 1, total: n }) : tr('Leçon · ')}${this.lecon.titre}`)]),
       el('p', 'lecon-dire', g.dire),
       g.faire ? el('p', 'lecon-faire', g.faire) : el('span', null),
       el('div', 'lecon-boutons', [
@@ -300,7 +302,7 @@ export class Seance {
       el('h2', null, tr('Leçon en pause : {titre}', { titre: this.lecon.titre })),
       el('p', null, tr('Rien ne se perd à quitter : les leçons restent dans le menu « Leçons ».')),
       el('div', 'btn-row', [
-        bouton(tr('Quitter les leçons'), 'lecon-quitter', () => this.quitter(), tr('ghost danger')),
+        bouton(tr('Quitter les leçons'), 'lecon-quitter', () => this.quitter(), 'ghost danger'),
         bouton(tr('Recommencer la leçon'), 'lecon-recommencer', () => { this.fermerOverlay(); this.noir(false, () => this.demarrer(this.i)); }, 'ghost'),
         bouton(tr('Reprendre'), 'lecon-reprendre', () => { this.fermerOverlay(); if (this.session) this.session.suspended = false; }),
       ]),
@@ -402,10 +404,10 @@ function consigneClassique(c: Controller, s: GameState, a: PlayerCommand): { fai
       const dr = ui.draft;
       const p = defDe(s, a.primaryId);
       if (defDe(s, dr.primaryId) !== p) {
-        if (ui.selected && defDe(s, ui.selected) === p) return { faire: `Pose ${nomCarte(p)} en Primaire : ${MODE[a.stance]} (au-dessus de la carte), ou sur la case PRIMAIRE.`, cibles: [sel.btn(`place-${a.stance}`), sel.prim] };
-        return { faire: `Choisis ${nomCarte(p)} dans ta main, ou glisse-la sur la case PRIMAIRE.`, cibles: [main(p), sel.prim] };
+        if (ui.selected && defDe(s, ui.selected) === p) return { faire: a.stance === 'assault' ? tr('Pose {carte} en Primaire : ASSAUT (au-dessus de la carte), ou sur la case PRIMAIRE.', { carte: nomCarte(p) }) : tr('Pose {carte} en Primaire : GARDE (au-dessus de la carte), ou sur la case PRIMAIRE.', { carte: nomCarte(p) }), cibles: [sel.btn(`place-${a.stance}`), sel.prim] };
+        return { faire: tr('Choisis {carte} dans ta main, ou glisse-la sur la case PRIMAIRE.', { carte: nomCarte(p) }), cibles: [main(p), sel.prim] };
       }
-      if (dr.stance !== a.stance) return { faire: `Choisis ${MODE[a.stance]}.`, cibles: [sel.btn(`stance-${a.stance}`)] };
+      if (dr.stance !== a.stance) return { faire: choisisMode(a.stance), cibles: [sel.btn(`stance-${a.stance}`)] };
       const sd = defDe(s, a.secondaryId);
       if (sd && defDe(s, dr.secondaryId) !== sd) {
         const i = slotSecondaire(s, a);
@@ -413,13 +415,13 @@ function consigneClassique(c: Controller, s: GameState, a: PlayerCommand): { fai
         if (ui.selected && defDe(s, ui.selected) === sd) return { faire: tr('Pose {nomCarte} en Secondaire : « Poser cachée » (au-dessus de la carte), ou sur la case SECONDAIRE {n}.', { nomCarte: nomCarte(sd), n: i + 1 }), cibles: [sel.btn('place-secondary'), sel.slot(i)] };
         return { faire: tr('Choisis {nomCarte}, puis pose-la face cachée sur la case SECONDAIRE {n}.', { nomCarte: nomCarte(sd), n: i + 1 }), cibles: [main(sd), sel.slot(i)] };
       }
-      if (!sd && dr.secondaryId) return { faire: 'Pas de Secondaire ce tour : clique-la pour la reprendre en main.', cibles: [sel.slot(dr.slot ?? 0)] };
+      if (!sd && dr.secondaryId) return { faire: tr('Pas de Secondaire ce tour : clique-la pour la reprendre en main.'), cibles: [sel.slot(dr.slot ?? 0)] };
       return { faire: tr('Verrouille l’engagement.'), cibles: [sel.btn('act-commit')] };
     }
     case 'prepare': {
       const reste = a.reveal.filter((i) => !ui.reveal.includes(i));
       if (reste.length) return { faire: tr('Clique ta Secondaire {n} pour la révéler.', { n: reste[0]! + 1 }), cibles: [sel.slot(reste[0]!)] };
-      return { faire: 'Valide.', cibles: [sel.btn('act-prepare')] };
+      return { faire: tr('Valide.'), cibles: [sel.btn('act-prepare')] };
     }
     case 'tactics': {
       for (const i of [0, 1] as const) {
@@ -430,14 +432,14 @@ function consigneClassique(c: Controller, s: GameState, a: PlayerCommand): { fai
         if (ok) continue;
         if (p.mode === 'interfere' && ui.targetingFor === i) return { faire: tr('Clique ma Secondaire surlignée.'), cibles: [sel.opp(p.target!)] };
         if (ui.menuSlot === i) return { faire: tr('Choisis « {modeNom} ».', { modeNom: modeNom(p) }), cibles: [sel.btn(`menu-${i}-${p.mode}`)] };
-        return { faire: `Clique ta Secondaire ${i + 1}.`, cibles: [sel.slot(i)] };
+        return { faire: tr('Clique ta Secondaire {numero}.', { numero: i + 1 }), cibles: [sel.slot(i)] };
       }
       const tq = a.technique;
       if (tq) {
         const fait = ui.tacticsTech?.id === tq.id && ('slot' in tq ? (ui.tacticsTech as { slot?: number }).slot === tq.slot : (ui.tacticsTech as { targetSlot?: number }).targetSlot === tq.targetSlot);
         if (!fait) {
           if (ui.techTargeting === tq.id) return tq.id === 'Ancrage' ? { faire: tr('Désigne ta Secondaire {n}.', { n: tq.slot + 1 }), cibles: [sel.slot(tq.slot)] } : { faire: tr('Vise ma Secondaire active.'), cibles: [sel.opp(tq.targetSlot)] };
-          return { faire: `Active ${tq.id}.`, cibles: [sel.btn(`tech-me-${tq.id}`)] };
+          return { faire: tr('Active {technique}.', { technique: nomTechnique(tq.id) }), cibles: [sel.btn(`tech-me-${tq.id}`)] };
         }
       }
       return { faire: tr('Verrouille tes choix.'), cibles: [sel.btn('act-tactics')] };
@@ -451,18 +453,18 @@ function consigneClassique(c: Controller, s: GameState, a: PlayerCommand): { fai
         const fait = ui.startTech?.id === tq.id && (!carte || defDe(s, (ui.startTech as { cardId?: string }).cardId) === carte);
         if (!fait) {
           if (tq.id === 'Recentrage' && ui.recentrageArmed) return { faire: tr('Clique {nomCarte} dans ta main.', { nomCarte: nomCarte(carte) }), cibles: [main(carte)] };
-          return { faire: `Choisis ${tq.id}.`, cibles: [sel.btn(`tech-me-${tq.id}`)] };
+          return { faire: tr('Choisis {technique}.', { technique: nomTechnique(tq.id) }), cibles: [sel.btn(`tech-me-${tq.id}`)] };
         }
       }
-      return { faire: 'Valide.', cibles: [sel.btn('act-start')] };
+      return { faire: tr('Valide.'), cibles: [sel.btn('act-start')] };
     }
-    case 'lecture': return { faire: a.use ? tr('Utilise Lecture.') : 'Passe.', cibles: [sel.btn(a.use ? 'act-lecture' : 'act-lecture-pass')] };
+    case 'lecture': return { faire: a.use ? tr('Utilise Lecture.') : tr('Passe.'), cibles: [sel.btn(a.use ? 'act-lecture' : 'act-lecture-pass')] };
     case 'lectureStance':
-      if ((ui.lectureStance ?? c.view.me.primary?.stance) !== a.stance) return { faire: `Choisis ${MODE[a.stance]}.`, cibles: [sel.btn(`stance-${a.stance}`)] };
+      if ((ui.lectureStance ?? c.view.me.primary?.stance) !== a.stance) return { faire: choisisMode(a.stance), cibles: [sel.btn(`stance-${a.stance}`)] };
       return { faire: tr('Valide le mode.'), cibles: [sel.btn('act-lecture-stance')] };
     case 'dissipate':
       if (a.targetSlot !== null && ui.dissipTarget !== a.targetSlot) return { faire: tr('Clique ma Dissimulation.'), cibles: [sel.opp(a.targetSlot)] };
-      return { faire: 'Dissipe.', cibles: [sel.btn('act-dissip')] };
+      return { faire: tr('Dissipe.'), cibles: [sel.btn('act-dissip')] };
     case 'repel': return { faire: tr('Clique ma Secondaire surlignée.'), cibles: a.targetSlot === null ? [] : [sel.opp(a.targetSlot)] };
     case 'revise': {
       if (!a.commit) return { faire: tr('Garde ton engagement.'), cibles: [sel.btn('act-revision-keep')] };
@@ -480,7 +482,7 @@ function defausseRestante(c: Controller, s: GameState, a: Extract<PlayerCommand,
   const reste = a.discard.map((id) => defDe(s, id)).filter((d) => { const i = faites.indexOf(d); if (i < 0) return true; faites.splice(i, 1); return false; });
   if (!reste.length) return null;
   const id = s.players.p1.hand.find((x) => s.cards[x]!.defId === reste[0] && !c.ui.trim.includes(x));
-  return { faire: `Défausse ${nomCarte(reste[0] ?? null)} : clique-la dans ta main.`, cibles: id ? [sel.main(id)] : [] };
+  return { faire: tr('Défausse {carte} : clique-la dans ta main.', { carte: nomCarte(reste[0] ?? null) }), cibles: id ? [sel.main(id)] : [] };
 }
 
 /**
@@ -492,12 +494,12 @@ function defausseRestante(c: Controller, s: GameState, a: Extract<PlayerCommand,
 function consigneAssistee(c: Controller, s: GameState, a: PlayerCommand): { faire: string; cibles: string[] } | null {
   const ui = c.ui;
   const q = c.questionTech();
-  const non = (t: string) => ({ faire: tr('Pas de {t} ce tour : réponds « Non ».', { t }), cibles: [sel.btn(`tech-non-${t}`)] });
+  const non = (t: string) => ({ faire: tr('Pas de {technique} ce tour : réponds « Non ».', { technique: nomTechnique(t) }), cibles: [sel.btn(`tech-non-${t}`)] });
   switch (a.type) {
     case 'commit': {
       const r = consigneClassique(c, s, a);
       // T1 (retours du 2026-11-13) : le brouillon complet attend « Engager », au centre (aucune pose n'engage d'elle-même)
-      return r.cibles.includes(sel.btn('act-commit')) ? { faire: 'Engage.', cibles: [sel.btn('act-commit')] } : r;
+      return r.cibles.includes(sel.btn('act-commit')) ? { faire: tr('Engage.'), cibles: [sel.btn('act-commit')] } : r;
     }
     case 'prepare': {
       const i = c.reservesEnAttente()[0];
@@ -513,14 +515,14 @@ function consigneAssistee(c: Controller, s: GameState, a: PlayerCommand): { fair
         const ok = (cur?.mode ?? 'keep') === mode && (mode !== 'interfere' || cur?.target === p?.target);
         if (ok) continue;
         if (mode === 'interfere' && ui.targetingFor === i) return { faire: tr('Clique ma Secondaire surlignée.'), cibles: [sel.opp(p!.target!)] };
-        return { faire: `Clique ta Secondaire ${i + 1}.`, cibles: [sel.slot(i)] };
+        return { faire: tr('Clique ta Secondaire {numero}.', { numero: i + 1 }), cibles: [sel.slot(i)] };
       }
       const tq = a.technique;
       if (tq) {
         const fait = ui.tacticsTech?.id === tq.id && ('slot' in tq ? (ui.tacticsTech as { slot?: number }).slot === tq.slot : (ui.tacticsTech as { targetSlot?: number }).targetSlot === tq.targetSlot);
         if (!fait) {
           if (ui.techTargeting === tq.id) return tq.id === 'Ancrage' ? { faire: tr('Désigne ta Secondaire {n}.', { n: tq.slot + 1 }), cibles: [sel.slot(tq.slot)] } : { faire: tr('Vise ma Secondaire active.'), cibles: [sel.opp(tq.targetSlot)] };
-          if (q === tq.id) return { faire: `Utilise ${tq.id}.`, cibles: [sel.btn(`tech-oui-${tq.id}`)] };
+          if (q === tq.id) return { faire: tr('Utilise {technique}.', { technique: nomTechnique(tq.id) }), cibles: [sel.btn(`tech-oui-${tq.id}`)] };
           if (q) return non(q);
         }
       } else if (q) return non(q);
@@ -537,20 +539,20 @@ function consigneAssistee(c: Controller, s: GameState, a: PlayerCommand): { fair
         const carte = 'cardId' in tq ? defDe(s, tq.cardId) : null;
         // T2 : la carte du Recentrage se choisit après « Utiliser » (un clic sur une carte ne dépense jamais d'Insight)
         if (tq.id === 'Recentrage' && ui.recentrageArmed) return { faire: tr('Clique {nomCarte} dans ta main.', { nomCarte: nomCarte(carte) }), cibles: [sel.main(s.players.p1.hand.find((x) => s.cards[x]!.defId === carte) ?? '')] };
-        if (q === tq.id) return { faire: `Utilise ${tq.id}.`, cibles: [sel.btn(`tech-oui-${tq.id}`)] };
+        if (q === tq.id) return { faire: tr('Utilise {technique}.', { technique: nomTechnique(tq.id) }), cibles: [sel.btn(`tech-oui-${tq.id}`)] };
       }
       return q ? non(q) : { faire: '', cibles: [] };
     }
     case 'lecture': return a.use ? { faire: tr('Utilise Lecture.'), cibles: [sel.btn('tech-oui-Lecture')] } : non('Lecture');
-    case 'lectureStance': return { faire: `Choisis ${MODE[a.stance]}.`, cibles: [sel.btn(`stance-${a.stance}`)] };
-    case 'dissipate': return a.targetSlot !== null ? { faire: 'Utilise Dissipation : vise ma Dissimulation.', cibles: [sel.btn('tech-oui-Dissipation')] } : non('Dissipation');
+    case 'lectureStance': return { faire: choisisMode(a.stance), cibles: [sel.btn(`stance-${a.stance}`)] };
+    case 'dissipate': return a.targetSlot !== null ? { faire: tr('Utilise Dissipation : vise ma Dissimulation.'), cibles: [sel.btn('tech-oui-Dissipation')] } : non('Dissipation');
     case 'revise': {
       if (!a.commit) return { faire: tr('Garde ton engagement.'), cibles: [sel.btn('act-revision-keep')] };
       const dr = ui.draft;
       const p = defDe(s, a.commit.primaryId);
       // la nouvelle Primaire choisie : sa posture (barre de pose) ; posée avec le bon mode : « Engager la révision »
       if (defDe(s, dr.primaryId) === p && dr.stance === a.commit.stance && !a.commit.secondaryId === !dr.secondaryId) return { faire: tr('Engage la révision.'), cibles: [sel.btn('act-revision')] };
-      if (defDe(s, dr.primaryId) === p) return { faire: `Choisis ${MODE[a.commit.stance]}.`, cibles: [sel.btn(`stance-${a.commit.stance}`)] };
+      if (defDe(s, dr.primaryId) === p) return { faire: choisisMode(a.commit.stance), cibles: [sel.btn(`stance-${a.commit.stance}`)] };
       return null;
     }
     default: return null;

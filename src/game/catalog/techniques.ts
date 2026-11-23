@@ -24,3 +24,12 @@ export const TECHNIQUES: Record<TechniqueId, TechniqueDef> = {
 
 export const INSIGHT_MAX = 2;
 export const INSIGHT_START = 1;
+
+/**
+ * Le nom d'une Technique tel qu'il s'affiche : l'identifiant (`Sondage`…) reste le nom français partout dans le code et la
+ * sauvegarde, seul l'affichage passe par ici (un littéral par nom, lu par l'outil de traduction ; passe 241).
+ */
+const NOM_AFFICHE: Record<TechniqueId, string> = {
+  Sondage: tr('Sondage'), Recentrage: tr('Recentrage'), Lecture: tr('Lecture'), Ancrage: tr('Ancrage'), Rupture: tr('Rupture'), Dissipation: tr('Dissipation'),
+};
+export const nomTechnique = (id: string): string => (NOM_AFFICHE as Record<string, string>)[id] ?? id;

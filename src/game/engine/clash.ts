@@ -5,7 +5,7 @@
  */
 import { EFFECTS, type CardDef, type EffectId } from '../catalog/cards';
 import type { PlayerId, SlotIndex, Stance, TacticMode } from '../model/types';
-import { tr } from '../../i18n';
+import { tn, tr } from '../../i18n';
 
 export interface ClashUse {
   slot: SlotIndex;
@@ -371,7 +371,7 @@ export function computeClash(input: ClashInput): ClashOutcome {
         if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
         else if (guardWin && winner === p) {
           fixedDamage[o] += n;
-          effects.push({ player: p, effect: e, status: 'success', detail: `+${n} dégât${n > 1 ? 's' : ''} fixe${n > 1 ? 's' : ''} à l’adversaire`, source: sec(u), consequence: { kind: 'fixed-damage', amount: n } });
+          effects.push({ player: p, effect: e, status: 'success', detail: tn(n, '+{n} dégât fixe à l’adversaire', '+{n} dégâts fixes à l’adversaire'), source: sec(u), consequence: { kind: 'fixed-damage', amount: n } });
         } else effects.push({ player: p, effect: e, status: 'failed', detail: tr('la Garde ne gagne pas contre un Assaut'), source: sec(u) });
       }
     }
@@ -414,7 +414,7 @@ export function computeClash(input: ClashInput): ClashOutcome {
       }
       if (e === 'ferveur' && u.mode === 'damage') {
         if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
-        else if (winner === p && side.primary.family === 'Cendre' && damage[o] > 0) { insightSources[p].push({ kind: 'effect', effect: e, slot: u.slot }); effects.push({ player: p, effect: e, status: 'success', detail: '+1 Insight (sous limite)', source: sec(u), consequence: { kind: 'insight' } }); }
+        else if (winner === p && side.primary.family === 'Cendre' && damage[o] > 0) { insightSources[p].push({ kind: 'effect', effect: e, slot: u.slot }); effects.push({ player: p, effect: e, status: 'success', detail: tr('+1 Insight (sous limite)'), source: sec(u), consequence: { kind: 'insight' } }); }
         else effects.push({ player: p, effect: e, status: 'failed', detail: tr('Primaire Cendre gagnante et blessante requise'), source: sec(u) });
       }
       if (e === 'detour' && u.mode === 'interfere') {
@@ -450,7 +450,7 @@ export function computeClash(input: ClashInput): ClashOutcome {
       }
       if ((e === 'harmonie' && u.mode === 'rank') || (e === 'constellation' && u.mode === 'damage')) {
         if (u.cancelled) effects.push({ player: p, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
-        else if (otherFamilySupport(u, uses[p].filter((x) => !x.cancelled))) effects.push({ player: p, effect: e, status: 'success', detail: e === 'harmonie' ? 'soutien +2 au score' : 'coefficient +1', source: sec(u), consequence: { kind: 'none' } });
+        else if (otherFamilySupport(u, uses[p].filter((x) => !x.cancelled))) effects.push({ player: p, effect: e, status: 'success', detail: e === 'harmonie' ? tr('soutien +2 au score') : tr('coefficient +1'), source: sec(u), consequence: { kind: 'none' } });
         else effects.push({ player: p, effect: e, status: 'failed', detail: tr('autre soutien d’une autre famille requis'), source: sec(u) });
       }
     }
@@ -463,7 +463,7 @@ export function computeClash(input: ClashInput): ClashOutcome {
         if (pe === 'solstice') insightSources[p].push({ kind: 'effect', effect: pe, slot: null });
         if (pe === 'echo') peeks[p].push({ effect: pe, what: 'hand' });
         if (pe === 'phenix' || pe === 'profondes') primaryToHand[p] = true;
-        const detail = pe === 'solstice' ? '+1 Insight (sous limite)' : pe === 'echo' ? tr('observe une carte de main adverse') : tr('retourne dans la main de son propriétaire');
+        const detail = pe === 'solstice' ? tr('+1 Insight (sous limite)') : pe === 'echo' ? tr('observe une carte de main adverse') : tr('retourne dans la main de son propriétaire');
         effects.push({ player: p, effect: pe, status: 'success', detail, source: PRIMARY });
       } else effects.push({ player: p, effect: pe, status: 'failed', detail: pe === 'solstice' ? tr('victoire requise') : pe === 'profondes' ? tr('Garde victorieuse requise') : tr('pas de défaite'), source: PRIMARY });
     }

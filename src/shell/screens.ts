@@ -4,7 +4,7 @@
  * code, portraits composés des couches du rival ; l’arène figée reste visible derrière.
  */
 import { CATALOG, EFFECTS, FAMILIES, FAMILY_THEME, SIGNATURES } from '../game/catalog/cards';
-import { TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
 import { emblemSvg } from '../art/emblems';
 import { portraitUrl } from '../art/portrait';
 import { cardEl } from '../presentation/cardView';
@@ -20,8 +20,16 @@ import type { Shell } from './shell';
 import { btn, chip, cls, confirmDialog, fmtDate, h, screen } from './ui';
 import { iconSvg, type IconName } from './icons';
 import { tr } from '../i18n';
+import { adresseDuJeu } from '../i18n/changer';
 
-const OUTCOME: Record<DuelSummary['outcome'], string> = { victory: 'Victoire', defeat: tr('Défaite'), abandon: 'Abandon' };
+const OUTCOME: Record<DuelSummary['outcome'], string> = { victory: tr('Victoire'), defeat: tr('Défaite'), abandon: tr('Abandon') };
+/** L’issue au milieu d’une phrase (une clé par mot : jamais de `toLowerCase` sur un texte traduit). */
+const OUTCOME_BAS: Record<DuelSummary['outcome'], string> = { victory: tr('victoire'), defeat: tr('défaite'), abandon: tr('abandon') };
+
+/** « 3 V · 1 D » (et « · 2 ab. » quand il y a des abandons) : le bilan d’un rival. */
+function bilanDuels(rec: { w: number; l: number; a: number }): string {
+  return rec.a ? tr('{w} V · {l} D · {a} ab.', { w: rec.w, l: rec.l, a: rec.a }) : tr('{w} V · {l} D', { w: rec.w, l: rec.l });
+}
 
 // ---------------------------------------------------------------------------
 // Accueil
@@ -36,10 +44,10 @@ export function renderHome(sh: Shell): HTMLElement {
     const last = save.history.at(-1);
     const active = save.activeDuel ? encounterById(save.activeDuel.encounterId) : null;
     const sub = active ? tr('Reprendre le duel contre {name} (tour {turn})', { name: personalityOf(active.rival).name, turn: save.activeDuel!.turn })
-      : last ? `Dernier duel : ${OUTCOME[last.outcome].toLowerCase()} contre ${personalityOf(last.rival as never).name} · ${SERIES.title} ${save.progress.series.step}/${SERIES.steps.length}` : tr('Choisir une rencontre');
+      : last ? tr('Dernier duel : {issue} contre {name} · {serie} {step}/{total}', { issue: OUTCOME_BAS[last.outcome], name: personalityOf(last.rival as never).name, serie: SERIES.title, step: save.progress.series.step, total: SERIES.steps.length }) : tr('Choisir une rencontre');
     items.push(homeItem(tr('Continuer'), 'play', () => sh.go({ type: 'continue' }), 'home-continue', { primary: true, sub }));
     const small: HTMLElement[] = [
-      homeItem(tr('Deck'), 'deck', () => sh.go({ type: 'open', screen: 'deck' }), 'home-deck', { hint: tr('Signature {signature} · {join}', { signature: save.deck.signature, join: save.deck.techniques.join(' + ') }) }),
+      homeItem(tr('Deck'), 'deck', () => sh.go({ type: 'open', screen: 'deck' }), 'home-deck', { hint: tr('Signature {signature} · {techniques}', { signature: save.deck.signature, techniques: save.deck.techniques.map(nomTechnique).join(' + ') }) }),
       homeItem(tr('Collection'), 'collection', () => sh.go({ type: 'open', screen: 'collection' }), 'home-collection', { hint: tr('Cartes et Techniques') }),
     ];
     items.push(h('div', { class: 'sh-home-pair' }, ...small));
@@ -47,17 +55,17 @@ export function renderHome(sh: Shell): HTMLElement {
     status.push(h('p', { class: 'sh-profile' },
       h('b', { class: 'sh-profile-name' }, save.profile.name),
       h('span', { class: 'sh-pstats' },
-        pstat('swords', String(save.history.length), `${save.history.length} duel(s) joué(s)`),
-        pstat('crown', String(save.progress.defeated.length), `${save.progress.defeated.length} rival(aux) vaincu(s)`),
-        pstat('cards', `${owned}/${ALL_VARIANTS.length}`, tr('{owned} variantes sur {length}', { owned, length: ALL_VARIANTS.length })),
-        pstat('gem', `${save.collection.techniques.length}/6`, tr('{length} Techniques sur 6', { length: save.collection.techniques.length }))),
+        pstat('swords', String(save.history.length), tr('{n} duel(s) joué(s)', { n: save.history.length })),
+        pstat('crown', String(save.progress.defeated.length), tr('{n} rival(aux) vaincu(s)', { n: save.progress.defeated.length })),
+        pstat('cards', `${owned}/${ALL_VARIANTS.length}`, tr('{owned} variantes sur {total}', { owned, total: ALL_VARIANTS.length })),
+        pstat('gem', `${save.collection.techniques.length}/6`, tr('{techniques} Techniques sur 6', { techniques: save.collection.techniques.length }))),
       h('small', null, tr('sauvegardé le {fmtDate}', { fmtDate: fmtDate(save.updatedAt) }))));
     if (sh.deckIssues().length) status.push(h('p', { class: 'warn' }, tr('Votre deck enregistré n’est plus légal : ouvrez le Deck pour le corriger avant de jouer.')));
   } else {
     items.push(homeItem(tr('Nouvelle partie'), 'plus', () => { sh.homeMode = 'new'; sh.render(); }, 'home-new', { primary: load.status !== 'corrupt', sub: tr('Créer un duelliste et son deck') }));
   }
   // fiche M12, N2 : l'accueil mène à l'aventure, comme l'écran titre de l'aventure mène au jeu standard
-  items.push(homeItem(tr('Aventure'), 'swords', () => { location.href = `${location.pathname}?aventure=1`; }, 'home-aventure', { hint: tr('La ville, les quatre familles et le Championnat') }));
+  items.push(homeItem(tr('Aventure'), 'swords', () => { location.href = adresseDuJeu('aventure=1'); }, 'home-aventure', { hint: tr('La ville, les quatre familles et le Championnat') }));
   const tail: HTMLElement[] = [
     // M17 (fiche, A5 et B4) : les leçons du duel
     homeItem(tr('Apprendre'), 'star', () => sh.apprendre(), 'home-apprendre', { hint: tr('Leçons du duel : jouer pour comprendre, à votre rythme'), compact: true }),
@@ -98,7 +106,7 @@ function pstat(icon: IconName, value: string, label: string): HTMLElement {
 }
 
 async function restart(sh: Shell): Promise<void> {
-  const r = await confirmDialog({ title: 'Recommencer une partie ?', text: tr('Un nouveau profil remplacera la progression actuelle (deck, historique). La version précédente reste disponible une fois comme copie de secours. Les options sont conservées.'), confirm: tr('Recommencer'), danger: true });
+  const r = await confirmDialog({ title: tr('Recommencer une partie ?'), text: tr('Un nouveau profil remplacera la progression actuelle (deck, historique). La version précédente reste disponible une fois comme copie de secours. Les options sont conservées.'), confirm: tr('Recommencer'), danger: true });
   if (r !== 'confirm') return;
   sh.homeMode = 'new';
   sh.render();
@@ -122,7 +130,7 @@ function corruptPanel(sh: Shell): HTMLElement {
         sh.toast(tr('Copie de secours restaurée.'), 'ok');
         sh.render();
       }, { key: 'corrupt-restore', primary: true }) : null,
-      btn(tr('Exporter le fichier illisible'), () => downloadText(tr('les-quatre-voies-illisible-{now}.json', { now: Date.now() }), sh.store.rawMain() ?? ''), { ghost: true, key: 'corrupt-export' }),
+      btn(tr('Exporter le fichier illisible'), () => downloadText(`les-quatre-voies-illisible-${Date.now()}.json`, sh.store.rawMain() ?? ''), { ghost: true, key: 'corrupt-export' }),
       btn(tr('Nouvelle partie'), () => { sh.homeMode = 'new'; sh.render(); }, { ghost: true, key: 'corrupt-new' })));
 }
 
@@ -148,7 +156,7 @@ function newGamePanel(sh: Shell): HTMLElement {
           class: 'sh-pick', type: 'button', role: 'radio', 'aria-checked': String(d.deck.signature === f), 'data-key': `new-sig-${f}`,
           onclick: () => { d.deck = { ...d.deck, signature: f }; redraw(); },
         }, cardEl(`sig-${f}`, { artSeed: sh.params.artSeed, tag: 'div' }), h('b', null, SIGNATURES[f].name), h('small', null, FAMILY_THEME[f]))))),
-      h('div', { class: 'sh-field' }, h('span', null, tr('Deux Techniques ({length}/2)', { length: d.deck.techniques.length })),
+      h('div', { class: 'sh-field' }, h('span', null, tr('Deux Techniques ({nombre}/2)', { nombre: d.deck.techniques.length })),
         techGrid(owned.techniques, d.deck.techniques, (t) => { d.deck = { ...d.deck, techniques: d.deck.techniques.includes(t) ? d.deck.techniques.filter((x) => x !== t) : [...d.deck.techniques, t].slice(-2) }; redraw(); }, 'new-tech'))),
     h('div', { class: 'sh-actions' },
       btn(tr('Retour'), () => { sh.homeMode = 'menu'; sh.newDraft = null; redraw(); }, { ghost: true, key: 'new-cancel' }),
@@ -164,7 +172,7 @@ export function techGrid(owned: readonly TechniqueId[], chosen: readonly Techniq
       class: cls('sh-tech', on && 'on', !has && 'locked'), type: 'button', 'aria-pressed': String(on), 'data-key': `${keyPrefix}-${t}`, disabled: has ? null : true,
       title: has ? null : lockReason?.(t) ?? tr('Technique non apprise'), onclick: () => toggle(t),
     },
-    h('span', { class: 'sh-tech-head' }, h('b', null, t), h('span', { class: 'cost', 'aria-label': tr('coût {cost} Insight', { cost: T.cost }) }, '◆'.repeat(T.cost))),
+    h('span', { class: 'sh-tech-head' }, h('b', null, nomTechnique(t)), h('span', { class: 'cost', 'aria-label': tr('coût {cost} Insight', { cost: T.cost }) }, '◆'.repeat(T.cost))),
     h('small', { class: 'timing' }, T.timing),
     h('small', null, has ? T.text : lockReason?.(t) ?? tr('Non apprise.')));
   }));
@@ -192,7 +200,7 @@ export function renderBoard(sh: Shell): HTMLElement {
     h('section', { class: 'sh-series', 'aria-label': SERIES.title },
       h('div', { class: 'sh-series-head' },
         h('h2', null, SERIES.title),
-        h('span', { class: 'sh-steps', role: 'img', 'aria-label': `Manche ${Math.min(prog.series.step + 1, SERIES.steps.length)} sur ${SERIES.steps.length}${prog.series.step >= SERIES.steps.length ? tr(', série terminée') : ''}${prog.series.completed ? tr(', remportée {completed} fois', { completed: prog.series.completed }) : ''}` },
+        h('span', { class: 'sh-steps', role: 'img', 'aria-label': [tr('Manche {n} sur {total}', { n: Math.min(prog.series.step + 1, SERIES.steps.length), total: SERIES.steps.length }), prog.series.step >= SERIES.steps.length ? tr('série terminée') : '', prog.series.completed ? tr('remportée {completed} fois', { completed: prog.series.completed }) : ''].filter(Boolean).join(', ') },
           SERIES.steps.map((_, k) => h('span', { class: cls('pip', k < done && 'done', k === prog.series.step && 'cur') })),
           prog.series.completed ? h('span', { class: 'sh-wins', 'aria-hidden': 'true', html: `${iconSvg('crown', 15)}×${prog.series.completed}` }) : null),
         prog.series.step >= SERIES.steps.length ? btn(tr('Rejouer la série'), () => { save.progress = replaySeries(prog); sh.persist(); sh.render(); }, { ghost: true, key: 'series-replay' }) : null),
@@ -224,9 +232,11 @@ function encounterCard(sh: Shell, e: Encounter, st: EncounterStatus, busy: boole
   const reward = isSignatureRival(e.rival) ? FIRST_WIN_REWARDS[e.rival] : null;
   const firstWin = !!reward && isSignatureRival(e.rival) && !sh.save!.progress.defeated.includes(e.rival);
   const played = rec.w + rec.l + rec.a;
-  const rewardText = reward ? `${reward.variants.length} variantes ${p.family}${reward.techniques.length ? ` + ${reward.techniques.join(', ')}` : ''}` : '';
+  const rewardText = !reward ? ''
+    : reward.techniques.length ? tr('{n} variantes {famille} + {techniques}', { n: reward.variants.length, famille: p.family, techniques: reward.techniques.map(nomTechnique).join(', ') })
+      : tr('{n} variantes {famille}', { n: reward.variants.length, famille: p.family });
   const prefer = () => sh.preferOpponent(e.rival);
-  return h('article', { class: cls('sh-enc', 'sh-in', `fam-${p.family}`, `st-${st.state}`), 'data-encounter': e.id, style: `--i:${index}`, onpointerenter: prefer, onfocusin: prefer, 'aria-label': `${e.kind === 'series' ? tr('Manche {step} : ', { step: e.step ?? 0 }) : ''}${p.name}, ${p.title}` },
+  return h('article', { class: cls('sh-enc', 'sh-in', `fam-${p.family}`, `st-${st.state}`), 'data-encounter': e.id, style: `--i:${index}`, onpointerenter: prefer, onfocusin: prefer, 'aria-label': e.kind === 'series' ? tr('Manche {step} : {name}, {title}', { step: e.step ?? 0, name: p.name, title: p.title }) : `${p.name}, ${p.title}` },
     h('div', { class: 'sh-enc-art' },
       h('img', { class: 'sh-face', src: portraitUrl(p, sh.params.artSeed), alt: tr('Portrait de {name}', { name: p.name }) }),
       e.kind === 'series' ? h('span', { class: 'sh-step', 'aria-hidden': 'true' }, st.state === 'done' ? '✓' : String(e.step)) : null,
@@ -240,7 +250,7 @@ function encounterCard(sh: Shell, e: Encounter, st: EncounterStatus, busy: boole
         h('span', { class: 'sh-hp', title: tr('{hp} points de vie', { hp: r.hp }), 'aria-label': tr('{hp} PV', { hp: r.hp }), html: `${iconSvg('heart', 15)}<b aria-hidden="true">${r.hp}</b>` })),
       firstWin ? h('p', { class: 'sh-enc-reward', title: tr('Première victoire : {rewardText} (prototype)', { rewardText }), 'aria-label': tr('Première victoire : {rewardText} (prototype)', { rewardText }), html: `${iconSvg('gift', 15)}<span aria-hidden="true">${rewardText}</span>` })
         : e.kind === 'town' ? h('p', { class: 'sh-enc-reward', title: tr('Duel d’entraînement : aucune récompense (prototype)') }, tr('Entraînement')) : null,
-      h('p', { class: cls('sh-enc-rec', !played && 'new') }, played ? `${rec.w} V · ${rec.l} D${rec.a ? tr(' · {a} ab.', { a: rec.a }) : ''}` : tr('Jamais affronté')),
+      h('p', { class: cls('sh-enc-rec', !played && 'new') }, played ? bilanDuels(rec) : tr('Jamais affronté')),
       st.open
         ? btn(e.kind === 'series' ? tr('Jouer') : tr('Défier'), () => sh.go({ type: 'prep', encounterId: e.id }), { key: `enc-${e.id}`, disabled: busy, title: busy ? tr('Un duel est en cours') : undefined })
         : h('p', { class: 'sh-lock' }, st.state === 'done' ? tr('✓ Remportée') : st.reason)));
@@ -251,7 +261,7 @@ function progressLog(sh: Shell): HTMLElement | null {
   if (!log.length) return null;
   return h('section', { class: 'sh-history', 'aria-label': tr('Journal de progression') },
     h('h2', null, tr('Journal de progression')),
-    h('ol', null, log.slice(-6).reverse().map((u) => h('li', null, h('b', null, tr('Victoire sur {name}', { name: personalityOf(u.rival).name })), tr(' — débloqué : {join}', { join: u.items.map(unlockLabel).join(', ') }), h('small', null, ` · ${fmtDate(u.at)}`)))));
+    h('ol', null, log.slice(-6).reverse().map((u) => h('li', null, h('b', null, tr('Victoire sur {name}', { name: personalityOf(u.rival).name })), tr(' — débloqué : {deblocages}', { deblocages: u.items.map(unlockLabel).join(', ') }), h('small', null, ` · ${fmtDate(u.at)}`)))));
 }
 
 function historyList(items: DuelSummary[]): HTMLElement | null {
@@ -259,15 +269,15 @@ function historyList(items: DuelSummary[]): HTMLElement | null {
   return h('section', { class: 'sh-history', 'aria-label': tr('Derniers duels') },
     h('h2', null, tr('Derniers duels')),
     h('ol', null, items.map((x) => h('li', { class: `out-${x.outcome}` },
-      h('b', null, OUTCOME[x.outcome]), ` contre ${personalityById(x.rival)?.name ?? x.rival} — ${x.turns} tours, ${x.dealt} infligés / ${x.taken} subis`, h('small', null, ` · ${fmtDate(x.at)}`)))));
+      h('b', null, OUTCOME[x.outcome]), ` ${tr('contre {name} — {turns} tours, {dealt} infligés / {taken} subis', { name: personalityById(x.rival)?.name ?? x.rival, turns: x.turns, dealt: x.dealt, taken: x.taken })}`, h('small', null, ` · ${fmtDate(x.at)}`)))));
 }
 
 // ---------------------------------------------------------------------------
 // Préparation : face-à-face « Vous / rival » (informations publiques), une seule grande action
 
 function techChips(ts: readonly TechniqueId[]): HTMLElement {
-  return h('div', { class: 'sh-techchips' }, ts.map((t) => h('span', { class: 'sh-techchip', title: `${TECHNIQUES[t].timing} — ${TECHNIQUES[t].text}`, 'aria-label': tr('{t}, {cost} Insight : {text}', { t, cost: TECHNIQUES[t].cost, text: TECHNIQUES[t].text }) },
-    h('b', { 'aria-hidden': 'true' }, t), h('span', { class: 'cost', 'aria-hidden': 'true' }, '◆'.repeat(TECHNIQUES[t].cost)))));
+  return h('div', { class: 'sh-techchips' }, ts.map((t) => h('span', { class: 'sh-techchip', title: `${TECHNIQUES[t].timing} — ${TECHNIQUES[t].text}`, 'aria-label': tr('{technique}, {cost} Insight : {text}', { technique: t, cost: TECHNIQUES[t].cost, text: TECHNIQUES[t].text }) },
+    h('b', { 'aria-hidden': 'true' }, nomTechnique(t)), h('span', { class: 'cost', 'aria-hidden': 'true' }, '◆'.repeat(TECHNIQUES[t].cost)))));
 }
 
 export function renderPrep(sh: Shell): HTMLElement {
@@ -289,22 +299,22 @@ export function renderPrep(sh: Shell): HTMLElement {
       h('p', { class: 'sh-kicker' }, enc.title),
       h('h1', { id: 'sh-title-prep', class: 'sh-title big', tabindex: '-1' }, p.name),
       h('p', { class: 'sh-enc-title' }, p.title),
-      h('div', { class: 'sh-chips' }, stars(r.difficulty, DIFFICULTY_LABEL[r.difficulty]), chip('prototype', 'proto', tr('PV et deck du rival : données de prototype réglables')))),
+      h('div', { class: 'sh-chips' }, stars(r.difficulty, DIFFICULTY_LABEL[r.difficulty]), chip(tr('prototype'), 'proto', tr('PV et deck du rival : données de prototype réglables')))),
     h('div', { class: 'sh-vs' },
       side('me', tr('Vous'), save.deck.signature, PLAYER_HP, save.deck.techniques,
-        h('span', { class: cls('sh-chip', issues.length ? 'tone-bad' : 'tone-ok'), title: `${sum.variants} variante(s) équipée(s) sur 16 identités` }, issues.length ? tr('{length} problème(s)', { length: issues.length }) : tr('Deck légal · 17 cartes'))),
+        h('span', { class: cls('sh-chip', issues.length ? 'tone-bad' : 'tone-ok'), title: tr('{variantes} variante(s) équipée(s) sur 16 identités', { variantes: sum.variants }) }, issues.length ? tr('{problemes} problème(s)', { problemes: issues.length }) : tr('Deck légal · 17 cartes'))),
       h('div', { class: 'sh-vs-mark', 'aria-hidden': 'true' }, 'VS'),
       side('opp', p.name, p.family, r.hp, r.techniques, null)),
-    h('p', { class: 'sh-quote' }, `« ${r.style} »`),
+    h('p', { class: 'sh-quote' }, tr('« {style} »', { style: r.style })),
     issues.length ? h('ul', { class: 'sh-issues' }, issues.map((x) => h('li', null, x.text))) : null,
-    h('p', { class: 'sh-note sh-secret', html: `${iconSvg('lock', 14)}<span>Son deck, sa main et ses intentions restent secrets.</span>` }),
+    h('p', { class: 'sh-note sh-secret', html: `${iconSvg('lock', 14)}<span>${tr('Son deck, sa main et ses intentions restent secrets.')}</span>` }),
     h('div', { class: 'sh-actions' },
       btn(tr('Retour'), () => sh.go({ type: 'board' }), { ghost: true, key: 'prep-back' }),
       btn(tr('Deck'), () => sh.go({ type: 'open', screen: 'deck' }), { ghost: true, key: 'prep-deck' }),
       (() => {
-        const b = btn('Duel !', () => sh.startDuel(), { key: 'prep-start', primary: true, disabled: issues.length > 0, title: issues[0]?.text });
+        const b = btn(tr('Duel !'), () => sh.startDuel(), { key: 'prep-start', primary: true, disabled: issues.length > 0, title: issues[0]?.text });
         b.classList.add('sh-go');
-        b.setAttribute('aria-label', 'Commencer le duel');
+        b.setAttribute('aria-label', tr('Commencer le duel'));
         return b;
       })()));
 }
@@ -332,13 +342,13 @@ export function renderResult(sh: Shell): HTMLElement {
       h('p', { class: 'sh-kicker', title: tr('Seed {seed} · Signature {signature} — duel reproductible à l’identique', { seed: r.seed, signature: r.signature }) }, enc.title),
       h('h1', { id: 'sh-title-result', class: 'sh-title big sh-verdict', tabindex: '-1' }, OUTCOME[r.outcome]),
       // K.-O. : les barres de PV le montrent ; la phrase ne reste que pour l’abandon et les prolongations.
-      r.outcome === 'abandon' || r.overtime ? h('p', { class: 'sh-sub' }, r.outcome === 'abandon' ? how : '', r.overtime ? ` Après ${r.overtime} prolongation(s) (double K.-O. → 1 PV chacun).` : '') : h('p', { class: 'sh-visually-hidden' }, how)),
+      r.outcome === 'abandon' || r.overtime ? h('p', { class: 'sh-sub' }, r.outcome === 'abandon' ? how : '', r.overtime ? ` ${tr('Après {n} prolongation(s) (double K.-O. → 1 PV chacun).', { n: r.overtime })}` : '') : h('p', { class: 'sh-visually-hidden' }, how)),
     h('div', { class: 'sh-hpbars' },
       bar(tr('Vous'), r.hp.me, PLAYER_HP, 'me', 0),
       bar(p.name, r.hp.opp, sheetOf(enc.rival).hp, 'opp', 1)),
     h('dl', { class: 'sh-bigstats' },
       bigStat(tr('Infligés'), String(r.dealt)), bigStat(tr('Subis'), String(r.taken)), bigStat(tr('Tours'), String(r.turns)),
-      bigStat(tr('Bilan'), `${rec.w} V · ${rec.l} D${rec.a ? tr(' · {a} ab.', { a: rec.a }) : ''}`)),
+      bigStat(tr('Bilan'), bilanDuels(rec))),
     effectPanel(sh),
     h('div', { class: 'sh-actions' },
       btn(tr('Accueil'), () => sh.go({ type: 'home' }), { ghost: true, key: 'result-home' }),
@@ -363,10 +373,10 @@ function effectPanel(sh: Shell): HTMLElement | null {
       return h('li', null, tr('Manche {n} — {name} : ', { n: i + 1, name: personalityOf(rv).name }), win ? tr('victoire en {turns} tours ({dealt} infligés / {taken} subis)', { turns: win.turns, dealt: win.dealt, taken: win.taken }) : '—');
     });
     rows.push(h('div', { class: 'sh-recap', role: 'status' }, h('b', null, tr('{title} remporté !', { title: SERIES.title })), h('ol', null, recap), h('p', null, tr('Défi débloqué : Orin, l’arpenteur des Astres (duel libre).'))));
-  } else if (eff.series) rows.push(h('p', { class: 'ok' }, tr('{title} : manche {step} sur {length} remportée.', { title: SERIES.title, step: eff.series.step, length: SERIES.steps.length })));
+  } else if (eff.series) rows.push(h('p', { class: 'ok' }, tr('{title} : manche {step} sur {total} remportée.', { title: SERIES.title, step: eff.series.step, total: SERIES.steps.length })));
   if (eff.unlocked.length) {
     rows.push(h('div', { class: 'sh-unlocks' },
-      h('p', { class: 'sh-unlocks-head' }, h('b', null, tr('Nouveautés équipables ')), chip('prototype', 'proto')),
+      h('p', { class: 'sh-unlocks-head' }, h('b', null, tr('Nouveautés équipables ')), chip(tr('prototype'), 'proto')),
       h('ul', { class: 'sh-reward-row' }, eff.unlocked.map((u, k) => h('li', { class: 'sh-reward', style: `--i:${k}`, title: unlockLabel(u) },
         CATALOG[u] ? cardEl(u, { artSeed: sh.params.artSeed, tag: 'div', classes: ['sh-reward-card'] })
           : h('span', { class: 'sh-reward-tech', html: `${iconSvg('gem', 30)}<b>${u}</b>` }),

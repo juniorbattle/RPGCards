@@ -45,9 +45,9 @@ export type SceneId = (typeof SCENES)[number];
 
 export type Role = 'cadet' | 'brasDroit' | 'chef';
 export const ROLES: readonly Role[] = ['cadet', 'brasDroit', 'chef'];
-export const ROLE_LABEL: Record<Role, string> = { cadet: 'cadet', brasDroit: tr('bras droit'), chef: 'chef' };
+export const ROLE_LABEL: Record<Role, string> = { cadet: tr('cadet'), brasDroit: tr('bras droit'), chef: tr('chef') };
 /** Rôle accordé au genre du personnage (« Tessa, cadette », « Mère Aubépine, cheffe ») ; « bras droit » est invariable. */
-export const roleDe = (f: { role: Role; gender: 'f' | 'm' }): string => (f.gender === 'f' ? { cadet: 'cadette', brasDroit: tr('bras droit'), chef: 'cheffe' }[f.role] : ROLE_LABEL[f.role]);
+export const roleDe = (f: { role: Role; gender: 'f' | 'm' }): string => (f.gender === 'f' ? { cadet: tr('cadette'), brasDroit: tr('bras droit'), chef: tr('cheffe') }[f.role] : ROLE_LABEL[f.role]);
 /** Le chef d'une famille accordé au genre de la personne (fiche de la RC, X1) : « la cheffe », « cheffe vaincue ». */
 export const cheffe = (f: Family): boolean => figureDe(f, 'chef').gender === 'f';
 export const leChef = (f: Family): string => (cheffe(f) ? tr('la cheffe') : tr('le chef'));
@@ -104,13 +104,13 @@ export const MAISONS: Record<Family, Maison> = {
   },
   Voile: {
     famille: 'Voile', nom: tr('la maison de la Fontaine'), ilot: 'ruelles', devise: tr('« Celui qui voit choisit. »'), technique: 'Dissipation',
-    credo: 'Information, camouflage et perturbation : on gagne avant le Clash, en sachant et en cachant.',
+    credo: tr('Information, camouflage et perturbation : on gagne avant le Clash, en sachant et en cachant.'),
     offre: tr('J’ai vu tes yeux pendant le duel : tu lisais. Le Voile t’offre ses quatre cartes de base ; la Dissipation, pour défaire les ruses, attend qui fera ses preuves.'),
   },
   Astre: {
     // fiche M11, D2 : un seul Observatoire, dans la Ville haute ; ses figures reçoivent les défis au Parvis
     famille: 'Astre', nom: tr('l’Observatoire de la Ville haute'), ilot: 'parvis', siege: 'haute', devise: tr('« Tout revient, tout s’assemble. »'), technique: 'Ancrage',
-    credo: 'Adaptation, recirculation, synergies : on gagne en combinant les voies et en faisant revenir ses meilleures cartes.',
+    credo: tr('Adaptation, recirculation, synergies : on gagne en combinant les voies et en faisant revenir ses meilleures cartes.'),
     offre: tr('Les étoiles ont remarqué ton jeu. L’Astre unit ce que les autres séparent : nos quatre cartes de base sont à toi, et l’Ancrage attend qui fera ses preuves.'),
   },
 };

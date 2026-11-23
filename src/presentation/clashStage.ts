@@ -171,11 +171,19 @@ export class ClashStage {
     this.root = h('div', {
       class: cls('clash-stage', `cs-${sc.outcome}`, this.deps.reduced() && 'cs-still'),
       role: 'img',
-      'aria-label': `Clash : ${sc.actors.opp.stance === 'assault' ? 'Assaut' : 'Garde'} du rival contre votre ${sc.actors.me.stance === 'assault' ? 'Assaut' : 'Garde'} — ${sc.verdict}. ${sc.bullets.join(' ')}`,
+      'aria-label': this.ariaClash(sc),
     }, backdrop, opp.slot, vs, me.slot, flash, ring, ring2, verdict);
     this.host.replaceChildren(this.root);
     this.parts = { opp, me };
     this.fx = { vs, flash, ring, ring2, verdict, backdrop };
+  }
+
+  /** Le libellé accessible de la scène (quatre combinaisons de modes, une phrase entière chacune). */
+  private ariaClash(sc: ClashScript): string {
+    const v = { verdict: sc.verdict, bullets: sc.bullets.join(' ') };
+    const rivalAssaut = sc.actors.opp.stance === 'assault';
+    if (sc.actors.me.stance === 'assault') return rivalAssaut ? tr('Clash : Assaut du rival contre votre Assaut — {verdict}. {bullets}', v) : tr('Clash : Garde du rival contre votre Assaut — {verdict}. {bullets}', v);
+    return rivalAssaut ? tr('Clash : Assaut du rival contre votre Garde — {verdict}. {bullets}', v) : tr('Clash : Garde du rival contre votre Garde — {verdict}. {bullets}', v);
   }
 
   private present(instant: boolean): void {
@@ -364,7 +372,7 @@ export class ClashStage {
           const sh = P[G].shield!;
           this.anim(sh, [{ filter: 'none', transform: 'scale(1)' }, { filter: 'brightness(1.8)', transform: 'scale(1.12)', offset: 0.25 }, { filter: 'brightness(1)', transform: 'scale(1)', offset: 0.5 }, { filter: 'brightness(1.5)', transform: 'scale(1.07)', offset: 0.72 }, { filter: 'none', transform: 'scale(1)' }], 700, { delay: 600, instant });
           const absorb = sh.querySelector<HTMLElement>('.cs-absorb')!;
-          absorb.textContent = sc.absorption ? tr('ABSORBE {absorbed}', { absorbed: sc.absorption.absorbed }) : 'ABSORBE';
+          absorb.textContent = sc.absorption ? tr('ABSORBE {absorbed}', { absorbed: sc.absorption.absorbed }) : tr('ABSORBE');
           this.anim(absorb, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], 320, { delay: 700, instant });
           burst(600, 'blue');
           rankWin(A, 620);

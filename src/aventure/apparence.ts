@@ -13,9 +13,9 @@ import { RAMP_STEPS, RECOLOR_KEYS, RECOLOR_LEVELS, admit, spritePolicy, type Spr
 import { classerTeintes, repeindre } from '../ville/teintes';
 import { tr } from '../i18n';
 
-const NOMS_PEAU = [tr('très claire'), 'claire', 'mate', tr('dorée'), 'brune', tr('foncée')];
-const NOMS_CHEVEUX = ['argent', 'noir', tr('brun foncé'), tr('châtain'), 'auburn', tr('blond foncé'), tr('brun cendré'), 'gris', tr('roux vif'), tr('bleu nuit')];
-const NOMS_YEUX = ['bleus', 'verts', 'bruns', 'ambre', 'gris', 'violets'];
+const NOMS_PEAU = [tr('très claire'), tr('claire'), tr('mate'), tr('dorée'), tr('brune'), tr('foncée')];
+const NOMS_CHEVEUX = [tr('argent'), tr('noir'), tr('brun foncé'), tr('châtain'), tr('auburn'), tr('blond foncé'), tr('brun cendré'), tr('gris'), tr('roux vif'), tr('bleu nuit')];
+const NOMS_YEUX = [tr('bleus'), tr('verts'), tr('bruns'), tr('ambre'), tr('gris'), tr('violets')];
 
 interface FeuilleLue { im: HTMLImageElement; cell: [number, number]; scale: number }
 let manifeste: Promise<SpriteManifest | null> | null = null;
@@ -125,7 +125,7 @@ export function editeurApparence(o: { valeur: Apparence; tenue: string; dispo: D
       h('div', { class: 'av-ap-choix' },
         silhouettes.length > 1 ? ligne(tr('Silhouette'), a.silhouette.toUpperCase(), silhouettes.map((s) => {
           const c0 = d.coupes[s][0]!;
-          const b = h('button', { type: 'button', class: `av-ap-sil${a.silhouette === s ? ' choisi' : ''}`, 'data-key': `av-ap-sil-${s}`, 'aria-pressed': a.silhouette === s ? 'true' : 'false', 'aria-label': tr('Silhouette {toUpperCase}', { toUpperCase: s.toUpperCase() }), onclick: () => choisir(avec({ ...APPARENCE_DEFAUT[s], ...(c0 ? { coupe: c0 } : {}), ...(a.visage ? { visage: a.visage } : {}) })) },
+          const b = h('button', { type: 'button', class: `av-ap-sil${a.silhouette === s ? ' choisi' : ''}`, 'data-key': `av-ap-sil-${s}`, 'aria-pressed': a.silhouette === s ? 'true' : 'false', 'aria-label': tr('Silhouette {lettre}', { lettre: s.toUpperCase() }), onclick: () => choisir(avec({ ...APPARENCE_DEFAUT[s], ...(c0 ? { coupe: c0 } : {}), ...(a.visage ? { visage: a.visage } : {}) })) },
             vignette({ silhouette: s, peau: a.peau, cheveux: a.cheveux, yeux: a.yeux, ...(c0 ? { coupe: c0 } : {}) }, o.tenue, 1));
           return b;
         })) : null,
@@ -145,9 +145,9 @@ export function editeurApparence(o: { valeur: Apparence; tenue: string; dispo: D
           return h('button', { type: 'button', class: `av-ap-sil${choisi ? ' choisi' : ''}`, 'data-key': `av-ap-visage-${k}`, 'aria-pressed': choisi ? 'true' : 'false', 'aria-label': tr('Visage {nom}', { nom }), title: nom, onclick: () => choisir(n) },
             vignette(n, o.tenue, 2, true));
         })) : null,
-        ligne(tr('Peau'), NOMS_PEAU[a.peau] ?? '', PEAUX.map((t, i) => pastille(t.base, `Peau ${NOMS_PEAU[i] ?? i + 1}`, a.peau === i, `av-ap-peau-${i}`, () => choisir({ ...a, peau: i })))),
-        ligne(tr('Cheveux'), NOMS_CHEVEUX[a.cheveux] ?? '', CHEVEUX.map((t, i) => pastille(t.base, `Cheveux ${NOMS_CHEVEUX[i] ?? i + 1}`, a.cheveux === i, `av-ap-cheveux-${i}`, () => choisir({ ...a, cheveux: i })))),
-        ligne(tr('Yeux'), NOMS_YEUX[a.yeux] ?? '', YEUX.map((y, i) => pastille(y.iris, `Yeux ${NOMS_YEUX[i] ?? i + 1}`, a.yeux === i, `av-ap-yeux-${i}`, () => choisir({ ...a, yeux: i })))),
+        ligne(tr('Peau'), NOMS_PEAU[a.peau] ?? '', PEAUX.map((t, i) => pastille(t.base, tr('Peau {nom}', { nom: NOMS_PEAU[i] ?? i + 1 }), a.peau === i, `av-ap-peau-${i}`, () => choisir({ ...a, peau: i })))),
+        ligne(tr('Cheveux'), NOMS_CHEVEUX[a.cheveux] ?? '', CHEVEUX.map((t, i) => pastille(t.base, tr('Cheveux {nom}', { nom: NOMS_CHEVEUX[i] ?? i + 1 }), a.cheveux === i, `av-ap-cheveux-${i}`, () => choisir({ ...a, cheveux: i })))),
+        ligne(tr('Yeux'), NOMS_YEUX[a.yeux] ?? '', YEUX.map((y, i) => pastille(y.iris, tr('Yeux {nom}', { nom: NOMS_YEUX[i] ?? i + 1 }), a.yeux === i, `av-ap-yeux-${i}`, () => choisir({ ...a, yeux: i })))),
       ),
     );
   };

@@ -7,6 +7,7 @@
  * bannières peintes de la ville (pavillon du Parvis, façades de la Grande Cour, Observatoire) et le manteau d'Orin.
  */
 import type { Family, Rarity } from '../game/catalog/cards';
+import { tr } from '../i18n';
 
 export interface FamilyPalette {
   deep: string;
@@ -36,10 +37,10 @@ export const NEUTRE_PALETTE: FamilyPalette = { deep: '#141519', mid: '#4f5259', 
 export const paletteOf = (family: Family | null): FamilyPalette => (family ? FAMILY_PALETTE[family] : NEUTRE_PALETTE);
 
 export const RARITY_FRAME: Record<Rarity, { a: string; b: string; label: string }> = {
-  Basic: { a: '#6d6a66', b: '#a9a49c', label: 'Basic' },
-  Uncommon: { a: '#3f6b4c', b: '#9fd1a4', label: 'Peu commune' },
-  Rare: { a: '#2d5b9a', b: '#a6cdfa', label: 'Rare' },
-  Epic: { a: '#5a2b8f', b: '#d2a6ff', label: 'Épique' },
-  Legendary: { a: '#8a5a12', b: '#ffe08a', label: 'Légendaire' },
+  Basic: { a: '#6d6a66', b: '#a9a49c', label: tr('Basic') },
+  Uncommon: { a: '#3f6b4c', b: '#9fd1a4', label: tr('Peu commune') },
+  Rare: { a: '#2d5b9a', b: '#a6cdfa', label: tr('Rare') },
+  Epic: { a: '#5a2b8f', b: '#d2a6ff', label: tr('Épique') },
+  Legendary: { a: '#8a5a12', b: '#ffe08a', label: tr('Légendaire') },
   Signature: { a: '#7a1f6e', b: '#ffd0f4', label: 'Signature ∞' },
 };

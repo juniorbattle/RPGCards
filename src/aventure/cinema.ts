@@ -12,6 +12,7 @@ import type { Cadrage, Town } from '../ville/ville';
 import { entre, type Plan } from './cinematiques';
 import { FONDUS } from './rideau';
 import { estManette } from '../entree/manette';
+import { tr } from '../i18n';
 
 /** Un plan joué : `action` démarre avec lui ; `finir` met tout de suite son état final (cinématique passée). */
 export interface PlanJoue extends Plan { action?: () => Promise<void>; finir?: () => void }
@@ -137,7 +138,7 @@ export class Cinema {
     const c = this.o.carton;
     const el = h('div', { class: 'av-cine', 'data-key': 'av-cine' },
       c ? h('div', { class: 'av-cine-carton', 'data-key': 'av-cine-carton' }, h('div', null, h('b', null, c.lieu), h('span', null, c.ligne))) : null,
-      h('button', { class: 'av-cine-passer', type: 'button', 'data-key': 'av-cine-passer', onclick: () => this.passerDoux() }, 'Passer ▸'));
+      h('button', { class: 'av-cine-passer', type: 'button', 'data-key': 'av-cine-passer', onclick: () => this.passerDoux() }, tr('Passer ▸')));
     document.body.append(el);
     this.el = el;
     if (this.o.reduit) el.classList.add('on', 'reduit');

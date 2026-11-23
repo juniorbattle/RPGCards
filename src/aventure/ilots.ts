@@ -14,8 +14,12 @@ import type { IlotNpc } from '../ville/quai';
 import type { Pose } from './directeur';
 import { tr } from '../i18n';
 
-/** « Parler à » avec la contraction de l'article (« au héraut », « aux joueurs ») ; un nom propre reste tel quel. */
-export const parlerA = (nom: string): string => `Parler ${nom.startsWith('le ') ? `au ${nom.slice(3)}` : nom.startsWith('les ') ? tr('aux {slice}', { slice: nom.slice(4) }) : `à ${nom}`}`;
+/**
+ * « Parler à » avec la contraction de l'article (« au héraut », « aux joueurs ») ; un nom propre reste tel quel. La
+ * contraction est une affaire du français : un nom d'une autre langue (qui ne commence pas par « le » ou « les ») prend la
+ * phrase du nom propre.
+ */
+export const parlerA = (nom: string): string => nom.startsWith('le ') ? tr('Parler au {nom}', { nom: nom.slice(3) }) : nom.startsWith('les ') ? tr('Parler aux {nom}', { nom: nom.slice(4) }) : tr('Parler à {nom}', { nom });
 
 /** Rayon d'un personnage (obstacle) et de sa zone « parler » (mêmes valeurs que les îlots M09). */
 const NPC_R = 0.32;

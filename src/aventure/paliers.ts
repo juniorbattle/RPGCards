@@ -16,11 +16,11 @@ import type { TechniqueId } from '../game/catalog/techniques';
 import type { RivalPersonality } from '../presentation/personalities';
 import type { DeckAv } from './deck';
 import { MAISONS, NEUTRES, RANGS, TECHNIQUES_RUE } from './modele';
-import { tr } from '../i18n';
+import { tn, tr } from '../i18n';
 
 /** Paliers de la note du responsable : populace, membres de famille, duellistes avancés, élite, champions. */
 export type PalierId = 'populace' | 'membre' | 'avance' | 'elite' | 'champion';
-export const PALIER_NOM: Record<PalierId, string> = { populace: 'populace', membre: tr('membre de famille'), avance: tr('duelliste avancé'), elite: tr('élite'), champion: 'champions' };
+export const PALIER_NOM: Record<PalierId, string> = { populace: tr('populace'), membre: tr('membre de famille'), avance: tr('duelliste avancé'), elite: tr('élite'), champion: tr('champions') };
 
 
 /** PV du joueur : départ, puis gain par victoire qui apporte quelque chose (fiche de clôture, B3 : première victoire de chaque
@@ -140,11 +140,16 @@ export interface Adversaire {
 /** Description d'un deck (préparation du duel). */
 export function texteDeck(d: DeckAv): string {
   const n = d.cartes.filter((c) => c.startsWith('neutre-')).length;
-  if (n === 16) return `les seize cartes grises de la populace${d.signature ? tr(' et une Signature') : ', sans Signature'}`;
+  if (n === 16) return d.signature ? tr('les seize cartes grises de la populace et une Signature') : tr('les seize cartes grises de la populace, sans Signature');
   const v = d.cartes.filter((c) => !c.startsWith('neutre-') && !c.endsWith('-basic')).length;
   const fams = new Set(d.cartes.filter((c) => !c.startsWith('neutre-')).map((c) => c.split('-')[0])).size;
-  const fam = `${16 - n} cartes de ${fams > 1 ? tr('{fams} familles', { fams }) : tr('sa famille')}${v ? ` (dont ${v} variante${v > 1 ? 's' : ''})` : ''}`;
-  return `${fam}${n ? `, ${n} carte${n > 1 ? 's' : ''} grise${n > 1 ? 's' : ''}` : ''}${d.signature ? tr(' et sa Signature') : ', sans Signature'}`;
+  const total = 16 - n;
+  // la composition (« 12 cartes de 3 familles (dont 2 variantes) »), puis les cartes grises, puis la Signature : trois morceaux
+  const fam = fams > 1
+    ? (v ? tn(v, '{total} cartes de {fams} familles (dont {n} variante)', '{total} cartes de {fams} familles (dont {n} variantes)', { total, fams }) : tr('{total} cartes de {fams} familles', { total, fams }))
+    : (v ? tn(v, '{total} cartes de sa famille (dont {n} variante)', '{total} cartes de sa famille (dont {n} variantes)', { total }) : tr('{total} cartes de sa famille', { total }));
+  const grises = n ? tn(n, ', {n} carte grise', ', {n} cartes grises') : '';
+  return `${fam}${grises}${d.signature ? tr(' et sa Signature') : tr(', sans Signature')}`;
 }
 
 /** Palier d'un deck adverse : populace (16 neutres), membre (neutres et cartes de famille), avancé (quatre familles,

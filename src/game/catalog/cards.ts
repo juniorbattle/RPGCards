@@ -69,7 +69,7 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   flamme: { id: 'flamme', name: tr('Flamme conquérante'), trigger: 'primary-reveal', role: tr('Signature · Assaut'), text: tr('Si elle gagne en Assaut, blesse et a bénéficié d’au moins un soutien Dégâts non annulé : Repousse une Secondaire adverse cachée.') },
   clairvoyance: { id: 'clairvoyance', name: tr('Clairvoyance voilée'), trigger: 'primary-reveal', role: tr('Signature · révélation'), text: tr('À la révélation : voit privément une carte aléatoire de la main adverse, puis la plus ancienne Secondaire adverse cachée.') },
   emprise: { id: 'emprise', name: tr('Emprise'), trigger: 'primary-reveal', role: tr('Signature · Garde'), text: tr('Si elle gagne une Garde contre Assaut : Repousse une Secondaire adverse encore en jeu, cachée ou active (une seule cible).') },
-  cycle: { id: 'cycle', name: tr('Cycle astral'), trigger: 'primary-reveal', role: 'Signature', text: tr('Si elle gagne et qu’exactement un de ses soutiens engagés reste non annulé (Dégâts ou Interférence réussie) : ce soutien retourne au sommet de la pioche.') },
+  cycle: { id: 'cycle', name: tr('Cycle astral'), trigger: 'primary-reveal', role: tr('Signature'), text: tr('Si elle gagne et qu’exactement un de ses soutiens engagés reste non annulé (Dégâts ou Interférence réussie) : ce soutien retourne au sommet de la pioche.') },
   // Avenant 09 (M12, `docs/m12/04_AVENANT_09_VARIANTES.md`, appliqué à titre provisoire) — Cendre
   tison: { id: 'tison', name: tr('Tison'), trigger: 'use-damage', role: tr('Secondaire · Amplifier les dégâts'), text: tr('Coefficient +1 si la Primaire est en Assaut. Si la Primaire perd le Clash, le propriétaire subit 2 dégâts fixes.') },
   escarbille: { id: 'escarbille', name: tr('Escarbille'), trigger: 'secondary-reveal', role: tr('Secondaire · révélation volontaire'), text: tr('Révélation volontaire : le propriétaire subit 1 dégât fixe et pioche une carte. Sans effet s’il a 1 PV.') },
@@ -78,14 +78,14 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   surenchere: { id: 'surenchere', name: tr('Surenchère'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: tr('Soutien +2 au score. Si la Primaire perd le Clash, le propriétaire subit 3 dégâts fixes.') },
   brulure: { id: 'brulure', name: tr('Brûlure'), trigger: 'use-interfere', role: tr('Secondaire · Interférer'), text: tr('Si son Interférence réussit et n’est pas annulée : l’adversaire subit 2 dégâts fixes.') },
   fournaise: { id: 'fournaise', name: tr('Fournaise'), trigger: 'use-damage', role: tr('Secondaire · Amplifier les dégâts'), text: tr('Si la Primaire gagne en Assaut contre une Garde : la Garde dominée n’absorbe que le quart de sa Puissance imprimée (arrondi au supérieur) au lieu de la moitié.') },
-  phenix: { id: 'phenix', name: tr('Phénix'), trigger: 'primary-reveal', role: 'Primaire', text: tr('Si elle perd le Clash : elle retourne dans la main du propriétaire au lieu de la défausse.') },
+  phenix: { id: 'phenix', name: tr('Phénix'), trigger: 'primary-reveal', role: tr('Primaire'), text: tr('Si elle perd le Clash : elle retourne dans la main du propriétaire au lieu de la défausse.') },
   // Voile
   leurre: { id: 'leurre', name: tr('Leurre'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: tr('Une Interférence adverse dirigée contre Leurre échoue, quel que soit son Rang.') },
   murmure: { id: 'murmure', name: tr('Murmure'), trigger: 'use-interfere', role: tr('Secondaire · Interférer'), text: tr('Si son Interférence réussit et n’est pas annulée : le propriétaire voit privément la carte au sommet de la pioche adverse.') },
-  echo: { id: 'echo', name: tr('Écho'), trigger: 'primary-reveal', role: 'Primaire', text: tr('Si elle perd le Clash : le propriétaire voit privément une carte aléatoire de la main adverse.') },
+  echo: { id: 'echo', name: tr('Écho'), trigger: 'primary-reveal', role: tr('Primaire'), text: tr('Si elle perd le Clash : le propriétaire voit privément une carte aléatoire de la main adverse.') },
   filombre: { id: 'filombre', name: tr('Fil d’ombre'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: tr('Si la Primaire gagne et que Fil d’ombre n’est pas Interféré : le propriétaire voit privément une carte aléatoire de la main adverse.') },
   ombre: { id: 'ombre', name: tr('Ombre portée'), trigger: 'primary-reveal', role: tr('Primaire · révélation'), text: tr('À la révélation : le propriétaire voit privément la plus ancienne Secondaire adverse encore cachée.') },
-  contrejour: { id: 'contrejour', name: 'Contre-jour', trigger: 'use-interfere', role: tr('Secondaire · Interférer'), text: tr('Son Interférence réussit aussi contre une Secondaire d’un Rang imprimé supérieur d’un cran au sien.') },
+  contrejour: { id: 'contrejour', name: tr('Contre-jour'), trigger: 'use-interfere', role: tr('Secondaire · Interférer'), text: tr('Son Interférence réussit aussi contre une Secondaire d’un Rang imprimé supérieur d’un cran au sien.') },
   eclipse: { id: 'eclipse', name: tr('Éclipse'), trigger: 'use-damage', role: tr('Secondaire · Amplifier les dégâts'), text: tr('Si la Primaire gagne et blesse : l’adversaire perd 1 Insight de sa réserve et n’en gagne aucun ce tour.') },
   miroirbrise: { id: 'miroirbrise', name: tr('Miroir brisé'), trigger: 'primary-reveal', role: tr('Primaire · révélation'), text: tr('À la révélation : le propriétaire voit privément les Secondaires adverses encore cachées (deux au plus).') },
   // Ronce
@@ -93,7 +93,7 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   bouture: { id: 'bouture', name: tr('Bouture'), trigger: 'use-interfere', role: tr('Secondaire · Interférer'), text: tr('Si son Interférence réussit et n’est pas annulée : le propriétaire soigne 2 PV (sans dépasser ses PV max).') },
   seve: { id: 'seve', name: tr('Sève'), trigger: 'secondary-reveal', role: tr('Secondaire · révélation volontaire'), text: tr('Révélation volontaire : si le propriétaire a moins de PV que l’adversaire, il soigne 2 PV (sans dépasser ses PV max).') },
   lierre: { id: 'lierre', name: tr('Lierre'), trigger: 'use-interfere', role: tr('Secondaire · Interférer'), text: tr('Si son Interférence réussit et n’est pas annulée : Lierre reste active dans sa case au lieu d’aller à la défausse.') },
-  mur: { id: 'mur', name: tr('Mur de ronces'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: 'Soutien +2 au score si la Primaire est en Garde.' },
+  mur: { id: 'mur', name: tr('Mur de ronces'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: tr('Soutien +2 au score si la Primaire est en Garde.') },
   profondes: { id: 'profondes', name: tr('Racines profondes'), trigger: 'primary-reveal', role: tr('Primaire · Garde'), text: tr('Si elle gagne en Garde : elle retourne dans la main du propriétaire au lieu de la défausse.') },
   rempart: { id: 'rempart', name: tr('Rempart'), trigger: 'primary-reveal', role: tr('Primaire · Garde'), text: tr('En Garde, si un Assaut la domine : elle absorbe les trois quarts de sa Puissance imprimée (arrondi au supérieur) au lieu de la moitié, toujours dans la limite de P_Assaut − 1.') },
   herse: { id: 'herse', name: tr('Herse'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang d’une Garde'), text: tr('Si la Garde gagne contre un Assaut : l’adversaire subit 3 dégâts fixes.') },
@@ -105,7 +105,7 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   equinoxe: { id: 'equinoxe', name: tr('Équinoxe'), trigger: 'primary-reveal', role: tr('Primaire · Assaut'), text: tr('En Assaut, à égalité de score contre un Assaut : elle gagne l’égalité (elle inflige ses dégâts ; ceux de l’adversaire ne s’appliquent pas). Sans effet contre une autre Équinoxe.') },
   harmonie: { id: 'harmonie', name: tr('Harmonie'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: tr('Soutien +2 au score si l’autre soutien engagé du propriétaire (Rang ou Dégâts), non annulé, est d’une autre famille qu’Harmonie.') },
   zenith: { id: 'zenith', name: tr('Zénith'), trigger: 'use-rank', role: tr('Secondaire · Amplifier le Rang'), text: tr('Soutien +1 au score si la Primaire est d’une autre famille. Si la Primaire gagne et que Zénith n’est pas Interféré : Zénith retourne au sommet de la pioche du propriétaire au lieu de la défausse.') },
-  solstice: { id: 'solstice', name: tr('Solstice'), trigger: 'primary-reveal', role: 'Primaire', text: tr('Si elle gagne le Clash : +1 Insight (limite +1 par tour, réserve 2).') },
+  solstice: { id: 'solstice', name: tr('Solstice'), trigger: 'primary-reveal', role: tr('Primaire'), text: tr('Si elle gagne le Clash : +1 Insight (limite +1 par tour, réserve 2).') },
 };
 
 /** Effets de Primaire résolus dès la révélation (regards immédiats) : jamais « armés », jamais neutralisés par Silence. */

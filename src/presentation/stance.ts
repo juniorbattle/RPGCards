@@ -4,6 +4,7 @@
  * N’est rendu que pour une Primaire RÉVÉLÉE (ou pour le choix du joueur lui-même).
  */
 import type { Stance } from '../game/model/types';
+import { tr } from '../i18n';
 import { cls, h } from './dom';
 
 export const STANCE_ICON: Record<Stance, string> = {
@@ -12,8 +13,8 @@ export const STANCE_ICON: Record<Stance, string> = {
 };
 
 export function stanceBanner(st: Stance, extra?: string): HTMLElement {
-  const label = st === 'assault' ? 'ASSAUT' : 'GARDE';
-  return h('span', { class: cls('stance-banner', st), role: 'img', 'aria-label': `Mode ${label}${extra ? ` (${extra})` : ''}` },
+  const label = st === 'assault' ? tr('ASSAUT') : tr('GARDE');
+  return h('span', { class: cls('stance-banner', st), role: 'img', 'aria-label': extra ? tr('Mode {label} ({extra})', { label, extra }) : tr('Mode {label}', { label }) },
     h('span', { class: 'sb-icon', html: STANCE_ICON[st] }),
     h('span', { class: 'sb-text' }, label),
     extra ? h('span', { class: 'sb-extra' }, extra) : null,

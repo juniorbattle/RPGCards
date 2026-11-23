@@ -31,12 +31,12 @@ export function annonceDe(s: SituationAnnonce): Annonce | null {
       case 'START': return s.handCount > 4 ? tr('Début du tour : défausse jusqu’à 4 cartes') : tr('Début du tour : une Technique est prête');
       case 'PREPARE': return tr('Préparation : révèle ou garde tes réserves');
       case 'DISSIPATION': return tr('Dissipation possible');
-      case 'COMMIT': return 'Engagement : choisis ta Primaire';
+      case 'COMMIT': return tr('Engagement : choisis ta Primaire');
       case 'REVISION': return tr('Le rival a annoncé sa Signature : tu peux réviser');
       case 'LECTURE': return tr('Lecture possible');
-      case 'LECTURE_CHANGE': return `Lecture : le rival est en ${s.lectureSeen === 'assault' ? 'ASSAUT' : 'GARDE'}`;
+      case 'LECTURE_CHANGE': return s.lectureSeen === 'assault' ? tr('Lecture : le rival est en ASSAUT') : tr('Lecture : le rival est en GARDE');
       case 'TACTICS': return s.activeSlots > 0 ? (s.activeSlots > 1 ? tr('Choisis l’action de chaque Secondaire') : tr('Choisis l’action de ta Secondaire')) : tr('Rupture possible');
-      case 'REPEL': return 'Repoussement : choisis une Secondaire adverse';
+      case 'REPEL': return tr('Repoussement : choisis une Secondaire adverse');
       default: return null;
     }
   })();

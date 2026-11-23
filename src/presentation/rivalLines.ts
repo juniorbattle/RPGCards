@@ -11,19 +11,19 @@ import type { Mood, RivalPersonality, SignatureRivalId } from './personalities';
 import { tr } from '../i18n';
 
 const LABEL: Record<Mood, [string, string]> = {
-  neutral: ['Calme', 'Calme'],
+  neutral: [tr('Calme'), tr('Calme')],
   focused: [tr('Concentré'), tr('Concentrée')],
   confident: [tr('Sûr de lui'), tr('Sûre d’elle')],
-  smug: ['Narquois', 'Narquoise'],
-  pleased: ['Satisfait', 'Satisfaite'],
-  triumphant: ['Triomphant', 'Triomphante'],
-  surprised: ['Surpris', 'Surprise'],
+  smug: [tr('Narquois'), tr('Narquoise')],
+  pleased: [tr('Satisfait'), tr('Satisfaite')],
+  triumphant: [tr('Triomphant'), tr('Triomphante')],
+  surprised: [tr('Surpris'), tr('Surprise')],
   pained: [tr('Touché'), tr('Touchée')],
   annoyed: [tr('Contrarié'), tr('Contrariée')],
-  angry: ['Furieux', 'Furieuse'],
+  angry: [tr('Furieux'), tr('Furieuse')],
   relieved: [tr('Soulagé'), tr('Soulagée')],
-  defeated: ['Abattu', 'Abattue'],
-  thinking: ['Pensif', 'Pensive'],
+  defeated: [tr('Abattu'), tr('Abattue')],
+  thinking: [tr('Pensif'), tr('Pensive')],
   shocked: [tr('Sidéré'), tr('Sidérée')],
 };
 
@@ -31,52 +31,52 @@ type Voice = SignatureRivalId;
 
 const LINES: Record<Voice, Record<Mood, string[]>> = {
   braise: {
-    neutral: ['Alors, on joue ?', tr('J’attends.')],
+    neutral: [tr('Alors, on joue ?'), tr('J’attends.')],
     focused: [tr('À moi de jouer.'), tr('Regarde bien.')],
-    confident: [tr('Tu vas sentir la chaleur.'), 'Facile.'],
+    confident: [tr('Tu vas sentir la chaleur.'), tr('Facile.')],
     smug: [tr('C’est tout ?'), tr('Hmpf. Voyons.')],
     pleased: [tr('Ça me plaît.'), tr('Joli coup pour moi.')],
     triumphant: [tr('Ha ! Brûlé !'), tr('Trop chaud pour toi.')],
-    surprised: ['Quoi ?!', tr('Pas mal…')],
+    surprised: [tr('Quoi ?!'), tr('Pas mal…')],
     pained: [tr('Tch… ça pique.'), tr('Aïe !')],
     annoyed: [tr('Grr…'), tr('Tu m’énerves.')],
-    angry: ['Tu vas me le payer !', 'Assez !'],
+    angry: [tr('Tu vas me le payer !'), tr('Assez !')],
     relieved: [tr('Ouf, ça tient.'), tr('Raté !')],
     defeated: [tr('…Bien joué.'), tr('Je reviendrai.')],
     thinking: [tr('Hmm…'), tr('Voyons voir…')],
-    shocked: ['Impossible !', 'Les deux ?!'],
+    shocked: [tr('Impossible !'), tr('Les deux ?!')],
   },
   ronce: {
     neutral: [tr('Prenez votre temps.'), tr('Je vous écoute.')],
     focused: [tr('Voyons comment vous allez répondre.'), tr('Chaque appui compte.')],
     confident: [tr('Ma défense est prête.'), tr('Je suis sereine.')],
     smug: [tr('Patience…'), tr('Vous l’aviez vu venir ?')],
-    pleased: [tr('La ronce tient bon.'), 'Bien.'],
+    pleased: [tr('La ronce tient bon.'), tr('Bien.')],
     triumphant: [tr('La forêt l’emporte.'), tr('Vous avez bien lutté.')],
-    surprised: [tr('Je ne m’attendais pas à ça !'), 'Oh !'],
+    surprised: [tr('Je ne m’attendais pas à ça !'), tr('Oh !')],
     pained: [tr('Vous frappez fort.'), tr('Mmh…')],
-    annoyed: ['Dommage.', tr('Vous m’avez eue.')],
+    annoyed: [tr('Dommage.'), tr('Vous m’avez eue.')],
     angry: [tr('Cela suffit.'), tr('Vous allez trop loin.')],
     relieved: [tr('Ma Garde a tenu.'), tr('Rien ne passe.')],
     defeated: [tr('Je m’incline.'), tr('Belle partie.')],
     thinking: [tr('Laissez-moi réfléchir…'), tr('Hmm…')],
-    shocked: ['Tous les deux ?!', tr('Incroyable…')],
+    shocked: [tr('Tous les deux ?!'), tr('Incroyable…')],
   },
   voile: {
-    neutral: ['Montrez-moi.', tr('Je vous observe…')],
+    neutral: [tr('Montrez-moi.'), tr('Je vous observe…')],
     focused: [tr('Intéressant…'), tr('Le voile se lève.')],
     confident: [tr('Tout se dévoile, tôt ou tard.'), tr('Sereine, comme toujours.')],
-    smug: ['Charmant.', 'Vraiment ?'],
-    pleased: ['Exactement.', 'Joli.'],
-    triumphant: [tr('Le voile retombe sur vous.'), 'Rideau.'],
-    surprised: [tr('Oh… inattendu.'), 'Tiens donc !'],
-    pained: [tr('Touchée…'), 'Hmpf.'],
+    smug: [tr('Charmant.'), tr('Vraiment ?')],
+    pleased: [tr('Exactement.'), tr('Joli.')],
+    triumphant: [tr('Le voile retombe sur vous.'), tr('Rideau.')],
+    surprised: [tr('Oh… inattendu.'), tr('Tiens donc !')],
+    pained: [tr('Touchée…'), tr('Hmpf.')],
     annoyed: [tr('Fâcheux.'), tr('Vous m’agacez.')],
-    angry: ['Assez de ce jeu !', tr('Vous allez le regretter.')],
+    angry: [tr('Assez de ce jeu !'), tr('Vous allez le regretter.')],
     relieved: [tr('Rien ne m’atteint.'), tr('Ouf…')],
     defeated: [tr('Bien joué… cette fois.'), tr('Le voile se déchire.')],
     thinking: [tr('Voyons…'), tr('Laissez-moi lire la table…')],
-    shocked: ['Les deux ?!', 'Quelle audace !'],
+    shocked: [tr('Les deux ?!'), tr('Quelle audace !')],
   },
   astre: {
     neutral: [tr('Les astres tournent.'), tr('Rien ne presse.')],
@@ -85,14 +85,14 @@ const LINES: Record<Voice, Record<Mood, string[]>> = {
     smug: [tr('Prévisible.'), tr('Comme prévu.')],
     pleased: [tr('Bonne orbite.'), tr('Voilà.')],
     triumphant: [tr('La boucle est bouclée.'), tr('Les astres ont parlé.')],
-    surprised: [tr('Une étoile filante…'), 'Tiens !'],
+    surprised: [tr('Une étoile filante…'), tr('Tiens !')],
     pained: [tr('Hm. Bien visé.'), tr('Ça dévie ma course.')],
-    annoyed: ['Contretemps.', tr('Mauvaise conjonction.')],
+    annoyed: [tr('Contretemps.'), tr('Mauvaise conjonction.')],
     angry: [tr('Assez d’éclipses !'), tr('Vous déréglez tout.')],
     relieved: [tr('Rien de perdu.'), tr('Le ciel est clair.')],
     defeated: [tr('Une nuit sans étoiles.'), tr('Vous avez lu le ciel mieux que moi.')],
     thinking: [tr('Laissez-moi tracer la route…'), tr('Hmm…')],
-    shocked: ['Collision !', 'Tous les deux ?!'],
+    shocked: [tr('Collision !'), tr('Tous les deux ?!')],
   },
 };
 
@@ -102,36 +102,36 @@ const LINES: Record<Voice, Record<Mood, string[]>> = {
  */
 const NPC_LINES: Record<'tu' | 'vous', Record<Mood, string[]>> = {
   tu: {
-    neutral: [tr('Allez, à toi.'), 'On joue ?'],
+    neutral: [tr('Allez, à toi.'), tr('On joue ?')],
     focused: [tr('Attention…'), tr('Voyons ça.')],
     confident: [tr('Je le sens bien.'), tr('Pas de souci.')],
     smug: [tr('Pas mal, mais bon…'), tr('Hé hé.')],
     pleased: [tr('Bien joué, moi.'), tr('Ça passe !')],
     triumphant: [tr('Gagné !'), tr('Ha ! À moi la partie.')],
-    surprised: ['Hein ?!', tr('Ah, d’accord…')],
+    surprised: [tr('Hein ?!'), tr('Ah, d’accord…')],
     pained: [tr('Aïe.'), tr('Ouille…')],
-    annoyed: ['Zut.', tr('Raté…')],
+    annoyed: [tr('Zut.'), tr('Raté…')],
     angry: [tr('Tu m’agaces !'), tr('Ça suffit !')],
-    relieved: ['Ouf.', tr('De justesse.')],
+    relieved: [tr('Ouf.'), tr('De justesse.')],
     defeated: [tr('Bien joué, toi.'), tr('Une autre fois.')],
     thinking: [tr('Hmm…'), tr('Laisse-moi voir…')],
-    shocked: ['Les deux ?!', tr('Sérieux ?!')],
+    shocked: [tr('Les deux ?!'), tr('Sérieux ?!')],
   },
   vous: {
     neutral: [tr('Je vous en prie.'), tr('À vous.')],
     focused: [tr('Attention…'), tr('Voyons cela.')],
     confident: [tr('Je me sens bien.'), tr('Tout va bien.')],
     smug: [tr('Pas mal…'), tr('Tiens donc.')],
-    pleased: [tr('Très bien.'), 'Parfait.'],
+    pleased: [tr('Très bien.'), tr('Parfait.')],
     triumphant: [tr('J’ai gagné !'), tr('Ça alors, gagné !')],
-    surprised: ['Oh !', tr('Ah, je ne l’avais pas vu.')],
+    surprised: [tr('Oh !'), tr('Ah, je ne l’avais pas vu.')],
     pained: [tr('Aïe.'), tr('Oh là…')],
-    annoyed: ['Dommage.', tr('Zut…')],
-    angry: [tr('Ce n’est pas juste !'), 'Assez !'],
-    relieved: ['Ouf.', tr('Ça tient.')],
+    annoyed: [tr('Dommage.'), tr('Zut…')],
+    angry: [tr('Ce n’est pas juste !'), tr('Assez !')],
+    relieved: [tr('Ouf.'), tr('Ça tient.')],
     defeated: [tr('Bien joué.'), tr('Vous êtes trop fort pour moi.')],
     thinking: [tr('Hmm…'), tr('Laissez-moi réfléchir…')],
-    shocked: ['Les deux ?!', tr('Ça alors !')],
+    shocked: [tr('Les deux ?!'), tr('Ça alors !')],
   },
 };
 
@@ -141,18 +141,21 @@ function npcRegister(id: string): 'tu' | 'vous' | null {
   return n ? (n.template === 'docker' || n.template === 'joueuse' ? 'tu' : 'vous') : null;
 }
 
-/** Répliques dédiées à des faits publics précis (la cause vient de l’ExpressionDirector). */
-const CAUSES: Array<{ re: RegExp; line: Partial<Record<Voice, string>> & { all: string } }> = [
-  { re: /perd au Rang mais absorbe/, line: { all: tr('Ma Garde absorbe tout.'), braise: tr('Ha ! Ça n’a pas traversé !') } },
-  { re: /votre Garde absorbe/, line: { all: tr('Votre Garde est solide…'), braise: tr('Ton bouclier tient… pour l’instant.') } },
-  { re: /impacts simultanés/, line: { all: tr('Touchés tous les deux !') } },
-  { re: /deux Gardes/, line: { all: tr('Deux Gardes… personne ne bouge.') } },
-  { re: /double K\.-O\./, line: { all: 'Prolongation ! Tout se joue maintenant.' } },
-  { re: /Signature adverse/, line: { all: 'Votre Signature ?!', braise: 'Ta Signature ?!' } },
-  { re: /révèle sa Signature/, line: { all: tr('Voici ma Signature.') } },
-  { re: /engage une carte/, line: { all: tr('À vous de jouer.'), braise: tr('À toi.') } },
-  { re: /sa Garde tient/, line: { all: tr('Ma Garde tient.'), braise: 'Rien ne passe !' } },
-  { re: /votre Garde le bloque/, line: { all: tr('Votre Garde m’arrête…'), braise: tr('Ton bouclier ! Grr…') } },
+/**
+ * Répliques dédiées à des faits publics précis. La cause vient de l’ExpressionDirector, qui la rend par `tr` : on la
+ * reconnaît à sa traduction exacte (les mêmes clés que dans `expression.ts`), jamais à un motif écrit en français.
+ */
+const CAUSES: Array<{ cause: string; line: Partial<Record<Voice, string>> & { all: string } }> = [
+  { cause: tr('perd au Rang mais absorbe tout'), line: { all: tr('Ma Garde absorbe tout.'), braise: tr('Ha ! Ça n’a pas traversé !') } },
+  { cause: tr('domine au Rang, mais votre Garde absorbe'), line: { all: tr('Votre Garde est solide…'), braise: tr('Ton bouclier tient… pour l’instant.') } },
+  { cause: tr('impacts simultanés'), line: { all: tr('Touchés tous les deux !') } },
+  { cause: tr('deux Gardes'), line: { all: tr('Deux Gardes… personne ne bouge.') } },
+  { cause: tr('double K.-O.'), line: { all: tr('Prolongation ! Tout se joue maintenant.') } },
+  { cause: tr('Signature adverse révélée'), line: { all: tr('Votre Signature ?!'), braise: tr('Ta Signature ?!') } },
+  { cause: tr('révèle sa Signature'), line: { all: tr('Voici ma Signature.') } },
+  { cause: tr('engage une carte'), line: { all: tr('À vous de jouer.'), braise: tr('À toi.') } },
+  { cause: tr('sa Garde tient'), line: { all: tr('Ma Garde tient.'), braise: tr('Rien ne passe !') } },
+  { cause: tr('votre Garde le bloque'), line: { all: tr('Votre Garde m’arrête…'), braise: tr('Ton bouclier ! Grr…') } },
 ];
 
 export function moodLabel(e: Pick<Expression, 'mood'>, p: Pick<RivalPersonality, 'gender'>): string {
@@ -165,7 +168,7 @@ export function rivalLine(e: Expression, p: Pick<RivalPersonality, 'id'>, seed: 
   const reg = npcRegister(p.id);
   for (const c of CAUSES) {
     // Un PNJ qui tutoie reprend la réplique tutoyée de Kaï quand elle existe.
-    if (c.re.test(e.cause)) return (reg ? (reg === 'tu' ? c.line.braise : undefined) : c.line[p.id as Voice]) ?? c.line.all;
+    if (c.cause === e.cause) return (reg ? (reg === 'tu' ? c.line.braise : undefined) : c.line[p.id as Voice]) ?? c.line.all;
   }
   const options = (reg ? NPC_LINES[reg][e.mood] : LINES[p.id as Voice]?.[e.mood]) ?? ['…'];
   const r = makeRng(hashString(`line|${seed}|${p.id}|${e.mood}|${e.cause}`));

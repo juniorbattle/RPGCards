@@ -24,8 +24,8 @@ export interface VenueInfo {
 
 export const VENUES: Record<VenueId, VenueInfo> = {
   salle: { id: 'salle', name: tr('Le Cercle'), kind: tr('Salle de jeu de cartes'), mood: tr('Cercle de jeu cossu, à la bougie : bannières des quatre familles, arches ouvertes sur la nuit.') },
-  rue: { id: 'rue', name: tr('Le Quai'), kind: 'Rue', mood: tr('La rue des docks, la nuit : lanternes, pavés mouillés, brume du port.') },
-  bar: { id: 'bar', name: tr('Le Fanal'), kind: 'Bar', mood: tr('La taverne du port : comptoir et bouteilles rétroéclairées, lampes basses, fumée, habitués en silhouette.') },
+  rue: { id: 'rue', name: tr('Le Quai'), kind: tr('Rue'), mood: tr('La rue des docks, la nuit : lanternes, pavés mouillés, brume du port.') },
+  bar: { id: 'bar', name: tr('Le Fanal'), kind: tr('Bar'), mood: tr('La taverne du port : comptoir et bouteilles rétroéclairées, lampes basses, fumée, habitués en silhouette.') },
   arene: { id: 'arene', name: tr('L’Arène'), kind: tr('Arène'), mood: tr('Le grand duel en public : gradins et foule, braseros, faisceaux de projecteurs, bannières des quatre familles.') },
 };
 

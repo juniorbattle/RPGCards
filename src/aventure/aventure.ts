@@ -205,9 +205,9 @@ export interface Banniere { famille: Family; etat: EtatBanniere; texte: string }
 export function bannieres(e: AventureEtat): Banniere[] {
   return FAMILIES.map((f): Banniere => {
     const prochain = ROLES_ORDRE.map((r) => figureDe(f, r)).find((x) => !e.vaincues.includes(x.id));
-    if (f === e.affiliation) return { famille: f, etat: 'accueil', texte: e.familles[f] === 'chef' ? `Votre famille : ${chefVaincu(f)}.` : `Votre famille : ${prochain ? tr('défiez {nom}', { nom: prochain.nom }) : chefVaincu(f)}.` };
+    if (f === e.affiliation) return { famille: f, etat: 'accueil', texte: e.familles[f] === 'chef' || !prochain ? tr('Votre famille : {chef}.', { chef: chefVaincu(f) }) : tr('Votre famille : défiez {nom}.', { nom: prochain.nom }) };
     if (e.familles[f] === 'chef') return { famille: f, etat: 'conquise', texte: tr('{capitale} : sa Signature est à vous.', { capitale: capitale(chefVaincu(f)) }) };
-    if (e.familles[f] === 'defiee') return { famille: f, etat: 'engagee', texte: `Défi engagé : ${prochain ? tr('défiez {nom}, {titre}', { nom: prochain.nom, titre: prochain.titre }) : chefVaincu(f)}.` };
+    if (e.familles[f] === 'defiee') return { famille: f, etat: 'engagee', texte: prochain ? tr('Défi engagé : défiez {nom}, {titre}.', { nom: prochain.nom, titre: prochain.titre }) : tr('Défi engagé : {chef}.', { chef: chefVaincu(f) }) };
     const ok = peutEngager(e, f);
     return ok.ok ? { famille: f, etat: 'engageable', texte: tr('Défi officiel à engager ({nom}).', { nom: MAISONS[f].nom }) } : { famille: f, etat: 'fermee', texte: ok.raison };
   });
@@ -344,7 +344,7 @@ function appliquerBrut(e0: AventureEtat, ev: Evenement, at: string): Resultat {
       if (premiere) e.vaincues.push(fig.id);
       // Récompense de progression : à la PREMIÈRE victoire (une revanche ne duplique rien, ADR 031) ; avenant 09 : la
       // variante choisie (A, B ou C de l'identité de l'enjeu), puis, à chaque revanche gagnée, la suivante qui manque.
-      const src = tr('duel:{duel}', { duel: ev.duel });
+      const src = `duel:${ev.duel}`;
       // le même duel rejoué (rechargement, reprise) ne donne jamais deux fois : un gain par duel
       if (fig.enjeu.kind === 'variante' && !e.registre.some((g) => g.source === src)) {
         const identite = CATALOG[fig.enjeu.defId]!.identity;

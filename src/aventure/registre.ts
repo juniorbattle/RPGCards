@@ -62,7 +62,7 @@ export function accorder(reg: readonly Gain[], g: Gain): { registre: Gain[]; nou
   if (aGain(reg, g.key)) return { registre: [...reg], nouveau: false };
   if (g.kind === 'variante') {
     const d = CATALOG[g.items[0]!];
-    if (!d || d.rarity === 'Basic' || d.signature) return { registre: [...reg], nouveau: false, refus: `Variante inconnue : ${g.items[0]}.` };
+    if (!d || d.rarity === 'Basic' || d.signature) return { registre: [...reg], nouveau: false, refus: tr('Variante inconnue : {id}.', { id: g.items[0]! }) };
     if (!aGain(reg, `basics:${d.family}`)) return { registre: [...reg], nouveau: false, refus: tr('Variante de {name} refusée : les cartes de base {deF} ne sont pas possédées.', { name: d.name, deF: deF(d.family) }) };
   }
   return { registre: [...reg, structuredClone(g)], nouveau: true };

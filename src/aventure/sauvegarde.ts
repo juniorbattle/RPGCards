@@ -23,9 +23,9 @@ import type { TechniqueId } from '../game/catalog/techniques';
 import { collectionDe, controlerRegistre } from './registre';
 import { tr } from '../i18n';
 
-export const CLE_AVENTURE = tr('lqv.aventure');
-export const CLE_SECOURS = tr('lqv.aventure.backup');
-export const CLE_ECART = tr('lqv.aventure.corrupt');
+export const CLE_AVENTURE = 'lqv.aventure';
+export const CLE_SECOURS = 'lqv.aventure.backup';
+export const CLE_ECART = 'lqv.aventure.corrupt';
 export const CLE_V1 = 'lqv.aventure.v1';
 /**
  * M11-A : schéma `aventure/2` (rival en événements fixes, rencontres en vue, mémoire des dialogues : champs facultatifs).
@@ -119,12 +119,12 @@ function formeEtat(e: Record<string, unknown>): string[] {
 /** Validation structurelle et de cohérence ; liste vide = sauvegarde valide. */
 export function validerSauvegarde(x: unknown): string[] {
   const errs: string[] = [];
-  if (!isObj(x)) return ['racine : objet attendu'];
-  if (x.schema !== SCHEMA_AVENTURE) errs.push(tr('schema : {String}', { String: String(x.schema) }));
+  if (!isObj(x)) return [tr('racine : objet attendu')];
+  if (x.schema !== SCHEMA_AVENTURE) errs.push(tr('schema : {schema}', { schema: String(x.schema) }));
   if (!isObj(x.profil) || typeof x.profil.nom !== 'string' || !Number.isInteger(x.profil.graine)) errs.push(tr('profil invalide'));
   else if (x.profil.apparence !== undefined && !apparenceValable(x.profil.apparence)) errs.push(tr('profil.apparence invalide'));
   const e = x.etat as AventureEtat | undefined;
-  if (!isObj(e)) return [...errs, 'etat : objet attendu'];
+  if (!isObj(e)) return [...errs, tr('etat : objet attendu')];
   if (!Array.isArray(e.scenes) || e.scenes.some((s) => !(SCENES as readonly string[]).includes(s))) errs.push(tr('etat.scenes invalide'));
   if (!isObj(e.familles) || FAMILIES.some((f) => typeof e.familles[f] !== 'string')) errs.push(tr('etat.familles invalide'));
   errs.push(...formeEtat(e as unknown as Record<string, unknown>));
@@ -145,7 +145,7 @@ export function validerSauvegarde(x: unknown): string[] {
 
 /** Validation qui ne lève jamais : une exception imprévue devient une raison (sauvegarde incohérente, jamais un écran vide). */
 export function validerSansException(x: unknown): string[] {
-  try { return validerSauvegarde(x); } catch (err) { return [`contrôle impossible (${err instanceof Error ? err.message : String(err)})`]; }
+  try { return validerSauvegarde(x); } catch (err) { return [tr('contrôle impossible ({erreur})', { erreur: err instanceof Error ? err.message : String(err) })]; }
 }
 
 export type ChargeAventure =
@@ -206,7 +206,7 @@ export class MagasinAventure {
       save.gameVersion = next.gameVersion;
       return { ok: true };
     } catch (err) {
-      return { ok: false, raison: `Écriture impossible (${err instanceof Error ? err.name : 'erreur'}).` };
+      return { ok: false, raison: err instanceof Error ? tr('Écriture impossible ({erreur}).', { erreur: err.name }) : tr('Écriture impossible (erreur).') };
     }
   }
 
@@ -248,6 +248,6 @@ export function verifierDuel(d: DuelAventure): { ok: true } | { ok: false; reaso
     const r = replay({ format: 'lqv-replay/1', rules: RULES, catalog: d.catalog, config: d.config, commands: d.commands });
     return r.hash === d.hash ? { ok: true } : { ok: false, reason: tr('Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).') };
   } catch (err) {
-    return { ok: false, reason: `Le rejeu du duel a échoué (${err instanceof Error ? err.message : 'erreur'}).` };
+    return { ok: false, reason: err instanceof Error ? tr('Le rejeu du duel a échoué ({erreur}).', { erreur: err.message }) : tr('Le rejeu du duel a échoué (erreur).') };
   }
 }

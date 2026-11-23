@@ -144,7 +144,7 @@ export const RENCONTRES: readonly RencontreDef[] = [
     ['Voile', [{ ilot: 'ruelles', at: { x: -2.0, z: -35.6 }, facing: 'face', rangs: true }]],
     ['Astre', [{ ilot: 'parvis', at: { x: -5.6, z: -33.0 }, facing: 'gauche', rangs: true }, { ilot: 'haute', at: { x: -3.0, z: -32.6 }, facing: 'face', rangs: true }]],
   ] as const).map(([f, ls]): RencontreDef => ({
-    id: `membre-${f}`, genre: 'facultative', apparence: MEMBRES_EPREUVE[f][1]!, nom: `${personalityById(MEMBRES_EPREUVE[f][1]!)?.gender === 'f' ? tr('une membre') : tr('un membre')} ${deF(f)}`,
+    id: `membre-${f}`, genre: 'facultative', apparence: MEMBRES_EPREUVE[f][1]!, nom: personalityById(MEMBRES_EPREUVE[f][1]!)?.gender === 'f' ? tr('une membre {deF}', { deF: deF(f) }) : tr('un membre {deF}', { deF: deF(f) }),
     lieux: [...ls], dispo: (e) => aGain(e.registre, `basics:${f}`), delai: 2, poids: 1, repere: () => '!',
   }))),
   // M10-E : les rumeurs (ambiance, VILLE_RENCONTRES §7) : un passant par îlot, une réplique « ? » qui suit l'aventure,
@@ -155,7 +155,7 @@ export const RENCONTRES: readonly RencontreDef[] = [
     ['ruelles', 'pnj-marchande-17', { x: 7.0, z: -12.0 }, 'gauche'],
     ['cour', 'pnj-marchande-25', { x: 11.2, z: 0.2 }, 'gauche'],
   ] as const).map(([il, ap, at, facing]): RencontreDef => ({
-    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: `${personalityById(ap)?.gender === 'f' ? tr('une passante') : tr('un passant')}`,
+    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: personalityById(ap)?.gender === 'f' ? tr('une passante') : tr('un passant'),
     lieux: [{ ilot: il, at, facing, rangs: true }], dispo: (e) => e.prologue !== null, delai: 1, poids: 1, repere: () => '?',
   }))),
   // M10-E : une joueuse de la Grande Cour (la place n'existe que dans la ville en rangs)
@@ -168,12 +168,12 @@ export const RENCONTRES: readonly RencontreDef[] = [
   // d'élite de la Joute, posés dans le quartier de leur famille dès qu'elles sont ouvertes (pas de tirage).
   ...(['Cendre', 'Ronce', 'Voile', 'Astre'] as const).flatMap((f): RencontreDef[] => [
     {
-      id: `epreuve-${f}`, genre: 'competition', apparence: MEMBRES_EPREUVE[f][0], nom: `${personalityById(MEMBRES_EPREUVE[f][0])?.gender === 'f' ? tr('l’organisatrice') : tr('l’organisateur')} de l’Épreuve ${deF(f)}`,
+      id: `epreuve-${f}`, genre: 'competition', apparence: MEMBRES_EPREUVE[f][0], nom: personalityById(MEMBRES_EPREUVE[f][0])?.gender === 'f' ? tr('l’organisatrice de l’Épreuve {deF}', { deF: deF(f) }) : tr('l’organisateur de l’Épreuve {deF}', { deF: deF(f) }),
       lieux: [PLACES_EPREUVE[f]], dispo: (e) => aGain(e.registre, `basics:${f}`), delai: 0, poids: 1,
       repere: (e) => (e.competitions.epreuves[f]?.gagnee ? null : '!'),
     },
     {
-      id: `joute-${f}`, genre: 'competition', apparence: ELITE_JOUTE[f], nom: `${personalityById(ELITE_JOUTE[f])?.gender === 'f' ? tr('la championne') : tr('le champion')} de la Joute ${deF(f)}`,
+      id: `joute-${f}`, genre: 'competition', apparence: ELITE_JOUTE[f], nom: personalityById(ELITE_JOUTE[f])?.gender === 'f' ? tr('la championne de la Joute {deF}', { deF: deF(f) }) : tr('le champion de la Joute {deF}', { deF: deF(f) }),
       lieux: [PLACES_JOUTE[f]], dispo: (e) => e.vaincues.includes(`brasDroit-${f}`), delai: 0, poids: 1,
       repere: (e) => (e.competitions.joutes[f]?.gagnee ? null : '!'),
     },
@@ -214,7 +214,7 @@ export const RENCONTRES: readonly RencontreDef[] = [
     ['port', 'pnj-commis-93', { x: 11.0, z: -22.2 }, 'gauche'],
     ['haute', 'pnj-marchande-94', { x: -6.6, z: -22.2 }, 'droite'],
   ] as const).map(([il, ap, at, facing]): RencontreDef => ({
-    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: `${personalityById(ap)?.gender === 'f' ? tr('une passante') : tr('un passant')}`,
+    id: `rumeur-${il}`, genre: 'ambiance', apparence: ap, nom: personalityById(ap)?.gender === 'f' ? tr('une passante') : tr('un passant'),
     lieux: [{ ilot: il, at, facing, rangs: true }], dispo: (e) => e.prologue !== null, delai: 1, poids: 1, repere: () => '?',
   }))),
 ];

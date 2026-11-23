@@ -8,7 +8,7 @@
  * commandes + Techniques bas-droite ; journal en tiroir rétractable ; inspection flottante.
  */
 import { cardDef, cardTitle, EFFECTS, FAMILY_THEME, INSTANT_PRIMARY_EFFECTS, rankLabel, type Family } from '../game/catalog/cards';
-import { TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
 import type { SlotIndex, Stance, TacticPlan } from '../game/model/types';
 import { guardHalf } from '../game/engine/clash';
 import { verdictText } from '../game/visibility/journal';
@@ -25,7 +25,7 @@ import { animatedIn, cls, domDifference, fresh, h, listen, patchChildren, tracke
 import { moodLabel, rivalLine } from './rivalLines';
 import { STANCE_ICON, stanceBanner } from './stance';
 import { focusVisible } from '../entree/manette';
-import { tr } from '../i18n';
+import { tn, tr } from '../i18n';
 
 export { STANCE_ICON, stanceBanner };
 
@@ -38,7 +38,7 @@ const PHASES: Array<{ id: string; label: string; match: string[] }> = [
   { id: 'resolve', label: tr('Résolution'), match: ['REPEL', 'RESOLVED', 'ENDED'] },
 ];
 
-const MODE_LABEL: Record<string, string> = { keep: 'CONSERVER', rank: tr('RANG'), damage: tr('DÉGÂTS'), interfere: tr('INTERFÈRE') };
+const MODE_LABEL: Record<string, string> = { keep: tr('CONSERVER'), rank: tr('RANG'), damage: tr('DÉGÂTS'), interfere: tr('INTERFÈRE') };
 
 export interface BoardHooks {
   onToggleTool(tool: string): void;
@@ -52,7 +52,16 @@ export interface BoardHooks {
 }
 
 /** Éléments qui glissent de leur ancienne place lors d’un passage de vue A ↔ B. */
-const FLIP_TARGETS = [tr('.side.opp .row'), tr('.side.me .row'), '.hand'];
+const FLIP_TARGETS = ['.side.opp .row', '.side.me .row', '.hand'];
+
+/**
+ * Une phrase traduite dont certains trous sont des éléments du DOM : la clé reste une phrase entière (`{carte}` marque la
+ * place du noeud, et la traduction peut le déplacer). On appelle `tr` avec `{ carte: '{carte}' }`, puis on remplace chaque
+ * marque par son noeud.
+ */
+function phraseNoeuds(phrase: string, noeuds: Record<string, HTMLElement>): Array<HTMLElement | string> {
+  return phrase.split(/(\{\w+\})/).filter((p) => p !== '').map((p) => noeuds[p.slice(1, -1)] && /^\{\w+\}$/.test(p) ? noeuds[p.slice(1, -1)]! : p);
+}
 
 /** Contenu complet de #app pour l’état courant (arbre neuf, hors document). */
 function buildApp(c: Controller, hooks: BoardHooks): DocumentFragment {
@@ -152,8 +161,8 @@ export function renderApp(root: HTMLElement, c: Controller, hooks: BoardHooks): 
       if (now.width < 1 || now.height < 1) return;
       const k = old.height / now.height;
       el.animate([
-        { transform: `translate(${old.left - now.left}px, ${old.top - now.top}px) scale(${k})`, transformOrigin: tr('top left') },
-        { transform: 'none', transformOrigin: tr('top left') },
+        { transform: `translate(${old.left - now.left}px, ${old.top - now.top}px) scale(${k})`, transformOrigin: 'top left' },
+        { transform: 'none', transformOrigin: 'top left' },
       ], { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' });
     });
   }
@@ -176,23 +185,23 @@ export function renderApp(root: HTMLElement, c: Controller, hooks: BoardHooks): 
 function phasebar(c: Controller): HTMLElement {
   const phase = c.view.phase;
   const nowIdx = PHASES.findIndex((p) => p.match.includes(phase));
-  return h('nav', { class: 'phasebar', 'aria-label': `Tour ${c.view.turn} — phase ${PHASES[nowIdx]?.label ?? phase}` },
+  return h('nav', { class: 'phasebar', 'aria-label': tr('Tour {turn} — phase {phase}', { turn: c.view.turn, phase: PHASES[nowIdx]?.label ?? phase }) },
     h('span', { class: 'turn-no' }, tr('Tour {turn}', { turn: c.view.turn })),
     PHASES.map((p, i) => h('span', { class: cls('step', i < nowIdx && 'done', i === nowIdx && 'now'), title: p.label, 'aria-current': i === nowIdx ? 'step' : null }, i === nowIdx ? p.label : '')),
   );
 }
 
 function tools(c: Controller, hooks: BoardHooks): HTMLElement {
-  const pace = c.params.pace === 'normal' ? 'normal' : c.params.pace === 'fast' ? 'rapide' : tr('instantané');
+  const pace = c.params.pace === 'normal' ? tr('normal') : c.params.pace === 'fast' ? tr('rapide') : tr('instantané');
   return h('div', { class: 'tools', role: 'toolbar', 'aria-label': tr('Outils') },
     hooks.product ? h('button', { class: 'tool tool-menu', 'data-key': 'tool-menu', title: tr('Menu du duel : reprendre, options, aide, quitter (Échap pour fermer)'), 'aria-haspopup': 'dialog', onclick: () => hooks.onToggleTool('menu') }, tr('Menu')) : null,
-    h('button', { class: 'tool tool-view', 'data-key': 'tool-cam', 'aria-pressed': String(c.director.manual), title: tr('Basculer entre la vue Rival (face au rival) et la vue Plateau (table inclinée) — touche V. La vue revient face au rival à la phase suivante.'), onclick: () => hooks.onToggleTool('cam') }, c.viewMode === 'A' ? 'Vue plateau ⤓' : 'Voir le rival ⤒'),
+    h('button', { class: 'tool tool-view', 'data-key': 'tool-cam', 'aria-pressed': String(c.director.manual), title: tr('Basculer entre la vue Rival (face au rival) et la vue Plateau (table inclinée) — touche V. La vue revient face au rival à la phase suivante.'), onclick: () => hooks.onToggleTool('cam') }, c.viewMode === 'A' ? tr('Vue plateau ⤓') : tr('Voir le rival ⤒')),
     h('button', { class: 'tool', 'data-key': 'tool-journal', 'aria-pressed': String(c.ui.journalOpen), title: tr('Journal du duel (texte intégral, public + vos informations privées)'), onclick: () => hooks.onToggleTool('journal') }, tr('Journal')),
     h('button', { class: 'tool', 'data-key': 'tool-pace', title: tr('Rythme des animations (n’affecte pas les règles)'), onclick: () => hooks.onToggleTool('pace') }, tr('Rythme : {pace}', { pace })),
     h('button', { class: 'tool', 'data-key': 'tool-motion', 'aria-pressed': String(c.params.reducedMotion), title: tr('Mouvement réduit'), onclick: () => hooks.onToggleTool('motion') }, tr('Mvt réduit')),
-    h('button', { class: tr('tool sq'), 'data-key': 'tool-smaller', title: tr('Réduire le texte'), 'aria-label': tr('Réduire le texte'), onclick: () => hooks.onToggleTool('smaller') }, 'A−'),
-    h('button', { class: tr('tool sq'), 'data-key': 'tool-bigger', title: tr('Agrandir le texte'), 'aria-label': tr('Agrandir le texte'), onclick: () => hooks.onToggleTool('bigger') }, 'A+'),
-    h('button', { class: tr('tool sq'), 'data-key': 'tool-help', title: tr('Aide'), 'aria-label': tr('Aide'), onclick: () => hooks.onToggleTool('help') }, '?'),
+    h('button', { class: 'tool sq', 'data-key': 'tool-smaller', title: tr('Réduire le texte'), 'aria-label': tr('Réduire le texte'), onclick: () => hooks.onToggleTool('smaller') }, 'A−'),
+    h('button', { class: 'tool sq', 'data-key': 'tool-bigger', title: tr('Agrandir le texte'), 'aria-label': tr('Agrandir le texte'), onclick: () => hooks.onToggleTool('bigger') }, 'A+'),
+    h('button', { class: 'tool sq', 'data-key': 'tool-help', title: tr('Aide'), 'aria-label': tr('Aide'), onclick: () => hooks.onToggleTool('help') }, '?'),
   );
 }
 
@@ -216,7 +225,7 @@ export function patchRivalBubble(root: ParentNode, c: Controller): void {
   const line = root.querySelector('[data-rival-line]');
   if (mood) mood.textContent = moodLabel(e, c.rival);
   if (line) line.textContent = `« ${rivalLine(e, c.rival, c.config.seed)} »`;
-  root.querySelector('.rival-bubble')?.setAttribute('title', `Réagit à : ${e.cause} (fait public)`);
+  root.querySelector('.rival-bubble')?.setAttribute('title', tr('Réagit à : {cause} (fait public)', { cause: e.cause }));
 }
 
 // ---------------------------------------------------------------------------
@@ -225,7 +234,7 @@ export function patchRivalBubble(root: ParentNode, c: Controller): void {
 /** Défausse listée au survol : celle du plateau MIS EN SCÈNE (comme les compteurs), carte camouflée non nommée. */
 function discardTitle(c: Controller, who: 'me' | 'opp'): string {
   const s = who === 'me' ? c.boardView().me : c.boardView().opp;
-  return s.discard.map((d) => (d ? cardTitle(cardDef(d)) : tr('carte masquée (nommée en fin de tour)'))).join(', ') || 'vide';
+  return s.discard.map((d) => (d ? cardTitle(cardDef(d)) : tr('carte masquée (nommée en fin de tour)'))).join(', ') || tr('vide');
 }
 
 function hud(c: Controller, s: SideView, who: 'me' | 'opp'): HTMLElement {
@@ -243,9 +252,9 @@ function hud(c: Controller, s: SideView, who: 'me' | 'opp'): HTMLElement {
     hpEl(c, s, who),
     h('div', { class: 'insight', title: tr('Insight (0 à 2)'), 'aria-label': tr('Insight {insight} sur 2', { insight: s.insight }) }, h('span', { class: 'lbl' }, tr('Insight')), h('span', { class: cls('pip', s.insight >= 1 && 'on') }), h('span', { class: cls('pip', s.insight >= 2 && 'on') })),
     h('div', { class: 'counts' },
-      h('span', null, 'Main ', h('b', null, String(counts.hand))),
+      h('span', null, tr('Main '), h('b', null, String(counts.hand))),
       h('span', { class: 'sep', 'aria-hidden': 'true' }, '|'),
-      h('span', null, 'Pioche ', h('b', null, String(counts.deck))),
+      h('span', null, tr('Pioche '), h('b', null, String(counts.deck))),
       h('span', { class: 'sep', 'aria-hidden': 'true' }, '|'),
       h('span', { 'data-discard-list': who, title: discardTitle(c, who) }, tr('Déf. '), h('b', { 'data-discard': who }, String(counts.discard))),
     ),
@@ -256,7 +265,7 @@ function hud(c: Controller, s: SideView, who: 'me' | 'opp'): HTMLElement {
     'aria-label': who === 'me' ? tr('Votre duelliste') : tr('Duelliste rival : {name}', { name: s.name }),
   },
   who === 'me' ? h('div', { class: 'portrait' }, h('img', { src: portraitUrl(playerFigure(c.mySignature, c.params.apparence), c.artSeed), alt: tr('Votre portrait'), draggable: 'false' })) : null,
-  who === 'opp' ? h('div', { class: tr('portrait mini') }, h('img', { src: portraitUrl(c.rival, c.artSeed), alt: tr('Portrait de {name}', { name: s.name }), draggable: 'false' })) : null,
+  who === 'opp' ? h('div', { class: 'portrait mini' }, h('img', { src: portraitUrl(c.rival, c.artSeed), alt: tr('Portrait de {name}', { name: s.name }), draggable: 'false' })) : null,
   body,
   ), focus.includes(`${who}-hp`) || focus.includes(`${who}-insight`));
 }
@@ -266,15 +275,15 @@ function hpEl(c: Controller, s: SideView, who: 'me' | 'opp'): HTMLElement {
   const pct = Math.max(0, Math.min(100, (hpShown / s.maxHp) * 100));
   const floaters = c.ui.floaters.filter((f) => f.side === who).map((f) => h('span', { class: cls('floater', f.heal && 'heal'), 'data-floater': String(f.id), 'aria-hidden': 'true' }, f.text));
   return fresh(h('div', { class: 'hp' },
-    h('div', { class: 'bar', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': String(s.maxHp), 'aria-valuenow': String(hpShown), 'aria-label': tr('Points de vie') }, h('div', { class: 'fill', style: tr('width:{pct}%', { pct }) })),
-    h('div', { class: 'label' }, h('b', null, `${hpShown}`), ` / ${s.maxHp} PV`),
+    h('div', { class: 'bar', role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': String(s.maxHp), 'aria-valuenow': String(hpShown), 'aria-label': tr('Points de vie') }, h('div', { class: 'fill', style: `width:${pct}%` })),
+    h('div', { class: 'label' }, ...phraseNoeuds(tr('{pv} / {max} PV', { pv: '{pv}', max: s.maxHp }), { pv: h('b', null, `${hpShown}`) })),
     ...floaters,
   ));
 }
 
 function oppTechChips(c: Controller, s: SideView): HTMLElement {
   return h('span', { class: 'opp-techs', title: tr('Techniques équipées du rival (profil public)') },
-    s.techniques.map((t) => h('span', { class: cls('tech', 'mini', s.techniqueUsed === t && 'used') }, `${t} (${TECHNIQUES[t].cost})`)));
+    s.techniques.map((t) => h('span', { class: cls('tech', 'mini', s.techniqueUsed === t && 'used') }, `${nomTechnique(t)} (${TECHNIQUES[t].cost})`)));
 }
 
 /** Techniques du joueur : périphérie basse, sous les commandes (preview validée). */
@@ -304,7 +313,7 @@ function techChips(c: Controller): HTMLElement {
       class: cls('tech', usable && 'usable', armed && 'armed', used && 'used', c.assiste && usable && !armed && c.questionTech() === t && 'question'), type: 'button', 'data-key': `tech-me-${t}`,
       title: tr('{t} — coût {cost} Insight · {timing}\n{text}', { t, cost: def.cost, timing: def.timing, text: def.text }), 'aria-pressed': usable ? String(armed) : null, disabled: !usable,
       onclick,
-    }, cardArtVersion() === 'v2' ? h('span', { class: 'seal', html: techniqueSeal(t, 16) }) : null, `${t} (${def.cost})`);
+    }, cardArtVersion() === 'v2' ? h('span', { class: 'seal', html: techniqueSeal(t, 16) }) : null, `${nomTechnique(t)} (${def.cost})`);
   }));
 }
 
@@ -339,9 +348,9 @@ function sideRow(c: Controller, who: 'me' | 'opp'): HTMLElement {
 /** Coquille d’emplacement : sol en perspective (décor) + libellé ; la carte se pose dessus. Le libellé
  *  court (« S1 », comme la preview mobile) sert au petit écran paysage ; la case porte son propre nom
  *  accessible (aria-label). */
-function zoneShell(classes: Array<string | false | null | undefined>, label: string, attrs: Record<string, unknown>): HTMLElement {
+function zoneShell(classes: Array<string | false | null | undefined>, label: string, attrs: Record<string, unknown>, short: string = label): HTMLElement {
   return h('div', { class: cls('zone', ...classes), ...attrs },
-    h('span', { class: 'zone-label', 'data-short': label.replace(/^Secondaire /, 'S') }, label),
+    h('span', { class: 'zone-label', 'data-short': short }, label),
     h('span', { class: 'zone-floor', 'aria-hidden': 'true' }),
   );
 }
@@ -356,8 +365,8 @@ function announcedSignature(c: Controller, who: 'me' | 'opp', defId: string): HT
   announcedSeen.add(key);
   const label = who === 'opp' ? tr('Signature adverse annoncée, mode secret') : tr('Votre Signature, annoncée au rival ; votre mode reste secret');
   return [
-    cardEl(defId, { artSeed: c.artSeed, tag: 'div', banner: who === 'opp' ? tr('SIGNATURE ANNONCÉE') : tr('ANNONCÉE AU RIVAL'), classes: ['on-board', 'sig-announced', first && 'sig-announce-in'], attrs: { tabindex: '0', 'data-key': tr('prim-{who}-annoncee', { who }), 'aria-label': label, ...inspectHooks(c, defId, true) } }),
-    h('span', { class: 'secret-stance', title: who === 'opp' ? tr('Mode secret jusqu’à la révélation') : tr('Votre mode, encore secret pour le rival') }, who === 'opp' ? 'Mode : ?' : tr('Mode secret')),
+    cardEl(defId, { artSeed: c.artSeed, tag: 'div', banner: who === 'opp' ? tr('SIGNATURE ANNONCÉE') : tr('ANNONCÉE AU RIVAL'), classes: ['on-board', 'sig-announced', first && 'sig-announce-in'], attrs: { tabindex: '0', 'data-key': `prim-${who}-annoncee`, 'aria-label': label, ...inspectHooks(c, defId, true) } }),
+    h('span', { class: 'secret-stance', title: who === 'opp' ? tr('Mode secret jusqu’à la révélation') : tr('Votre mode, encore secret pour le rival') }, who === 'opp' ? tr('Mode : ?') : tr('Mode secret')),
   ];
 }
 
@@ -368,7 +377,7 @@ function primaryZone(c: Controller, who: 'me' | 'opp'): HTMLElement {
 function primaryZoneBase(c: Controller, who: 'me' | 'opp'): HTMLElement {
   const v = c.view;
   const s = who === 'me' ? v.me : v.opp;
-  const zone = zoneShell(['primary', c.currentBeat()?.focus.includes(`${who}-primary`) && 'beat-focus'], 'Primaire', { 'data-drop': who === 'me' ? 'primary' : null, 'data-focus-key': `${who}-primary` });
+  const zone = zoneShell(['primary', c.currentBeat()?.focus.includes(`${who}-primary`) && 'beat-focus'], tr('Primaire'), { 'data-drop': who === 'me' ? 'primary' : null, 'data-focus-key': `${who}-primary` });
   const revealed = v.reveal.primaries?.[who];
   if (revealed) {
     // Après le Clash, les deux Primaires rejoignent la défausse (même la gagnante) : l’emplacement
@@ -420,7 +429,7 @@ function primaryZoneBase(c: Controller, who: 'me' | 'opp'): HTMLElement {
     zone.setAttribute('role', 'button');
     zone.setAttribute('tabindex', '0');
     zone.dataset.key = 'zone-primary';
-    zone.setAttribute('aria-label', dr.primaryId ? 'Primaire posée (cliquer pour la reprendre en main)' : 'Emplacement Primaire : poser une carte (obligatoire)');
+    zone.setAttribute('aria-label', dr.primaryId ? tr('Primaire posée (cliquer pour la reprendre en main)') : tr('Emplacement Primaire : poser une carte (obligatoire)'));
     listen(zone, 'click', () => c.clickZone('primary'));
     // un bouton posé dans la case (posture ASSAUT / GARDE) garde sa touche : sans cela, Entrée sur GARDE reprenait la carte
     listen(zone, 'keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement).closest('button')) { e.preventDefault(); c.clickZone('primary'); } });
@@ -441,7 +450,7 @@ function primaryZoneBase(c: Controller, who: 'me' | 'opp'): HTMLElement {
 function stanceChips(c: Controller, current: Stance | null, next = false): HTMLElement {
   const chip = (st: Stance, key: string, title: string) =>
     h('button', { class: cls('chip', st), type: 'button', 'data-key': key, 'aria-pressed': String(current === st), title, onclick: (e: Event) => { e.stopPropagation(); c.setStance(st); } },
-      h('span', { class: 'sb-icon', html: STANCE_ICON[st] }), st === 'assault' ? 'ASSAUT' : 'GARDE');
+      h('span', { class: 'sb-icon', html: STANCE_ICON[st] }), st === 'assault' ? tr('ASSAUT') : tr('GARDE'));
   return h('div', { class: cls('stance', next && 'next'), role: 'group', 'aria-label': tr('Mode de la Primaire') },
     chip('assault', 'stance-assault', tr('Assaut (touche A) : inflige des dégâts si vous dominez')),
     chip('guard', 'stance-guard', tr('Garde (touche G) : gagne les égalités ; dominée, absorbe la moitié de sa Puissance')),
@@ -482,7 +491,7 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
   const v = c.view;
   const key = who === 'me' ? (`slot${slot}` as const) : (`opp${slot}` as const);
   const bf = c.currentBeat()?.focus ?? [];
-  const zone = zoneShell([(bf.includes(`${who}-slot-${slot}`) || bf.includes(`${who}-slots`)) && 'beat-focus'], tr('Secondaire {n}', { n: slot + 1 }), { 'data-drop': who === 'me' ? key : null, 'data-focus-key': `${who}-slot-${slot}` });
+  const zone = zoneShell([(bf.includes(`${who}-slot-${slot}`) || bf.includes(`${who}-slots`)) && 'beat-focus'], tr('Secondaire {n}', { n: slot + 1 }), { 'data-drop': who === 'me' ? key : null, 'data-focus-key': `${who}-slot-${slot}` }, tr('S{n}', { n: slot + 1 }));
   let interactive = false;
 
   // Brouillon de pose (moi, phase Engagement)
@@ -496,7 +505,7 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
 
   if (draftHere) {
     const defId = c.defIdOf(dr.secondaryId!);
-    zone.append(cardEl(defId, { artSeed: c.artSeed, state: 'draft', tag: 'div', banner: s ? 'REMPLACE' : tr('CACHÉE'), classes: ['on-board'], attrs: { 'data-drag-card': dr.secondaryId, ...inspectHooks(c, defId, false) } }));
+    zone.append(cardEl(defId, { artSeed: c.artSeed, state: 'draft', tag: 'div', banner: s ? tr('REMPLACE') : tr('CACHÉE'), classes: ['on-board'], attrs: { 'data-drag-card': dr.secondaryId, ...inspectHooks(c, defId, false) } }));
   } else if (s) {
     if (who === 'me' || s.card) {
       const defId = s.card!.defId;
@@ -511,7 +520,7 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
   // deux cases pleines (contrat 05) : la carte choisie remplacera la Secondaire que le joueur désigne
   if (committing && s && c.ui.selected && c.ui.choixCase && !draftHere) {
     zone.classList.add('question', 'remplace-cible');
-    zone.append(h('span', { class: 'plan-badge remplace-hint', 'data-key': `remplace-${slot}` }, 'REMPLACE ?'));
+    zone.append(h('span', { class: 'plan-badge remplace-hint', 'data-key': `remplace-${slot}` }, tr('REMPLACE ?')));
   }
 
   // Interactions selon la phase
@@ -525,7 +534,7 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
         const def = s.card ? cardDef(s.card.defId) : null;
         if (def?.effect && EFFECTS[def.effect].trigger === 'secondary-reveal') {
           zone.classList.add('reveal-effect');
-          zone.append(h('span', { class: 'plan-badge reveal-hint', 'data-key': `reveal-hint-${slot}`, title: `${EFFECTS[def.effect].name} : ${EFFECT_SUMMARY[def.effect]}` }, h('span', { class: 'ab-ico', html: triggerIcon('secondary-reveal', 11) }), `RÉVÉLER : ${EFFECTS[def.effect].name}`));
+          zone.append(h('span', { class: 'plan-badge reveal-hint', 'data-key': `reveal-hint-${slot}`, title: `${EFFECTS[def.effect].name} : ${EFFECT_SUMMARY[def.effect]}` }, h('span', { class: 'ab-ico', html: triggerIcon('secondary-reveal', 11) }), tr('RÉVÉLER : {nom}', { nom: EFFECTS[def.effect].name })));
         }
       }
       // M18 (R3) : au tour assisté, la question posée sur la réserve elle-même
@@ -539,7 +548,7 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
       if (v.awaitingMe && plan) zone.append(planBadge(plan.mode, plan.mode === 'interfere' ? tr('→ case {n}', { n: plan.target! + 1 }) : plan.mode === 'keep' ? '' : c.supportLabel(slot, plan.mode as 'rank' | 'damage'), false));
       // M12 : la pastille de déclenchement s'illumine quand le mode choisi est celui de son effet
       if (plan && s.card && triggerOf(cardDef(s.card.defId)) === MODE_TRIGGER[plan.mode]) zone.classList.add('trig-lit');
-      if (c.ui.tacticsTech?.id === 'Ancrage' && c.ui.tacticsTech.slot === slot) zone.append(h('span', { class: 'plan-badge anchor' }, 'ANCRAGE'));
+      if (c.ui.tacticsTech?.id === 'Ancrage' && c.ui.tacticsTech.slot === slot) zone.append(h('span', { class: 'plan-badge anchor' }, nomTechnique('Ancrage').toUpperCase()));
       if (c.ui.menuSlot === slot) zone.append(tacticsMenu(c, slot));
       if (c.ui.targetingFor === slot) zone.classList.add('targeted');
     }
@@ -560,7 +569,7 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
   // Tactiques révélées (publiques) après verrouillage commun ; ANNULÉ seulement une fois l’Interférence jouée.
   const revealed = v.reveal.tactics?.[who]?.[slot];
   if (revealed && (v.phase !== 'TACTICS' || !v.awaitingMe) && c.tacticShown(who, slot)) {
-    const extra = revealed.mode === 'rank' ? (revealed.value !== null ? `+${revealed.value}` : '?') : revealed.mode === 'damage' ? (revealed.value !== null ? `×${revealed.value}` : '×?') : revealed.mode === 'interfere' ? `→ case ${(revealed.target ?? 0) + 1}` : '';
+    const extra = revealed.mode === 'rank' ? (revealed.value !== null ? `+${revealed.value}` : '?') : revealed.mode === 'damage' ? (revealed.value !== null ? `×${revealed.value}` : '×?') : revealed.mode === 'interfere' ? tr('→ case {n}', { n: (revealed.target ?? 0) + 1 }) : '';
     const cancelled = c.cancelShown() && !!v.lastClash?.cancelled[who === 'me' ? v.viewer : (v.viewer === 'p1' ? 'p2' : 'p1')]?.includes(slot);
     zone.append(planBadge(revealed.mode, cancelled ? tr('{extra} · ANNULÉ', { extra }) : extra, cancelled));
     if (cancelled) zone.classList.add('cancelled');
@@ -578,11 +587,11 @@ function slotZone(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView
 }
 
 function zoneAria(c: Controller, who: 'me' | 'opp', slot: SlotIndex, s: SlotView | null): string {
-  const base = `${who === 'me' ? tr('Votre') : 'Adverse'} Secondaire ${slot + 1}`;
+  const base = who === 'me' ? tr('Votre Secondaire {n}', { n: slot + 1 }) : tr('Adverse Secondaire {n}', { n: slot + 1 });
   if (!s) return tr('{base}, vide', { base });
   const st = { charging: tr('en chargement, inutilisable'), hidden: tr('réserve cachée, inactive'), active: tr('active, prête') }[s.state];
   const id = s.card ? cardTitle(cardDef(s.card.defId)) : tr('face cachée');
-  return `${base} : ${id}, ${st}${s.masked ? tr(', masquée') : ''}`;
+  return s.masked ? tr('{base} : {id}, {st}, masquée', { base, id, st }) : tr('{base} : {id}, {st}', { base, id, st });
 }
 
 function planBadge(mode: string, extra: string, cancelled: boolean): HTMLElement {
@@ -620,10 +629,10 @@ function tacticsMenu(c: Controller, slot: SlotIndex): HTMLElement {
   const a = c.assiste;
   const menu = fresh(h('div', { class: cls('menu', slot === 0 ? 'left' : 'right', a && 'assiste'), role: 'menu', 'aria-label': tr('Action de la Secondaire {n}', { n: slot + 1 }) },
     h('div', { class: 'menu-title' }, a ? menuTitreAssiste(c, slot) : tr('Choix secret (révélé après verrouillage commun)')),
-    item('keep', 'Conserver', tr('reste active, non dépensée')),
-    item('rank', a ? tr('Rang {supportLabel}', { supportLabel: c.supportLabel(slot, 'rank') }) : tr('Amplifier le Rang'), c.supportLabel(slot, 'rank') + tr(' au score')),
-    item('damage', a ? tr('Dégâts {supportLabel}', { supportLabel: c.supportLabel(slot, 'damage') }) : tr('Amplifier les dégâts'), c.supportLabel(slot, 'damage') + tr(' au multiplicateur')),
-    item('interfere', tr('Interférer'), a ? 'annule un soutien adverse ; cible ensuite' : tr('puis choisir la cible adverse')),
+    item('keep', tr('Conserver'), tr('reste active, non dépensée')),
+    item('rank', a ? tr('Rang {supportLabel}', { supportLabel: c.supportLabel(slot, 'rank') }) : tr('Amplifier le Rang'), tr('{label} au score', { label: c.supportLabel(slot, 'rank') })),
+    item('damage', a ? tr('Dégâts {supportLabel}', { supportLabel: c.supportLabel(slot, 'damage') }) : tr('Amplifier les dégâts'), tr('{label} au multiplicateur', { label: c.supportLabel(slot, 'damage') })),
+    item('interfere', tr('Interférer'), a ? tr('annule un soutien adverse ; cible ensuite') : tr('puis choisir la cible adverse')),
   ));
   // le focus se pose une fois, à l'ouverture du menu : un re-rendu (le rival qui verrouille) ne ramène plus le joueur
   // sur la première option pendant qu'il descend dans la liste (clavier, manette)
@@ -654,7 +663,7 @@ function command(c: Controller): HTMLElement {
 
   const beat = c.currentBeat();
   if (beat && c.seq) {
-    actions.append(btn('Passer ⏭', () => c.skipSequence(), { key: 'act-skip', ghost: true }));
+    actions.append(btn(tr('Passer ⏭'), () => c.skipSequence(), { key: 'act-skip', ghost: true }));
     if (v.phase === 'RESOLVED' && !c.assiste) actions.append(btn(tr('Tour suivant'), () => c.nextTurn(), { key: 'act-next' }));
     if (v.phase === 'REPEL' && v.repel?.mine && !c.assiste) actions.append(btn(tr('Renoncer au Repoussement'), () => c.skipRepel(), { key: 'act-repel-skip', ghost: true }));
     return h('section', { class: cls('command', 'seq', c.assiste && 'assiste'), 'aria-label': tr('Résolution du Clash') }, h('div', { class: 'cmd-phase' }, h('span', { class: 'ph' }, tr('Résolution')), h('span', { class: 'who', 'data-beat-step': '' }, `${c.seq.index + 1} / ${c.seq.beats.length}`)), beatMsg(c), actions, techChips(c));
@@ -666,7 +675,7 @@ function command(c: Controller): HTMLElement {
     case 'START':
       if (v.awaitingMe) {
         const excess = Math.max(0, v.me.handCount - 4);
-        msg.append(title(tr('Début du tour')), sub(excess ? `Main de ${v.me.handCount} cartes : cliquez ${excess} carte(s) à défausser pour revenir à 4.` : tr('Techniques précoces (Sondage / Recentrage) facultatives, ci-dessous.')));
+        msg.append(title(tr('Début du tour')), sub(excess ? tr('Main de {count} cartes : cliquez {excess} carte(s) à défausser pour revenir à 4.', { count: v.me.handCount, excess }) : tr('Techniques précoces (Sondage / Recentrage) facultatives, ci-dessous.')));
         if (c.ui.startTech) msg.append(sub(tr(' · Technique armée : {id}', { id: c.ui.startTech.id })));
         actions.append(btn(tr('Valider'), () => c.lockStart(), { key: 'act-start', disabled: c.ui.trim.length !== excess, next: true }));
       } else waitOpp();
@@ -679,7 +688,7 @@ function command(c: Controller): HTMLElement {
       break;
     case 'DISSIPATION':
       if (v.awaitingMe) {
-        msg.append(title('Dissipation (1 Insight)'), sub(tr('Cliquez la Dissimulation adverse pour neutraliser son camouflage, ou passez.')));
+        msg.append(title(tr('Dissipation (1 Insight)')), sub(tr('Cliquez la Dissimulation adverse pour neutraliser son camouflage, ou passez.')));
         actions.append(btn(tr('Dissiper'), () => c.lockDissipation(true), { key: 'act-dissip', disabled: c.ui.dissipTarget === null, next: true }), btn(tr('Passer'), () => c.lockDissipation(false), { key: 'act-dissip-pass', ghost: true }));
       } else waitOpp();
       break;
@@ -691,7 +700,9 @@ function command(c: Controller): HTMLElement {
         // M07 : une consigne, celle de l’étape en cours ; les étapes du tour sont listées dessous.
         if (!prim) msg.append(sub(tr('Glissez une carte de votre main sur la case PRIMAIRE (ou cliquez la carte, puis la case).')));
         else if (!dr.stance) msg.append(sub(tr('{cardTitle} · choisissez ASSAUT (dégâts si vous dominez) ou GARDE (gagne les égalités ; dominée, réduit les dégâts).', { cardTitle: cardTitle(prim) })));
-        else msg.append(sub(`${cardTitle(prim)} en ${dr.stance === 'assault' ? tr('ASSAUT : {power} dégâts de base si vous dominez', { power: prim.power }) : tr('GARDE : gagne les égalités ; dominée, absorbe jusqu’à {guardHalf} (au moins 1 dégât passe)', { guardHalf: guardHalf(prim.power) })}. Secondaire facultative, puis verrouillez.`));
+        else msg.append(sub(dr.stance === 'assault'
+          ? tr('{cardTitle} en ASSAUT : {power} dégâts de base si vous dominez. Secondaire facultative, puis verrouillez.', { cardTitle: cardTitle(prim), power: prim.power })
+          : tr('{cardTitle} en GARDE : gagne les égalités ; dominée, absorbe jusqu’à {guardHalf} (au moins 1 dégât passe). Secondaire facultative, puis verrouillez.', { cardTitle: cardTitle(prim), guardHalf: guardHalf(prim.power) })));
         steps = stepList([
           { label: tr('Primaire'), icon: STEP_ICON.primary, done: !!prim },
           { label: tr('Mode'), icon: STEP_ICON.mode, done: !!dr.stance },
@@ -713,13 +724,13 @@ function command(c: Controller): HTMLElement {
       break;
     case 'LECTURE':
       if (v.awaitingMe) {
-        msg.append(title('Lecture (2 Insight)'), sub(tr('Observer le mode initial adverse, puis éventuellement changer le vôtre.')));
+        msg.append(title(tr('Lecture (2 Insight)')), sub(tr('Observer le mode initial adverse, puis éventuellement changer le vôtre.')));
         actions.append(btn(tr('Utiliser Lecture'), () => c.lecture(true), { key: 'act-lecture' }), btn(tr('Passer'), () => c.lecture(false), { key: 'act-lecture-pass', ghost: true }));
       } else waitOpp();
       break;
     case 'LECTURE_CHANGE':
       if (v.awaitingMe) {
-        msg.append(title(`Lecture : le rival a engagé en ${v.lectureSeen === 'assault' ? 'ASSAUT' : 'GARDE'}`), sub(tr('Mode initial (information autorisée). Changez éventuellement le vôtre, puis validez.')));
+        msg.append(title(v.lectureSeen === 'assault' ? tr('Lecture : le rival a engagé en ASSAUT') : tr('Lecture : le rival a engagé en GARDE')), sub(tr('Mode initial (information autorisée). Changez éventuellement le vôtre, puis validez.')));
         actions.append(btn(tr('Valider le mode'), () => c.lockLectureStance(), { key: 'act-lecture-stance', next: true }));
       } else waitOpp();
       break;
@@ -728,14 +739,16 @@ function command(c: Controller): HTMLElement {
         const p = c.preview();
         msg.append(title(tr('Choix tactiques secrets')));
         if (!p) msg.append(sub(tr('Cliquez une Secondaire active pour choisir son action (Rang, Dégâts, Interférer). Sans choix : Conserver.')));
-        if (p) msg.append(h('span', { class: 'result' }, `Provisoire : ${p.myScore} contre ${p.oppScore} · ×${p.myMult} · ${p.outcome}${p.dealt || p.taken ? ` · ${p.dealt} / ${p.taken}` : ''}`), sub(tr(' (hypothèse : le rival conserve).')));
+        if (p) msg.append(h('span', { class: 'result' }, p.dealt || p.taken
+          ? tr('Provisoire : {score} contre {scoreRival} · ×{mult} · {outcome} · {dealt} / {taken}', { score: p.myScore, scoreRival: p.oppScore, mult: p.myMult, outcome: p.outcome, dealt: p.dealt, taken: p.taken })
+          : tr('Provisoire : {score} contre {scoreRival} · ×{mult} · {outcome}', { score: p.myScore, scoreRival: p.oppScore, mult: p.myMult, outcome: p.outcome })), sub(tr(' (hypothèse : le rival conserve).')));
         if (c.ui.targetingFor !== null) msg.append(sub(tr(' · Ciblage d’Interférence (Échap pour annuler).')));
         actions.append(btn(tr('Verrouiller les choix'), () => c.lockTactics(), { key: 'act-tactics', disabled: c.ui.techTargeting !== null, next: c.ui.targetingFor === null && c.ui.menuSlot === null }));
       } else waitOpp();
       break;
     case 'REPEL':
       if (v.repel?.mine) {
-        msg.append(title(`Repoussement (${v.repel.kind === 'emprise' ? 'Emprise' : v.repel.kind === 'flamme' ? tr('Flamme conquérante') : v.repel.kind === 'rupture' ? 'Rupture' : tr('Garde victorieuse')})`), sub(tr('Cliquez une Secondaire adverse surlignée pour la renvoyer.')));
+        msg.append(title(tr('Repoussement ({kind})', { kind: v.repel.kind === 'emprise' ? EFFECTS.emprise.name : v.repel.kind === 'flamme' ? EFFECTS.flamme.name : v.repel.kind === 'rupture' ? nomTechnique('Rupture') : tr('Garde victorieuse') })), sub(tr('Cliquez une Secondaire adverse surlignée pour la renvoyer.')));
         actions.append(btn(tr('Renoncer'), () => c.skipRepel(), { key: 'act-repel-skip', ghost: true }));
       } else { msg.append(title(tr('Le rival choisit un Repoussement')), sub(tr('Aucune réaction possible.'))); who = ''; }
       break;
@@ -747,7 +760,7 @@ function command(c: Controller): HTMLElement {
         msg.append(title(tr('Clash du tour {turn}', { turn: r.turn })), h('span', { class: cls('result', r.zeroDamageRankWin && 'zero') }, verdictText(r, 'p1')),
           sub(tr(' PV perdus : vous {p1}, rival {p2}. Primaires défaussées.', { p1: r.damage.p1, p2: r.damage.p2 })));
       } else msg.append(title(tr('Tour résolu')));
-      if (v.overtime && v.phase === 'RESOLVED' && v.me.hp === 1 && v.opp.hp === 1) msg.append(sub(` · PROLONGATION ${v.overtime} : 1 PV chacun.`));
+      if (v.overtime && v.phase === 'RESOLVED' && v.me.hp === 1 && v.opp.hp === 1) msg.append(sub(tr(' · PROLONGATION {overtime} : 1 PV chacun.', { overtime: v.overtime })));
       if (v.phase === 'RESOLVED') actions.append(btn(tr('Tour suivant'), () => c.nextTurn(), { key: 'act-next', next: true }));
       break;
     }
@@ -763,7 +776,7 @@ function stepList(steps: Array<{ label: string; icon: string; done: boolean; opt
   const required = steps.filter((s) => !s.optional);
   const current = required.find((s) => !s.done) ?? required[required.length - 1];
   return h('ol', { class: 'steps', 'aria-label': tr('Étapes de l’engagement') }, steps.map((s) =>
-    h('li', { class: cls('step', s.done && 'done', s === current && 'current', s.optional && 'optional'), 'aria-current': s === current ? 'step' : null, title: s.optional ? `${s.label} (facultatif)` : s.label },
+    h('li', { class: cls('step', s.done && 'done', s === current && 'current', s.optional && 'optional'), 'aria-current': s === current ? 'step' : null, title: s.optional ? tr('{label} (facultatif)', { label: s.label }) : s.label },
       h('span', { class: 'step-icon', 'aria-hidden': 'true', html: s.done ? STEP_ICON.done : s.icon }), h('span', { class: 'step-label' }, s.label))));
 }
 
@@ -842,7 +855,7 @@ function hand(c: Controller): HTMLElement {
       classes: ['hand-card', c.ui.selected === x.cardId && 'selected', c.ui.trim.includes(x.cardId) && 'trim-mark'],
       attrs: { 'data-drag-card': x.cardId, 'data-key': `hand-${x.cardId}`, 'aria-pressed': String(c.ui.selected === x.cardId), 'aria-keyshortcuts': String(i + 1), ...inspectHooks(c, x.defId, true) },
     });
-    if (c.ui.startTech?.id === 'Recentrage' && c.ui.startTech.cardId === x.cardId) el.append(h('span', { class: 'state-banner' }, 'RECENTRAGE'));
+    if (c.ui.startTech?.id === 'Recentrage' && c.ui.startTech.cardId === x.cardId) el.append(h('span', { class: 'state-banner' }, nomTechnique('Recentrage').toUpperCase()));
     wrap.append(el);
   });
   if (c.editingCommit() && c.ui.selected && cards.some((x) => x.cardId === c.ui.selected)) wrap.append(placeBar(c, c.ui.selected));
@@ -866,10 +879,10 @@ function placeBar(c: Controller, cardId: string): HTMLElement {
   const groupe = (cle: string, titre: string, ...boutons: HTMLElement[]) =>
     h('div', { class: cls('place-groupe', cle), role: 'group', 'aria-label': titre, 'data-key': `place-groupe-${cle}` }, h('span', { class: 'place-titre', 'aria-hidden': 'true' }, titre), ...boutons);
   return h('div', { class: 'place-bar', role: 'group', 'aria-label': tr('Poser la carte choisie') },
-    groupe('primaire', 'Primaire',
-      b('place-assault', 'assault', STANCE_ICON.assault, 'ASSAUT', 'Primaire en ASSAUT : inflige sa Puissance si vous dominez au Rang', () => c.placeSelected('assault')),
-      b('place-guard', 'guard', STANCE_ICON.guard, 'GARDE', tr('Primaire en GARDE : gagne les égalités ; dominée, absorbe la moitié de sa Puissance'), () => c.placeSelected('guard'))),
-    groupe('secondaire', 'Secondaire',
+    groupe('primaire', tr('Primaire'),
+      b('place-assault', 'assault', STANCE_ICON.assault, tr('ASSAUT'), tr('Primaire en ASSAUT : inflige sa Puissance si vous dominez au Rang'), () => c.placeSelected('assault')),
+      b('place-guard', 'guard', STANCE_ICON.guard, tr('GARDE'), tr('Primaire en GARDE : gagne les égalités ; dominée, absorbe la moitié de sa Puissance'), () => c.placeSelected('guard'))),
+    groupe('secondaire', tr('Secondaire'),
       b('place-secondary', 'hidden', STEP_ICON.secondary, tr('POSER CACHÉE'), sig ? tr('Une Signature ne peut être que Primaire') : tr('Secondaire, posée face cachée (en chargement ce tour)'), () => c.placeSelected('secondary'), sig)),
   );
 }
@@ -889,7 +902,7 @@ function inspector(c: Controller): HTMLElement {
     h('div', { class: 'insp-text' },
       h('h3', null, cardTitle(def)),
       h('div', { class: 'meta' }, def.family ? `${def.family} ${emblemText(def.family)} · ${fr.label} · ${FAMILY_THEME[def.family]}` : tr('Neutre · sans famille, sans effet, jamais d’affinité (carte grise de la populace)')),
-      h('div', { class: 'stats-line' }, tr('Rang '), h('b', null, def.signature ? tr('∞ (priorité absolue)') : `${rankLabel(def)} (${def.rank})`), tr(' · Puissance '), h('b', null, String(def.power))),
+      h('div', { class: 'stats-line' }, ...phraseNoeuds(tr('Rang {rang} · Puissance {puissance}', { rang: '{rang}', puissance: '{puissance}' }), { rang: h('b', null, def.signature ? tr('∞ (priorité absolue)') : `${rankLabel(def)} (${def.rank})`), puissance: h('b', null, String(def.power)) })),
       // M12 (contrat 1) : quand l'effet joue (icône), son résumé, puis le texte canonique et les mots-clés expliqués
       def.effect && cardArtVersion() === 'v2' ? h('div', { class: 'insp-trig' }, h('span', { class: 'trig-ico', html: triggerIcon(triggerOf(def)!, 16) }), TRIGGER_LABEL[EFFECTS[def.effect].trigger]) : null,
       def.effect && cardArtVersion() === 'v2' ? h('div', { class: 'insp-sum' }, EFFECT_SUMMARY[def.effect]) : null,
@@ -907,7 +920,7 @@ function emblemText(f: string): string {
 function drawer(c: Controller, hooks: BoardHooks): HTMLElement {
   return h('aside', { class: cls('drawer', c.ui.journalOpen && 'open'), 'aria-label': tr('Journal du duel'), 'aria-hidden': c.ui.journalOpen ? null : 'true' },
     h('div', { class: 'drawer-head' }, h('b', null, tr('Journal')), h('span', { class: 'sub' }, tr('public + vos informations privées')),
-      h('button', { class: tr('tool sq'), type: 'button', 'data-key': 'drawer-close', 'aria-label': tr('Fermer le journal'), onclick: () => hooks.onToggleTool('journal') }, '✕')),
+      h('button', { class: 'tool sq', type: 'button', 'data-key': 'drawer-close', 'aria-label': tr('Fermer le journal'), onclick: () => hooks.onToggleTool('journal') }, '✕')),
     journal(c));
 }
 
@@ -922,9 +935,10 @@ function journal(c: Controller): HTMLElement {
   const last = turns[turns.length - 1];
   return h('section', { class: 'journal', 'aria-label': tr('Journal du duel'), 'aria-live': 'off', tabindex: '0' },
     turns.map((t) => {
-      const lines = byTurn.get(t)!.filter((l) => l.tone !== 'system' || !/^— TOUR/.test(l.text));
-      const clash = lines.find((l) => l.tone === 'clash' && /^CLASH/.test(l.text));
-      const summary = clash ? clash.text.replace(/^CLASH — Scores : /, '').slice(0, 90) : tr('{length} évènement(s)', { length: lines.length });
+      // la ligne « — TOUR n — » se reconnaît à sa traduction exacte (le journal la bâtit avec `tr`), jamais à un motif français
+      const lines = byTurn.get(t)!.filter((l) => !(l.tone === 'system' && l.text === tr('— TOUR {turn} —', { turn: l.turn })));
+      const clash = lines.find((l) => l.tone === 'clash' && l.resume !== undefined);
+      const summary = clash ? clash.resume!.slice(0, 90) : tr('{length} évènement(s)', { length: lines.length });
       return h('details', { class: 'turn', open: t === last ? true : null },
         h('summary', null, h('b', null, tr('Tour {t}', { t })), h('span', { class: 'turn-sum' }, ` — ${summary}`)),
         lines.map((l) => h('div', { class: cls('line', l.tone) }, l.text)));
@@ -949,11 +963,11 @@ function endOverlay(c: Controller): HTMLElement {
   return h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Fin du duel') },
     h('div', { class: 'dialog', style: 'max-width:30rem;text-align:center' },
       h('h1', { class: 'end-title' }, win ? tr('Victoire') : tr('Défaite')),
-      h('p', null, win ? tr('Le rival tombe à 0 PV.') : tr('Vous tombez à 0 PV.'), ` Duel terminé au tour ${c.view.turn}${c.view.overtime ? ` après ${c.view.overtime} prolongation(s)` : ''}.`),
+      h('p', null, [win ? tr('Le rival tombe à 0 PV.') : tr('Vous tombez à 0 PV.'), c.view.overtime ? tr('Duel terminé au tour {turn} après {overtime} prolongation(s).', { turn: c.view.turn, overtime: c.view.overtime }) : tr('Duel terminé au tour {turn}.', { turn: c.view.turn })].join(' ')),
       c.view.lastClash ? h('p', null, verdictText(c.view.lastClash, 'p1')) : null,
       h('div', { class: 'btn-row', style: 'justify-content:center' },
         h('button', { class: 'btn', type: 'button', 'data-key': 'end-new', 'data-primary-action': 'true', onclick: () => { const u = new URL(window.location.href); u.searchParams.set('seed', String((c.view.seed + 1) >>> 0)); u.searchParams.delete('scenario'); window.location.href = u.toString(); } }, tr('Nouveau duel (seed suivante)')),
-        h('button', { class: tr('btn ghost'), type: 'button', 'data-key': 'end-close', onclick: () => document.querySelector('.overlay')?.remove() }, tr('Voir le plateau')),
+        h('button', { class: 'btn ghost', type: 'button', 'data-key': 'end-close', onclick: () => document.querySelector('.overlay')?.remove() }, tr('Voir le plateau')),
       ),
     ));
 }
@@ -965,11 +979,11 @@ function endOverlay(c: Controller): HTMLElement {
 
 /** La question de chaque Technique, en une phrase (le texte complet reste dans l'infobulle). */
 const QUESTION_TECH: Record<TechniqueId, string> = {
-  Sondage: 'Regarder une carte au hasard de la main du rival ?',
-  Recentrage: 'Glisser une carte sous ta pioche et en piocher une ?',
-  Lecture: 'Voir le mode du rival (Assaut ou Garde), puis changer le tien ?',
+  Sondage: tr('Regarder une carte au hasard de la main du rival ?'),
+  Recentrage: tr('Glisser une carte sous ta pioche et en piocher une ?'),
+  Lecture: tr('Voir le mode du rival (Assaut ou Garde), puis changer le tien ?'),
   Dissipation: tr('Lever le camouflage du rival jusqu’à la fin du tour ?'),
-  Rupture: 'Viser une Secondaire du rival : si ta Garde gagne, elle retourne dans sa main ?',
+  Rupture: tr('Viser une Secondaire du rival : si ta Garde gagne, elle retourne dans sa main ?'),
   Ancrage: tr('Protéger une Secondaire engagée : annulée, elle resterait active ?'),
 };
 
@@ -991,15 +1005,19 @@ function askBtn(label: string | Array<HTMLElement | string>, key: string, onclic
 function bilanLine(c: Controller): HTMLElement {
   const b = c.bilan!;
   return h('div', { class: 'bilan-line', role: 'status', 'data-key': 'bilan', title: tr('Résultat du dernier Clash (le détail est dans le journal)') },
-    h('span', { class: 'bl-tour' }, tr('Tour {turn}', { turn: b.turn })), ' : vous ', h('b', { class: cls(b.me > 0 && 'perte') }, `−${b.me}`), `, ${c.rival.name} `, h('b', { class: cls(b.opp > 0 && 'perte') }, `−${b.opp}`),
-    b.prolongation ? h('span', { class: 'bl-prol' }, ' · prolongation : 1 PV chacun') : null);
+    ...phraseNoeuds(tr('{tour} : vous {moi}, {rival} {lui}', { tour: '{tour}', moi: '{moi}', rival: c.rival.name, lui: '{lui}' }), {
+      tour: h('span', { class: 'bl-tour' }, tr('Tour {turn}', { turn: b.turn })),
+      moi: h('b', { class: cls(b.me > 0 && 'perte') }, `−${b.me}`),
+      lui: h('b', { class: cls(b.opp > 0 && 'perte') }, `−${b.opp}`),
+    }),
+    b.prolongation ? h('span', { class: 'bl-prol' }, ` · ${tr('prolongation : 1 PV chacun')}`) : null);
 }
 
 /** G3 : le panneau réduit à l'étape, l'Insight et les Techniques. */
 function commandAssiste(c: Controller, head: (who: string) => HTMLElement): HTMLElement {
   const v = c.view;
   const mine = v.awaitingMe || (v.phase === 'REPEL' && !!v.repel?.mine);
-  return h('section', { class: tr('command assiste'), 'aria-label': tr('Étape du tour') },
+  return h('section', { class: 'command assiste', 'aria-label': tr('Étape du tour') },
     head(mine ? tr('◆ À toi') : v.phase === 'RESOLVED' || v.phase === 'ENDED' ? '' : c.aiThinking ? tr('Le rival réfléchit…') : tr('Le rival joue')),
     h('div', { class: 'cmd-insight', title: tr('Insight (0 à 2) : il paie tes Techniques'), 'aria-label': tr('Insight {insight} sur 2', { insight: v.me.insight }) },
       h('span', { class: 'lbl' }, tr('Insight')), h('span', { class: cls('pip', v.me.insight >= 1 && 'on') }), h('span', { class: cls('pip', v.me.insight >= 2 && 'on') })),
@@ -1033,7 +1051,8 @@ function consigneTexte(c: Controller): string {
   switch (v.phase) {
     case 'START': {
       const reste = Math.max(0, v.me.handCount - 4) - ui.trim.length;
-      if (reste > 0) return `Défausse ${reste} carte${reste > 1 ? 's' : ''} : clique-la${reste > 1 ? 's' : ''} dans ta main.`;
+      // (« clique-las » au pluriel : la graphie d'origine, conservée telle quelle)
+      if (reste > 0) return reste > 1 ? tr('Défausse {reste} cartes : clique-las dans ta main.', { reste }) : tr('Défausse {reste} carte : clique-la dans ta main.', { reste });
       if (ui.recentrageArmed) return tr('Recentrage : clique la carte à glisser sous ta pioche.');
       return '';
     }
@@ -1044,13 +1063,13 @@ function consigneTexte(c: Controller): string {
       if (ui.selected && ui.choixCase) return tr('Deux cases pleines : clique la Secondaire à remplacer (elle part à la défausse).');
       // T3 : les deux groupes de la barre de pose ; T1 : rien n'engage avant « Engager »
       if (ui.selected) return dr.primaryId && dr.stance ? tr('Secondaire : « Poser cachée ». Ou Primaire : ASSAUT ou GARDE (elle remplace la tienne).') : tr('Primaire : ASSAUT ou GARDE. Secondaire : « Poser cachée ».');
-      if (!dr.primaryId) return dr.secondaryId ? 'Choisis ta Primaire : clique une carte de ta main.' : 'Choisis ta Primaire : clique une carte de ta main, ou glisse-la sur PRIMAIRE.';
+      if (!dr.primaryId) return dr.secondaryId ? tr('Choisis ta Primaire : clique une carte de ta main.') : tr('Choisis ta Primaire : clique une carte de ta main, ou glisse-la sur PRIMAIRE.');
       if (!dr.stance) return tr('Choisis ASSAUT ou GARDE pour ta Primaire.');
       return '';
     }
     case 'TACTICS':
       if (ui.targetingFor !== null) return tr('Interférer : clique une Secondaire adverse surlignée (Échap : conserver).');
-      if (ui.techTargeting === 'Rupture') return 'Rupture : clique une Secondaire adverse active.';
+      if (ui.techTargeting === 'Rupture') return tr('Rupture : clique une Secondaire adverse active.');
       if (ui.techTargeting === 'Ancrage') return tr('Ancrage : clique ta Secondaire engagée à protéger.');
       return '';
     default: return '';
@@ -1087,7 +1106,7 @@ let decisionFocalisee = '';
 function panneauDecision(c: Controller): HTMLElement | null {
   if (!panneauDecisionPresent(c)) { decisionFocalisee = ''; return null; }
   const v = c.view;
-  const surtitre = (t: string) => h('span', { class: 'decision-sur' }, tr('Tour {turn} · {t}', { turn: v.turn, t }));
+  const surtitre = (etape: string) => h('span', { class: 'decision-sur' }, tr('Tour {turn} · {etape}', { turn: v.turn, etape }));
   const titre = (t: string | Array<HTMLElement | string>) => h('b', { class: 'decision-titre' }, t);
   const aide = (t: string) => h('p', { class: 'decision-aide' }, t);
   const boutons = (...b: Array<HTMLElement | null>) => h('div', { class: 'decision-btns' }, ...b);
@@ -1116,7 +1135,7 @@ function panneauDecision(c: Controller): HTMLElement | null {
     const reviser = askBtn(tr('Engager la révision'), 'act-revision', () => c.lockCommit(), modif && pret ? { primary: true, next: true } : { ghost: true, disabled: !modif || !pret });
     // une clé neuve quand la révision est prête : le focus passe d'office sur « Engager la révision »
     return panneau(modif && pret ? 'ask-revision-prete' : 'ask-revision', tr('Révision de l’engagement'), [surtitre(tr('Révision · une seule fois')),
-      titre([tr('Le rival a annoncé '), h('span', { class: 'decision-carte' }, sig ? cardTitle(cardDef(sig)) : tr('sa Signature'))]),
+      titre(phraseNoeuds(tr('Le rival a annoncé {carte}', { carte: '{carte}' }), { carte: h('span', { class: 'decision-carte' }, sig ? cardTitle(cardDef(sig)) : tr('sa Signature')) })),
       aide(modif
         ? (pret ? tr('Ton nouvel engagement est prêt : engage la révision (définitif), ou garde l’ancien.') : tr('Choisis ta Primaire dans ta main, puis son mode.'))
         : tr('Garde ton engagement, ou change-le une seule fois : une autre carte de ta main en Primaire, ou l’autre mode ci-dessous.')),
@@ -1126,8 +1145,8 @@ function panneauDecision(c: Controller): HTMLElement | null {
   if (v.phase === 'LECTURE_CHANGE') {
     const st = c.ui.lectureStance ?? v.me.primary?.stance ?? null;
     const seen = v.lectureSeen === 'assault';
-    return panneau('decision-lecture', tr('Ton mode après la Lecture'), [surtitre('Lecture'),
-      titre([tr('Le rival a engagé en '), h('span', { class: cls('decision-mode', seen ? 'assault' : 'guard') }, seen ? 'ASSAUT' : 'GARDE')]),
+    return panneau('decision-lecture', tr('Ton mode après la Lecture'), [surtitre(tr('Lecture')),
+      titre(phraseNoeuds(tr('Le rival a engagé en {mode}', { mode: '{mode}' }), { mode: h('span', { class: cls('decision-mode', seen ? 'assault' : 'guard') }, seen ? tr('ASSAUT') : tr('GARDE')) })),
       aide(tr('Choisis ton mode : ton choix l’engage.')), stanceChips(c, st)]);
   }
   // T1 : la défausse du début du tour (plusieurs cartes à choisir) se conclut par « Défausser », au centre
@@ -1136,8 +1155,9 @@ function panneauDecision(c: Controller): HTMLElement | null {
     const choisies = c.ui.trim.map((id) => cardTitle(cardDef(c.defIdOf(id))));
     const pret = choisies.length === n;
     return panneau('decision-defausse', tr('Défausse du début du tour'), [surtitre(tr('Début du tour')),
-      titre([tr('Défausse '), String(n), ` carte${n > 1 ? 's' : ''}`, h('span', { class: 'decision-carte ligne', 'data-key': 'defausse-choisies' }, choisies.length ? choisies.join(' · ') : `Clique-la${n > 1 ? 's' : ''} dans ta main`)]),
-      aide(pret ? tr('Modifiable jusqu’à « Défausser » : clique une carte choisie pour la garder.') : `Main de ${v.me.handCount} cartes : on joue avec quatre.`),
+      // (« Clique-las » au pluriel : la graphie d'origine, conservée telle quelle)
+      titre([tn(n, 'Défausse {n} carte', 'Défausse {n} cartes'), h('span', { class: 'decision-carte ligne', 'data-key': 'defausse-choisies' }, choisies.length ? choisies.join(' · ') : n > 1 ? tr('Clique-las dans ta main') : tr('Clique-la dans ta main'))]),
+      aide(pret ? tr('Modifiable jusqu’à « Défausser » : clique une carte choisie pour la garder.') : tr('Main de {count} cartes : on joue avec quatre.', { count: v.me.handCount })),
       boutons(askBtn(tr('Défausser'), 'act-start', () => c.validerDefausse(), { primary: true, next: true, disabled: !pret }))], pret ? c.ui.trim.join(',') : '');
   }
   const reserve = c.reservesEnAttente()[0];
@@ -1146,9 +1166,9 @@ function panneauDecision(c: Controller): HTMLElement | null {
     const def = card ? cardDef(card.defId) : null;
     const effet = def?.effect && EFFECTS[def.effect].trigger === 'secondary-reveal' ? def.effect : null;
     const reste = c.reservesEnAttente().length;
-    return panneau(`decision-reserve-${reserve}`, tr('Secondaire {n} prête : la révéler ?', { n: reserve + 1 }), [surtitre(`Préparation${reste > 1 ? tr(' · {reste} réserves', { reste }) : ''}`),
-      titre([tr('Révéler ta Secondaire '), String(reserve + 1), ' ?', def ? h('span', { class: 'decision-carte ligne' }, cardTitle(def)) : '']),
-      aide(effet ? tr('RÉVÉLER : {name}, {EFFECT_SUMMARY}', { name: EFFECTS[effet].name, EFFECT_SUMMARY: EFFECT_SUMMARY[effet] }) : tr('Révélée, elle devient ACTIVE et soutient ta Primaire ce tour ; cachée, elle reste un mystère pour le rival.')),
+    return panneau(`decision-reserve-${reserve}`, tr('Secondaire {n} prête : la révéler ?', { n: reserve + 1 }), [surtitre(reste > 1 ? tr('Préparation · {reste} réserves', { reste }) : tr('Préparation')),
+      titre([tr('Révéler ta Secondaire {n} ?', { n: reserve + 1 }), def ? h('span', { class: 'decision-carte ligne' }, cardTitle(def)) : '']),
+      aide(effet ? tr('RÉVÉLER : {name}, {resume}', { name: EFFECTS[effet].name, resume: EFFECT_SUMMARY[effet] }) : tr('Révélée, elle devient ACTIVE et soutient ta Primaire ce tour ; cachée, elle reste un mystère pour le rival.')),
       boutons(askBtn(tr('Révéler'), `reveal-oui-${reserve}`, () => c.repondreReserve(reserve, true), { primary: true, pair: true }),
         askBtn(tr('Garder cachée'), `reveal-non-${reserve}`, () => c.repondreReserve(reserve, false), { pair: true }))]);
   }
@@ -1158,8 +1178,8 @@ function panneauDecision(c: Controller): HTMLElement | null {
     // T2 (retours du 2026-11-13) : toute Technique pose la même question ; la carte (Recentrage) ou la cible ne se choisit
     // qu'après « Utiliser ». « Utiliser » prend le focus mais n'est pas l'action principale (N, Y) : jamais d'Insight dépensé
     // sans une réponse nommée.
-    return panneau(`ask-tech-${t}`, `${t} : ${QUESTION_TECH[t]}`, [surtitre(tr('Technique · {cost} Insight', { cost: def.cost })),
-      titre([cardArtVersion() === 'v2' ? h('span', { class: 'seal', html: techniqueSeal(t, 20) }) : '', t]),
+    return panneau(`ask-tech-${t}`, `${nomTechnique(t)} : ${QUESTION_TECH[t]}`, [surtitre(tr('Technique · {cost} Insight', { cost: def.cost })),
+      titre([cardArtVersion() === 'v2' ? h('span', { class: 'seal', html: techniqueSeal(t, 20) }) : '', nomTechnique(t)]),
       h('p', { class: 'decision-aide', title: def.text }, QUESTION_TECH[t]),
       boutons(
         askBtn(tr('Utiliser'), `tech-oui-${t}`, () => c.repondreTech(t, true), { focus: true, pair: true, title: t === 'Recentrage' ? tr('{text} Puis choisis la carte dans ta main.', { text: def.text }) : def.text }),
@@ -1172,14 +1192,17 @@ function panneauDecision(c: Controller): HTMLElement | null {
     const lignes = ([0, 1] as const).filter((i) => v.me.slots[i]?.state === 'active').map((i) => {
       const p = plans[i];
       const mode = p?.mode ?? 'keep';
-      const extra = mode === 'rank' || mode === 'damage' ? ` ${c.supportLabel(i, mode)}` : mode === 'interfere' ? ` → sa case ${(p!.target ?? 0) + 1}` : '';
-      return h('span', { class: 'decision-carte ligne', 'data-key': `valider-s${i}` }, tr('Secondaire {n} : {MODE_NOM}{extra}', { n: i + 1, MODE_NOM: MODE_NOM[mode], extra }));
+      const commun = { n: i + 1, mode: MODE_NOM[mode] };
+      const texte = mode === 'rank' || mode === 'damage' ? tr('Secondaire {n} : {mode} {support}', { ...commun, support: c.supportLabel(i, mode) })
+        : mode === 'interfere' ? tr('Secondaire {n} : {mode} → sa case {cible}', { ...commun, cible: (p!.target ?? 0) + 1 })
+          : tr('Secondaire {n} : {mode}', commun);
+      return h('span', { class: 'decision-carte ligne', 'data-key': `valider-s${i}` }, texte);
     });
     const tech = tq ? h('span', { class: 'decision-carte ligne' }, tq.id === 'Ancrage' ? tr('Ancrage : ta Secondaire {n}', { n: tq.slot + 1 }) : tr('Rupture : sa Secondaire {n}', { n: tq.targetSlot + 1 })) : null;
     const ap = c.preview();
     return panneau('decision-valider', tr('Valider les choix tactiques'), [surtitre(tr('Choix tactiques')),
       titre([tr('Tes choix'), ...lignes, ...(tech ? [tech] : [])]),
-      ap ? aide(`Si le rival conserve : ${resumeApercu(ap)}.`) : null,
+      ap ? aide(tr('Si le rival conserve : {resume}.', { resume: resumeApercu(ap) })) : null,
       aide(tr('Choix secrets, modifiables jusqu’à « Valider » : clique une Secondaire pour changer le sien.')),
       boutons(askBtn(tr('Valider'), 'act-tactics', () => c.validerTactiques(), { primary: true, next: true, title: tr('Valider les choix tactiques (définitif)') }))],
       JSON.stringify([plans, tq]));
@@ -1191,16 +1214,16 @@ function panneauDecision(c: Controller): HTMLElement | null {
   const sec = dr.secondaryId ? cardDef(c.defIdOf(dr.secondaryId)) : null;
   const assaut = dr.stance === 'assault';
   const remplace = !!sec && dr.slot !== null && !!v.me.slots[dr.slot];
-  return panneau('decision-engager', tr('Engager le tour'), [surtitre('Engagement'),
-    titre(['Ta Primaire : ', h('span', { class: 'decision-carte' }, prim ? cardTitle(prim) : ''), ' en ', h('span', { class: cls('decision-mode', assaut ? 'assault' : 'guard') }, assaut ? 'ASSAUT' : 'GARDE'),
-      sec ? h('span', { class: 'decision-carte ligne', 'data-key': 'engager-secondaire' }, `Secondaire ${(dr.slot ?? 0) + 1} : ${cardTitle(sec)}, ${remplace ? tr('remplace ta réserve') : tr('cachée')}`) : '']),
+  return panneau('decision-engager', tr('Engager le tour'), [surtitre(tr('Engagement')),
+    titre([...phraseNoeuds(tr('Ta Primaire : {carte} en {mode}', { carte: '{carte}', mode: '{mode}' }), { carte: h('span', { class: 'decision-carte' }, prim ? cardTitle(prim) : ''), mode: h('span', { class: cls('decision-mode', assaut ? 'assault' : 'guard') }, assaut ? tr('ASSAUT') : tr('GARDE')) }),
+      sec ? h('span', { class: 'decision-carte ligne', 'data-key': 'engager-secondaire' }, remplace ? tr('Secondaire {n} : {carte}, remplace ta réserve', { n: (dr.slot ?? 0) + 1, carte: cardTitle(sec) }) : tr('Secondaire {n} : {carte}, cachée', { n: (dr.slot ?? 0) + 1, carte: cardTitle(sec) })) : '']),
     boutons(askBtn(tr('Engager'), 'act-commit', () => c.lockCommit(), { primary: true, next: true, title: tr('Engager le tour (définitif)') })),
-    aide(`${!sec && c.peutAjouterSecondaire() ? tr('Secondaire facultative : une carte de ta main, puis « Poser cachée ». ') : ''}Modifiable jusqu’à « Engager » : clique une carte posée pour la reprendre, ou change son mode.`)],
+    aide([...(!sec && c.peutAjouterSecondaire() ? [tr('Secondaire facultative : une carte de ta main, puis « Poser cachée ».')] : []), tr('Modifiable jusqu’à « Engager » : clique une carte posée pour la reprendre, ou change son mode.')].join(' '))],
     [dr.primaryId, dr.stance, dr.secondaryId, dr.slot].join('|'));
 }
 
 /** T1 : le nom d'un choix tactique dans le panneau « Valider ». */
-const MODE_NOM: Record<TacticPlan['mode'], string> = { keep: 'Conserver', rank: tr('Rang'), damage: tr('Dégâts'), interfere: tr('Interférer') };
+const MODE_NOM: Record<TacticPlan['mode'], string> = { keep: tr('Conserver'), rank: tr('Rang'), damage: tr('Dégâts'), interfere: tr('Interférer') };
 
 /**
  * G2 : le titre du menu tactique ouvert d'office : quelle Secondaire (« 1 sur 2 »), que le choix est secret, ce qui suit
@@ -1211,9 +1234,9 @@ function menuTitreAssiste(c: Controller, slot: SlotIndex): HTMLElement {
   const rang = actives.indexOf(slot) + 1;
   const dernier = c.menusEnAttente().filter((i) => i !== slot).length === 0;
   return h('span', { class: 'menu-titre-a' },
-    h('b', null, `Secondaire ${slot + 1}${actives.length > 1 ? tr(' · {rang} sur {length}', { rang, length: actives.length }) : ''}`),
+    h('b', null, actives.length > 1 ? tr('Secondaire {n} · {rang} sur {length}', { n: slot + 1, rang, length: actives.length }) : tr('Secondaire {n}', { n: slot + 1 })),
     h('span', null, dernier ? tr('Choix secret ; puis « Valider ».') : tr('Choix secret ; puis l’autre Secondaire.')),
-    h('small', null, 'Effet de chaque choix sur le Clash :'));
+    h('small', null, tr('Effet de chaque choix sur le Clash :')));
 }
 
 export type { TechniqueId };

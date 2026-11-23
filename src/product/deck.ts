@@ -5,7 +5,7 @@
  * recopiée ici : le deck physique est construit par `buildDeck` du moteur, puis contrôlé.
  */
 import { buildDeck, CATALOG, cardDef, FAMILIES, type Family } from '../game/catalog/cards';
-import { TECHNIQUE_IDS, type TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, TECHNIQUE_IDS, type TechniqueId } from '../game/catalog/techniques';
 import type { GameConfig } from '../game/model/types';
 import { tr } from '../i18n';
 
@@ -61,17 +61,17 @@ export function validateDeck(choice: DeckChoice, owned: Collection): DeckIssue[]
   const seen = new Set<string>();
   for (const v of choice.variants) {
     const d = CATALOG[v];
-    if (!d || d.rarity === 'Basic' || d.signature) { out.push({ code: 'variant-unknown', text: `Variante inconnue : ${v}.`, ref: v }); continue; }
+    if (!d || d.rarity === 'Basic' || d.signature) { out.push({ code: 'variant-unknown', text: tr('Variante inconnue : {id}.', { id: v }), ref: v }); continue; }
     if (seen.has(d.identity)) out.push({ code: 'variant-duplicate', text: tr('Deux versions de {name} : une seule par identité.', { name: d.name }), ref: d.identity });
     seen.add(d.identity);
     if (!owned.variants.includes(v)) out.push({ code: 'variant-locked', text: tr('{name} — variante non possédée.', { name: d.name }), ref: v });
   }
   const techs = choice.techniques;
-  if (techs.length !== 2) out.push({ code: 'tech-count', text: tr('Équipez exactement deux Techniques ({length}/2).', { length: techs.length }) });
+  if (techs.length !== 2) out.push({ code: 'tech-count', text: tr('Équipez exactement deux Techniques ({nombre}/2).', { nombre: techs.length }) });
   if (new Set(techs).size !== techs.length) out.push({ code: 'tech-duplicate', text: tr('Une même Technique ne peut être équipée deux fois.') });
   for (const t of techs) {
-    if (!(TECHNIQUE_IDS as readonly string[]).includes(t)) out.push({ code: 'tech-unknown', text: `Technique inconnue : ${t}.`, ref: t });
-    else if (!owned.techniques.includes(t)) out.push({ code: 'tech-locked', text: tr('Technique {t} non apprise.', { t }), ref: t });
+    if (!(TECHNIQUE_IDS as readonly string[]).includes(t)) out.push({ code: 'tech-unknown', text: tr('Technique inconnue : {id}.', { id: nomTechnique(t) }), ref: t });
+    else if (!owned.techniques.includes(t)) out.push({ code: 'tech-locked', text: tr('Technique {t} non apprise.', { t: nomTechnique(t) }), ref: t });
   }
   // Forme du deck physique (§2.1) : vérifiée sur le deck réellement construit par le moteur.
   if (!out.some((i) => i.code === 'signature' || i.code === 'variant-unknown')) {

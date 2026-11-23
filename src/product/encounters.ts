@@ -52,8 +52,8 @@ export const RIVALS: Record<SignatureRivalId, RivalSheet> = {
 
 /** M08 C3 — style PUBLIC des profils génériques des PNJ (aucune intention cachée). */
 const NPC_STYLE: Partial<Record<RivalPersonality['aiProfile'], string>> = {
-  novice: 'Joue franc : engage souvent en Assaut et se sert peu de ses Techniques.',
-  timide: 'Prudent : se met volontiers en Garde et garde ses Secondaires.',
+  novice: tr('Joue franc : engage souvent en Assaut et se sert peu de ses Techniques.'),
+  timide: tr('Prudent : se met volontiers en Garde et garde ses Secondaires.'),
 };
 
 /**
@@ -66,7 +66,7 @@ export function sheetOf(id: string): RivalSheet {
   return { id: p.id, hp: 60, variants: [], techniques: [...p.techniques], style: NPC_STYLE[p.aiProfile] ?? '', difficulty: 1 };
 }
 
-export const DIFFICULTY_LABEL: Record<1 | 2 | 3, string> = { 1: 'Abordable', 2: 'Coriace', 3: 'Redoutable' };
+export const DIFFICULTY_LABEL: Record<1 | 2 | 3, string> = { 1: tr('Abordable'), 2: tr('Coriace'), 3: tr('Redoutable') };
 
 export interface Encounter {
   id: string;
@@ -96,9 +96,9 @@ export const TOWN_DUELS: readonly NpcId[] = ['pnj-docker-1', 'pnj-marchande-9', 
 const FREE_VENUE: Partial<Record<RivalPersonality['id'], VenueId>> = { braise: 'rue', ronce: 'bar', astre: 'arene' };
 
 export const ENCOUNTERS: Encounter[] = [
-  ...SERIES.steps.map((rival, i) => ({ id: `quai-${i + 1}`, rival, kind: 'series' as const, step: i + 1, title: tr('{title} — manche {n} sur {length}', { title: SERIES.title, n: i + 1, length: SERIES.steps.length }), venue: DEFAULT_VENUE })),
+  ...SERIES.steps.map((rival, i) => ({ id: `quai-${i + 1}`, rival, kind: 'series' as const, step: i + 1, title: tr('{title} — manche {n} sur {total}', { title: SERIES.title, n: i + 1, total: SERIES.steps.length }), venue: DEFAULT_VENUE })),
   ...PERSONALITIES.map((p) => ({ id: `libre-${p.id}`, rival: p.id, kind: 'free' as const, title: tr('Duel libre — {name}', { name: p.name }), venue: FREE_VENUE[p.id] ?? DEFAULT_VENUE })),
-  ...TOWN_DUELS.map((id) => { const p = personalityOf(id); return { id: `ville-${id}`, rival: id, kind: 'town' as const, venue: 'rue' as const, title: `Duel de la ville — ${p.name}, ${NPC_TEMPLATES[p.npc!].label.toLowerCase()}` }; }),
+  ...TOWN_DUELS.map((id) => { const p = personalityOf(id); return { id: `ville-${id}`, rival: id, kind: 'town' as const, venue: 'rue' as const, title: tr('Duel de la ville — {name}, {gabarit}', { name: p.name, gabarit: NPC_TEMPLATES[p.npc!].label.toLowerCase() }) }; }),
 ];
 
 export function encounterById(id: string): Encounter | null {

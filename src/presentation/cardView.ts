@@ -19,9 +19,9 @@ const STATE_TEXT: Record<Exclude<CardVisualState, null>, string> = {
 };
 /** M07 : un seul mot sur la carte, lisible d’un coup d’œil ; le même pour les deux camps. */
 export const STATE_WORD: Record<Exclude<CardVisualState, null>, string> = {
-  charging: 'CHARGEMENT',
+  charging: tr('CHARGEMENT'),
   hidden: tr('RÉSERVE'),
-  active: 'ACTIVE',
+  active: tr('ACTIVE'),
   draft: tr('À VERROUILLER'),
   masked: tr('MASQUÉE'),
 };
@@ -34,7 +34,7 @@ export function triggerOf(def: CardDef): TriggerIcon | null {
 
 export function cardAria(def: CardDef, state: CardVisualState = null): string {
   const parts = [cardTitle(def), def.family ? tr('famille {family}', { family: def.family }) : tr('neutre, sans famille'), def.signature ? tr('Signature, priorité infinie') : tr('Rang {rank}', { rank: def.rank ?? 0 }), tr('Puissance {power}', { power: def.power }), tr('rareté {rarity}', { rarity: def.rarity })];
-  if (def.effect) parts.push(`effet ${EFFECTS[def.effect].name} (${TRIGGER_LABEL[EFFECTS[def.effect].trigger].toLowerCase()}) : ${EFFECT_SUMMARY[def.effect]}. ${EFFECTS[def.effect].text}`);
+  if (def.effect) parts.push(tr('effet {name} ({trigger}) : {resume}. {texte}', { name: EFFECTS[def.effect].name, trigger: TRIGGER_LABEL[EFFECTS[def.effect].trigger].toLowerCase(), resume: EFFECT_SUMMARY[def.effect], texte: EFFECTS[def.effect].text }));
   if (state) parts.push(tr('état {STATE_TEXT}', { STATE_TEXT: STATE_TEXT[state] }));
   return parts.join(', ');
 }
@@ -93,7 +93,7 @@ function cardFace(def: CardDef, artSeed: number): Node {
       h('span', { class: 'fam', html: def.family ? emblemSvg(def.family, 24) : '' }),
       h('span', { class: 'plate' },
         h('span', { class: 'name' }, def.signature ? def.name : def.name),
-        h('span', { class: 'variant' }, def.signature ? `Signature · ${def.effect ? EFFECTS[def.effect].name : ''}` : def.effect ? EFFECTS[def.effect].name : def.family ? tr('Basic') : tr('Sans famille')),
+        h('span', { class: 'variant' }, def.signature ? tr('Signature · {nom}', { nom: def.effect ? EFFECTS[def.effect].name : '' }) : def.effect ? EFFECTS[def.effect].name : def.family ? tr('Basic') : tr('Sans famille')),
         h('span', { class: 'stats' }, h('span', { class: 'r', title: tr('Rang : priorité du Clash') }, `R ${def.rank ?? '∞'}`), h('span', { class: 'p', title: tr('Puissance : dégâts / absorption') }, `P ${def.power}`)),
       ),
     );

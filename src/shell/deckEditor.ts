@@ -4,7 +4,7 @@
  * Rien n’est enregistré tant que le deck n’est pas légal ; un deck illégal ne lance aucun duel.
  */
 import { CATALOG, EFFECTS, FAMILIES, FAMILY_THEME, cardDef, rankLabel, SIGNATURES, type Family } from '../game/catalog/cards';
-import { TECHNIQUE_IDS } from '../game/catalog/techniques';
+import { nomTechnique, TECHNIQUE_IDS } from '../game/catalog/techniques';
 import { emblemSvg } from '../art/emblems';
 import { cardEl } from '../presentation/cardView';
 import { deckDefs, deckSummary, equippedFor, setVersion, toggleTechnique, validateDeck, variantsOf } from '../product/deck';
@@ -52,37 +52,39 @@ function renderEditor(sh: Shell): HTMLElement {
           const vd = cardDef(variant);
           return h('button', {
             class: cls('sh-ver', cur === variant && 'on', !has && 'locked', picked === variant && 'just'), type: 'button', role: 'radio', 'aria-checked': String(cur === variant), 'data-key': `ver-${identity}-variant${i ? `-${'abc'[i]}` : ''}`,
-            disabled: has ? null : true, 'aria-label': `${vd.name} — ${EFFECTS[vd.effect!].name}, variante ${'ABC'[i]}${has ? '' : tr(' (verrouillée)')}`,
+            disabled: has ? null : true, 'aria-label': has
+              ? tr('{nom}, variante {lettre}', { nom: `${vd.name} — ${EFFECTS[vd.effect!].name}`, lettre: 'ABC'[i]! })
+              : tr('{nom}, variante {lettre} (verrouillée)', { nom: `${vd.name} — ${EFFECTS[vd.effect!].name}`, lettre: 'ABC'[i]! }),
             title: has ? `${EFFECTS[vd.effect!].name} (${vd.rarity}) : ${EFFECTS[vd.effect!].text}` : unlockHint(variant),
             onclick: () => pick(variant, variant),
           }, cardEl(variant, { artSeed: sh.params.artSeed, tag: 'div', classes: ['sh-mini'] }), h('span', { class: 'sh-ver-lettre', 'aria-hidden': 'true' }, 'ABC'[i]!), has ? null : h('span', { class: 'sh-lock-badge', html: iconSvg('lock', 16) }));
         };
         return h('div', { class: 'sh-ident', role: 'row', 'data-identity': identity },
           h('div', { class: 'sh-ident-opts', role: 'radiogroup', 'aria-label': tr('Version de {f} {rankLabel}', { f, rankLabel: rankLabel(cardDef(basic)) }) },
-            h('button', { class: cls('sh-ver', cur === basic && 'on', picked === basic && 'just'), type: 'button', role: 'radio', 'aria-checked': String(cur === basic), 'data-key': tr('ver-{identity}-basic', { identity }), 'aria-label': tr('{name} Basic', { name: cardDef(basic).name }), title: tr('Basic'), onclick: () => pick(basic, null) },
+            h('button', { class: cls('sh-ver', cur === basic && 'on', picked === basic && 'just'), type: 'button', role: 'radio', 'aria-checked': String(cur === basic), 'data-key': `ver-${identity}-basic`, 'aria-label': tr('{name} Basic', { name: cardDef(basic).name }), title: tr('Basic'), onclick: () => pick(basic, null) },
               cardEl(basic, { artSeed: sh.params.artSeed, tag: 'div', classes: ['sh-mini'] })),
             ...variantsOf(identity).map(verBtn)),
           h('button', { class: 'sh-ident-card', type: 'button', 'data-key': `inspect-${identity}`, 'aria-label': tr('Inspecter {name}', { name: cardDef(cur).name }), title: tr('Inspecter'), onclick: () => { inspected = cur; sh.render(); }, html: iconSvg('help', 16) }));
       }))));
-  return screen('deck', tr('Votre deck'), [chip(issues.length ? tr('{length} problème(s)', { length: issues.length }) : tr('Deck légal'), issues.length ? 'bad' : 'ok'), dirty ? chip(tr('modifications non enregistrées'), 'gold') : null],
+  return screen('deck', tr('Votre deck'), [chip(issues.length ? tr('{problemes} problème(s)', { problemes: issues.length }) : tr('Deck légal'), issues.length ? 'bad' : 'ok'), dirty ? chip(tr('modifications non enregistrées'), 'gold') : null],
     h('div', { class: 'sh-deck-layout' },
       h('div', { class: 'sh-deck-main' },
         h('section', { 'aria-label': tr('Signature') },
-          h('h2', null, 'Signature ∞ (Primaire uniquement)'),
+          h('h2', null, tr('Signature ∞ (Primaire uniquement)')),
           h('div', { class: 'sh-sig-row', role: 'radiogroup', 'aria-label': tr('Signature') }, FAMILIES.map((f) => {
             const has = owned.signatures.includes(f);
             return h('button', { class: cls('sh-sig', draft.signature === f && 'on', !has && 'locked', picked === `sig-${f}` && 'just'), type: 'button', role: 'radio', 'aria-checked': String(draft.signature === f), 'data-key': `deck-sig-${f}`, disabled: has ? null : true, title: tr('{name} · Puissance {power}', { name: SIGNATURES[f].name, power: SIGNATURES[f].power }), onclick: () => { inspected = `sig-${f}`; picked = `sig-${f}`; set({ ...draft, signature: f }); } },
               cardEl(`sig-${f}`, { artSeed: sh.params.artSeed, tag: 'div', classes: ['sh-mini'] }));
           }))),
-        h('section', { 'aria-label': tr('Identités ordinaires') }, h('h2', null, `Identités ordinaires — ${sum.variants} variante(s), ${16 - sum.variants} Basic`), grid),
+        h('section', { 'aria-label': tr('Identités ordinaires') }, h('h2', null, tr('Identités ordinaires — {variantes} variante(s), {basics} Basic', { variantes: sum.variants, basics: 16 - sum.variants })), grid),
         h('section', { 'aria-label': tr('Techniques') },
-          h('h2', null, tr('Techniques équipées ({length}/2)', { length: draft.techniques.length })),
+          h('h2', null, tr('Techniques équipées ({nombre}/2)', { nombre: draft.techniques.length })),
           techGrid(owned.techniques, draft.techniques, (t) => set(toggleTechnique(draft, t)), 'deck-tech', TECHNIQUE_IDS, (t) => unlockHint(t)))),
       h('aside', { class: 'sh-deck-side' },
         inspectPanel(sh, inspected ?? `sig-${draft.signature}`),
         h('div', { class: 'sh-deck-status', role: 'status' },
           h('h2', null, tr('État du deck')),
-          h('p', null, `${deckDefs(draft).length} cartes · 16 identités uniques · Signature ${draft.signature} · ${draft.techniques.join(' + ') || tr('aucune Technique')}`),
+          h('p', null, tr('{cartes} cartes · 16 identités uniques · Signature {famille} · {techniques}', { cartes: deckDefs(draft).length, famille: draft.signature, techniques: draft.techniques.map(nomTechnique).join(' + ') || tr('aucune Technique') })),
           issues.length ? h('ul', { class: 'sh-issues' }, issues.map((i) => h('li', null, i.text))) : h('p', { class: 'ok' }, tr('Légal : prêt pour le duel.')),
           h('p', { class: 'sh-note' }, tr('Une variante remplace la version Basic de son identité : jamais une carte de plus, jamais un bonus de Puissance.'))))),
     h('div', { class: 'sh-actions' },
@@ -119,7 +121,7 @@ function renderCollection(sh: Shell): HTMLElement {
   const filters = h('div', { class: 'sh-filters', role: 'radiogroup', 'aria-label': tr('Filtrer par famille') },
     (['all', ...FAMILIES] as const).map((f) => h('button', { class: cls('sh-filter', familyFilter === f && 'on'), type: 'button', role: 'radio', 'aria-checked': String(familyFilter === f), 'data-key': `filter-${f}`, onclick: () => { familyFilter = f; sh.render(); } }, f === 'all' ? tr('Toutes') : f)));
   const total = Object.values(CATALOG).filter((d) => d.family !== null).length;
-  return screen('collection', tr('Collection'), [tr('{ownedCount} cartes équipables sur {total} · {length} Techniques sur 6. ', { ownedCount, total, length: owned.techniques.length }), sh.save?.options.fullCollection ? chip(tr('mode démo : collection complète'), 'proto') : chip(tr('déblocages de prototype'), 'proto')],
+  return screen('collection', tr('Collection'), [tr('{cartes} cartes équipables sur {total} · {techniques} Techniques sur 6. ', { cartes: ownedCount, total, techniques: owned.techniques.length }), sh.save?.options.fullCollection ? chip(tr('mode démo : collection complète'), 'proto') : chip(tr('déblocages de prototype'), 'proto')],
     h('div', { class: 'sh-deck-layout' },
       h('div', { class: 'sh-deck-main' },
         filters,
@@ -128,13 +130,18 @@ function renderCollection(sh: Shell): HTMLElement {
           const hasId = (id: string) => { const d = cardDef(id); return d.rarity === 'Basic' || (d.signature ? owned.signatures.includes(f) : owned.variants.includes(id)); };
           const n = ids.filter(hasId).length;
           return h('section', { class: cls('sh-coll-fam', `fam-${f}`), 'aria-label': tr('Famille {f}', { f }) },
-          h('h2', null, h('span', { class: 'fam-icon', html: emblemSvg(f, 16) }), ` ${f} `, h('span', { class: 'sh-count', 'aria-label': tr('{n} cartes possédées sur {length}', { n, length: ids.length }) }, h('span', { class: 'bar', style: `--k:${(n / ids.length).toFixed(3)}`, 'aria-hidden': 'true' }), h('span', { 'aria-hidden': 'true' }, `${n}/${ids.length}`)), h('small', null, FAMILY_THEME[f])),
+          h('h2', null, h('span', { class: 'fam-icon', html: emblemSvg(f, 16) }), ` ${f} `, h('span', { class: 'sh-count', 'aria-label': tr('{n} cartes possédées sur {total}', { n, total: ids.length }) }, h('span', { class: 'bar', style: `--k:${(n / ids.length).toFixed(3)}`, 'aria-hidden': 'true' }), h('span', { 'aria-hidden': 'true' }, `${n}/${ids.length}`)), h('small', null, FAMILY_THEME[f])),
           h('div', { class: 'sh-coll-row' },
             ids.map((id) => {
               const d = cardDef(id);
               const has = hasId(id);
+              const nom = `${d.name}${d.effect ? ` — ${EFFECTS[d.effect].name}` : ''}`;
+              const enDeck = inDeck.has(id);
+              const etiquette = has
+                ? (enDeck ? tr('{nom}, dans votre deck', { nom }) : nom)
+                : (enDeck ? tr('{nom} (non possédée : {indice}), dans votre deck', { nom, indice: unlockHint(id) }) : tr('{nom} (non possédée : {indice})', { nom, indice: unlockHint(id) }));
               // M07 L4 : l’état se lit à l’image (coche verte = dans le deck, silhouette + cadenas = à débloquer).
-              return h('button', { class: cls('sh-coll-card', 'sh-in', !has && 'locked', inDeck.has(id) && 'in-deck'), style: `--i:${k++}`, type: 'button', 'data-key': `coll-${id}`, title: inDeck.has(id) ? tr('Dans le deck') : has ? tr('Possédée') : unlockHint(id), 'aria-label': `${d.name}${d.effect ? ` — ${EFFECTS[d.effect].name}` : ''}${has ? '' : tr(' (non possédée : {unlockHint})', { unlockHint: unlockHint(id) })}${inDeck.has(id) ? ', dans votre deck' : ''}`, onclick: () => { inspected = id; sh.render(); } },
+              return h('button', { class: cls('sh-coll-card', 'sh-in', !has && 'locked', inDeck.has(id) && 'in-deck'), style: `--i:${k++}`, type: 'button', 'data-key': `coll-${id}`, title: inDeck.has(id) ? tr('Dans le deck') : has ? tr('Possédée') : unlockHint(id), 'aria-label': etiquette, onclick: () => { inspected = id; sh.render(); } },
                 cardEl(id, { artSeed: sh.params.artSeed, tag: 'div', classes: ['sh-mini'] }),
                 inDeck.has(id) ? h('span', { class: 'sh-badge ok', html: iconSvg('check', 14) }) : null,
                 has ? null : h('span', { class: 'sh-lock-badge', html: iconSvg('lock', 20) }));

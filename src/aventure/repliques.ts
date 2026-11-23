@@ -12,7 +12,7 @@ import type { Issue } from './aventure';
 import type { Temperament } from './temperaments';
 
 import type { KId } from './rival';
-import { tr } from '../i18n';
+import { tn, tr } from '../i18n';
 
 export type Moment = 'vue' | 'parole' | 'rival' | 'rumeur' | 'revanche' | 'defi';
 export type Chapitre = 'prologue' | 'I' | 'II' | 'III' | 'IV' | 'V' | 'titre';
@@ -176,9 +176,9 @@ const rue = (extra: Replique[]): Replique[] => [...RUE, ...extra];
 
 // --------------------------------------------------------------------- les membres des familles : la voix de leur maison
 const membre = (f: Family, lignes: { vue: string[]; parole: string[]; revanche: string[] }): Replique[] => [
-  ...lignes.vue.map((t, i) => V(tr('membre-{f}-vue-{n}', { f, n: i + 1 }), t, { moment: ['vue'], chapitre: ['I', 'II', 'III', 'IV', 'V', 'titre'] })),
-  ...lignes.parole.map((t, i) => V(tr('membre-{f}-parole-{n}', { f, n: i + 1 }), t, { moment: ['parole'], chapitre: ['I', 'II', 'III', 'IV', 'V', 'titre'] })),
-  ...lignes.revanche.map((t, i) => V(tr('membre-{f}-revanche-{n}', { f, n: i + 1 }), t, { moment: ['vue', 'parole'], chapitre: ['I', 'II', 'III', 'IV', 'V', 'titre'], jouesMin: 1 })),
+  ...lignes.vue.map((t, i) => V(`membre-${f}-vue-${i + 1}`, t, { moment: ['vue'], chapitre: ['I', 'II', 'III', 'IV', 'V', 'titre'] })),
+  ...lignes.parole.map((t, i) => V(`membre-${f}-parole-${i + 1}`, t, { moment: ['parole'], chapitre: ['I', 'II', 'III', 'IV', 'V', 'titre'] })),
+  ...lignes.revanche.map((t, i) => V(`membre-${f}-revanche-${i + 1}`, t, { moment: ['vue', 'parole'], chapitre: ['I', 'II', 'III', 'IV', 'V', 'titre'], jouesMin: 1 })),
 ];
 
 export const CATALOGUE: Readonly<Record<string, readonly Replique[]>> = {
@@ -219,8 +219,8 @@ export const CATALOGUE: Readonly<Record<string, readonly Replique[]>> = {
   // --------------------------------------------------------------------- Kaï : les événements fixes (K1 à K6)
   kai: [
     V('kai-K1-cendre', tr('« Tessa est tombée ? Pas mal, pour une recrue. Mais à la Cendre, c’est moi qu’on regarde. Montre-moi. »'), { moment: ['rival'], evenement: ['K1'], voie: ['Cendre'] }),
-    V('kai-K1-autre', (c) => `« Alors comme ça, tu as choisi ${LE[c.voie ?? 'Cendre']}. Moi, la Cendre m’a pris. Voyons qui a le plus appris depuis le Quai. »`, { moment: ['rival'], evenement: ['K1'] }),
-    V('kai-K2', (c) => `« Tu as fait tomber ${c.cheffe ? tr('ta cheffe') : tr('ton chef')}. Toute la ville en parle. Avant d’aller frapper aux autres portes, passe par moi. »`, { moment: ['rival'], evenement: ['K2'] }),
+    V('kai-K1-autre', (c) => tr('« Alors comme ça, tu as choisi {voie}. Moi, la Cendre m’a pris. Voyons qui a le plus appris depuis le Quai. »', { voie: LE[c.voie ?? 'Cendre'] }), { moment: ['rival'], evenement: ['K1'] }),
+    V('kai-K2', (c) => (c.cheffe ? tr('« Tu as fait tomber ta cheffe. Toute la ville en parle. Avant d’aller frapper aux autres portes, passe par moi. »') : tr('« Tu as fait tomber ton chef. Toute la ville en parle. Avant d’aller frapper aux autres portes, passe par moi. »')), { moment: ['rival'], evenement: ['K2'] }),
     V('kai-K2-mene', tr('« Tu mènes entre nous, je sais. Mais une Signature ne fait pas tout : prouve-le encore. »'), { moment: ['rival'], evenement: ['K2'], mene: true, jouesMin: 2 }),
     V('kai-K3', tr('« Une deuxième maison qui t’ouvre ses portes… Je monte aussi, tu sais. Un duel, pour garder le compte juste. »'), { moment: ['rival'], evenement: ['K3'] }),
     V('kai-K3-perdu', tr('« La dernière fois, tu as plié. Pas de quoi rougir : je joue de mieux en mieux. Encore une ? »'), { moment: ['rival'], evenement: ['K3'], dernier: ['defaite'] }),
@@ -236,10 +236,10 @@ export const CATALOGUE: Readonly<Record<string, readonly Replique[]>> = {
   ],
   // --------------------------------------------------------------------- les rumeurs
   rumeur: [
-    V('rumeur-I-1', (c) => `« On raconte qu’une recrue ${c.voie ? DE[c.voie] : tr('du Quai')} a fait parler d’elle au duel public. Ce soir, toute la ville joue aux cartes. »`, { moment: ['rumeur'], chapitre: ['prologue', 'I'] }),
+    V('rumeur-I-1', (c) => tr('« On raconte qu’une recrue {origine} a fait parler d’elle au duel public. Ce soir, toute la ville joue aux cartes. »', { origine: c.voie ? DE[c.voie] : tr('du Quai') }), { moment: ['rumeur'], chapitre: ['prologue', 'I'] }),
     V('rumeur-I-2', tr('« Paraît que des cartes grises ont battu la Braise du quai. Depuis, les dockers regardent leurs mains autrement. »'), { moment: ['rumeur'], chapitre: ['prologue', 'I'] }),
     V('rumeur-I-3', tr('« Faites attention en marchant : les joueurs de la rue arrêtent quiconque croise leur regard. C’est la coutume. »'), { moment: ['rumeur'], chapitre: ['prologue', 'I'] }),
-    V('rumeur-mi-1', (c) => `« On dit que ${c.chefs} chef${c.chefs > 1 ? tr('s sont tombés') : tr(' est tombé')} cette saison, et que la Salle des Bannières ne désemplit pas. »`, { moment: ['rumeur'], chapitre: ['II', 'III', 'IV'] }),
+    V('rumeur-mi-1', (c) => tn(c.chefs, '« On dit que {n} chef est tombé cette saison, et que la Salle des Bannières ne désemplit pas. »', '« On dit que {n} chefs sont tombés cette saison, et que la Salle des Bannières ne désemplit pas. »'), { moment: ['rumeur'], chapitre: ['II', 'III', 'IV'] }),
     V('rumeur-mi-2', tr('« Les joueurs de la rue ont changé, ces temps-ci. Plus durs, plus malins. Ils disent que c’est à cause de vous. »'), { moment: ['rumeur'], chapitre: ['II', 'III', 'IV'] }),
     V('rumeur-mi-3', tr('« Kaï court la ville. On le croise là où on ne l’attend pas, et il cherche toujours la même personne. »'), { moment: ['rumeur'], chapitre: ['II', 'III', 'IV'] }),
     V('rumeur-V-1', tr('« Le Championnat des Champions s’ouvre : le héraut l’annonce dans la Grande Cour, et les paris montent sur la place du Parvis. »'), { moment: ['rumeur'], chapitre: ['V'] }),
@@ -268,7 +268,7 @@ export const CATALOGUE: Readonly<Record<string, readonly Replique[]>> = {
     V('cadet-rev-calc-2', tr('« Revanche ? D’accord. Mes carnets sont prêts. »'), { moment: ['revanche'], temperament: ['calculateur'] }),
   ],
   'figure-brasDroit': [
-    V('bd-rev-franc', (c) => `« Avant ${c.cheffe ? tr('la cheffe') : tr('le chef')}, il y avait moi. Maintenant, il n’y a plus que le plaisir du jeu. Une revanche ? »`, { moment: ['revanche'], temperament: ['franc'] }),
+    V('bd-rev-franc', (c) => (c.cheffe ? tr('« Avant la cheffe, il y avait moi. Maintenant, il n’y a plus que le plaisir du jeu. Une revanche ? »') : tr('« Avant le chef, il y avait moi. Maintenant, il n’y a plus que le plaisir du jeu. Une revanche ? »')), { moment: ['revanche'], temperament: ['franc'] }),
     V('bd-rev-ruse', tr('« Vous revenez. J’ai gardé le souvenir de votre jeu ; voyons s’il a changé. »'), { moment: ['revanche'], temperament: ['ruse'] }),
     V('bd-rev-ruse-2', tr('« Une revanche. Les meilleures parties sont celles qu’on rejoue. »'), { moment: ['revanche'], temperament: ['ruse'] }),
     V('bd-rev-calc', tr('« Je garde la porte, mais la porte est ouverte pour vous, maintenant. Rejouons. »'), { moment: ['revanche'], temperament: ['calculateur'] }),
@@ -283,9 +283,9 @@ export const CATALOGUE: Readonly<Record<string, readonly Replique[]>> = {
   // (chapitres II à IV) : elle a entendu parler du parcours du joueur ; s'ajoute à sa réplique propre
   defi: [
     V('defi-1', tr('« On parle de toi dans toute la ville. Ici, ta réputation ne jouera pas à ta place. »'), { moment: ['defi'], chapitre: ['II', 'III', 'IV'] }),
-    V('defi-2', (c) => `« ${c.voie ? cap(LE[c.voie]) : tr('Ta maison')}, puis la Salle des Bannières… Tu as de l’ambition. Voyons si tes cartes suivent. »`, { moment: ['defi'], chapitre: ['II', 'III', 'IV'] }),
+    V('defi-2', (c) => tr('« {maison}, puis la Salle des Bannières… Tu as de l’ambition. Voyons si tes cartes suivent. »', { maison: c.voie ? cap(LE[c.voie]) : tr('Ta maison') }), { moment: ['defi'], chapitre: ['II', 'III', 'IV'] }),
     V('defi-3', tr('« Une autre maison t’a déjà ouvert ses portes. La nôtre ne s’ouvre pas aussi facilement. »'), { moment: ['defi'], chapitre: ['II', 'III', 'IV'] }),
-    V('defi-4', (c) => `« ${c.chefs} chef${c.chefs > 1 ? tr('s sont tombés') : tr(' est tombé')} devant toi. Je ne compte pas allonger la liste. »`, { moment: ['defi'], chapitre: ['III', 'IV'] }),
+    V('defi-4', (c) => tn(c.chefs, '« {n} chef est tombé devant toi. Je ne compte pas allonger la liste. »', '« {n} chefs sont tombés devant toi. Je ne compte pas allonger la liste. »'), { moment: ['defi'], chapitre: ['III', 'IV'] }),
     V('defi-5', tr('« Plus qu’une voie avant le Championnat, à ce qu’on dit. Tu ne la prendras pas sans te battre. »'), { moment: ['defi'], chapitre: ['IV'] }),
   ],
   // --------------------------------------------------------------------- les PNJ de passage : organisateurs d'Épreuve et
@@ -312,4 +312,4 @@ export const CATALOGUE: Readonly<Record<string, readonly Replique[]>> = {
 const LE: Record<Family, string> = { Cendre: tr('la Cendre'), Voile: tr('le Voile'), Ronce: tr('la Ronce'), Astre: tr('l’Astre') };
 const DE: Record<Family, string> = { Cendre: tr('de la Cendre'), Voile: tr('du Voile'), Ronce: tr('de la Ronce'), Astre: tr('de l’Astre') };
 const cap = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
-const tombes = (n: number): string => (n ? `${n} chef${n > 1 ? tr('s sont tombés') : tr(' est tombé')}` : tr('aucun chef n’est encore tombé'));
+const tombes = (n: number): string => (n ? tn(n, '{n} chef est tombé', '{n} chefs sont tombés') : tr('aucun chef n’est encore tombé'));

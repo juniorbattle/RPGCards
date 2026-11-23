@@ -9,7 +9,7 @@
  * Module pur : aucune dépendance au DOM ni au stockage.
  */
 import { CATALOG, EFFECTS, FAMILIES } from '../game/catalog/cards';
-import type { TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, type TechniqueId } from '../game/catalog/techniques';
 import { isSignatureRival, type SignatureRivalId } from '../presentation/personalities';
 import { STARTER_COLLECTION } from './collection';
 import { variantsOf, type Collection } from './deck';
@@ -149,7 +149,7 @@ export function unlockSource(id: string): string {
 /** Libellé lisible d’un élément débloqué. */
 export function unlockLabel(id: string): string {
   const d = CATALOG[id];
-  return d ? `${d.name}${d.effect ? ` — ${EFFECTS[d.effect].name}` : ''}` : tr('Technique {id}', { id });
+  return d ? (d.effect ? tr('{name} — {effet}', { name: d.name, effet: EFFECTS[d.effect].name }) : d.name) : tr('Technique {id}', { id: nomTechnique(id) });
 }
 
 /** Vérification de cohérence : toute variante / Technique de la collection existe au catalogue. */

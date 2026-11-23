@@ -1,6 +1,6 @@
 /** Petits éléments communs aux écrans de l’enveloppe (M04) — DOM accessible, sans framework. */
 import { cls, h } from '../presentation/dom';
-import { tr } from '../i18n';
+import { locale, tr } from '../i18n';
 
 export { cls, h };
 
@@ -70,5 +70,5 @@ export function shellToast(host: HTMLElement, text: string, kind: 'error' | 'inf
 
 export function fmtDate(iso: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }

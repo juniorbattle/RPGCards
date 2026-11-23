@@ -7,10 +7,10 @@
  * quel, en deck explicite (`siegeAventure`).
  */
 import { CATALOG, FAMILIES, type Family, type OrdinaryRank } from '../game/catalog/cards';
-import { TECHNIQUE_IDS, type TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, TECHNIQUE_IDS, type TechniqueId } from '../game/catalog/techniques';
 import type { GameConfig } from '../game/model/types';
 import { validateDeck, type DeckChoice } from '../product/deck';
-import { deF, isNeutre, NEUTRES, RANGS, rangNeutre, TECHNIQUES_RUE } from './modele';
+import { deF, isNeutre, NEUTRES, RANGS, rangNeutre, ROMAIN, TECHNIQUES_RUE } from './modele';
 import { variantesIdentite, type CollectionAv } from './registre';
 import { tr } from '../i18n';
 
@@ -34,14 +34,14 @@ export interface ProblemeDeck { code: string; text: string }
 /** Contrôle R-AV complet ; liste vide = deck légal. */
 export function validerDeckAv(d: DeckAv, col: CollectionAv): ProblemeDeck[] {
   const out: ProblemeDeck[] = [];
-  if (d.cartes.length !== 16) out.push({ code: 'taille', text: `Le deck doit compter 16 cartes ordinaires (${d.cartes.length}).` });
+  if (d.cartes.length !== 16) out.push({ code: 'taille', text: tr('Le deck doit compter 16 cartes ordinaires ({nombre}).', { nombre: d.cartes.length }) });
   const parRang: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const neutres: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const ids = new Set<string>();
   for (const c of d.cartes) {
     if (isNeutre(c)) { const r = rangNeutre(c); parRang[r]! += 1; neutres[r]! += 1; continue; }
     const def = CATALOG[c];
-    if (!def || def.signature) { out.push({ code: 'inconnue', text: `Carte inconnue dans le deck : ${c}.` }); continue; }
+    if (!def || def.signature) { out.push({ code: 'inconnue', text: tr('Carte inconnue dans le deck : {carte}.', { carte: c }) }); continue; }
     parRang[def.rank!]! += 1;
     if (ids.has(def.identity)) out.push({ code: 'double', text: tr('Deux versions de {name} : une seule par identité.', { name: def.name }) });
     ids.add(def.identity);
@@ -49,13 +49,13 @@ export function validerDeckAv(d: DeckAv, col: CollectionAv): ProblemeDeck[] {
     else if (def.rarity !== 'Basic' && !col.variantes.includes(c)) out.push({ code: 'non-possedee', text: tr('{name} — variante non possédée.', { name: def.name }) });
   }
   for (const r of RANGS) {
-    if (parRang[r] !== 4) out.push({ code: 'rang', text: `Il faut exactement quatre cartes de Rang ${['', 'I', 'II', 'III', 'IV'][r]} (${parRang[r]}).` });
-    if (neutres[r]! > col.neutres[r]) out.push({ code: 'neutres', text: `Plus de neutres de Rang ${['', 'I', 'II', 'III', 'IV'][r]} que possédées.` });
+    if (parRang[r] !== 4) out.push({ code: 'rang', text: tr('Il faut exactement quatre cartes de Rang {rang} ({nombre}).', { rang: ROMAIN[r], nombre: parRang[r]! }) });
+    if (neutres[r]! > col.neutres[r]) out.push({ code: 'neutres', text: tr('Plus de neutres de Rang {rang} que possédées.', { rang: ROMAIN[r] }) });
   }
   if (d.signature !== null && !col.signatures.includes(d.signature)) out.push({ code: 'signature', text: tr('Signature {signature} non possédée.', { signature: d.signature }) });
   // M16 (fiche T4, amendement de R-AV et d'ARB-M10-04) : une ou deux Techniques distinctes (le moteur en accepte deux au plus)
   if (d.techniques.length < 1 || d.techniques.length > 2 || new Set(d.techniques).size !== d.techniques.length) out.push({ code: 'techniques', text: tr('Équipez une ou deux Techniques distinctes.') });
-  for (const t of d.techniques) if (!(TECHNIQUE_IDS as readonly string[]).includes(t) || !col.techniques.includes(t)) out.push({ code: 'techniques', text: tr('Technique {t} non apprise.', { t }) });
+  for (const t of d.techniques) if (!(TECHNIQUE_IDS as readonly string[]).includes(t) || !col.techniques.includes(t)) out.push({ code: 'techniques', text: tr('Technique {t} non apprise.', { t: nomTechnique(t) }) });
   return out;
 }
 

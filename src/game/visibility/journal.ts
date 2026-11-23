@@ -4,8 +4,9 @@
  */
 import { cardDef, cardTitle, EFFECTS, type EffectId } from '../catalog/cards';
 import { guardHalf } from '../engine/clash';
-import type { ClashReport, GameEvent, PlayerId, PublicEffect, RevealedTactic, SlotIndex, Stance } from '../model/types';
+import type { ClashReport, GameEvent, PlayerId, PublicEffect, RevealedTactic, SlotIndex, Stance, TacticMode } from '../model/types';
 import { tr } from '../../i18n';
+import { nomTechnique } from '../catalog/techniques';
 
 export interface JournalLine {
   seq: number;
@@ -13,24 +14,39 @@ export interface JournalLine {
   text: string;
   tone: 'info' | 'private' | 'clash' | 'damage' | 'effect' | 'system' | 'victory';
   private: boolean;
+  /** Ligne du Clash seulement : son texte sans l’intitulé « CLASH — Scores : » (le résumé d’un tour replié du journal). */
+  resume?: string;
 }
 
-const MODE: Record<string, string> = { keep: 'CONSERVER', rank: tr('AMPLIFIER LE RANG'), damage: tr('AMPLIFIER LES DÉGÂTS'), interfere: tr('INTERFÉRER') };
-const STANCE: Record<Stance, string> = { assault: 'ASSAUT', guard: 'GARDE' };
+/** Libellé d’un mode tactique (évalué à l’appel : la langue est celle du moment). */
+function modeName(mode: TacticMode): string {
+  return mode === 'keep' ? tr('CONSERVER') : mode === 'rank' ? tr('AMPLIFIER LE RANG') : mode === 'damage' ? tr('AMPLIFIER LES DÉGÂTS') : tr('INTERFÉRER');
+}
+const stanceName = (s: Stance): string => (s === 'assault' ? tr('ASSAUT') : tr('GARDE'));
 
 function t(defId: string | null | undefined): string {
   return defId ? cardTitle(cardDef(defId)) : tr('carte masquée');
 }
 
 function slotName(i: unknown): string {
-  return `case ${(Number(i) || 0) + 1}`;
+  return tr('case {n}', { n: (Number(i) || 0) + 1 });
 }
+
+/**
+ * Nom affiché de l’origine d’un regard (`peek.source`). « Repère », « Sextant » et « Racine » sont des identifiants français
+ * bruts dans l’événement (l’IA et l’interface les comparent) : on les traduit ici, à l’affichage. Les autres origines
+ * (Techniques, noms d’effets déjà traduits par le moteur) passent telles quelles.
+ */
+export function peekSourceName(source: string): string {
+  return source === 'Repère' ? EFFECTS.repere.name : source === 'Sextant' ? EFFECTS.sextant.name : source === 'Racine' ? EFFECTS.racine.name : source;
+}
+
+/** La famille d’une Secondaire masquée, ou « neutre » (avenant M10-A) : valeur de trou, jamais un morceau de phrase. */
+const familleMasquee = (family: unknown): string => (family ?? tr('neutre')) as string;
 
 export function describeEvent(ev: GameEvent, viewer: PlayerId): JournalLine | null {
   const d = ev.data as Record<string, any>;
   const me = (pid: unknown) => pid === viewer;
-  const subj = (pid: unknown) => (me(pid) ? tr('Vous') : tr('Le rival'));
-  const verb = (pid: unknown, mine: string, theirs: string) => `${subj(pid)} ${me(pid) ? mine : theirs}`;
   const priv = ev.vis !== 'public';
   const line = (text: string, tone: JournalLine['tone'] = 'info'): JournalLine => ({ seq: ev.seq, turn: ev.turn, text, tone: priv ? 'private' : tone, private: priv });
 
@@ -39,47 +55,72 @@ export function describeEvent(ev: GameEvent, viewer: PlayerId): JournalLine | nu
       return line(tr('— TOUR {turn} —', { turn: d.turn }), 'system');
     case 'draw':
       if (priv) return null; // détail privé des pioches : visible dans la main
-      return line(`${verb(d.player, `piochez ${d.count} carte(s)`, `pioche ${d.count} carte(s)`)}.`);
+      return line(me(d.player) ? tr('Vous piochez {count} carte(s).', { count: d.count }) : tr('Le rival pioche {count} carte(s).', { count: d.count }));
     case 'shuffle':
-      return line(`${verb(d.player, tr('mélangez votre défausse'), tr('mélange sa défausse'))} pour reformer la pioche (${d.count}).`);
-    case 'trim':
-      return line(tr('{verb} l’excédent de main : {join}.', { verb: verb(d.player, tr('défaussez'), tr('défausse')), join: (d.defIds as string[]).map(t).join(', ') }));
+      return line(me(d.player) ? tr('Vous mélangez votre défausse pour reformer la pioche ({count}).', { count: d.count }) : tr('Le rival mélange sa défausse pour reformer la pioche ({count}).', { count: d.count }));
+    case 'trim': {
+      const join = (d.defIds as string[]).map(t).join(', ');
+      return line(me(d.player) ? tr('Vous défaussez l’excédent de main : {join}.', { join }) : tr('Le rival défausse l’excédent de main : {join}.', { join }));
+    }
     case 'technique':
-      return line(`${verb(d.player, 'utilisez', 'utilise')} la Technique ${d.technique} (−${d.cost} Insight).`, 'effect');
+      return line(me(d.player) ? tr('Vous utilisez la Technique {technique} (−{cost} Insight).', { technique: nomTechnique(String(d.technique)), cost: d.cost }) : tr('Le rival utilise la Technique {technique} (−{cost} Insight).', { technique: nomTechnique(String(d.technique)), cost: d.cost }), 'effect');
     case 'peek': {
       const ids = (d.defIds as string[]) ?? [];
       const parts = [ids.length ? ids.map(t).join(', ') : tr('rien à observer')];
-      if (d.hiddenSlot) parts.push(tr('Secondaire cachée la plus ancienne ({slotName}) : {t}', { slotName: slotName(d.hiddenSlot.slot), t: t(d.hiddenSlot.defId) }));
+      if (d.hiddenSlot) parts.push(tr('Secondaire cachée la plus ancienne ({slotName}) : {carte}', { slotName: slotName(d.hiddenSlot.slot), carte: t(d.hiddenSlot.defId) }));
       // avenant 09 : Secondaires cachées vues (Ombre portée, Miroir brisé) ; sommet de la pioche adverse (Murmure)
       if (d.hiddenSlots) {
         parts.splice(0, 1);
-        parts.push(...((d.hiddenSlots as Array<{ slot: SlotIndex; defId: string }>).map((h) => tr('Secondaire cachée ({slotName}) : {t}', { slotName: slotName(h.slot), t: t(h.defId) }))));
+        parts.push(...((d.hiddenSlots as Array<{ slot: SlotIndex; defId: string }>).map((h) => tr('Secondaire cachée ({slotName}) : {carte}', { slotName: slotName(h.slot), carte: t(h.defId) }))));
         if (!parts.length) parts.push(tr('aucune Secondaire cachée'));
       }
       if (d.deckTop) parts[0] = tr('sommet de la pioche adverse : {parts}', { parts: parts[0] ?? '' });
-      return line(tr('[Privé] {source} : {join}.', { source: d.source, join: parts.join(' · ') }));
+      return line(tr('[Privé] {source} : {join}.', { source: peekSourceName(d.source), join: parts.join(' · ') }));
     }
     case 'recentrage':
-      return line(tr('[Privé] Recentrage : {t} placée sous votre pioche.', { t: t(d.defId) }));
+      return line(tr('[Privé] Recentrage : {carte} placée sous votre pioche.', { carte: t(d.defId) }));
     case 'secondaryRevealed':
-      if (d.own) return line(tr('[Privé] Votre Secondaire masquée ({slotName}) : {t}.', { slotName: slotName(d.slot), t: t(d.defId) }));
-      return line(d.masked
-        ? `${verb(d.player, tr('révélez'), tr('révèle'))} une Secondaire ${d.family ?? ''} en ${slotName(d.slot)} — identité, Rang et Puissance masqués par un effet.`
-        : `${verb(d.player, tr('révélez et activez'), tr('révèle et active'))} ${t(d.defId)} (${slotName(d.slot)}).`);
+      if (d.own) return line(tr('[Privé] Votre Secondaire masquée ({slotName}) : {carte}.', { slotName: slotName(d.slot), carte: t(d.defId) }));
+      if (d.masked) {
+        // famille absente : le trou reste vide (double espace d’origine, conservé tel quel en français)
+        const famille = d.family ?? '';
+        return line(me(d.player)
+          ? tr('Vous révélez une Secondaire {famille} en {slotName} — identité, Rang et Puissance masqués par un effet.', { famille, slotName: slotName(d.slot) })
+          : tr('Le rival révèle une Secondaire {famille} en {slotName} — identité, Rang et Puissance masqués par un effet.', { famille, slotName: slotName(d.slot) }));
+      }
+      return line(me(d.player)
+        ? tr('Vous révélez et activez {carte} ({slotName}).', { carte: t(d.defId), slotName: slotName(d.slot) })
+        : tr('Le rival révèle et active {carte} ({slotName}).', { carte: t(d.defId), slotName: slotName(d.slot) }));
     case 'masking':
-      return line(`Dissimulation : la Secondaire ${me(d.player) ? tr('de votre') : tr('du rival en')} ${slotName(d.target)} est masquée jusqu’à la fin du tour.`, 'effect');
+      return line(me(d.player)
+        ? tr('Dissimulation : la Secondaire de votre {slotName} est masquée jusqu’à la fin du tour.', { slotName: slotName(d.target) })
+        : tr('Dissimulation : la Secondaire du rival en {slotName} est masquée jusqu’à la fin du tour.', { slotName: slotName(d.target) }), 'effect');
     case 'dissipation':
-      return line(tr('Dissipation neutralise le camouflage : {t} ({slotName}) redevient visible ; ce qui a déjà été observé reste acquis.', { t: t(d.defId), slotName: slotName(d.slot) }), 'effect');
+      return line(tr('Dissipation neutralise le camouflage : {carte} ({slotName}) redevient visible ; ce qui a déjà été observé reste acquis.', { carte: t(d.defId), slotName: slotName(d.slot) }), 'effect');
     case 'locked':
       return null;
-    case 'committed':
-      if (d.own) return line(`[Privé] Engagement : ${t(d.primaryDefId)} en ${STANCE[d.stance as Stance]}${d.secondaryDefId ? tr(' + {t} en Secondaire ({slotName}, CHARGEMENT)', { t: t(d.secondaryDefId), slotName: slotName(d.placedSlot) }) : ''}.`);
-      return line(`${verb(d.player, 'engagez', 'engage')} ${d.signature ? (me(d.player) ? tr('votre Signature annoncée (mode secret)') : tr('sa Signature annoncée (mode secret)')) : tr('une Primaire face cachée')}${d.placedSlot !== null ? ` et ${me(d.player) ? tr('préparez') : tr('prépare')} une Secondaire en ${slotName(d.placedSlot)} (chargement)` : ''}.`);
+    case 'committed': {
+      const slot = slotName(d.placedSlot);
+      if (d.own) {
+        const own = { primaire: t(d.primaryDefId), stance: stanceName(d.stance as Stance), carte: t(d.secondaryDefId), slotName: slot };
+        return line(d.secondaryDefId
+          ? tr('[Privé] Engagement : {primaire} en {stance} + {carte} en Secondaire ({slotName}, CHARGEMENT).', own)
+          : tr('[Privé] Engagement : {primaire} en {stance}.', own));
+      }
+      const placed = d.placedSlot !== null;
+      const at = { slotName: slot };
+      if (me(d.player)) {
+        if (d.signature) return line(placed ? tr('Vous engagez votre Signature annoncée (mode secret) et préparez une Secondaire en {slotName} (chargement).', at) : tr('Vous engagez votre Signature annoncée (mode secret).'));
+        return line(placed ? tr('Vous engagez une Primaire face cachée et préparez une Secondaire en {slotName} (chargement).', at) : tr('Vous engagez une Primaire face cachée.'));
+      }
+      if (d.signature) return line(placed ? tr('Le rival engage sa Signature annoncée (mode secret) et prépare une Secondaire en {slotName} (chargement).', at) : tr('Le rival engage sa Signature annoncée (mode secret).'));
+      return line(placed ? tr('Le rival engage une Primaire face cachée et prépare une Secondaire en {slotName} (chargement).', at) : tr('Le rival engage une Primaire face cachée.'));
+    }
     case 'signatureAnnounced': {
       // Avenant 08 : annonce publique dès le verrouillage ; jamais le mode.
       const c = cardDef(d.defId as string);
       return me(d.player)
-        ? line(`Vous engagez votre Signature : ${cardTitle(c)} (∞, Puissance ${c.power}) ; le rival la voit, pas votre mode.`, 'effect')
+        ? line(tr('Vous engagez votre Signature : {cardTitle} (∞, Puissance {power}) ; le rival la voit, pas votre mode.', { cardTitle: cardTitle(c), power: c.power }), 'effect')
         : line(tr('SIGNATURE ANNONCÉE — le rival engage {cardTitle} (∞, Puissance {power}) ; son mode reste secret.', { cardTitle: cardTitle(c), power: c.power }), 'effect');
     }
     case 'revisionOpened':
@@ -88,94 +129,130 @@ export function describeEvent(ev: GameEvent, viewer: PlayerId): JournalLine | nu
         ? line(tr('Le rival a engagé sa Signature après vous : vous pouvez réviser votre engagement une fois.'), 'effect')
         : line(tr('Vous avez engagé votre Signature après le rival : il peut réviser son engagement une fois.'), 'effect');
     case 'revised':
-      return line(d.kept ? `${verb(d.player, tr('gardez votre engagement'), tr('garde son engagement'))}.` : tr('{verb} (son contenu reste secret).', { verb: verb(d.player, tr('révisez votre engagement'), tr('révise son engagement')) }));
+      if (d.kept) return line(me(d.player) ? tr('Vous gardez votre engagement.') : tr('Le rival garde son engagement.'));
+      return line(me(d.player) ? tr('Vous révisez votre engagement (son contenu reste secret).') : tr('Le rival révise son engagement (son contenu reste secret).'));
     case 'signatureWithdrawn': {
       const c = cardDef(d.defId as string);
-      return line(`${verb(d.player, tr('renoncez à votre Signature'), tr('renonce à sa Signature'))} : ${cardTitle(c)} retourne dans ${me(d.player) ? 'votre' : 'sa'} main.`, 'effect');
+      return line(me(d.player)
+        ? tr('Vous renoncez à votre Signature : {cardTitle} retourne dans votre main.', { cardTitle: cardTitle(c) })
+        : tr('Le rival renonce à sa Signature : {cardTitle} retourne dans sa main.', { cardTitle: cardTitle(c) }), 'effect');
     }
     case 'replaced':
-      if (d.own) return line(tr('[Privé] Votre Secondaire masquée remplacée ({slotName}) : {t}.', { slotName: slotName(d.slot), t: t(d.defId) }));
-      if (d.masked) return line(`${verb(d.player, 'remplacez', 'remplace')} la Secondaire en ${slotName(d.slot)} : une Secondaire ${d.family ?? 'neutre'} masquée rejoint la défausse (nommée en fin de tour).`);
-      return line(tr('{verb} la Secondaire en {slotName} : {t} rejoint la défausse.', { verb: verb(d.player, 'remplacez', 'remplace'), slotName: slotName(d.slot), t: t(d.defId) }));
+      if (d.own) return line(tr('[Privé] Votre Secondaire masquée remplacée ({slotName}) : {carte}.', { slotName: slotName(d.slot), carte: t(d.defId) }));
+      if (d.masked) return line(me(d.player)
+        ? tr('Vous remplacez la Secondaire en {slotName} : une Secondaire {famille} masquée rejoint la défausse (nommée en fin de tour).', { slotName: slotName(d.slot), famille: familleMasquee(d.family) })
+        : tr('Le rival remplace la Secondaire en {slotName} : une Secondaire {famille} masquée rejoint la défausse (nommée en fin de tour).', { slotName: slotName(d.slot), famille: familleMasquee(d.family) }));
+      return line(me(d.player)
+        ? tr('Vous remplacez la Secondaire en {slotName} : {carte} rejoint la défausse.', { slotName: slotName(d.slot), carte: t(d.defId) })
+        : tr('Le rival remplace la Secondaire en {slotName} : {carte} rejoint la défausse.', { slotName: slotName(d.slot), carte: t(d.defId) }));
     case 'lecture':
-      return line(`[Privé] Lecture : mode initial adverse ${STANCE[d.opponentInitialStance as Stance]}.`);
+      return line(tr('[Privé] Lecture : mode initial adverse {stance}.', { stance: stanceName(d.opponentInitialStance as Stance) }));
     case 'primariesRevealed': {
       const a = d[viewer] as { defId: string; stance: Stance };
       const b = d[viewer === 'p1' ? 'p2' : 'p1'] as { defId: string; stance: Stance };
       const fmt = (x: { defId: string; stance: Stance }) => {
         const c = cardDef(x.defId);
-        return `${cardTitle(c)} · ${STANCE[x.stance]} · Rang ${c.rank ?? '∞'} · Puissance ${c.power}`;
+        return tr('{cardTitle} · {stance} · Rang {rank} · Puissance {power}', { cardTitle: cardTitle(c), stance: stanceName(x.stance), rank: c.rank ?? '∞', power: c.power });
       };
-      return line(tr('Révélation simultanée des Primaires — Vous : {fmt} / Rival : {fmt2}.', { fmt: fmt(a), fmt2: fmt(b) }), 'clash');
+      return line(tr('Révélation simultanée des Primaires — Vous : {vous} / Rival : {rival}.', { vous: fmt(a), rival: fmt(b) }), 'clash');
     }
     case 'effectArmed':
-      return line(`${EFFECTS[d.effect as EffectId].name} (${me(d.player) ? 'vous' : 'rival'}) : effet ARMÉ, condition en attente.`, 'effect');
+      return line(me(d.player)
+        ? tr('{name} (vous) : effet ARMÉ, condition en attente.', { name: EFFECTS[d.effect as EffectId].name })
+        : tr('{name} (rival) : effet ARMÉ, condition en attente.', { name: EFFECTS[d.effect as EffectId].name }), 'effect');
     case 'tacticsRevealed': {
       const parts: string[] = [];
       for (const pid of [viewer, viewer === 'p1' ? 'p2' : 'p1'] as PlayerId[]) {
         const list = (d[pid] as Array<RevealedTactic | null>).filter(Boolean) as RevealedTactic[];
         if (!list.length) continue;
         const items = list.map((x) => {
-          const who = x.masked ? `Secondaire ${x.family ?? 'neutre'} masquée (${slotName(x.slot)})` : t(x.defId);
-          let extra = '';
-          if (x.mode === 'rank') extra = x.value === null ? tr(' · bonus masqué') : ` · +${x.value} au Rang${x.affinity ? tr(' (affinité +1)') : ''}`;
-          if (x.mode === 'damage') extra = x.value === null ? tr(' · coefficient masqué') : ` · ×${x.value}${x.affinity ? tr(' (même famille)') : ''}`;
-          if (x.mode === 'interfere') extra = tr(' → {slotName} adverse', { slotName: slotName(x.target) });
-          return `${who} → ${MODE[x.mode]}${extra}`;
+          const who = x.masked ? tr('Secondaire {famille} masquée ({slotName})', { famille: familleMasquee(x.family), slotName: slotName(x.slot) }) : t(x.defId);
+          const mode = modeName(x.mode);
+          if (x.mode === 'rank') {
+            if (x.value === null) return tr('{who} → {mode} · bonus masqué', { who, mode });
+            return x.affinity ? tr('{who} → {mode} · +{value} au Rang (affinité +1)', { who, mode, value: x.value }) : tr('{who} → {mode} · +{value} au Rang', { who, mode, value: x.value });
+          }
+          if (x.mode === 'damage') {
+            if (x.value === null) return tr('{who} → {mode} · coefficient masqué', { who, mode });
+            return x.affinity ? tr('{who} → {mode} · ×{value} (même famille)', { who, mode, value: x.value }) : tr('{who} → {mode} · ×{value}', { who, mode, value: x.value });
+          }
+          if (x.mode === 'interfere') return tr('{who} → {mode} → {slotName} adverse', { who, mode, slotName: slotName(x.target) });
+          return tr('{who} → {mode}', { who, mode });
         });
-        parts.push(`${pid === viewer ? tr('Vous') : 'Rival'} : ${items.join(' ; ')}`);
+        const joined = items.join(' ; ');
+        parts.push(pid === viewer ? tr('Vous : {items}', { items: joined }) : tr('Rival : {items}', { items: joined }));
       }
       return line(parts.length ? tr('Choix tactiques verrouillés et révélés — {join}.', { join: parts.join(' / ') }) : tr('Choix tactiques : aucune Secondaire engagée.'), 'clash');
     }
-    case 'interference':
-      return line(`${verb(d.player, tr('Interférez'), tr('Interfère'))} sur ${slotName(d.target)} (${d.targetDefId ? t(d.targetDefId) : d.targetFamily ? tr('{targetFamily} masquée', { targetFamily: d.targetFamily }) : tr('carte masquée')}) : ${d.success ? tr('RÉUSSIE — usage annulé') : tr('ÉCHEC — {reason}', { reason: d.reason })}${d.cancelled ? tr(' (cette Interférence est elle-même annulée)') : ''}.`, 'effect');
+    case 'interference': {
+      const cible = d.targetDefId ? t(d.targetDefId) : d.targetFamily ? tr('{targetFamily} masquée', { targetFamily: d.targetFamily }) : tr('carte masquée');
+      const issue = d.success ? tr('RÉUSSIE — usage annulé') : tr('ÉCHEC — {reason}', { reason: d.reason });
+      const v = { slotName: slotName(d.target), cible, issue };
+      if (me(d.player)) return line(d.cancelled ? tr('Vous Interférez sur {slotName} ({cible}) : {issue} (cette Interférence est elle-même annulée).', v) : tr('Vous Interférez sur {slotName} ({cible}) : {issue}.', v), 'effect');
+      return line(d.cancelled ? tr('Le rival Interfère sur {slotName} ({cible}) : {issue} (cette Interférence est elle-même annulée).', v) : tr('Le rival Interfère sur {slotName} ({cible}) : {issue}.', v), 'effect');
+    }
     case 'clash': {
-      if (d.own) return line(`[Privé] Votre score réel : ${Number.isFinite(d.score) ? d.score : '∞'} ; multiplicateur ×${d.multiplier}.`);
+      if (d.own) return line(tr('[Privé] Votre score réel : {score} ; multiplicateur ×{multiplier}.', { score: Number.isFinite(d.score) ? d.score : '∞', multiplier: d.multiplier }));
       const sc = d.publicScores as Record<PlayerId, string>;
       const o = viewer === 'p1' ? 'p2' : 'p1';
-      return line(tr('CLASH — Scores : Vous {sc} / Rival {sc2}. {verdictText} PV perdus : Vous {v} / Rival {v2}.', { sc: sc[viewer], sc2: sc[o], verdictText: verdictText(d as unknown as ClashReport, viewer), v: d.damage[viewer], v2: d.damage[o] }), 'clash');
+      const resume = tr('Vous {score} / Rival {scoreRival}. {verdictText} PV perdus : Vous {pv} / Rival {pvRival}.', { score: sc[viewer], scoreRival: sc[o], verdictText: verdictText(d as unknown as ClashReport, viewer), pv: d.damage[viewer], pvRival: d.damage[o] });
+      return { ...line(tr('CLASH — Scores : {resume}', { resume }), 'clash'), resume };
     }
     case 'effect': {
       const status = d.status === 'success' ? tr('RÉUSSI') : d.status === 'cancelled' ? tr('ANNULÉ') : tr('CONDITION NON REMPLIE');
       // Origine camouflée (ADR 011) : famille et case seulement, jamais de nom d’effet.
-      if (d.masked) return line(`Effet de ${me(d.player) ? 'votre' : 'la'} Secondaire ${d.family ?? 'neutre'} masquée${me(d.player) ? '' : tr(' du rival')} (${slotName(d.slot)}) : ${status} — ${d.detail}.`, 'effect');
-      const name = d.technique ? String(d.effect).replace(/^./, (c: string) => c.toUpperCase()) : EFFECTS[d.effect as EffectId]?.name ?? String(d.effect);
+      if (d.masked) {
+        const v = { famille: familleMasquee(d.family), slotName: slotName(d.slot), status, detail: d.detail };
+        return line(me(d.player) ? tr('Effet de votre Secondaire {famille} masquée ({slotName}) : {status} — {detail}.', v) : tr('Effet de la Secondaire {famille} masquée du rival ({slotName}) : {status} — {detail}.', v), 'effect');
+      }
+      const name = d.technique ? nomTechnique(String(d.effect).replace(/^./, (c: string) => c.toUpperCase())) : EFFECTS[d.effect as EffectId]?.name ?? String(d.effect);
       if (d.own) return line(tr('[Privé] {name} (votre Secondaire masquée, {slotName}) : {status} — {detail}.', { name, slotName: slotName(d.slot), status, detail: d.detail }));
-      const detail = d.by ? `neutralisation par l’effet de ${me(d.by.player) ? 'votre' : 'la'} Secondaire ${d.by.family ?? 'neutre'} masquée${me(d.by.player) ? '' : tr(' du rival')} (${slotName(d.by.slot)})` : d.detail;
-      return line(`${name} (${me(d.player) ? 'vous' : 'rival'}) : ${status} — ${detail}.`, 'effect');
+      const by = d.by ? { famille: familleMasquee(d.by.family), slotName: slotName(d.by.slot) } : null;
+      const detail = by
+        ? (me(d.by.player) ? tr('neutralisation par l’effet de votre Secondaire {famille} masquée ({slotName})', by) : tr('neutralisation par l’effet de la Secondaire {famille} masquée du rival ({slotName})', by))
+        : d.detail;
+      return line(me(d.player) ? tr('{name} (vous) : {status} — {detail}.', { name, status, detail }) : tr('{name} (rival) : {status} — {detail}.', { name, status, detail }), 'effect');
     }
-    case 'damage':
-      return line(`${verb(d.player, 'perdez', 'perd')} ${d.amount} PV${d.fixed ? tr(' (dont {fixed} fixes)', { fixed: d.fixed }) : ''} → ${d.hp} PV.`, 'damage');
+    case 'damage': {
+      const v = { amount: d.amount, fixed: d.fixed, hp: d.hp };
+      return line(d.fixed
+        ? (me(d.player) ? tr('Vous perdez {amount} PV (dont {fixed} fixes) → {hp} PV.', v) : tr('Le rival perd {amount} PV (dont {fixed} fixes) → {hp} PV.', v))
+        : (me(d.player) ? tr('Vous perdez {amount} PV → {hp} PV.', v) : tr('Le rival perd {amount} PV → {hp} PV.', v)), 'damage');
+    }
     case 'heal':
       if (d.own) return line(tr('[Privé] Soin de votre Secondaire masquée : {amount} PV → {hp} PV (non annoncé au rival).', { amount: d.amount, hp: d.hp }));
-      return line(tr('{verb} {amount} PV → {hp} PV.', { verb: verb(d.player, tr('récupérez'), tr('récupère')), amount: d.amount, hp: d.hp }), 'effect');
-    case 'insight':
-      if (d.drain) return line(`${verb(d.player, 'perdez', 'perd')} ${d.drain} Insight (${(d.reasons as string[]).join(', ')}) → ${d.insight}/2.`, 'effect');
-      if (d.own) return line(`[Privé] Motifs réels de l’Insight : ${(d.reasons as string[]).join(', ')}${d.gain ? '' : tr(' (gain plafonné)')} — l’effet de votre carte masquée n’est pas nommé au rival.`);
-      return d.gain
-        ? line(`${verb(d.player, 'gagnez', 'gagne')} 1 Insight (${(d.reasons as string[]).join(', ')}) → ${d.insight}/2.`, 'effect')
-        : line(tr('{subj} : gain d’Insight plafonné ({join}).', { subj: subj(d.player), join: (d.reasons as string[]).join(', ') }));
+      return line(me(d.player) ? tr('Vous récupérez {amount} PV → {hp} PV.', { amount: d.amount, hp: d.hp }) : tr('Le rival récupère {amount} PV → {hp} PV.', { amount: d.amount, hp: d.hp }), 'effect');
+    case 'insight': {
+      const reasons = d.reasons ? (d.reasons as string[]).join(', ') : '';
+      if (d.drain) return line(me(d.player) ? tr('Vous perdez {drain} Insight ({reasons}) → {insight}/2.', { drain: d.drain, reasons, insight: d.insight }) : tr('Le rival perd {drain} Insight ({reasons}) → {insight}/2.', { drain: d.drain, reasons, insight: d.insight }), 'effect');
+      if (d.own) return line(d.gain ? tr('[Privé] Motifs réels de l’Insight : {reasons} — l’effet de votre carte masquée n’est pas nommé au rival.', { reasons }) : tr('[Privé] Motifs réels de l’Insight : {reasons} (gain plafonné) — l’effet de votre carte masquée n’est pas nommé au rival.', { reasons }));
+      if (d.gain) return line(me(d.player) ? tr('Vous gagnez 1 Insight ({reasons}) → {insight}/2.', { reasons, insight: d.insight }) : tr('Le rival gagne 1 Insight ({reasons}) → {insight}/2.', { reasons, insight: d.insight }), 'effect');
+      return line(me(d.player) ? tr('Vous : gain d’Insight plafonné ({reasons}).', { reasons }) : tr('Le rival : gain d’Insight plafonné ({reasons}).', { reasons }));
+    }
     case 'destination': {
-      if (d.dest === 'stay' && d.reason === 'Lierre') return line(`Lierre reste active (${me(d.player) ? 'vous' : 'rival'}, ${slotName(d.slot)}) au lieu d’aller à la défausse.`, 'effect');
-      if (d.dest === 'stay') return line(`Ancrage préserve la Secondaire ${me(d.player) ? 'votre' : 'adverse'} en ${slotName(d.slot)} (action annulée, carte active).`, 'effect');
+      if (d.dest === 'stay' && d.reason === 'Lierre') {
+        // `d.reason` est un identifiant (Lierre ou Ancrage), jamais traduit ; le nom affiché est celui de la carte
+        return line(me(d.player) ? tr('{name} reste active (vous, {slotName}) au lieu d’aller à la défausse.', { name: EFFECTS.lierre.name, slotName: slotName(d.slot) }) : tr('{name} reste active (rival, {slotName}) au lieu d’aller à la défausse.', { name: EFFECTS.lierre.name, slotName: slotName(d.slot) }), 'effect');
+      }
+      if (d.dest === 'stay') return line(me(d.player) ? tr('Ancrage préserve la Secondaire votre en {slotName} (action annulée, carte active).', { slotName: slotName(d.slot) }) : tr('Ancrage préserve la Secondaire adverse en {slotName} (action annulée, carte active).', { slotName: slotName(d.slot) }), 'effect');
       const where = d.dest === 'top' ? tr('au sommet de la pioche') : d.dest === 'bottom' ? tr('sous la pioche') : tr('en défausse');
-      return line(`${t(d.defId)} (${me(d.player) ? 'vous' : 'rival'}) est consommée → ${where}.`);
+      return line(me(d.player) ? tr('{carte} (vous) est consommée → {where}.', { carte: t(d.defId), where }) : tr('{carte} (rival) est consommée → {where}.', { carte: t(d.defId), where }));
     }
     case 'repel': {
-      const kinds: Record<string, string> = { basic: 'Repoussement', emprise: 'Emprise', flamme: tr('Flamme conquérante'), rupture: 'Rupture' };
-      const what = d.defId ? t(d.defId) : tr('une Secondaire cachée');
-      return line(`${kinds[d.kind] ?? d.kind} : ${verb(d.player, 'renvoyez', 'renvoie')} ${what} (${slotName(d.slot as SlotIndex)}) ${d.dest === 'bottom' ? tr('sous la pioche de son propriétaire') : tr('dans la main de son propriétaire')}.`, 'effect');
+      const kinds: Record<string, string> = { basic: tr('Repoussement'), emprise: EFFECTS.emprise.name, flamme: EFFECTS.flamme.name, rupture: nomTechnique('Rupture') };
+      const v = { kind: kinds[d.kind] ?? d.kind, what: d.defId ? t(d.defId) : tr('une Secondaire cachée'), slotName: slotName(d.slot as SlotIndex), dest: d.dest === 'bottom' ? tr('sous la pioche de son propriétaire') : tr('dans la main de son propriétaire') };
+      return line(me(d.player) ? tr('{kind} : Vous renvoyez {what} ({slotName}) {dest}.', v) : tr('{kind} : Le rival renvoie {what} ({slotName}) {dest}.', v), 'effect');
     }
     case 'primaryReturned':
-      return line(`${t(d.defId)} (${me(d.player) ? 'vous' : 'rival'}) retourne dans la main de son propriétaire au lieu de la défausse.`, 'effect');
+      return line(me(d.player) ? tr('{carte} (vous) retourne dans la main de son propriétaire au lieu de la défausse.', { carte: t(d.defId) }) : tr('{carte} (rival) retourne dans la main de son propriétaire au lieu de la défausse.', { carte: t(d.defId) }), 'effect');
     case 'repelSkipped':
-      return line(tr('{verb} au Repoussement.', { verb: verb(d.player, 'renoncez', 'renonce') }));
+      return line(me(d.player) ? tr('Vous renoncez au Repoussement.') : tr('Le rival renonce au Repoussement.'));
     case 'overtime':
       return line(tr('DOUBLE K.-O. — PROLONGATION {overtime} : 1 PV chacun, cartes et ressources conservées.', { overtime: d.overtime }), 'victory');
     case 'victory':
       return line(me(d.winner) ? tr('FIN DU DUEL — Vous gagnez !') : tr('FIN DU DUEL — Le rival gagne.'), 'victory');
     case 'turnEnd':
-      return line(`Fin du tour ${d.turn}.`, 'system');
+      return line(tr('Fin du tour {turn}.', { turn: d.turn }), 'system');
     default:
       return null;
   }
@@ -201,35 +278,46 @@ export function guardAbsorbedText(absorbed: number, guardPower: number, assaultP
   const rempart = ok('rempart');
   const fournaise = ok('fournaise');
   const percee = ok('percee');
-  const masque = effects.some((e) => e.masked && e.effect === null && e.status === 'success' && e.detail === 'la Garde adverse absorbe moins');
+  // `detail` est le texte déjà traduit par le moteur (publication.ts) : on le compare à sa traduction, dans la langue du moment
+  const masque = effects.some((e) => e.masked && e.effect === null && e.status === 'success' && e.detail === tr('la Garde adverse absorbe moins'));
   if (!rempart && !fournaise && !percee && !masque) {
     return absorbed < guardHalf(guardPower)
       ? tr('la Garde absorbe {absorbed} (plafonnée : au moins 1 dégât passe)', { absorbed })
       : tr('la Garde absorbe {absorbed} (moitié de sa Puissance {guardPower})', { absorbed, guardPower });
   }
-  const noms = [rempart && 'Rempart', fournaise && 'Fournaise', percee && 'Percée : 2 de moins', masque && 'effet d’une Secondaire masquée'].filter((x): x is string => !!x);
-  if (masque) return tr('la Garde absorbe {absorbed} (Puissance {guardPower} ; {join})', { absorbed, guardPower, join: noms.join(', ') });
-  const [part, quarts] = rempart === fournaise ? ([tr('moitié'), 2] as const) : rempart ? ([tr('trois quarts'), 3] as const) : ([tr('quart'), 1] as const);
+  const noms = [rempart && EFFECTS.rempart.name, fournaise && EFFECTS.fournaise.name, percee && tr('{name} : 2 de moins', { name: EFFECTS.percee.name }), masque && tr('effet d’une Secondaire masquée')].filter((x): x is string => !!x);
+  const join = noms.join(', ');
+  if (masque) return tr('la Garde absorbe {absorbed} (Puissance {guardPower} ; {join})', { absorbed, guardPower, join });
+  const quarts = rempart === fournaise ? 2 : rempart ? 3 : 1;
   const nominal = Math.ceil((quarts * guardPower) / 4);
-  const plafond = assaultPower !== null && nominal > assaultPower - 1 ? tr(', plafonnée : au moins 1 dégât passe') : '';
-  return tr('la Garde absorbe {absorbed} ({part} de sa Puissance {guardPower}{plafond} ; {join})', { absorbed, part, guardPower, plafond, join: noms.join(', ') });
+  const plafonnee = assaultPower !== null && nominal > assaultPower - 1;
+  const v = { absorbed, guardPower, join };
+  if (quarts === 2) return plafonnee ? tr('la Garde absorbe {absorbed} (moitié de sa Puissance {guardPower}, plafonnée : au moins 1 dégât passe ; {join})', v) : tr('la Garde absorbe {absorbed} (moitié de sa Puissance {guardPower} ; {join})', v);
+  if (quarts === 3) return plafonnee ? tr('la Garde absorbe {absorbed} (trois quarts de sa Puissance {guardPower}, plafonnée : au moins 1 dégât passe ; {join})', v) : tr('la Garde absorbe {absorbed} (trois quarts de sa Puissance {guardPower} ; {join})', v);
+  return plafonnee ? tr('la Garde absorbe {absorbed} (quart de sa Puissance {guardPower}, plafonnée : au moins 1 dégât passe ; {join})', v) : tr('la Garde absorbe {absorbed} (quart de sa Puissance {guardPower} ; {join})', v);
 }
 
 export function verdictText(r: ClashReport, viewer: PlayerId): string {
   const o: PlayerId = viewer === 'p1' ? 'p2' : 'p1';
   const sc = r.publicScores;
-  if (r.outcome === 'double-guard') return 'Deux Gardes : aucun vainqueur, aucune blessure.';
-  if (r.outcome === 'tie-assault') return tr('Assauts à égalité de priorité ({sc} = {sc2}) : impacts simultanés, aucun vainqueur.', { sc: sc[viewer], sc2: sc[o] });
+  if (r.outcome === 'double-guard') return tr('Deux Gardes : aucun vainqueur, aucune blessure.');
+  if (r.outcome === 'tie-assault') return tr('Assauts à égalité de priorité ({score} = {scoreRival}) : impacts simultanés, aucun vainqueur.', { score: sc[viewer], scoreRival: sc[o] });
   const w = r.winner!;
   const l: PlayerId = w === 'p1' ? 'p2' : 'p1';
   const W = w === viewer;
-  if (r.guardWin) return `${W ? tr('Vous gagnez') : tr('Le rival gagne')} en GARDE (priorité ${sc[w]} ≥ ${sc[l]}) : Assaut bloqué, 0 blessure.`;
-  const dom = W ? tr('Vous dominez') : tr('Le rival domine');
+  // scores publics du vainqueur (`gagnant`) et du vaincu (`perdant`)
+  const v = { gagnant: sc[w], perdant: sc[l] };
+  if (r.guardWin) return W ? tr('Vous gagnez en GARDE (priorité {gagnant} ≥ {perdant}) : Assaut bloqué, 0 blessure.', v) : tr('Le rival gagne en GARDE (priorité {gagnant} ≥ {perdant}) : Assaut bloqué, 0 blessure.', v);
   const m = r.publicMultipliers[w];
   if (r.stances[l] === 'guard') {
     // Avenant 07 (V3.3) : plus de victoire au Rang sans blessure ; cas gardé par prudence (invariant testé).
-    if (r.zeroDamageRankWin) return `${dom} au Rang (${sc[w]} contre ${sc[l]}), mais 0 blessure : la Garde absorbe tout (Puissance ${r.powers[w]} − ${r.absorbed} = 0).`;
-    return `${dom} au Rang (${sc[w]} contre ${sc[l]}) ; ${guardAbsorbedText(r.absorbed, r.powers[l], r.powers[w], r.effects)} : (${r.powers[w]} − ${r.absorbed}) × ${m} = ${r.baseDamage[l]}.`;
+    if (r.zeroDamageRankWin) {
+      const z = { ...v, power: r.powers[w], absorbed: r.absorbed };
+      return W ? tr('Vous dominez au Rang ({gagnant} contre {perdant}), mais 0 blessure : la Garde absorbe tout (Puissance {power} − {absorbed} = 0).', z) : tr('Le rival domine au Rang ({gagnant} contre {perdant}), mais 0 blessure : la Garde absorbe tout (Puissance {power} − {absorbed} = 0).', z);
+    }
+    const g = { ...v, garde: guardAbsorbedText(r.absorbed, r.powers[l], r.powers[w], r.effects), power: r.powers[w], absorbed: r.absorbed, multiplier: m, damage: r.baseDamage[l] };
+    return W ? tr('Vous dominez au Rang ({gagnant} contre {perdant}) ; {garde} : ({power} − {absorbed}) × {multiplier} = {damage}.', g) : tr('Le rival domine au Rang ({gagnant} contre {perdant}) ; {garde} : ({power} − {absorbed}) × {multiplier} = {damage}.', g);
   }
-  return `${W ? tr('Vous remportez') : tr('Le rival remporte')} la confrontation des Assauts au Rang (${sc[w]} contre ${sc[l]}) : ${r.powers[w]} × ${m} = ${r.baseDamage[l]}.`;
+  const a = { ...v, power: r.powers[w], multiplier: m, damage: r.baseDamage[l] };
+  return W ? tr('Vous remportez la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.', a) : tr('Le rival remporte la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.', a);
 }

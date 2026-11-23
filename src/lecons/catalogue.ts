@@ -10,10 +10,10 @@
  * Textes : `[complet, court]` (profil, A6) ; écriture épicène, tutoiement.
  */
 import { cardDef, cardTitle } from '../game/catalog/cards';
-import type { TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, type TechniqueId } from '../game/catalog/techniques';
 import { fixture, type SideSetup } from '../game/fixtures/fixture';
 import type { ClashReport, CommitChoice, GameConfig, GameState, Phase, PlayerCommand, PlayerId, SlotIndex, Stance, TacticPlan } from '../game/model/types';
-import { tr } from '../i18n';
+import { enumerer, tr } from '../i18n';
 
 export type Txt = readonly [complet: string, court: string];
 
@@ -126,11 +126,11 @@ const clash: Lecon = {
   tours: [
     { tour: 1, gestes: [{ phase: 'COMMIT', attendu: engager('p1', N(4), 'assault'),
       dire: t(tr('Bienvenue à ma table. Un duel se joue en Clashs : chacun pose une carte, la Primaire, puis on la révèle en même temps. Chaque carte a un Rang (I à IV) et une Puissance. Pose ton Neutre IV en ASSAUT. Je jouerai un Rang II en Assaut ; en duel, tu ne le saurais pas.'), tr('Pose Neutre IV en ASSAUT (je joue un Rang II).')) }],
-      apres: t(tr('Rang IV contre Rang II : ton Rang l’emporte, tu gagnes le Clash. Ta Puissance, 12, fait les dégâts.'), 'Rang IV > II : tu gagnes, ta Puissance (12) blesse.'),
+      apres: t(tr('Rang IV contre Rang II : ton Rang l’emporte, tu gagnes le Clash. Ta Puissance, 12, fait les dégâts.'), tr('Rang IV > II : tu gagnes, ta Puissance (12) blesse.')),
       issue: (r) => r.winner === 'p1' && r.damage.p2 === 12 },
     { tour: 2, gestes: [{ phase: 'COMMIT', attendu: engager('p1', N(3), 'assault'),
       dire: t(tr('Ta main s’est complétée à quatre cartes. Pose ton Neutre III en ASSAUT. Je jouerai un Rang IV.'), tr('Neutre III en ASSAUT (je joue un Rang IV).')) }],
-      apres: t(tr('Rang III contre Rang IV : cette fois, mon Rang l’emporte, et c’est ma Puissance, 12, qui te touche. Retiens : le Rang décide qui gagne, la Puissance dit combien.'), 'Rang III < IV : je gagne, ma Puissance te blesse.'),
+      apres: t(tr('Rang III contre Rang IV : cette fois, mon Rang l’emporte, et c’est ma Puissance, 12, qui te touche. Retiens : le Rang décide qui gagne, la Puissance dit combien.'), tr('Rang III < IV : je gagne, ma Puissance te blesse.')),
       issue: (r) => r.winner === 'p2' && r.damage.p1 === 12 },
     { tour: 3, libre: true, dire: LIBRE },
   ],
@@ -164,7 +164,7 @@ const secondaires: Lecon = {
   tours: [
     { tour: 1, gestes: [{ phase: 'COMMIT', attendu: engager('p1', N(2), 'guard', N(3), 0),
       dire: t(tr('Avec ta Primaire, tu peux poser une Secondaire, face cachée, sur une case libre. Pose Neutre II en Primaire, en GARDE, et Neutre III en Secondaire (« Poser cachée ») sur la case 1, puis engage. J’attaque en Rang I.'), tr('Neutre II en GARDE, Neutre III en Secondaire 1, puis engage.')) }],
-      apres: t(tr('Ta Garde tient. Ta Secondaire a passé ce tour EN CHARGEMENT : une Secondaire ne sert jamais le tour où on la pose.'), 'Ta Secondaire charge : inutilisable ce tour.'),
+      apres: t(tr('Ta Garde tient. Ta Secondaire a passé ce tour EN CHARGEMENT : une Secondaire ne sert jamais le tour où on la pose.'), tr('Ta Secondaire charge : inutilisable ce tour.')),
       issue: (r) => r.guardWin && r.winner === 'p1' },
     { tour: 2, gestes: [
       { phase: 'PREPARE', attendu: reveler('p1', [0]),
@@ -172,7 +172,7 @@ const secondaires: Lecon = {
       { phase: 'COMMIT', attendu: engager('p1', N(4), 'assault'),
         dire: t(tr('Pose ton Neutre IV en ASSAUT. J’attaque en Rang II.'), tr('Neutre IV en ASSAUT.')) },
       { phase: 'TACTICS', attendu: plans('p1', [null, null]),
-        dire: t(tr('Une Secondaire active peut soutenir ta Primaire une fois les Primaires révélées : ce sera la prochaine leçon. Pour l’instant, choisis « Conserver » : elle ne joue pas ce tour et reste active.'), 'Conserver : elle reste active.') }],
+        dire: t(tr('Une Secondaire active peut soutenir ta Primaire une fois les Primaires révélées : ce sera la prochaine leçon. Pour l’instant, choisis « Conserver » : elle ne joue pas ce tour et reste active.'), tr('Conserver : elle reste active.')) }],
       apres: t(tr('Rang IV contre II : 12 dégâts. Ta Secondaire est restée ACTIVE pour la suite. Retiens les trois états : EN CHARGEMENT, RÉSERVE CACHÉE, ACTIVE.'), tr('Trois états : chargement, réserve cachée, active.')),
       issue: (r) => r.winner === 'p1' && r.damage.p2 === 12 },
     { tour: 3, libre: true, dire: LIBRE },
@@ -190,8 +190,8 @@ const tactique: Lecon = {
       { phase: 'COMMIT', attendu: engager('p1', N(3), 'assault'),
         dire: t(tr('Tu as deux Secondaires actives. Je vais attaquer avec un Rang IV : ton Neutre III seul perdrait. Pose-le quand même en ASSAUT.'), tr('Neutre III en ASSAUT (j’attaque en Rang IV).')) },
       { phase: 'TACTICS', attendu: plans('p1', [{ mode: 'rank' }, null]),
-        dire: t(tr('Les Primaires sont révélées. Choisis en secret ce que fait ta Secondaire 1 : Amplifier le Rang ajoute son Rang, +2, à ton score.'), 'Secondaire 1 : Amplifier le Rang (+2).') }],
-      apres: t(tr('3 + 2 = 5 contre 4 : ton soutien renverse le Clash. Une Secondaire utilisée part à la défausse.'), '3 + 2 = 5 > 4 : le soutien renverse le Clash.'),
+        dire: t(tr('Les Primaires sont révélées. Choisis en secret ce que fait ta Secondaire 1 : Amplifier le Rang ajoute son Rang, +2, à ton score.'), tr('Secondaire 1 : Amplifier le Rang (+2).')) }],
+      apres: t(tr('3 + 2 = 5 contre 4 : ton soutien renverse le Clash. Une Secondaire utilisée part à la défausse.'), tr('3 + 2 = 5 > 4 : le soutien renverse le Clash.')),
       issue: (r) => r.winner === 'p1' && r.damage.p2 === 9 },
     { tour: 4, gestes: [
       { phase: 'COMMIT', attendu: engager('p1', N(4), 'assault'),
@@ -213,7 +213,7 @@ const interferer: Lecon = {
   tours: [
     { tour: 3, gestes: [
       { phase: 'COMMIT', attendu: engager('p1', N(3), 'guard'),
-        dire: t(tr('J’attaque en Rang III, et ma Secondaire active, un Rang III, va amplifier mon Rang : 3 + 3 = 6. Pose ton Neutre III en GARDE.'), 'Neutre III en GARDE (je ferai 3 + 3).') },
+        dire: t(tr('J’attaque en Rang III, et ma Secondaire active, un Rang III, va amplifier mon Rang : 3 + 3 = 6. Pose ton Neutre III en GARDE.'), tr('Neutre III en GARDE (je ferai 3 + 3).')) },
       { phase: 'TACTICS', attendu: plans('p1', [{ mode: 'interfere', target: 0 }, null]),
         dire: t(tr('Ta Secondaire de Rang IV peut INTERFÉRER : elle annule le soutien d’une Secondaire adverse active de Rang imprimé égal ou inférieur. Choisis Interférer, puis vise ma Secondaire.'), tr('Secondaire 1 : Interférer sur ma Secondaire.')) }],
       apres: t(tr('Ton Interférence a annulé mon soutien : 3 contre 3, et la Garde gagne l’égalité. Sans elle, mon Assaut passait ta Garde. Une Interférence se consomme, et l’on choisit en même temps : en duel, tu vises ce que tu crois.'), tr('Soutien annulé : 3 contre 3, ta Garde gagne.')),
@@ -237,7 +237,7 @@ const insight: Lecon = {
       apres: t(tr('Ta Garde gagne contre un Assaut : +1 Insight. La réserve va de 0 à 2 ; on en gagne surtout ainsi, ou par une Interférence réussie.'), tr('Garde gagnante : +1 Insight (réserve 0 à 2).')),
       issue: (r) => r.guardWin && r.winner === 'p1' },
     { tour: 2, libre: true, dire: LIBRE, gestes: [{ phase: 'START', attendu: () => ({ type: 'start', player: 'p1', discard: [], technique: { id: 'Sondage' } }),
-      dire: t(tr('Début du tour : tu as 1 Insight. Utilise Sondage (coût 1) : tu verras en secret une carte de ma main. Une seule Technique par tour.'), 'Utilise Sondage (1 Insight).') }],
+      dire: t(tr('Début du tour : tu as 1 Insight. Utilise Sondage (coût 1) : tu verras en secret une carte de ma main. Une seule Technique par tour.'), tr('Utilise Sondage (1 Insight).')) }],
       apres: t(tr('Sondage t’a montré une carte de ma main, à toi seul. L’autre Technique de la rue, Recentrage, change une carte de ta main. Leurs fenêtres s’affichent dans tes commandes.'), tr('Une Technique par tour, payée en Insight.')) },
   ],
 };
@@ -301,7 +301,7 @@ const effets: Lecon = {
       { phase: 'COMMIT', attendu: engager('p1', 'Cendre-2-braise', 'assault'),
         dire: t(tr('Braise porte un effet de Primaire : révélée, elle sera ARMÉE, son effet attendra sa condition (gagner contre un Assaut). Pose Braise en ASSAUT. J’attaque en Rang I.'), tr('Braise en ASSAUT (elle sera ARMÉE).')) },
       { phase: 'TACTICS', attendu: plans('p1', [null, { mode: 'rank' }]),
-        dire: t(tr('La pastille sous la gemme d’une carte dit QUAND son effet joue. Celle de Boussole : en Rang. Dans le menu, le mode qui déclenche l’effet porte son nom. Amplifie le Rang avec Boussole.'), 'Boussole : Amplifier le Rang (sa pastille).') }],
+        dire: t(tr('La pastille sous la gemme d’une carte dit QUAND son effet joue. Celle de Boussole : en Rang. Dans le menu, le mode qui déclenche l’effet porte son nom. Amplifie le Rang avec Boussole.'), tr('Boussole : Amplifier le Rang (sa pastille).')) }],
       apres: t(tr('Braise a gagné contre un Assaut : son effet armé ajoute 2 dégâts. Chaque effet qui joue s’affiche au centre de l’écran : ce sont les temps forts.'), tr('Braise armée : +2 dégâts, montrés en temps fort.')),
       issue: (r) => r.winner === 'p1' && r.fixedDamage.p2 === 2 },
   ],
@@ -320,14 +320,14 @@ const regard: Lecon = {
       { phase: 'COMMIT', attendu: engager('p1', 'Ronce-4', 'guard'),
         dire: t(tr('J’ai révélé Dissimulation : mon autre Secondaire est masquée, tu vois sa famille, pas la carte. Pose Ronce IV en GARDE.'), tr('Ronce IV en GARDE.')) },
       { phase: 'TACTICS', attendu: plans('p1', [null, null]),
-        dire: t(tr('Choisis « Conserver » : Éclaireur reste active.'), 'Conserver.') }],
+        dire: t(tr('Choisis « Conserver » : Éclaireur reste active.'), tr('Conserver.')) }],
       apres: t(tr('Ma Secondaire masquée a soutenu mon Rang : tu as vu qu’elle jouait, pas sa valeur ni la carte. Le journal du duel garde tes regards privés ; la Technique Dissipation lève un camouflage.'), tr('Soutien masqué : vu, jamais identifié.')),
       issue: (r) => r.winner === 'p2' },
   ],
 };
 
 const techStart = (id: 'Sondage' | 'Recentrage'): Lecon => ({
-  id: `tech-${id}`, groupe: 'element', titre: id, resume: id === 'Sondage' ? tr('Voir en secret une carte de la main adverse.') : tr('Remplacer une carte de ta main.'),
+  id: `tech-${id}`, groupe: 'element', titre: nomTechnique(id), resume: id === 'Sondage' ? tr('Voir en secret une carte de la main adverse.') : tr('Remplacer une carte de ta main.'),
   couvre: ['start', `el-tech-${id}`],
   config: () => config({ techniques: [id], insight: 1 }),
   build: (cfg) => poser(cfg, { hand: [N(4), N(3), N(2), N(1)], insight: 1 }, { hand: [N(3), N(1), N(4), N(2)] }, 1, 'START'),
@@ -337,7 +337,7 @@ const techStart = (id: 'Sondage' | 'Recentrage'): Lecon => ({
       attendu: (s) => ({ type: 'start', player: 'p1', discard: [], technique: id === 'Sondage' ? { id } : { id, cardId: enMain(s, 'p1', N(1)) } }),
       dire: id === 'Sondage'
         ? t(tr('Sondage se joue au début du tour, pour 1 Insight : tu vois en secret une carte au hasard de ma main. Utilise Sondage.'), tr('Utilise Sondage.'))
-        : t(tr('Recentrage se joue au début du tour, pour 1 Insight : une carte de ta main va sous ta pioche, et tu en pioches une autre. Utilise Recentrage sur ton Neutre I.'), 'Recentrage : ton Neutre I.') }],
+        : t(tr('Recentrage se joue au début du tour, pour 1 Insight : une carte de ta main va sous ta pioche, et tu en pioches une autre. Utilise Recentrage sur ton Neutre I.'), tr('Recentrage : ton Neutre I.')) }],
       apres: id === 'Sondage'
         ? t(tr('Tu as vu une carte de ma main ; moi, je sais seulement que tu as regardé. Une Technique par tour, payée à la déclaration.'), tr('Une carte vue, en secret.'))
         : t(tr('Ton Neutre I est sous ta pioche, une autre carte l’a remplacé. Une Technique par tour, payée à la déclaration.'), tr('Une carte changée.')) },
@@ -381,7 +381,7 @@ const ancrage: Lecon = {
 };
 
 const rupture: Lecon = {
-  id: 'tech-Rupture', groupe: 'element', titre: tr('Rupture'), resume: 'Garde gagnante : une Secondaire active adverse retourne en main.',
+  id: 'tech-Rupture', groupe: 'element', titre: tr('Rupture'), resume: tr('Garde gagnante : une Secondaire active adverse retourne en main.'),
   couvre: ['el-tech-Rupture'],
   config: () => config({ deck: basiques(), techniques: ['Rupture'], insight: 2 }, { deck: basiques() }),
   build: (cfg) => poser(cfg, { hand: ['Ronce-4', 'Cendre-1', 'Astre-2', 'Voile-2'], insight: 2 }, { hand: ['Cendre-2', 'Ronce-1', 'Voile-1', 'Astre-1'], slots: [{ def: 'Astre-3', active: true }, null] }, 3),
@@ -391,10 +391,10 @@ const rupture: Lecon = {
       { phase: 'COMMIT', attendu: engager('p1', 'Ronce-4', 'guard'),
         dire: t(tr('Rupture se joue en Garde, pour 2 Insight. Pose Ronce IV en GARDE. J’attaque en Rang II.'), tr('Ronce IV en GARDE.')) },
       { phase: 'TACTICS', attendu: plans('p1', [null, null], { id: 'Rupture', targetSlot: 0 }),
-        dire: t('Active Rupture, puis vise ma Secondaire active : si ta Garde gagne, elle retourne dans ma main.', tr('Rupture, puis vise ma Secondaire.')) },
+        dire: t(tr('Active Rupture, puis vise ma Secondaire active : si ta Garde gagne, elle retourne dans ma main.'), tr('Rupture, puis vise ma Secondaire.')) },
       { phase: 'REPEL', attendu: () => ({ type: 'repel', player: 'p1', targetSlot: 0 }),
         dire: t(tr('Ta Garde a gagné : clique ma Secondaire surlignée pour la renvoyer dans ma main.'), tr('Clique ma Secondaire surlignée.')) }],
-      apres: t(tr('Ta Garde a gagné : Rupture renvoie ma Secondaire active dans ma main. Elle n’agit que si je n’ai aucune Secondaire cachée à repousser.'), 'Rupture : ma Secondaire retourne en main.'),
+      apres: t(tr('Ta Garde a gagné : Rupture renvoie ma Secondaire active dans ma main. Elle n’agit que si je n’ai aucune Secondaire cachée à repousser.'), tr('Rupture : ma Secondaire retourne en main.')),
       issue: (r) => r.guardWin && r.winner === 'p1' },
   ],
 };
@@ -449,7 +449,7 @@ const revision: Lecon = {
 };
 
 const prolongation: Lecon = {
-  id: 'prolongation', groupe: 'element', titre: tr('La prolongation'), resume: 'Double K.-O. : 1 PV chacun, le duel continue.',
+  id: 'prolongation', groupe: 'element', titre: tr('La prolongation'), resume: tr('Double K.-O. : 1 PV chacun, le duel continue.'),
   couvre: [],
   config: () => config({ deck: basiques(['Cendre-4-contrecoup']) }, { deck: basiques(), signature: 'Ronce' }),
   build: (cfg) => poser(cfg, { hand: ['Cendre-4-contrecoup', 'Voile-2', 'Astre-1', 'Ronce-1'], hp: 3 }, { hand: ['sig-Ronce', 'Astre-2', 'Voile-1', 'Cendre-1'], hp: 3 }, 5),
@@ -457,7 +457,7 @@ const prolongation: Lecon = {
   tours: [
     { tour: 5, gestes: [{ phase: 'COMMIT', attendu: engager('p1', 'Cendre-4-contrecoup', 'assault'),
       dire: t(tr('Il nous reste 3 PV chacun. Contrecoup, même perdante contre un Assaut, inflige 3 dégâts. J’attaque avec ma Signature : pose Contrecoup en ASSAUT.'), tr('Contrecoup en ASSAUT.')) }],
-      apres: t('Double K.-O. : nous tombons ensemble. Personne ne perd : PROLONGATION, 1 PV chacun, et le duel continue.', 'Double K.-O. : prolongation, 1 PV chacun.'),
+      apres: t(tr('Double K.-O. : nous tombons ensemble. Personne ne perd : PROLONGATION, 1 PV chacun, et le duel continue.'), tr('Double K.-O. : prolongation, 1 PV chacun.')),
       issue: (r) => r.winner === 'p2' },
     { tour: 6, libre: true, dire: LIBRE },
   ],
@@ -498,29 +498,29 @@ export function ecartGeste(s: GameState, attendu: PlayerCommand, recu: PlayerCom
     case 'commit': {
       const r = recu as typeof attendu;
       const a = attendu;
-      if (defDe(s, r.primaryId) !== defDe(s, a.primaryId)) return `La Primaire attendue : ${nomCarte(defDe(s, a.primaryId))}.`;
-      if (r.stance !== a.stance) return `Le mode attendu : ${a.stance === 'assault' ? 'ASSAUT' : 'GARDE'}.`;
-      if (defDe(s, r.secondaryId) !== defDe(s, a.secondaryId)) return a.secondaryId ? `La Secondaire attendue : ${nomCarte(defDe(s, a.secondaryId))}.` : tr('Pas de Secondaire pour ce tour.');
+      if (defDe(s, r.primaryId) !== defDe(s, a.primaryId)) return tr('La Primaire attendue : {carte}.', { carte: nomCarte(defDe(s, a.primaryId)) });
+      if (r.stance !== a.stance) return a.stance === 'assault' ? tr('Le mode attendu : ASSAUT.') : tr('Le mode attendu : GARDE.');
+      if (defDe(s, r.secondaryId) !== defDe(s, a.secondaryId)) return a.secondaryId ? tr('La Secondaire attendue : {carte}.', { carte: nomCarte(defDe(s, a.secondaryId)) }) : tr('Pas de Secondaire pour ce tour.');
       const slot = (x: typeof a) => x.slot ?? x.replaceSlot ?? null;
-      if (a.secondaryId && slot(a) !== null && slot(r) !== slot(a)) return `La Secondaire va sur la case SECONDAIRE ${slot(a)! + 1}.`;
+      if (a.secondaryId && slot(a) !== null && slot(r) !== slot(a)) return tr('La Secondaire va sur la case SECONDAIRE {numero}.', { numero: slot(a)! + 1 });
       return null;
     }
     case 'tactics': {
       const r = recu as typeof attendu;
-      for (const i of [0, 1] as const) if (planCle(r.plans[i]) !== planCle(attendu.plans[i])) return `Ta Secondaire ${i + 1} : ${modeNom(attendu.plans[i])}.`;
+      for (const i of [0, 1] as const) if (planCle(r.plans[i]) !== planCle(attendu.plans[i])) return tr('Ta Secondaire {numero} : {mode}.', { numero: i + 1, mode: modeNom(attendu.plans[i]) });
       const tq = (x: typeof r.technique) => (x ? `${x.id}:${'slot' in x ? x.slot : 'targetSlot' in x ? x.targetSlot : ''}` : '');
-      if (tq(r.technique) !== tq(attendu.technique)) return attendu.technique ? tr('Active {id} sur la bonne case.', { id: attendu.technique.id }) : tr('Pas de Technique pour ce tour.');
+      if (tq(r.technique) !== tq(attendu.technique)) return attendu.technique ? tr('Active {technique} sur la bonne case.', { technique: nomTechnique(attendu.technique.id) }) : tr('Pas de Technique pour ce tour.');
       return null;
     }
     case 'prepare': {
       const r = recu as typeof attendu;
-      return [...r.reveal].sort().join() === [...attendu.reveal].sort().join() ? null : attendu.reveal.length ? `Révèle ta Secondaire ${attendu.reveal.map((x) => x + 1).join(' et ')}.` : tr('Garde tes réserves cachées.');
+      return [...r.reveal].sort().join() === [...attendu.reveal].sort().join() ? null : attendu.reveal.length ? tr('Révèle ta Secondaire {numeros}.', { numeros: enumerer(attendu.reveal.map((x) => String(x + 1))) }) : tr('Garde tes réserves cachées.');
     }
     case 'start': {
       const r = recu as typeof attendu;
-      if ((r.technique?.id ?? null) !== (attendu.technique?.id ?? null)) return attendu.technique ? `Choisis ${attendu.technique.id}.` : tr('Pas de Technique ici.');
+      if ((r.technique?.id ?? null) !== (attendu.technique?.id ?? null)) return attendu.technique ? tr('Choisis {technique}.', { technique: nomTechnique(attendu.technique.id) }) : tr('Pas de Technique ici.');
       const carte = (x: typeof r.technique) => (x && 'cardId' in x ? defDe(s, x.cardId) : null);
-      if (carte(r.technique) !== carte(attendu.technique)) return `La carte attendue : ${nomCarte(carte(attendu.technique))}.`;
+      if (carte(r.technique) !== carte(attendu.technique)) return tr('La carte attendue : {carte}.', { carte: nomCarte(carte(attendu.technique)) });
       return r.discard.length === attendu.discard.length ? null : tr('Pas de défausse ici.');
     }
     case 'revise': {
@@ -529,8 +529,8 @@ export function ecartGeste(s: GameState, attendu: PlayerCommand, recu: PlayerCom
       if (!r.commit) return tr('Révise ton engagement : suis la consigne.');
       return ecartGeste(s, { type: 'commit', player: attendu.player, ...attendu.commit }, { type: 'commit', player: r.player, ...r.commit });
     }
-    case 'lecture': return (recu as typeof attendu).use === attendu.use ? null : attendu.use ? tr('Utilise Lecture.') : 'Passe.';
-    case 'lectureStance': return (recu as typeof attendu).stance === attendu.stance ? null : `Passe en ${attendu.stance === 'assault' ? 'ASSAUT' : 'GARDE'}.`;
+    case 'lecture': return (recu as typeof attendu).use === attendu.use ? null : attendu.use ? tr('Utilise Lecture.') : tr('Passe.');
+    case 'lectureStance': return (recu as typeof attendu).stance === attendu.stance ? null : attendu.stance === 'assault' ? tr('Passe en ASSAUT.') : tr('Passe en GARDE.');
     case 'dissipate': return (recu as typeof attendu).targetSlot === attendu.targetSlot ? null : tr('Vise la Dissimulation.');
     case 'repel': return (recu as typeof attendu).targetSlot === attendu.targetSlot ? null : tr('Vise la Secondaire surlignée.');
     default: return null;
@@ -545,5 +545,5 @@ export function nomCarte(defId: string | null): string {
 
 export function modeNom(p: TacticPlan | null | undefined): string {
   const k = planCle(p);
-  return k === 'keep' ? 'Conserver' : k === 'rank' ? tr('Amplifier le Rang') : k === 'damage' ? tr('Amplifier les dégâts') : tr('Interférer');
+  return k === 'keep' ? tr('Conserver') : k === 'rank' ? tr('Amplifier le Rang') : k === 'damage' ? tr('Amplifier les dégâts') : tr('Interférer');
 }

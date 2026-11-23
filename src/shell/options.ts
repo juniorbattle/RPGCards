@@ -8,7 +8,8 @@ import type { Shell } from './shell';
 import { btn, chip, cls, confirmDialog, h, screen } from './ui';
 import { son } from '../son/moteur';
 import { ecrireTour, tourDeLAdresse } from '../app/params';
-import { tr } from '../i18n';
+import { LANGUES, langue, tr } from '../i18n';
+import { appliquerLangue, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export function renderOptions(sh: Shell, inDuel: boolean): HTMLElement {
   const save = sh.save;
@@ -25,37 +26,46 @@ export function renderOptions(sh: Shell, inDuel: boolean): HTMLElement {
     h('span', { class: 'sh-opt-l', id: `opt-${key}` }, label),
     h('div', { class: 'sh-seg', role: 'radiogroup', 'aria-labelledby': `opt-${key}` }, items.map(([k, t, on, fn]) => h('button', { class: cls('sh-filter', on && 'on'), type: 'button', role: 'radio', 'aria-checked': String(on), 'data-key': `opt-${key}-${k}`, onclick: () => commit(fn) }, t))));
   const rows: HTMLElement[] = [
-    seg(tr('Rythme des animations'), 'pace', [['normal', 'Normal', p.pace === 'normal', () => { p.pace = 'normal'; if (save) save.options.pace = 'normal'; }], ['fast', 'Rapide', p.pace === 'fast', () => { p.pace = 'fast'; if (save) save.options.pace = 'fast'; }], ['instant', tr('Instantané'), p.pace === 'instant', () => { p.pace = 'instant'; if (save) save.options.pace = 'instant'; }]]),
+    seg(tr('Rythme des animations'), 'pace', [['normal', tr('Normal'), p.pace === 'normal', () => { p.pace = 'normal'; if (save) save.options.pace = 'normal'; }], ['fast', tr('Rapide'), p.pace === 'fast', () => { p.pace = 'fast'; if (save) save.options.pace = 'fast'; }], ['instant', tr('Instantané'), p.pace === 'instant', () => { p.pace = 'instant'; if (save) save.options.pace = 'instant'; }]]),
     // M18 (P1) : le tour du duel ; « Assisté » (par défaut) annonce les étapes et enchaîne, « Classique » garde l'affichage d'avant
-    seg(`Tour du duel${tourDeLAdresse(location.search) ? tr(' (imposé par l’adresse)') : ''}`, 'tour', [
+    seg(tourDeLAdresse(location.search) ? tr('Tour du duel (imposé par l’adresse)') : tr('Tour du duel'), 'tour', [
       ['assiste', tr('Assisté'), p.tour === 'assiste', () => { if (!tourDeLAdresse(location.search)) { p.tour = 'assiste'; ecrireTour('assiste'); } }],
-      ['classique', 'Classique', p.tour === 'classique', () => { if (!tourDeLAdresse(location.search)) { p.tour = 'classique'; ecrireTour('classique'); } }],
+      ['classique', tr('Classique'), p.tour === 'classique', () => { if (!tourDeLAdresse(location.search)) { p.tour = 'classique'; ecrireTour('classique'); } }],
     ]),
     // §6 bis : réglage du jeu, désactivé par défaut, jamais pris au système (ni « comme le système »)
-    seg(`Mouvement réduit${new URLSearchParams(location.search).has('reducedMotion') ? tr(' (imposé par l’adresse)') : ''}`, 'motion', [
+    seg(new URLSearchParams(location.search).has('reducedMotion') ? tr('Mouvement réduit (imposé par l’adresse)') : tr('Mouvement réduit'), 'motion', [
       ['on', tr('Activé'), save ? o!.reducedMotion === true : p.reducedMotion, () => { if (save) save.options.reducedMotion = true; else p.reducedMotion = true; }],
       ['off', tr('Désactivé'), save ? o!.reducedMotion !== true : !p.reducedMotion, () => { if (save) save.options.reducedMotion = false; else p.reducedMotion = false; }],
     ]),
-    h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l' }, tr('Taille du texte : {round} %', { round: Math.round(p.scale * 100) })),
+    h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l' }, tr('Taille du texte : {pourcent} %', { pourcent: Math.round(p.scale * 100) })),
       h('div', { class: 'sh-seg' },
         btn('A−', () => commit(() => { p.scale = Math.max(0.8, Math.round((p.scale - 0.1) * 10) / 10); if (save) save.options.scale = p.scale; }), { ghost: true, key: 'opt-scale-down', disabled: p.scale <= 0.8 }),
         btn('A+', () => commit(() => { p.scale = Math.min(1.5, Math.round((p.scale + 0.1) * 10) / 10); if (save) save.options.scale = p.scale; }), { ghost: true, key: 'opt-scale-up', disabled: p.scale >= 1.5 }))),
     // M11-E : le son (synthétisé par code) : coupure et volume général, mémorisés dans ce navigateur (`lqv.son`)
     seg(tr('Son'), 'son', [['on', tr('Activé'), !son().reglages().coupe, () => son().regler({ coupe: false })], ['off', tr('Coupé'), son().reglages().coupe, () => son().regler({ coupe: true })]]),
-    h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l' }, `Volume : ${Math.round(son().reglages().volume * 100)} %${son().permis ? '' : tr(' (son désactivé par l’adresse)')}`),
+    h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l' }, son().permis ? tr('Volume : {pourcent} %', { pourcent: Math.round(son().reglages().volume * 100) }) : tr('Volume : {pourcent} % (son désactivé par l’adresse)', { pourcent: Math.round(son().reglages().volume * 100) })),
       h('div', { class: 'sh-seg' },
         btn('−', () => commit(() => son().regler({ volume: son().reglages().volume - 0.1 })), { ghost: true, key: 'opt-son-moins', disabled: son().reglages().volume <= 0 }),
         btn('+', () => commit(() => son().regler({ volume: son().reglages().volume + 0.1 })), { ghost: true, key: 'opt-son-plus', disabled: son().reglages().volume >= 1 }))),
     // M13 : la musique (jazz synthétisé par code), son volume propre sous le volume général ; à 0 %, rien n'est calculé
-    h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l', 'data-key': 'opt-musique-l' }, `Musique : ${son().reglages().musique ? `${Math.round(son().reglages().musique * 100)} %` : tr('coupée')}`),
+    h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l', 'data-key': 'opt-musique-l' }, son().reglages().musique ? tr('Musique : {pourcent} %', { pourcent: Math.round(son().reglages().musique * 100) }) : tr('Musique : coupée')),
       h('div', { class: 'sh-seg' },
         btn('−', () => commit(() => son().regler({ musique: son().reglages().musique - 0.1 })), { ghost: true, key: 'opt-musique-moins', disabled: son().reglages().musique <= 0 }),
         btn('+', () => commit(() => son().regler({ musique: son().reglages().musique + 0.1 })), { ghost: true, key: 'opt-musique-plus', disabled: son().reglages().musique >= 1 }))),
   ];
+  // passe 241 (ADR 051) : la langue ; elle recharge la page sous le rideau noir, donc grisée pendant un duel (comme la seed)
+  if (selecteurVisible()) {
+    rows.unshift(h('div', { class: 'sh-opt' },
+      h('span', { class: 'sh-opt-l', id: 'opt-langue' }, TITRE_REGLAGE),
+      h('div', { class: 'sh-seg', role: 'radiogroup', 'aria-labelledby': 'opt-langue' }, LANGUES.map((l) => h('button', {
+        class: cls('sh-filter', langue() === l && 'on'), type: 'button', role: 'radio', 'aria-checked': String(langue() === l), 'data-key': `opt-langue-${l}`,
+        disabled: inDuel || sh.save?.activeDuel ? true : null, title: inDuel ? tr('Modifiable hors duel') : sh.save?.activeDuel ? tr('Terminez ou abandonnez d’abord le duel en cours : il se reprend dans la langue où il a été commencé.') : null, onclick: () => void appliquerLangue(l),
+      }, NOM_LANGUE[l])))));
+  }
   if (save && o) {
     rows.push(seg(tr('Conseils pendant le duel'), 'tips', [['on', tr('Affichés'), o.tips, () => { save.options.tips = true; }], ['off', tr('Masqués'), !o.tips, () => { save.options.tips = false; }]]));
-    rows.push(h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l' }, tr('Conseils déjà lus : {length}', { length: save.tipsSeen.length })), btn(tr('Tout réafficher'), () => commit(() => { save.tipsSeen = []; }), { ghost: true, key: 'opt-tips-reset', disabled: !save.tipsSeen.length })));
-    rows.push(seg(tr('Collection (mode démo)'), 'full', [['off', 'Progression', !o.fullCollection, () => { save.options.fullCollection = false; }], ['on', tr('Tout le catalogue'), o.fullCollection, () => { save.options.fullCollection = true; }]]));
+    rows.push(h('div', { class: 'sh-opt' }, h('span', { class: 'sh-opt-l' }, tr('Conseils déjà lus : {nombre}', { nombre: save.tipsSeen.length })), btn(tr('Tout réafficher'), () => commit(() => { save.tipsSeen = []; }), { ghost: true, key: 'opt-tips-reset', disabled: !save.tipsSeen.length })));
+    rows.push(seg(tr('Collection (mode démo)'), 'full', [['off', tr('Progression'), !o.fullCollection, () => { save.options.fullCollection = false; }], ['on', tr('Tout le catalogue'), o.fullCollection, () => { save.options.fullCollection = true; }]]));
     rows.push(h('p', { class: 'sh-note' }, chip(tr('démo'), 'proto'), tr(' « Tout le catalogue » rend équipables les 48 variantes (A, B et C), 4 Signatures et 6 Techniques sans les débloquer : réversible, sans effet sur l’historique. Revenir en « Progression » peut rendre votre deck illégal : il faudra le corriger avant le prochain duel.')));
     rows.push(h('div', { class: 'sh-opt' },
       h('label', { class: 'sh-opt-l', for: 'opt-art' }, tr('Seed esthétique (illustrations, rival)')),
@@ -93,7 +103,7 @@ function importButton(sh: Shell): HTMLElement {
     if (!f) return;
     const r = parseSave(await f.text());
     if (!r.ok) { sh.toast(tr('Import refusé : {reason}', { reason: r.reason }), 'error'); return; }
-    const ok = await confirmDialog({ title: 'Importer cette sauvegarde ?', text: `Profil « ${r.save.profile.name} », ${r.save.history.length} duel(s). La progression actuelle sera remplacée (elle reste disponible une fois comme copie de secours).`, confirm: tr('Importer') });
+    const ok = await confirmDialog({ title: tr('Importer cette sauvegarde ?'), text: tr('Profil « {nom} », {duels} duel(s). La progression actuelle sera remplacée (elle reste disponible une fois comme copie de secours).', { nom: r.save.profile.name, duels: r.save.history.length }), confirm: tr('Importer') });
     if (ok !== 'confirm') return;
     sh.save = r.save;
     sh.load = { status: 'ok', save: r.save, migratedFrom: r.migratedFrom };

@@ -15,6 +15,7 @@ const ecrire = args.includes('--ecrire');
 const montrerManuels = args.includes('--manuels');
 const montrerAides = args.includes('--aides');
 const detail = args.includes('--detail');
+const erreursRegle = args.includes('--erreurs-regle'); // enveloppe aussi `new RuleError('…')` : le message s'affiche au joueur
 const montrer = args.includes('--montrer');
 const val = (nom) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : null; };
 const fichierF = val('--fichier');
@@ -27,7 +28,7 @@ const MOTS = new Set(('le la les de des du un une et ou à au aux pour vous votr
   'choisir choisis choisissez jouer joue engager valider annuler fermer retour suite continuer').split(' '));
 const ACCENTS = /[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔÙÛÜŒ’«»…—–]/;
 
-const JETON_ALPHA = /^[A-Za-zÀ-ÿ'’.,;:!?«»()—–×%+/&-]*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.,;:!?«»()—–×%+/&-]*$|^\d+[.,]?\d*$|^\{\}$|^[—–·•→←↑↓×+−=≥≤<>/%…]+$/;
+const JETON_ALPHA = /^[A-Za-zÀ-ÿ'’.,;:!?«»()—–×%+/&-]*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.,;:!?«»()—–×%+/&-]*$|^\d+[.,]?\d*$|^\{\}$|^[—–·•→←↑↓×+−=≥≤<>/%…:;?!.,«»()&-]+$/;
 const JETON_ID = /^[a-z0-9]+([-_][a-z0-9]+)+$/;
 function ressembleFrancais(s) {
   const t = s.trim();
@@ -47,7 +48,8 @@ function ressembleFrancais(s) {
   if (accent) return !/^[\[\]a-z0-9_.|#=:-]+$/.test(t);
   const mots = t.toLowerCase().split(/[^a-zàâçéèêëîïôùûüÿœ']+/).filter(Boolean);
   if (mots.some((m) => MOTS.has(m)) && jetons.every((j) => JETON_ALPHA.test(j))) return true;
-  if (jetons.length >= 2 && jetons.every((j) => JETON_ALPHA.test(j))) return true;
+  if (jetons.some((j) => /^-[a-z]/i.test(j))) return false; // morceaux d'identifiants : « -basic »
+  if (jetons.length >= 2 && /^[A-ZÀ-Ý]/.test(t) && jetons.every((j) => JETON_ALPHA.test(j))) return true; // pas « ghost danger »
   return false;
 }
 
@@ -107,6 +109,7 @@ function dansAppelTechnique(node) {
       if (/^(console|JSON)\./.test(txt)) return true;
       if (APPELS_TECHNIQUES.test(nomAppel(p))) return true;
     }
+    if (erreursRegle && ts.isNewExpression(p) && p.expression.getText() === 'RuleError') return false;
     if (ts.isNewExpression(p) && /^(Error|RangeError|TypeError|CustomEvent|Event|URL|RegExp|Map|Set)$/.test(p.expression.getText())) return true;
     if (ts.isThrowStatement(p)) return true;
     if (ts.isStatement(p) && !ts.isExpressionStatement(p) && !ts.isVariableStatement(p) && !ts.isReturnStatement(p)) break;

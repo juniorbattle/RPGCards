@@ -119,13 +119,13 @@ const isIso = (x: unknown) => isStr(x) && !Number.isNaN(Date.parse(x));
 
 function checkDeck(x: unknown, errs: Errs, at: string): void {
   if (!isObj(x)) { errs.push(tr('{at} : objet attendu', { at })); return; }
-  if (!(FAMILIES as readonly unknown[]).includes(x.signature)) errs.push(`${at}.signature : famille inconnue`);
+  if (!(FAMILIES as readonly unknown[]).includes(x.signature)) errs.push(tr('{at}.signature : famille inconnue', { at }));
   if (!Array.isArray(x.variants) || !x.variants.every(isStr)) errs.push(tr('{at}.variants : liste de définitions attendue', { at }));
-  if (!Array.isArray(x.techniques) || !x.techniques.every((t) => (TECHNIQUE_IDS as readonly unknown[]).includes(t))) errs.push(`${at}.techniques : Techniques inconnues`);
+  if (!Array.isArray(x.techniques) || !x.techniques.every((t) => (TECHNIQUE_IDS as readonly unknown[]).includes(t))) errs.push(tr('{at}.techniques : Techniques inconnues', { at }));
 }
 
 function checkOptions(x: unknown, errs: Errs): void {
-  if (!isObj(x)) { errs.push('options : objet attendu'); return; }
+  if (!isObj(x)) { errs.push(tr('options : objet attendu')); return; }
   if (!['normal', 'fast', 'instant'].includes(x.pace as string)) errs.push('options.pace');
   if (x.reducedMotion !== null && typeof x.reducedMotion !== 'boolean') errs.push('options.reducedMotion');
   if (!isNum(x.scale) || x.scale < 0.8 || x.scale > 1.5) errs.push('options.scale');
@@ -147,14 +147,14 @@ function checkSummary(x: unknown, errs: Errs, at: string): void {
 const RIVAL_IDS = ['braise', 'ronce', 'voile', 'astre'];
 
 function checkCollection(x: unknown, errs: Errs): void {
-  if (!isObj(x)) { errs.push('collection : objet attendu'); return; }
-  if (!Array.isArray(x.variants) || !x.variants.every((v) => isStr(v) && CATALOG[v] && CATALOG[v]!.rarity !== 'Basic' && !CATALOG[v]!.signature)) errs.push('collection.variants : variantes inconnues');
+  if (!isObj(x)) { errs.push(tr('collection : objet attendu')); return; }
+  if (!Array.isArray(x.variants) || !x.variants.every((v) => isStr(v) && CATALOG[v] && CATALOG[v]!.rarity !== 'Basic' && !CATALOG[v]!.signature)) errs.push(tr('collection.variants : variantes inconnues'));
   if (!Array.isArray(x.signatures) || !x.signatures.every((f) => (FAMILIES as readonly unknown[]).includes(f))) errs.push('collection.signatures');
   if (!Array.isArray(x.techniques) || !x.techniques.every((t) => (TECHNIQUE_IDS as readonly unknown[]).includes(t))) errs.push('collection.techniques');
 }
 
 function checkProgress(x: unknown, errs: Errs): void {
-  if (!isObj(x)) { errs.push('progress : objet attendu'); return; }
+  if (!isObj(x)) { errs.push(tr('progress : objet attendu')); return; }
   if (!isObj(x.series) || !isInt(x.series.step) || x.series.step < 0 || x.series.step > 3 || !isInt(x.series.completed) || x.series.completed < 0) errs.push('progress.series');
   for (const k of ['met', 'defeated']) if (!Array.isArray(x[k]) || !(x[k] as unknown[]).every((r) => RIVAL_IDS.includes(r as string))) errs.push(`progress.${k}`);
   if (!Array.isArray(x.unlockLog) || !x.unlockLog.every((u) => isObj(u) && isIso(u.at) && isStr(u.duel) && RIVAL_IDS.includes(u.rival as string) && Array.isArray(u.items) && u.items.every(isStr))) errs.push('progress.unlockLog');
@@ -162,7 +162,7 @@ function checkProgress(x: unknown, errs: Errs): void {
 
 function checkActiveDuel(x: unknown, errs: Errs): void {
   if (x === null) return;
-  if (!isObj(x)) { errs.push('activeDuel : objet ou null attendu'); return; }
+  if (!isObj(x)) { errs.push(tr('activeDuel : objet ou null attendu')); return; }
   for (const k of ['id', 'encounterId', 'rules', 'catalog', 'hash']) if (!isStr(x[k])) errs.push(`activeDuel.${k}`);
   if (!isInt(x.seed) || !isInt(x.turn) || !isIso(x.startedAt)) errs.push('activeDuel.seed/turn/startedAt');
   const c = x.config;
@@ -173,15 +173,15 @@ function checkActiveDuel(x: unknown, errs: Errs): void {
 /** Valide une sauvegarde AU SCHÉMA COURANT ; liste vide = valide. */
 export function validateSave(x: unknown): Errs {
   const errs: Errs = [];
-  if (!isObj(x)) return ['racine : objet attendu'];
-  if (x.schemaVersion !== SCHEMA_VERSION) errs.push(tr('schemaVersion : {String} au lieu de {SCHEMA_VERSION}', { String: String(x.schemaVersion), SCHEMA_VERSION }));
+  if (!isObj(x)) return [tr('racine : objet attendu')];
+  if (x.schemaVersion !== SCHEMA_VERSION) errs.push(tr('schemaVersion : {lue} au lieu de {attendue}', { lue: String(x.schemaVersion), attendue: SCHEMA_VERSION }));
   if (!isStr(x.gameVersion)) errs.push('gameVersion');
   if (!isIso(x.createdAt)) errs.push('createdAt');
   if (!isIso(x.updatedAt)) errs.push('updatedAt');
   if (!isObj(x.profile) || !isStr(x.profile.name) || !isInt(x.profile.seed)) errs.push('profile');
   checkDeck(x.deck, errs, 'deck');
   checkOptions(x.options, errs);
-  if (!Array.isArray(x.history)) errs.push('history : liste attendue');
+  if (!Array.isArray(x.history)) errs.push(tr('history : liste attendue'));
   else x.history.forEach((h, i) => checkSummary(h, errs, `history[${i}]`));
   if (!isInt(x.duelCounter) || x.duelCounter < 0) errs.push('duelCounter');
   if (!Array.isArray(x.tipsSeen) || !x.tipsSeen.every(isStr)) errs.push('tipsSeen');
@@ -212,7 +212,10 @@ export function parseSave(text: string): ParseResult {
     cur = step(cur as Record<string, unknown>);
   }
   const errs = validateSave(cur);
-  if (errs.length) return { ok: false, kind: 'invalid', reason: `Sauvegarde invalide : ${errs.slice(0, 4).join(' ; ')}${errs.length > 4 ? ` (+${errs.length - 4})` : ''}.` };
+  if (errs.length) {
+    const liste = errs.slice(0, 4).join(' ; ');
+    return { ok: false, kind: 'invalid', reason: errs.length > 4 ? tr('Sauvegarde invalide : {liste} (+{reste}).', { liste, reste: errs.length - 4 }) : tr('Sauvegarde invalide : {liste}.', { liste }) };
+  }
   return { ok: true, save: cur as SaveData, migratedFrom: from === SCHEMA_VERSION ? null : from };
 }
 
@@ -277,7 +280,7 @@ export class SaveStore {
     if (text === null) {
       // Pas de sauvegarde principale mais une copie de secours valide : on la propose.
       const b = this.backup();
-      return b ? { status: 'corrupt', kind: 'invalid', reason: 'Sauvegarde principale absente ; une copie de secours existe.', backup: b } : { status: 'empty' };
+      return b ? { status: 'corrupt', kind: 'invalid', reason: tr('Sauvegarde principale absente ; une copie de secours existe.'), backup: b } : { status: 'empty' };
     }
     const r = parseSave(text);
     if (r.ok) return { status: 'ok', save: r.save, migratedFrom: r.migratedFrom };
@@ -315,7 +318,7 @@ export class SaveStore {
       Object.assign(save, { gameVersion: next.gameVersion, updatedAt: next.updatedAt });
       return { ok: true };
     } catch (err) {
-      return { ok: false, reason: `Écriture impossible (${err instanceof Error ? err.name : 'erreur'}) : stockage plein ou refusé.` };
+      return { ok: false, reason: err instanceof Error ? tr('Écriture impossible ({erreur}) : stockage plein ou refusé.', { erreur: err.name }) : tr('Écriture impossible (erreur) : stockage plein ou refusé.') };
     }
   }
 

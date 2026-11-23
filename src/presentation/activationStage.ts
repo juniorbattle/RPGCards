@@ -220,7 +220,7 @@ export class ActivationStage {
   }
 
   private build(a: Activation): HTMLElement {
-    const who = a.side === 'me' ? tr('Vous') : 'Rival';
+    const who = a.side === 'me' ? tr('Vous') : tr('Rival');
     const icon = a.technique ? techniqueSeal(a.technique, 22) : a.trigger ? triggerIcon(a.trigger, 22) : '';
     const banner = h('div', { class: 'act-banner' },
       icon ? h('span', { class: 'act-ico', html: icon }) : null,
@@ -238,7 +238,7 @@ export class ActivationStage {
       return root;
     }
     if (SMALL.has(a.kind)) {
-      root.append(h('div', { class: 'act-chip' }, h('b', null, a.consequence), h('span', null, a.side === 'me' ? 'vous' : 'rival')));
+      root.append(h('div', { class: 'act-chip' }, h('b', null, a.consequence), h('span', null, a.side === 'me' ? tr('vous') : tr('rival'))));
       this.placeNear(root, a.to);
       return root;
     }
@@ -274,7 +274,8 @@ export class ActivationStage {
       default:
         center.append(this.card(a.kind === 'masque' ? null : a.defId, a.family, ['act-main']));
     }
-    if (a.kind === 'annule' || (a.kind === 'masque' && a.consequence === 'ANNULÉ')) center.append(h('div', { class: 'act-stamp' }, tr('ANNULÉ')));
+    // `consequence` est le texte affiché (traduit par `activations.ts`) : on le compare à sa traduction, dans la langue du moment
+    if (a.kind === 'annule' || (a.kind === 'masque' && a.consequence === tr('ANNULÉ'))) center.append(h('div', { class: 'act-stamp' }, tr('ANNULÉ')));
     if (a.kind === 'interference' && a.tone !== 'neutral') center.append(h('div', { class: 'act-stamp act-stamp-tgt' }, tr('ANNULÉ')));
     root.append(center, banner);
     if (cons) root.append(cons);
@@ -311,10 +312,10 @@ export class ActivationStage {
     out.push(el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: ms, easing: 'linear', fill: 'both' }));
     if (SMALL.has(a.kind)) {
       // `translate` et `scale` (propriétés propres) se composent avec la position du bandeau ou de la pastille
-      run(tr('.act-strip, .act-chip'), [{ translate: '0 10px', scale: '0.9' }, { translate: '0 0', scale: '1.06', offset: 0.2 }, { translate: '0 0', scale: '1', offset: 0.3 }, { translate: '0 -6px', scale: '1' }]);
+      run('.act-strip, .act-chip', [{ translate: '0 10px', scale: '0.9' }, { translate: '0 0', scale: '1.06', offset: 0.2 }, { translate: '0 0', scale: '1', offset: 0.3 }, { translate: '0 -6px', scale: '1' }]);
       return out;
     }
-    run(tr('.act-rings i'), [{ transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0.95 }, { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 }], { all: true, stagger: 0.16, dur: ms * 0.62, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    run('.act-rings i', [{ transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0.95 }, { transform: 'translate(-50%, -50%) scale(2.4)', opacity: 0 }], { all: true, stagger: 0.16, dur: ms * 0.62, easing: 'cubic-bezier(.2,.7,.3,1)' });
     run('.act-center', [
       { transform: 'translate(-50%, -50%) scale(0.55)' },
       { transform: 'translate(-50%, -50%) scale(1.08)', offset: 0.18 },

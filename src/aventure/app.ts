@@ -18,7 +18,7 @@ import { portraitUrl } from '../art/portrait';
 import { emblemSvg } from '../art/emblems';
 import { CATALOG, cardTitle, EFFECTS, FAMILIES, type Family } from '../game/catalog/cards';
 import { EFFECT_SUMMARY } from '../game/catalog/cardText';
-import { TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
+import { nomTechnique, TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
 import { viewFor } from '../game/visibility/view';
 import { cardEl } from '../presentation/cardView';
 import type { RivalPersonality } from '../presentation/personalities';
@@ -73,7 +73,8 @@ import { choixVariante, conclureDuel, enjeuVariante, figureOuNull, ouvrirDuel, R
 import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conseils';
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
-import { tr } from '../i18n';
+import { enumerer, LANGUES, langue, locale, type Langue, tn, tr } from '../i18n';
+import { adresseDuJeu, appliquerLangue, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export interface DepsAventure {
   app: HTMLElement;
@@ -296,9 +297,9 @@ export class AventureApp {
       // passe 209 : l'objectif au survol ; un duel en cours reste dit sous le bouton
       items.push(s.duel ? bouton(tr('Continuer l’aventure'), () => this.continuer(), 'av-continue', true, sous) : info(bouton(tr('Continuer l’aventure'), () => this.continuer(), 'av-continue', true), sous));
       // la sauvegarde en trois temps : qui, où en est le récit, ce que contient la collection (accords au singulier comme au pluriel)
-      items.push(info(h('p', { class: 'av-profil' }, h('b', null, s.profil.nom), h('span', null, `${CHAPITRE[chapitreDetaille(s.etat)]} · ${s.etat.affiliation ? tr('voie {de}', { de: de(s.etat.affiliation) }) : tr('sans famille')}`)), tr('Collection : {nombre} · {nombre2} · {nombre3}', { nombre: nombre(col.basics.length * 4, tr('carte familiale'), tr('cartes familiales')), nombre2: nombre(col.variantes.length, 'variante', 'variantes'), nombre3: nombre(col.signatures.length, 'Signature', 'Signatures') })));
+      items.push(info(h('p', { class: 'av-profil' }, h('b', null, s.profil.nom), h('span', null, `${CHAPITRE[chapitreDetaille(s.etat)]} · ${s.etat.affiliation ? tr('voie {de}', { de: de(s.etat.affiliation) }) : tr('sans famille')}`)), tr('Collection : {cartes} · {variantes} · {signatures}', { cartes: tn(col.basics.length * 4, '{n} carte familiale', '{n} cartes familiales'), variantes: tn(col.variantes.length, '{n} variante', '{n} variantes'), signatures: tn(col.signatures.length, '{n} Signature', '{n} Signatures') })));
     }
-    items.push(info(bouton(tr('Nouvelle aventure'), () => void this.nouveau(), 'av-new', !s), 'Seize cartes grises, aucune famille : tout commence sur le Quai.'));
+    items.push(info(bouton(tr('Nouvelle aventure'), () => void this.nouveau(), 'av-new', !s), tr('Seize cartes grises, aucune famille : tout commence sur le Quai.')));
     // heure de ville (finalisation de la ville, passe 137) : `?aventure=1&depart=III[&famille=Ronce]`, une aventure d'essai
     // au début d'un chapitre (faits appliqués par la machine) ; sans ce paramètre, rien ne change
     const q = new URLSearchParams(location.search);
@@ -306,17 +307,21 @@ export class AventureApp {
     const dep = this.params.qa ? q.get('depart') : null;
     if (estDepart(dep)) {
       const fam = estFamille(q.get('famille')) ? q.get('famille') as Family : 'Cendre';
-      items.push(bouton(tr('Commencer au chapitre {dep} (heure de ville)', { dep }), () => void this.commencerDepart(dep, fam), 'av-depart', false, `Aventure d’essai : voie ${de(fam)}, ${dep === 'I' ? tr('famille rejointe') : tr('chefs vaincus jusqu’à ce chapitre')} ; elle remplace l’aventure en cours`));
+      items.push(bouton(tr('Commencer au chapitre {dep} (heure de ville)', { dep }), () => void this.commencerDepart(dep, fam), 'av-depart', false, dep === 'I' ? tr('Aventure d’essai : voie {de}, famille rejointe ; elle remplace l’aventure en cours', { de: de(fam) }) : tr('Aventure d’essai : voie {de}, chefs vaincus jusqu’à ce chapitre ; elle remplace l’aventure en cours', { de: de(fam) })));
     }
     if (this.charge.status === 'illisible') {
       const sec = this.charge.secours;
-      items.push(h('p', { class: 'warn' }, `${this.charge.raison} ${sec ? 'Vous pouvez restaurer la copie de secours, ou commencer une nouvelle aventure : ' : tr('« Nouvelle aventure » ')}l’aventure illisible sera mise à l’écart (sans l’effacer).`));
+      const raison = this.charge.raison;
+      items.push(h('p', { class: 'warn' }, sec
+        ? tr('{raison} Vous pouvez restaurer la copie de secours, ou commencer une nouvelle aventure : l’aventure illisible sera mise à l’écart (sans l’effacer).', { raison })
+        : tr('{raison} « Nouvelle aventure » l’aventure illisible sera mise à l’écart (sans l’effacer).', { raison })));
       // lot de correction de clôture : la copie de secours, valide, est proposée au joueur
-      if (sec) items.unshift(info(bouton(tr('Restaurer la copie de secours'), () => this.restaurerSecours(sec), 'av-restaurer', true), `${sec.profil.nom} · ${CHAPITRE[chapitreDetaille(sec.etat)]} · copie du ${new Date(sec.updatedAt).toLocaleString('fr-FR')}`));
+      if (sec) items.unshift(info(bouton(tr('Restaurer la copie de secours'), () => this.restaurerSecours(sec), 'av-restaurer', true), tr('{nom} · {chapitre} · copie du {date}', { nom: sec.profil.nom, chapitre: CHAPITRE[chapitreDetaille(sec.etat)], date: new Date(sec.updatedAt).toLocaleString(locale()) })));
     }
     if (this.charge.status === 'future') items.push(h('p', { class: 'warn' }, tr('{raison} « Nouvelle aventure » demandera confirmation et la mettra à l’écart (sans l’effacer).', { raison: this.charge.raison })));
     if (this.charge.status === 'indisponible') items.push(h('p', { class: 'warn' }, tr('Stockage local indisponible : l’aventure ne pourra pas être conservée.')));
-    items.push(info(h('a', { class: 'av-link', href: `${location.pathname}?standard=1`, 'data-key': 'av-standard' }, tr('Jeu standard')), tr('Duels libres et Tournoi du Quai, hors du récit.')));
+    items.push(info(h('a', { class: 'av-link', href: adresseDuJeu('standard=1'), 'data-key': 'av-standard' }, tr('Jeu standard')), tr('Duels libres et Tournoi du Quai, hors du récit.')));
+    if (selecteurVisible()) items.push(h('div', { class: 'av-langues', role: 'group', 'aria-label': TITRE_REGLAGE }, ...LANGUES.map((l) => h('button', { class: `av-langue${langue() === l ? ' on' : ''}`, type: 'button', 'aria-pressed': String(langue() === l), 'data-key': `av-langue-${l}`, disabled: this.save?.duel ? true : null, title: this.save?.duel ? tr('Terminez ou abandonnez d’abord le duel en cours : il se reprend dans la langue où il a été commencé.') : null, onclick: () => void this.changerLangue(l) }, NOM_LANGUE[l]))));
     this.ecranShell('scr-home av-scr',
       h('section', { class: 'av-titre av-accroche', 'data-screen': 'av-titre', 'aria-labelledby': 'av-t' },
         h('div', { class: 'av-emblems', 'aria-hidden': 'true', html: FAMILIES.map((f) => `<span class="fam-${f}">${emblemSvg(f, 30)}</span>`).join('') }),
@@ -337,7 +342,7 @@ export class AventureApp {
 
   private async nouveau(): Promise<void> {
     if (this.save) {
-      const r = await confirmDialog({ title: 'Nouvelle aventure ?', text: tr('L’aventure en cours sera remplacée (le jeu standard n’est pas touché).'), confirm: tr('Recommencer'), danger: true });
+      const r = await confirmDialog({ title: tr('Nouvelle aventure ?'), text: tr('L’aventure en cours sera remplacée (le jeu standard n’est pas touché).'), confirm: tr('Recommencer'), danger: true });
       if (r !== 'confirm') return;
     } else if (this.charge.status === 'future') {
       // lot de correction de clôture (audit) : une aventure d'une version plus récente du jeu n'est jamais écrasée sans accord
@@ -345,17 +350,17 @@ export class AventureApp {
       if (r !== 'confirm') return;
     }
     this.ecran = 'nouveau';
-    const input = h('input', { class: 'av-input', type: 'text', maxlength: '24', value: 'Duelliste', 'data-key': 'av-name', 'aria-label': tr('Votre nom') }) as HTMLInputElement;
+    const input = h('input', { class: 'av-input', type: 'text', maxlength: '24', value: tr('Duelliste'), 'data-key': 'av-name', 'aria-label': tr('Votre nom') }) as HTMLInputElement;
     let apparence: Apparence = { ...APPARENCE_DEFAUT.a };
     // M14 : Promenade libre présélectionnée ; en QA, `?recit=guide`
     let mode: ModeRecit = this.params.qa && new URLSearchParams(location.search).get('recit') === 'guide' ? 'guide' : 'libre';
-    const nom = () => input.value.trim() || 'Duelliste';
+    const nom = () => input.value.trim() || tr('Duelliste');
     // M16 (fiche T1) : une seule Technique au départ, au choix ; Sondage présélectionnée ; en QA, `?technique=Recentrage`
     const qTech = this.params.qa ? new URLSearchParams(location.search).get('technique') : null;
     let technique: TechniqueId = TECHNIQUES_RUE.includes(qTech as TechniqueId) ? qTech as TechniqueId : 'Sondage';
     const go = () => this.commencer(nom(), undefined, apparence, mode, technique);
     const marquerTech = () => boutonsTech.forEach((b, i) => { const oui = TECHNIQUES_RUE[i] === technique; b.setAttribute('aria-pressed', String(oui)); b.classList.toggle('choisi', oui); });
-    const boutonsTech = TECHNIQUES_RUE.map((tq) => info(h('button', { class: 'av-nv-tech', type: 'button', 'data-key': `av-tech-${tq}`, onclick: () => { technique = tq; marquerTech(); } }, h('b', null, tq), h('span', null, ACCROCHE_TECH[tq] ?? '')), tr('{text} {timing} ; coût : {cost} Insight.', { text: TECHNIQUES[tq].text, timing: TECHNIQUES[tq].timing, cost: TECHNIQUES[tq].cost })));
+    const boutonsTech = TECHNIQUES_RUE.map((tq) => info(h('button', { class: 'av-nv-tech', type: 'button', 'data-key': `av-tech-${tq}`, onclick: () => { technique = tq; marquerTech(); } }, h('b', null, nomTechnique(tq)), h('span', null, ACCROCHE_TECH[tq] ?? '')), tr('{text} {timing} ; coût : {cost} Insight.', { text: TECHNIQUES[tq].text, timing: TECHNIQUES[tq].timing, cost: TECHNIQUES[tq].cost })));
     marquerTech();
     // retours du test du responsable (2026-11-03 : « fouilli et pas assez epuree », puis « peut etre que le choix du recit doit
     // etre dans un autre panel ») : deux étapes dans le même cadre, le personnage toujours à gauche ; 1. son nom et son
@@ -397,7 +402,7 @@ export class AventureApp {
     this.ecranShell('scr-home av-scr',
       h('section', { class: 'av-titre av-nouveau', 'data-screen': 'av-nouveau' },
         h('p', { class: 'av-nv-sur' }, tr('Nouvelle aventure')),
-        info(h('h1', { class: 'av-h1' }, tr('De la populace')), 'Ni famille ni Signature : seize cartes grises. Le soir du tournoi, le Quai est plein.'),
+        info(h('h1', { class: 'av-h1' }, tr('De la populace')), tr('Ni famille ni Signature : seize cartes grises. Le soir du tournoi, le Quai est plein.')),
         h('div', { class: 'av-nv' },
           h('div', { class: 'av-nv-perso' }, apercu, champNom, nomFixe),
           h('div', { class: 'av-nv-reglages' },
@@ -683,7 +688,7 @@ export class AventureApp {
         h('div', { class: 'av-hud-ligne' }, h('span', { class: 'av-chapitre', 'data-key': 'av-chapitre' }), h('span', { class: 'av-statut', 'data-key': 'av-statut' })),
         h('div', { class: 'ville-objective', 'data-key': 'ville-objective' }, objectif(this.etat, this.save?.recit === 'guide')),
         h('div', { class: 'av-lueurs', 'data-key': 'av-lueurs', hidden: true })),
-      h('div', { class: 'ville-tools' }, b('Journal', 'av-journal', () => this.journal()), b(tr('Deck'), 'av-deck', () => this.collection()), h('button', { class: 'ville-btn', type: 'button', 'data-key': 'av-menu', onclick: (e: Event) => { (e.currentTarget as HTMLElement).blur(); this.menu(); } }, tr('Menu'), h('kbd', null, tr('Échap')))),
+      h('div', { class: 'ville-tools' }, b(tr('Journal'), 'av-journal', () => this.journal()), b(tr('Deck'), 'av-deck', () => this.collection()), h('button', { class: 'ville-btn', type: 'button', 'data-key': 'av-menu', onclick: (e: Event) => { (e.currentTarget as HTMLElement).blur(); this.menu(); } }, tr('Menu'), h('kbd', null, tr('Échap')))),
       h('div', { class: 'av-qa-decor', 'data-key': 'av-qa-decor', hidden: true }));
   }
 
@@ -692,7 +697,7 @@ export class AventureApp {
     const lu = this.hud?.querySelector<HTMLElement>('[data-key="av-lueurs"]');
     if (lu && this.town) {
       const n = this.guide ? 0 : pointsActifs(this.etat, this.town.ilotId()).length;
-      const txt = n ? `✦ ${n === 1 ? tr('Une carte scintille') : tr('{n} cartes scintillent', { n })} dans ce quartier` : '';
+      const txt = n ? `✦ ${n === 1 ? tr('Une carte scintille dans ce quartier') : tr('{n} cartes scintillent dans ce quartier', { n })}` : '';
       if (lu.textContent !== txt) { lu.textContent = txt; lu.hidden = !n; }
     }
     const o = this.hud?.querySelector<HTMLElement>('[data-key="ville-objective"]');
@@ -1229,7 +1234,7 @@ export class AventureApp {
             fam
               ? h('span', { class: `av-chip fam-${fam}` }, h('span', { class: 'av-chip-embleme', 'aria-hidden': 'true', html: emblemSvg(fam, 18) }), tr('Voie {de}', { de: de(fam) }))
               : h('span', { class: 'av-chip' }, tr('Sans famille')),
-            h('span', { class: 'av-chip' }, h('b', null, String(pvJoueur(e.combats))), tr(' PV')))),
+            h('span', { class: 'av-chip' }, h('b', null, String(pvJoueur(e.combats))), ' ', tr('PV')))),
         h('div', { class: `av-prepa-grille${fam ? '' : ' seule'}` },
           this.aSuivre(),
           fam ? h('div', { class: 'av-prepa-rues' },
@@ -1241,9 +1246,9 @@ export class AventureApp {
               : h('p', { class: 'av-sous av-prepa-vide', 'data-key': 'av-prepa-vide' }, tr('Aucun joueur de rue ne vous attend pour ce chapitre.'))) : null),
         h('footer', { class: 'av-prepa-pied' },
           h('div', { class: 'ville-choices' },
-            info(outil(tr('Deck'), 'av-prepa-deck', ICONE_PREPA.deck, () => this.collection()), `Votre deck : ${resumeDeck(e.deck)}.`),
-            outil('Journal', 'av-prepa-journal', ICONE_PREPA.journal, () => this.journal()),
-            outil('Menu', 'av-prepa-menu', ICONE_PREPA.menu, () => this.menu())))));
+            info(outil(tr('Deck'), 'av-prepa-deck', ICONE_PREPA.deck, () => this.collection()), tr('Votre deck : {deck}.', { deck: resumeDeck(e.deck) })),
+            outil(tr('Journal'), 'av-prepa-journal', ICONE_PREPA.journal, () => this.journal()),
+            outil(tr('Menu'), 'av-prepa-menu', ICONE_PREPA.menu, () => this.menu())))));
     this.rideau.ouvrir();
   }
 
@@ -1335,7 +1340,7 @@ export class AventureApp {
     if (this.ecran !== 'preparation' || this.dialog || this.modal) return;
     const hote = this.d.shellHost;
     const deck = hote.querySelector<HTMLElement>('[data-key="av-prepa-deck"]');
-    if (deck) info(deck, `Votre deck : ${resumeDeck(this.etat.deck)}.`);
+    if (deck) info(deck, tr('Votre deck : {deck}.', { deck: resumeDeck(this.etat.deck) }));
     hote.querySelector<HTMLElement>('[data-shell-primary]')?.focus({ preventScroll: true });
   }
 
@@ -1364,7 +1369,7 @@ export class AventureApp {
       h('span', { class: 'av-rue-lieu' }, capital(nomIlot(j.ilot, this.quaiRangs, this.ouverts))),
       h('div', { class: 'av-rue-tags' },
         t ? h('span', { class: 'av-tag' }, NOM_TEMPERAMENT[t]) : null,
-        h('span', { class: `av-tag${joues.length ? ' av-tag-bilan' : ''}` }, joues.length ? `${gagnes} V · ${joues.length - gagnes} D` : tr('jamais affronté')))),
+        h('span', { class: `av-tag${joues.length ? ' av-tag-bilan' : ''}` }, joues.length ? tr('{gagnes} V · {perdus} D', { gagnes, perdus: joues.length - gagnes }) : tr('jamais affronté')))),
     defier);
   }
 
@@ -1441,7 +1446,7 @@ export class AventureApp {
       if (exit) return this.voyager(exit.to, exit.spawn);
     }
     if (z.kind === 'porte' && z.target === 'salle') return this.salleDesBannieres();
-    if (z.kind === 'porte' && z.target === 'fanal') return this.dire(tr('Le Fanal'), `La taverne du port, maison de la Ronce. ${this.etat.affiliation ? (this.quaiRangs ? tr('Gaspard et Maëlle y tiennent la maison ; Mère Aubépine veille plus haut, dans la ruelle des Lanternes.') : tr('Gaspard, Maëlle et Mère Aubépine y tiennent la maison.')) : tr('On dit que la Ronce y garde le feu du port.')}`, [fermer(this)]);
+    if (z.kind === 'porte' && z.target === 'fanal') return this.dire(tr('Le Fanal'), [tr('La taverne du port, maison de la Ronce.'), this.etat.affiliation ? (this.quaiRangs ? tr('Gaspard et Maëlle y tiennent la maison ; Mère Aubépine veille plus haut, dans la ruelle des Lanternes.') : tr('Gaspard, Maëlle et Mère Aubépine y tiennent la maison.')) : tr('On dit que la Ronce y garde le feu du port.')].join(' '), [fermer(this)]);
     if (z.kind === 'porte' && z.target === 'arene') return this.championnatDialog();
     // M16 : un point de collecte (la carte qui scintille)
     if (z.kind === 'info' && z.target?.startsWith('collecte:')) return this.ramasser(z.target.slice(9));
@@ -1458,7 +1463,7 @@ export class AventureApp {
       'cour-champions': tr('La cour des Champions, au pied de l’arène : les duellistes y attendent leur tour. Par la porte cochère, on monte vers la Grande Cour.'),
       'placette-olivier': tr('La placette de l’Olivier : un banc, un vieil arbre, et le calme des Ruelles entre deux lectures.'),
       'cour-guilde': tr('La cour de la Guilde des joueurs : on y joue toute la nuit sous les arcades. Par la porte cochère, on monte vers la Grande Cour.'),
-      monument: 'Le monument des Quatre Voies : quatre bras, quatre familles, une seule fontaine. On y donne rendez-vous avant les grands duels.',
+      monument: tr('Le monument des Quatre Voies : quatre bras, quatre familles, une seule fontaine. On y donne rendez-vous avant les grands duels.'),
       estrade: tr('L’estrade des duels publics : la ville entière vient y voir les grands duels, et c’est ici que le Championnat proclame son vainqueur.'),
       tableau: tr('Le tableau des annonces : le Championnat des Champions s’ouvre aux duellistes qui ont vaincu les quatre chefs.'),
       belvedere: tr('Le Belvédère : la ville haute, au-delà de la balustrade. Toutes les ruelles finissent par monter jusqu’ici.'),
@@ -1523,10 +1528,10 @@ export class AventureApp {
       h('p', { class: 'av-surtitre' }, tr('Trouvée en ville')),
       h('h2', null, d ? tr('Une carte dans la lueur') : tr('La lueur s’éteint')),
       d ? h('div', { class: 'av-decouverte-scene' }, h('div', { class: 'av-decouverte-halo', 'aria-hidden': 'true' }), h('div', { class: 'av-decouverte-carte' }, cardEl(defId!, { artSeed: this.params.artSeed, tag: 'div' }))) : null,
-      d ? h('p', { class: 'av-decouverte-nom' }, h('b', null, d.name), h('small', null, `${d.effect ? EFFECTS[d.effect].name : 'variante'} · ${de(d.family)}`)) : h('p', { class: 'av-transition' }, tr('Rien de neuf : toutes les variantes de vos familles sont déjà à vous. Les prochaines lueurs donneront des cartes des familles que vous rejoindrez.')),
+      d ? h('p', { class: 'av-decouverte-nom' }, h('b', null, d.name), h('small', null, `${d.effect ? EFFECTS[d.effect].name : tr('variante')} · ${de(d.family)}`)) : h('p', { class: 'av-transition' }, tr('Rien de neuf : toutes les variantes de vos familles sont déjà à vous. Les prochaines lueurs donneront des cartes des familles que vous rejoindrez.')),
       h('dl', { class: 'av-fiche' },
         h('dt', null, tr('Trouvée')), h('dd', null, capital(lieu)),
-        h('dt', null, tr('La chasse')), h('dd', { 'data-key': 'av-decouverte-compte' }, h('b', null, `${b.trouves} / ${b.total}`), tr(' cartes de la ville')),
+        h('dt', null, tr('La chasse')), h('dd', { 'data-key': 'av-decouverte-compte' }, h('b', null, `${b.trouves} / ${b.total}`), ' ', tr('cartes de la ville')),
         ...(d ? [h('dt', null, tr('Votre deck')), h('dd', null, equipee ? tr('Équipée à la place de sa carte de base.') : tr('À équiper dans l’éditeur de deck.'))] : [])),
       h('div', { class: 'ville-choices' }, h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-continuer', onclick: () => this.fermerModal() }, tr('Continuer'))));
     this.ouvrirModal(panel);
@@ -1599,12 +1604,14 @@ export class AventureApp {
     const premier = this.etat.premier === f && !this.etat.scenes.includes('P6');
     const autres = FAMILIES.filter((x) => x !== f).map((x) => `${emissaire(x).nom} ${de(x)}`).join(', ');
     const texte = premier
-      ? `${fig.nom} fend la foule : « ${m.offre} » Puis, plus bas : « Je ne suis pas ${fig.gender === 'f' ? tr('la seule') : tr('le seul')} à avoir vu ton jeu. ${autres} l’ont remarqué aussi. Le choix est à toi. »`
-      : `« ${m.offre} » ${m.devise}`;
+      ? (fig.gender === 'f'
+        ? tr('{nom} fend la foule : « {offre} » Puis, plus bas : « Je ne suis pas la seule à avoir vu ton jeu. {autres} l’ont remarqué aussi. Le choix est à toi. »', { nom: fig.nom, offre: m.offre, autres })
+        : tr('{nom} fend la foule : « {offre} » Puis, plus bas : « Je ne suis pas le seul à avoir vu ton jeu. {autres} l’ont remarqué aussi. Le choix est à toi. »', { nom: fig.nom, offre: m.offre, autres }))
+      : tr('« {offre} » {devise}', { offre: m.offre, devise: m.devise });
     this.dire(`${fig.nom}, ${fig.titre}`, texte, [
       { label: tr('Accepter {la}…', { la: la(f) }), key: 'dlg-accepter', primary: true, run: () => this.confirmation(f) },
       { label: tr('Différer'), key: 'dlg-differer', refus: true, run: () => { this.faire({ type: 'scene', id: 'P6' }); this.dire(fig.nom, tr('« Prends ton temps. Tu me trouveras {lieuDe}. L’invitation tient. »', { lieuDe: lieuDe(f) }), [fermer(this)], fig.apparence); } },
-      { label: tr('Chercher une autre voie'), key: 'dlg-chercher', run: () => { this.faire({ type: 'scene', id: 'P6' }); this.dire(tr('Les autres voies'), `« Va les voir, c’est ton droit. » ${FAMILIES.filter((x) => x !== f).map((x) => tr('{nom} ({x}) vous attend {lieuDe}', { nom: emissaire(x).nom, x, lieuDe: lieuDe(x) })).join(' ; ')}. L’invitation ${de(f)} reste valable.`, [fermer(this)], fig.apparence); } },
+      { label: tr('Chercher une autre voie'), key: 'dlg-chercher', run: () => { this.faire({ type: 'scene', id: 'P6' }); this.dire(tr('Les autres voies'), tr('« Va les voir, c’est ton droit. » {autres}. L’invitation {de} reste valable.', { autres: FAMILIES.filter((x) => x !== f).map((x) => tr('{nom} ({famille}) vous attend {lieuDe}', { nom: emissaire(x).nom, famille: x, lieuDe: lieuDe(x) })).join(' ; '), de: de(f) }), [fermer(this)], fig.apparence); } },
     ], fig.apparence, false, cadre);
   }
 
@@ -1623,10 +1630,15 @@ export class AventureApp {
       h('ol', { class: 'av-etapes' },
         h('li', null, h('span', null, h('b', null, c!.nom), `, ${roleDe(c!)}`), h('span', null, techniquesEnJeu(this.etat, c!.id).length ? tr('une variante · {join}', { join: techniquesEnJeu(this.etat, c!.id).join(', ') }) : tr('une variante'))),
         h('li', null, h('span', null, h('b', null, b!.nom), `, ${roleDe(b!)}`), h('span', null, tr('une variante'))),
-        h('li', null, h('span', null, h('b', null, ch!.nom), `, ${roleDe(ch!)}`), h('span', null, techniquesEnJeu(this.etat, ch!.id).length ? tr('sa Signature ∞ · {technique}', { technique: m.technique }) : 'sa Signature ∞'))),
+        h('li', null, h('span', null, h('b', null, ch!.nom), `, ${roleDe(ch!)}`), h('span', null, techniquesEnJeu(this.etat, ch!.id).length ? tr('sa Signature ∞ · {technique}', { technique: nomTechnique(m.technique) }) : tr('sa Signature ∞')))),
       changement && quittee ? h('p', { class: 'av-aide' }, tr('Changement de voie : les cartes déjà reçues restent à vous.'), pastille(tr('Vos adversaires ne comptent que les familles que vous avez rejointes ou dont vous avez engagé le défi : {la} ne comptera qu’à l’engagement de son défi.', { la: la(quittee) }))) : null,
       h('div', { class: 'ville-choices' },
-        info(h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-confirmer', onclick: () => this.confirmer(f, changement) }, tr('Confirmer l’affiliation')), `Les autres familles restent ouvertes ; quand ${leChef(f)} ${de(f)} sera ${cheffe(f) ? 'vaincue' : 'vaincu'}, vous pourrez engager leur défi à la Salle des Bannières.${changement && quittee ? '' : tr(' Jusqu’à votre premier défi de lieutenant, vous pourrez encore changer de voie.')}`),
+        info(h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-confirmer', onclick: () => this.confirmer(f, changement) }, tr('Confirmer l’affiliation')), [
+          cheffe(f)
+            ? tr('Les autres familles restent ouvertes ; quand {leChef} {de} sera vaincue, vous pourrez engager leur défi à la Salle des Bannières.', { leChef: leChef(f), de: de(f) })
+            : tr('Les autres familles restent ouvertes ; quand {leChef} {de} sera vaincu, vous pourrez engager leur défi à la Salle des Bannières.', { leChef: leChef(f), de: de(f) }),
+          ...(changement && quittee ? [] : [tr('Jusqu’à votre premier défi de lieutenant, vous pourrez encore changer de voie.')]),
+        ].join(' ')),
         h('button', { class: 'ville-btn', type: 'button', 'data-key': 'av-revenir', onclick: () => this.fermerModal() }, tr('Revenir'))));
     this.ouvrirModal(panel);
   }
@@ -1635,7 +1647,7 @@ export class AventureApp {
     const gains = this.faire(changement ? { type: 'changer', famille: f } : { type: 'confirmer', famille: f });
     this.fermerModal();
     if (!gains) return;
-    this.recompense(`Bienvenue ${f === 'Voile' || f === 'Astre' ? aF(f) : tr('dans {leF}', { leF: leF(f) })}`, gains, () => {
+    this.recompense(f === 'Voile' || f === 'Astre' ? tr('Bienvenue {aF}', { aF: aF(f) }) : tr('Bienvenue dans {leF}', { leF: leF(f) }), gains, () => {
       // Le duelliste porte désormais les couleurs de sa famille : la ville est reconstruite, sous le noir.
       this.memoriser();
       this.fondre(() => this.entrerDansLaVoie(f));
@@ -1652,7 +1664,7 @@ export class AventureApp {
       if (this.guide) return;
       const t = this.town;
       const at = this.ou(c.apparence);
-      this.dire(`${c.nom}, ${c.titre}`, `« Te voilà des nôtres. Maintenant, montre-moi ce que valent tes nouvelles cartes : je mets en jeu ${c.enjeu.kind === 'variante' ? auChoix(c.enjeu.defId) : ''}. »`, [
+      this.dire(`${c.nom}, ${c.titre}`, tr('« Te voilà des nôtres. Maintenant, montre-moi ce que valent tes nouvelles cartes : je mets en jeu {enjeu}. »', { enjeu: c.enjeu.kind === 'variante' ? auChoix(c.enjeu.defId) : '' }), [
         { label: tr('Défier {nom}', { nom: c.nom }), key: 'dlg-duel', primary: true, run: () => this.lancerFigure(c.id) },
         { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
       ], c.apparence, false, t && at ? cadreDialogue(at, t.walker().pos) : null);
@@ -1670,9 +1682,13 @@ export class AventureApp {
     if (fig.role === 'cadet' && e.familles[fig.famille] === 'invite' && e.affiliation) {
       const ok = peutChanger(e) && peutConfirmer({ ...e, affiliation: null }, fig.famille).ok;
       const plusTard = aGain(e.registre, `signature:${e.affiliation}`)
-        ? `${cheffe(e.affiliation) ? tr('Ta cheffe est tombée') : tr('Ton chef est tombé')} : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.`
-        : `Ta voie est engagée ; viens nous défier quand ${cheffe(e.affiliation) ? tr('ta cheffe sera tombée') : tr('ton chef sera tombé')}.`;
-      return this.dire(`${fig.nom}, ${fig.titre}`, `« Tu as choisi ${la(e.affiliation)}. ${ok ? tr('Si ce n’était pas la bonne voie, il est encore temps.') : plusTard} »`, [
+        ? (cheffe(e.affiliation)
+          ? tr('Ta cheffe est tombée : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.')
+          : tr('Ton chef est tombé : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.'))
+        : (cheffe(e.affiliation)
+          ? tr('Ta voie est engagée ; viens nous défier quand ta cheffe sera tombée.')
+          : tr('Ta voie est engagée ; viens nous défier quand ton chef sera tombé.'));
+      return this.dire(`${fig.nom}, ${fig.titre}`, tr('« Tu as choisi {la}. {suite} »', { la: la(e.affiliation), suite: ok ? tr('Si ce n’était pas la bonne voie, il est encore temps.') : plusTard }), [
         ...(ok ? [{ label: tr('Rejoindre {la} à la place…', { la: la(fig.famille) }), key: 'dlg-changer', run: () => this.confirmation(fig.famille, true) }] : []),
         { label: tr('Au revoir'), key: 'dlg-close', primary: true, run: () => this.fermerDialogue() },
       ], fig.apparence);
@@ -1683,12 +1699,14 @@ export class AventureApp {
     const suivante = fig.enjeu.kind === 'variante' ? prochaineVariante(e.registre, CATALOG[fig.enjeu.defId]!.identity) : null;
     const enjeu = st.deja
       ? (suivante ? tr('Revanche : en jeu, {nomCarte}, une autre variante de la carte gagnée.', { nomCarte: nomCarte(suivante) }) : tr('Revanche, sans récompense : vos victoires sont déjà au registre.'))
-      : `En jeu : ${fig.enjeu.kind === 'variante' ? auChoix(fig.enjeu.defId) : tr('la Signature ∞ {de}', { de: de(fig.famille) })}${techniquesEnJeu(e, fig.id).length ? tr(', et la Technique {join}', { join: techniquesEnJeu(e, fig.id).join(' ou ') }) : ''}.`;
+      : techniquesEnJeu(e, fig.id).length
+        ? tr('En jeu : {enjeu}, et la Technique {technique}.', { enjeu: fig.enjeu.kind === 'variante' ? auChoix(fig.enjeu.defId) : tr('la Signature ∞ {de}', { de: de(fig.famille) }), technique: techniquesEnJeu(e, fig.id).map(nomTechnique).join(` ${tr('ou')} `) })
+        : tr('En jeu : {enjeu}.', { enjeu: fig.enjeu.kind === 'variante' ? auChoix(fig.enjeu.defId) : tr('la Signature ∞ {de}', { de: de(fig.famille) }) });
     if (!st.ouvert) return this.dire(`${fig.nom}, ${fig.titre}`, tr('« Pas encore. » {raison}', { raison: st.raison }), [fermer(this)], fig.apparence);
     // M11-C : au premier défi d'une figure d'une autre famille, elle a entendu parler de votre parcours
     const contexte = !st.deja && fig.famille !== e.affiliation ? this.replique(`defi-${fig.famille}`, 'defi') : '';
-    this.dire(`${fig.nom}, ${fig.titre}`, `${st.deja ? this.replique(fig.id, 'revanche', ligneFigure(fig, true)) : REPLIQUES[fig.id] ?? ligneFigure(fig, false)}${contexte ? ` ${contexte}` : ''} ${enjeu}`, [
-      { label: `${st.deja ? 'Revanche' : tr('Défier')} — ${fig.nom}`, key: 'dlg-duel', primary: true, run: () => this.lancerFigure(fig.id) },
+    this.dire(`${fig.nom}, ${fig.titre}`, [st.deja ? this.replique(fig.id, 'revanche', ligneFigure(fig, true)) : REPLIQUES[fig.id] ?? ligneFigure(fig, false), ...(contexte ? [contexte] : []), enjeu].join(' '), [
+      { label: st.deja ? tr('Revanche — {nom}', { nom: fig.nom }) : tr('Défier — {nom}', { nom: fig.nom }), key: 'dlg-duel', primary: true, run: () => this.lancerFigure(fig.id) },
       { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
     ], fig.apparence);
   }
@@ -1705,7 +1723,7 @@ export class AventureApp {
     const r = rencontreDef(`epreuve-${f}`)!;
     const etape = e.competitions.epreuves[f]?.etape ?? 0;
     const gagnee = !!e.competitions.epreuves[f]?.gagnee;
-    this.dire(capital(r.nom), `${this.replique(`epreuve-${f}`, 'parole')} « L’Épreuve du quartier : trois de nos membres, l’un après l’autre. Une défaite, et l’on recommence. » ${st.texte} ${gagnee ? '' : tr('Récompense : la variante de Rang I de votre choix (A, B ou C).')}`, st.ouvert ? [
+    this.dire(capital(r.nom), [this.replique(`epreuve-${f}`, 'parole'), tr('« L’Épreuve du quartier : trois de nos membres, l’un après l’autre. Une défaite, et l’on recommence. »'), st.texte, gagnee ? '' : tr('Récompense : la variante de Rang I de votre choix (A, B ou C).')].join(' '), st.ouvert ? [
       { label: tr('Duel {n} sur 3', { n: etape + 1 }), key: 'dlg-duel', primary: true, run: () => this.preparer(duelEpreuve(f, etape, this.etat, this.prochaineGraine(), gagnee)) },
       { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
     ] : [fermer(this)], r.apparence);
@@ -1717,7 +1735,7 @@ export class AventureApp {
     const st = statutJoute(e.competitions, e.vaincues, f, e.deck, e.registre);
     const r = rencontreDef(`joute-${f}`)!;
     const gagnee = !!e.competitions.joutes[f]?.gagnee;
-    this.dire(capital(r.nom), `${this.replique(`joute-${f}`, 'parole')} « La Joute de la maison se joue avec ${CONTRAINTE_JOUTE[f].texte}. » ${st.texte} ${gagnee ? '' : tr('Récompense : la variante de Rang II de votre choix (A, B ou C).')}`, st.ouvert ? [
+    this.dire(capital(r.nom), [this.replique(`joute-${f}`, 'parole'), tr('« La Joute de la maison se joue avec {contrainte}. »', { contrainte: CONTRAINTE_JOUTE[f].texte }), st.texte, gagnee ? '' : tr('Récompense : la variante de Rang II de votre choix (A, B ou C).')].join(' '), st.ouvert ? [
       { label: gagnee ? tr('Rejouer la Joute') : tr('Jouter'), key: 'dlg-duel', primary: true, run: () => this.preparer(duelJoute(f, this.etat, this.prochaineGraine(), gagnee)) },
       { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
     ] : [{ label: tr('Ouvrir le deck'), key: 'dlg-deck', run: () => { this.fermerDialogue(); this.collection(); } }, fermer(this)], r.apparence);
@@ -1740,7 +1758,12 @@ export class AventureApp {
         return st.ouvert ? [{ label: `${figureDe(f, 'chef').nom} (${f})`, key: `dlg-poule-${f}`, run: () => this.preparer(duelChampionnat('poule', this.etat, this.prochaineGraine(), f)) }] : [];
       });
       const vaincus = Object.keys(c.championnat.poule).length;
-      return this.dire(tr('Les Quatre Bannières'), `Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel (${vaincus}/3). Signature équipée : ${sig ? CATALOG[`sig-${sig}`]!.name : 'aucune'}.${choix.length ? '' : ' Aucun duel possible avec cette Signature : changez-la dans le deck.'}`, [...choix, { label: tr('Ouvrir le deck'), key: 'dlg-deck', run: () => { this.fermerDialogue(); this.collection(); } }, { label: tr('Plus tard'), key: 'dlg-close', primary: !choix.length, refus: !!choix.length, run: () => this.fermerDialogue() }]);
+      return this.dire(tr('Les Quatre Bannières'), [
+        sig
+          ? tr('Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel ({vaincus}/3). Signature équipée : {signature}.', { vaincus, signature: CATALOG[`sig-${sig}`]!.name })
+          : tr('Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel ({vaincus}/3). Signature équipée : aucune.', { vaincus }),
+        ...(choix.length ? [] : [tr('Aucun duel possible avec cette Signature : changez-la dans le deck.')]),
+      ].join(' '), [...choix, { label: tr('Ouvrir le deck'), key: 'dlg-deck', run: () => { this.fermerDialogue(); this.collection(); } }, { label: tr('Plus tard'), key: 'dlg-close', primary: !choix.length, refus: !!choix.length, run: () => this.fermerDialogue() }]);
     }
     if (m === 'miroir') {
       // M10-E : le Miroir est construit sur vos deux familles les plus jouées (vos cinq derniers duels, données publiques)
@@ -1748,13 +1771,16 @@ export class AventureApp {
       const dom = famillesDominantes(this.save!.historique, e.affiliation);
       const kai = e.affiliation !== 'Cendre';
       const qui = kai ? 'Kaï' : figure(`brasDroit-${dom.find((f) => f !== 'Cendre') ?? 'Ronce'}`).nom;
-      return this.dire(tr('Le Miroir'), `${kai ? tr('« On a commencé ensemble, le soir du tournoi. On finit ensemble. » Kaï a gagné sa place en demi-finale.') : tr('{qui} a gagné sa place en demi-finale.', { qui })} Son deck est construit sur vos deux familles les plus jouées : ${la(dom[0])} et ${la(dom[1])}.`, [
+      return this.dire(tr('Le Miroir'), [
+        kai ? tr('« On a commencé ensemble, le soir du tournoi. On finit ensemble. » Kaï a gagné sa place en demi-finale.') : tr('{qui} a gagné sa place en demi-finale.', { qui }),
+        tr('Son deck est construit sur vos deux familles les plus jouées : {familles}.', { familles: enumerer([la(dom[0]), la(dom[1])]) }),
+      ].join(' '), [
         { label: tr('Affronter {qui}', { qui }), key: 'dlg-duel', primary: true, run: () => this.preparer(prevu()) },
         { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
       ], kai ? 'braise' : figure(`brasDroit-${dom.find((f) => f !== 'Cendre') ?? 'Ronce'}`).apparence);
     }
     const st = statutFinale(c, sig);
-    this.dire(tr('La Finale'), `${TENANTE.nom}, ${TENANTE.titre}, vous attend. Deux manches gagnantes ; changez de Signature entre deux manches. ${st.texte}`, st.ouvert ? [
+    this.dire(tr('La Finale'), [tr('{nom}, {titre}, vous attend. Deux manches gagnantes ; changez de Signature entre deux manches.', { nom: TENANTE.nom, titre: TENANTE.titre }), st.texte].join(' '), st.ouvert ? [
       { label: tr('Jouer la manche'), key: 'dlg-duel', primary: true, run: () => this.preparer(duelChampionnat('finale', this.etat, this.prochaineGraine())) },
       { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
     ] : [{ label: tr('Ouvrir le deck'), key: 'dlg-deck', run: () => { this.fermerDialogue(); this.collection(); } }, fermer(this)], TENANTE.apparence);
@@ -1768,9 +1794,11 @@ export class AventureApp {
     const contreKai = this.save!.historique.filter((h) => h.rencontre === 'rival-kai' || h.rencontre.startsWith('rival:') || h.rencontre === 'prologue' || h.rencontre === 'brasDroit-Cendre');
     const gagnes = contreKai.filter((h) => h.issue === 'victoire').length;
     const ligneKai = ch === 'maison'
-      ? `« Alors, ${this.etat.affiliation ? tr('tu as rejoint {la}', { la: la(this.etat.affiliation) }) : tr('toujours sans famille')} ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »`
-      : ch === 'voies' ? `« Tu as fait tomber ${this.etat.affiliation && cheffe(this.etat.affiliation) ? tr('ta cheffe') : tr('ton chef')}, à ce qu’on dit. Moi, je monte aussi. ${gagnes > contreKai.length / 2 ? tr('Tu mènes, mais pas pour longtemps.') : tr('Et je mène, ne l’oublie pas.')} »`
-      : tr(`« Le Championnat approche. On se retrouvera là-bas, j’en suis sûr. En attendant, une dernière pour la route ? »`);
+      ? (this.etat.affiliation
+        ? tr('« Alors, tu as rejoint {la} ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »', { la: la(this.etat.affiliation) })
+        : tr('« Alors, toujours sans famille ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »'))
+      : ch === 'voies' ? tr('« Tu as fait tomber {chef}, à ce qu’on dit. Moi, je monte aussi. {suite} »', { chef: this.etat.affiliation && cheffe(this.etat.affiliation) ? tr('ta cheffe') : tr('ton chef'), suite: gagnes > contreKai.length / 2 ? tr('Tu mènes, mais pas pour longtemps.') : tr('Et je mène, ne l’oublie pas.') })
+      : tr('« Le Championnat approche. On se retrouvera là-bas, j’en suis sûr. En attendant, une dernière pour la route ? »');
     // M10-E : les membres des familles ont la réplique de leur maison
     const MAISON: Record<Family, string> = {
       Cendre: tr('« Ici, on joue vite et on frappe fort. Une partie, pour voir ce que vaut ta braise ? »'),
@@ -1786,8 +1814,8 @@ export class AventureApp {
     };
     // M11-C : les joueurs de la rue et les membres parlent selon leur tempérament et vos duels passés (catalogue)
     const texte = kai
-      ? tr('{ligneKai} (défi facultatif, sans récompense ; vos duels contre lui : {nombre} sur {length})', { ligneKai, nombre: nombre(gagnes, 'victoire', 'victoires'), length: contreKai.length })
-      : `${this.replique(id, 'parole', membre ?? RUE[id] ?? tr('« Une partie, pour passer le temps ? »'))} (duel de rue, sans récompense)`;
+      ? tr('{ligneKai} (défi facultatif, sans récompense ; vos duels contre lui : {victoires} sur {total})', { ligneKai, victoires: tn(gagnes, '{n} victoire', '{n} victoires'), total: contreKai.length })
+      : tr('{ligne} (duel de rue, sans récompense)', { ligne: this.replique(id, 'parole', membre ?? RUE[id] ?? tr('« Une partie, pour passer le temps ? »')) });
     this.dire(capital(r.nom), texte, [
       { label: tr('Accepter'), key: 'dlg-duel', primary: true, run: () => this.preparer(duelFacultatif(id, this.etat, this.prochaineGraine(), this.save!.historique)) },
       { label: tr('Refuser'), key: 'dlg-close', refus: true, run: () => { this.save!.directeur = conclure(this.save!.directeur, id, false); this.persist(); this.fermerDialogue(); } },
@@ -1827,14 +1855,19 @@ export class AventureApp {
     const m = MAISONS[f];
     const [c, b, ch] = ROLES.map((r) => figureDe(f, r));
     const gb = e.registre.find((g) => g.key === `basics:${f}`);
-    const enjeu = (x: typeof c) => (x!.enjeu.kind === 'variante' ? tr('une variante au choix') : techniquesEnJeu(e, x!.id).length ? tr('sa Signature ∞ · {technique}', { technique: m.technique }) : 'sa Signature ∞');
+    const enjeu = (x: typeof c) => (x!.enjeu.kind === 'variante' ? tr('une variante au choix') : techniquesEnJeu(e, x!.id).length ? tr('sa Signature ∞ · {technique}', { technique: nomTechnique(m.technique) }) : tr('sa Signature ∞'));
     const enjeuDetail = (x: typeof c) => (x!.enjeu.kind === 'variante' ? auChoix(x!.enjeu.defId) : tr('la Signature ∞ {de}', { de: de(f) }));
     const remis = ap.basicsDeja
-      ? `Les quatre cartes de base ${de(f)} sont déjà à vous (${gb ? minuscule(origineGain(gb)) : 'registre'}) : rien n’est remis une seconde fois.${ap.techniqueDeja ? tr(' La Technique {technique} est déjà apprise.', { technique: m.technique }) : ''}`
-      : `Les quatre cartes de base ${de(f)} (I à IV)${ap.techniqueDeja ? tr(' ; la Technique {technique} est déjà apprise.', { technique: m.technique }) : '.'}`;
+      ? [
+        tr('Les quatre cartes de base {de} sont déjà à vous ({origine}) : rien n’est remis une seconde fois.', { de: de(f), origine: gb ? minuscule(origineGain(gb)) : tr('registre') }),
+        ...(ap.techniqueDeja ? [tr('La Technique {technique} est déjà apprise.', { technique: nomTechnique(m.technique) })] : []),
+      ].join(' ')
+      : ap.techniqueDeja
+        ? tr('Les quatre cartes de base {de} (I à IV) ; la Technique {technique} est déjà apprise.', { de: de(f), technique: nomTechnique(m.technique) })
+        : tr('Les quatre cartes de base {de} (I à IV).', { de: de(f) });
     const deck = ap.basicsDeja
-      ? `Votre deck ne change pas (${ap.neutres[0]} carte${ap.neutres[0] > 1 ? 's' : ''} grise${ap.neutres[0] > 1 ? 's' : ''}).`
-      : tr('Une carte grise de chaque Rang cède sa place à la Basic du même Rang : {v} → {v2} cartes grises.', { v: ap.neutres[0], v2: ap.neutres[1] });
+      ? tn(ap.neutres[0], 'Votre deck ne change pas ({n} carte grise).', 'Votre deck ne change pas ({n} cartes grises).')
+      : tr('Une carte grise de chaque Rang cède sa place à la Basic du même Rang : {avant} → {apres} cartes grises.', { avant: ap.neutres[0], apres: ap.neutres[1] });
     this.ouvrirModal(h('div', { class: `av-confirm fam-${f}`, 'data-key': 'av-engagement' },
       h('div', { class: 'av-confirm-head' }, h('span', { class: `av-emb fam-${f}`, html: emblemSvg(f, 46) }), h('div', null, h('h2', null, tr('Engager le défi {de}', { de: de(f) })), h('p', { class: 'av-devise' }, `${m.nom} · ${m.devise}`, pastille(m.credo)))),
       ap.basicsDeja ? h('h3', null, tr('Déjà à vous')) : h('h3', { 'data-key': 'av-engagement-basics' }, tr('Vous recevrez tout de suite'), pastille(remis)),
@@ -1843,7 +1876,9 @@ export class AventureApp {
       !ap.basicsDeja && !ap.techniqueDeja ? (techniqueAuChef(e) ? ligneTechniqueChef(m.technique, ch!.nom) : ligneTechnique(m.technique)) : null,
       h('h3', null, tr('Votre deck')),
       h('p', { class: 'av-transition', 'data-key': 'av-engagement-deck' }, deck, ap.standard ? h('b', { class: 'av-standard' }, ` ${STANDARD}`) : null),
-      h('h3', null, tr('Ensuite'), pastille(`Leur maison : ${m.nom}${m.siege ? ` ; ses figures reçoivent les défis ${OU_ILOT[m.ilot]}` : `, ${OU_ILOT[m.ilot]}`}. Dans le quartier, l’Épreuve (${nomCarte(varianteDe(f, 1))}) ; après le bras droit, la Joute de la maison (${nomCarte(varianteDe(f, 2))}).`)),
+      h('h3', null, tr('Ensuite'), pastille(m.siege
+        ? tr('Leur maison : {nom} ; ses figures reçoivent les défis {ou}. Dans le quartier, l’Épreuve ({epreuve}) ; après le bras droit, la Joute de la maison ({joute}).', { nom: m.nom, ou: OU_ILOT[m.ilot], epreuve: nomCarte(varianteDe(f, 1)), joute: nomCarte(varianteDe(f, 2)) })
+        : tr('Leur maison : {nom}, {ou}. Dans le quartier, l’Épreuve ({epreuve}) ; après le bras droit, la Joute de la maison ({joute}).', { nom: m.nom, ou: OU_ILOT[m.ilot], epreuve: nomCarte(varianteDe(f, 1)), joute: nomCarte(varianteDe(f, 2)) }))),
       h('ol', { class: 'av-etapes' },
         ...[c, b, ch].map((x) => info(h('li', null, h('span', null, h('b', null, x!.nom), `, ${x!.titre}`), h('span', null, enjeu(x))), capital(enjeuDetail(x))))),
       h('div', { class: 'ville-choices' },
@@ -1858,7 +1893,7 @@ export class AventureApp {
     if (!gains) return;
     const notes = [
       ...(ap.basicsDeja ? [tr('Les cartes de base {de} étaient déjà à vous : rien n’est remis une seconde fois (registre des gains).', { de: de(f) })] : []),
-      standardLegal(this.etat.deck, collectionDe(this.etat.registre)) ? tr('Votre deck : {STANDARD}', { STANDARD }) : `Votre deck : ${resumeDeck(this.etat.deck)}.`,
+      standardLegal(this.etat.deck, collectionDe(this.etat.registre)) ? tr('Votre deck : {format}', { format: STANDARD }) : tr('Votre deck : {deck}.', { deck: resumeDeck(this.etat.deck) }),
     ];
     this.recompense(tr('Défi {de} engagé', { de: de(f) }), gains, () => this.fondre(() => this.entrerVille(false)), notes);
   }
@@ -1890,8 +1925,8 @@ export class AventureApp {
       h('div', { class: 'av-confirm-head' }, h('img', { class: 'ville-portrait', alt: '', src: portraitUrl(prevu.personnalite, this.params.artSeed) }), h('div', null, h('h2', null, prevu.titre), h('p', { class: 'av-devise' }, LIEU[prevu.venue]))),
       h('dl', { class: 'av-fiche' },
         h('dt', null, tr('En jeu')), h('dd', null, prevu.rencontre.startsWith('gardien:') ? h('span', { class: 'av-rien' }, tr('La carte qu’il garde, à ramasser après votre victoire.')) : enjeuEl()),
-        ...(techniquesEnJeu(this.etat, prevu.rencontre).length ? [h('dt', null, tr('Technique')), h('dd', { 'data-key': 'av-tech-en-jeu' }, ...techniquesEnJeu(this.etat, prevu.rencontre).map((tq) => info(h('b', null, tq), TECHNIQUES[tq].text)), h('small', null, tr(' à la première victoire')))] : []),
-        h('dt', null, tr('Points de vie')), h('dd', { 'data-key': 'av-pv-duel' }, tr('Vous '), h('b', null, String(p1)), ' · ', prevu.personnalite.name, ' ', h('b', null, String(p2)))),
+        ...(techniquesEnJeu(this.etat, prevu.rencontre).length ? [h('dt', null, tr('Technique')), h('dd', { 'data-key': 'av-tech-en-jeu' }, ...techniquesEnJeu(this.etat, prevu.rencontre).map((tq) => info(h('b', null, nomTechnique(tq)), TECHNIQUES[tq].text)), h('small', null, ' ', tr('à la première victoire')))] : []),
+        h('dt', null, tr('Points de vie')), h('dd', { 'data-key': 'av-pv-duel' }, tr('Vous'), ' ', h('b', null, String(p1)), ' · ', prevu.personnalite.name, ' ', h('b', null, String(p2)))),
       h('div', { class: 'ville-choices' },
         h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-duel-go', onclick: () => this.lancer(prevu) }, tr('Commencer le duel')),
         forcee ? null : h('button', { class: 'ville-btn', type: 'button', 'data-key': 'av-duel-back', onclick: () => this.fermerModal() }, tr('Plus tard'))),
@@ -1987,7 +2022,7 @@ export class AventureApp {
     } else if (r === 'drop') {
       s.duel = null;
       this.persist();
-      this.toast(`${prevu ? '' : tr('Reprise exacte impossible : {raison} ', { raison })}Duel en cours retiré (non compté).`);
+      this.toast(prevu ? tr('Duel en cours retiré (non compté).') : tr('Reprise exacte impossible : {raison} Duel en cours retiré (non compté).', { raison }));
       this.fondre(() => this.entrerVille(false));
     }
   }
@@ -2013,12 +2048,12 @@ export class AventureApp {
     const choix = await new Promise<string>((resolve) => {
       const close = (v: string) => { overlay.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
       const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close('resume'); } };
-      const b = (label: string, key: string, v: string, cls = '') => h('button', { class: `btn ${cls}`, type: 'button', 'data-key': key, onclick: () => close(v) }, label);
+      const b = (label: string, key: string, v: string, cls: string[] = []) => h('button', { class: `btn ${cls.join(' ')}`, type: 'button', 'data-key': key, onclick: () => close(v) }, label);
       const overlay = h('div', { class: 'overlay sh-confirm av-pause', role: 'dialog', 'aria-modal': 'true' },
         h('div', { class: 'dialog sh-dialog' },
           h('h2', null, tr('Duel en pause')),
           h('p', null, tr('Contre {name}. Le duel est sauvegardé à chaque action : en le quittant, vous le reprendrez exactement où il en est.', { name: live.prevu.personnalite.name })),
-          h('div', { class: 'btn-row' }, b(tr('Abandonner…'), 'menu-abandon', 'abandon', tr('ghost danger')), b(tr('Sauvegarder et quitter'), 'menu-quit', 'quit', 'ghost'), b(`Tour : ${this.params.tour === 'assiste' ? tr('assisté') : 'classique'}`, 'menu-tour', 'tour', 'ghost'), b(tr('Reprendre le duel'), 'menu-resume', 'resume'))));
+          h('div', { class: 'btn-row' }, b(tr('Abandonner…'), 'menu-abandon', 'abandon', ['ghost', 'danger']), b(tr('Sauvegarder et quitter'), 'menu-quit', 'quit', ['ghost']), b(this.params.tour === 'assiste' ? tr('Tour : assisté') : tr('Tour : classique'), 'menu-tour', 'tour', ['ghost']), b(tr('Reprendre le duel'), 'menu-resume', 'resume'))));
       document.addEventListener('keydown', onKey, true);
       document.body.append(overlay);
       overlay.querySelector<HTMLElement>('[data-key="menu-resume"]')?.focus();
@@ -2027,7 +2062,7 @@ export class AventureApp {
     if (choix === 'tour') { this.basculerTour(); live.session.render(); return this.menuDuel(); }
     if (choix === 'quit') return this.quitterDuel();
     if (choix === 'abandon') {
-      const a = await confirmDialog({ title: 'Abandonner le duel ?', text: tr('Compté comme un abandon : rien n’est perdu, le défi reste ouvert.'), confirm: tr('Abandonner'), danger: true });
+      const a = await confirmDialog({ title: tr('Abandonner le duel ?'), text: tr('Compté comme un abandon : rien n’est perdu, le défi reste ouvert.'), confirm: tr('Abandonner'), danger: true });
       if (a === 'confirm' && this.live === live) this.finDuel(live.session.controller, true);
     }
   }
@@ -2095,7 +2130,7 @@ export class AventureApp {
       h('section', { class: 'av-titre av-resultat av-ecran-choix', 'data-screen': 'av-choix' },
         decouperTitre(prevu.titre).genre ? h('p', { class: 'av-surtitre' }, decouperTitre(prevu.titre).genre!) : null,
         h('h1', { class: 'av-h1' }, tr('Victoire')),
-        h('p', { class: 'av-trait' }, h('span', null, 'contre ', h('b', null, decouperTitre(prevu.titre).adversaire))),
+        h('p', { class: 'av-trait' }, h('span', null, tr('contre'), ' ', h('b', null, decouperTitre(prevu.titre).adversaire))),
         h('div', { class: 'av-bilan-panneau' },
           h('h3', { class: 'av-choix-consigne' }, tr('Choisissez votre {name}', { name: ident.name }), pastille(tr('La variante choisie entre au registre et remplace la carte de base dans votre deck. Les deux autres se gagnent ensuite, en revanche ou au titre du Championnat.'))),
         h('div', { class: 'av-choix-cartes' }, ...ids.map((id, i) => {
@@ -2118,33 +2153,33 @@ export class AventureApp {
     if (r.gains.length) setTimeout(() => son().jouer('gain'), 900);
     this.d.arena()?.setStaging('portrait');
     this.d.arena()?.setPaused(false);
-    const titre = r.issue === 'victoire' ? 'Victoire' : r.issue === 'defaite' ? tr('Défaite') : 'Abandon';
+    const titre = ISSUE[r.issue];
     const prologue = r.prevu.rencontre === 'prologue';
     const note = noteResultat(r.prevu.rencontre, r.issue, r.gains, !!r.choisie, this.save?.etat.competitions);
     // retour du test (2026-11-04) : « trop en vrac, pas assez mis en structure » : l'issue, l'adversaire, puis un bilan en
     // cases titrées (entraînement, ce que la foule a vu), les cartes gagnées avec leur nom, la note du moment à part
     const t = decouperTitre(r.prevu.titre);
     const pvMonte = r.pv[1] > r.pv[0];
-    const stat = (n: number, un: string, plusieurs: string) => h('div', { class: 'av-stat' }, h('b', null, String(n)), h('span', null, n > 1 ? plusieurs : un));
+    const stat = (n: number, legende: string) => h('div', { class: 'av-stat' }, h('b', null, String(n)), h('span', null, legende));
     const cartes = r.gains.flatMap((g) => gainLegendes(g, this.params.artSeed));
     this.ecranShell('scr-result av-scr',
       h('section', { class: `av-titre av-resultat av-accroche issue-${r.issue}`, 'data-screen': 'av-resultat' },
         t.genre ? h('p', { class: 'av-surtitre' }, t.genre) : null,
         h('h1', { class: 'av-h1' }, titre),
-        h('p', { class: 'av-trait' }, h('span', null, 'contre ', h('b', null, t.adversaire), t.detail ? ` · ${t.detail}` : '', ` · ${r.turns} tour${r.turns > 1 ? 's' : ''}`)),
+        h('p', { class: 'av-trait' }, h('span', null, tr('contre'), ' ', h('b', null, t.adversaire), t.detail ? ` · ${t.detail}` : '', ` · ${tn(r.turns, '{n} tour', '{n} tours')}`)),
         h('div', { class: 'av-bilan-panneau' },
           h('div', { class: 'av-bilan-cases' },
             h('div', { class: 'av-bilan-case' },
               h('h3', null, tr('Entraînement'), pastille(pvMonte ? tr('+{PV_PAR_COMBAT} PV à chaque combat mené à son terme.', { PV_PAR_COMBAT }) : tr('Un abandon ne fait pas monter vos PV.'))),
               h('p', { class: 'av-pv', 'data-key': 'av-pv' }, ...(pvMonte
-                ? [h('span', { class: 'av-pv-avant' }, String(r.pv[0])), h('span', { class: 'av-fleche', 'aria-label': tr('passent à') }, '→'), h('b', null, String(r.pv[1])), h('small', null, tr(' PV'))]
-                : [h('b', null, String(r.pv[0])), h('small', null, tr(' PV'))])),),
+                ? [h('span', { class: 'av-pv-avant' }, String(r.pv[0])), h('span', { class: 'av-fleche', 'aria-label': tr('passent à') }, '→'), h('b', null, String(r.pv[1])), h('small', null, ' ', tr('PV'))]
+                : [h('b', null, String(r.pv[0])), h('small', null, ' ', tr('PV'))])),),
             prologue ? h('div', { class: 'av-bilan-case', 'data-key': 'av-faits' },
               h('h3', null, tr('Ce que la foule a vu')),
               h('div', { class: 'av-stats' },
-                stat(r.faits.assautsGagnes, tr('Clash gagné en Assaut'), tr('Clashes gagnés en Assaut')),
-                stat(r.faits.gardesGagnees, tr('Clash gagné en Garde'), tr('Clashes gagnés en Garde')),
-                stat(r.faits.interferencesReussies, tr('Interférence réussie'), tr('Interférences réussies')))) : null),
+                stat(r.faits.assautsGagnes, tn(r.faits.assautsGagnes, 'Clash gagné en Assaut', 'Clashes gagnés en Assaut')),
+                stat(r.faits.gardesGagnees, tn(r.faits.gardesGagnees, 'Clash gagné en Garde', 'Clashes gagnés en Garde')),
+                stat(r.faits.interferencesReussies, tn(r.faits.interferencesReussies, 'Interférence réussie', 'Interférences réussies')))) : null),
           h('div', { class: 'av-bilan-gains' },
             h('h3', null, r.gains.length ? tr('Entre au registre') : tr('Récompense')),
             cartes.length ? h('div', { class: `av-gains${cartes.length > 8 ? ' nombreuses' : cartes.length <= 2 ? ' peu' : ''}` }, ...cartes) : h('p', { class: 'av-bilan-rien' }, tr('Aucune carte cette fois.'))),
@@ -2173,7 +2208,7 @@ export class AventureApp {
       const titre = rencontre === 'champ:finale' && this.etat.competitions.championnat.titre && r.issue === 'victoire';
       const proclamer = (cadre?: CadreDialogue | null) => this.dire(tr('Le Championnat des Champions'), cour
         ? tr('La Grande Cour déborde jusqu’au Belvédère. Sur l’estrade, les quatre chefs lèvent leur bannière, et le héraut proclame : « Le titre de la ville vous revient : personne ne joue mieux ! » Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »')
-        : `La foule envahit le Parvis. Les quatre chefs se lèvent ; Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »${this.quaiRangs ? tr(' Le héraut vous attend dans la Grande Cour pour la proclamation.') : ''}`, [fermer(this)], undefined, false, cadre);
+        : [tr('La foule envahit le Parvis. Les quatre chefs se lèvent ; Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »'), ...(this.quaiRangs ? [tr('Le héraut vous attend dans la Grande Cour pour la proclamation.')] : [])].join(' '), [fermer(this)], undefined, false, cadre);
       // M11 (cinématiques) : le titre, plan large de la place jusqu'au héraut et au joueur, puis la proclamation sur eux
       if (titre && this.cineActives && aJouer('titre', this.save!.cinematiques)) {
         this.sceneEntree = async () => {
@@ -2355,7 +2390,7 @@ export class AventureApp {
     if (gains.length) son().jouer('gain');
     const panel = h('div', { class: 'av-confirm av-recompense', 'data-key': 'av-recompense' },
       h('h2', null, titre),
-      gains.length ? h('h3', null, tr('Entre au registre'), pastille('Inscrit une seule fois : un rechargement ou une reprise ne le duplique pas.')) : null,
+      gains.length ? h('h3', null, tr('Entre au registre'), pastille(tr('Inscrit une seule fois : un rechargement ou une reprise ne le duplique pas.'))) : null,
       gains.length ? h('div', { class: 'av-gains' }, ...gains.flatMap((g) => gainLegendes(g, this.params.artSeed))) : null,
       ...notes.map((n, i) => h('p', { class: 'av-transition', 'data-key': `av-recompense-note-${i}` }, n)),
       h('div', { class: 'ville-choices' }, h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-continuer', onclick: () => { this.fermerModal(); if (!this.proposerLecons(suite)) suite(); } }, tr('Continuer'))));
@@ -2437,24 +2472,30 @@ export class AventureApp {
     if (this.force) return;
     if (this.modal) { this.fermerModal(); return; }
     if (this.dialog) { if (!this.dialogueTenu) this.fermerDialogue(); return; }
-    this.dire('Menu', '', [
+    this.dire(tr('Menu'), '', [
       { label: tr('Reprendre'), key: 'dlg-close', primary: true, run: () => this.fermerDialogue() },
       { label: tr('Deck et collection'), key: 'menu-deck', run: () => { this.fermerDialogue(); this.collection(); } },
       { label: tr('Journal des quêtes'), key: 'menu-journal', run: () => { this.fermerDialogue(); this.journal(); } },
       { label: tr('Leçons'), key: 'menu-lecons', run: () => { this.fermerDialogue(); bibliotheque((ids) => this.lancerLecons(ids)); } },
-      { label: `Récit : ${NOM_RECIT[this.guide ? 'guide' : 'libre'].toLowerCase()}`, key: 'menu-recit', run: () => this.changerRecit() },
+      { label: tr('Récit : {mode}', { mode: NOM_RECIT[this.guide ? 'guide' : 'libre'].toLowerCase() }), key: 'menu-recit', run: () => this.changerRecit() },
       // passe 240 : le repère d'objectif de la Promenade libre (en QA, seulement avec `?repere=1` : le menu reste identique)
-      ...(this.params.qa && !reperePermis(location.search) ? [] : [{ label: `Repère d’objectif : ${!reperePermis(location.search) ? tr('coupé par l’adresse') : lireRepere(stockageLocal()) ? tr('affiché') : tr('masqué')}`, key: 'menu-repere', run: () => { if (reperePermis(location.search)) { ecrireRepere(stockageLocal(), !lireRepere(stockageLocal())); this.repereAffiche = lireRepere(stockageLocal()); } this.fermerDialogue(); this.menu(); } }]),
+      ...(this.params.qa && !reperePermis(location.search) ? [] : [{ label: tr('Repère d’objectif : {etat}', { etat: !reperePermis(location.search) ? tr('coupé par l’adresse') : lireRepere(stockageLocal()) ? tr('affiché') : tr('masqué') }), key: 'menu-repere', run: () => { if (reperePermis(location.search)) { ecrireRepere(stockageLocal(), !lireRepere(stockageLocal())); this.repereAffiche = lireRepere(stockageLocal()); } this.fermerDialogue(); this.menu(); } }]),
       { label: tr('Apparence'), key: 'menu-apparence', run: () => { this.fermerDialogue(); void this.reglageApparence(); } },
-      { label: `Son : ${son().reglages().coupe ? tr('coupé') : `${Math.round(son().reglages().volume * 100)} %`}`, key: 'menu-son', run: () => this.reglageSon() },
-      { label: `Mouvement réduit : ${new URLSearchParams(location.search).has('reducedMotion') ? tr('imposé par l’adresse') : this.params.reducedMotion ? 'oui' : 'non'}`, key: 'menu-mouvement', run: () => { if (!new URLSearchParams(location.search).has('reducedMotion')) { this.params.reducedMotion = !this.params.reducedMotion; ecrireMouvementReduit(stockageLocal(), this.params.reducedMotion); this.bandesCine?.replier(true); this.bandesCine = null; this.appliquerMouvement(); } this.fermerDialogue(); this.menu(); } },
-      { label: `Cinématiques : ${!cinePermise(location.search) ? tr('coupées par l’adresse') : lireCine(stockageLocal()) ? 'oui' : 'non'}`, key: 'menu-cine', run: () => { ecrireCine(stockageLocal(), !lireCine(stockageLocal())); this.fermerDialogue(); this.menu(); } },
-      { label: `Conseils du duel : ${!conseilsPermis(location.search) ? tr('coupés par l’adresse') : lireConseils(stockageLocal()) ? tr('affichés') : tr('masqués')}`, key: 'menu-conseils', run: () => this.reglageConseils() },
+      { label: tr('Son : {etat}', { etat: son().reglages().coupe ? tr('coupé') : `${Math.round(son().reglages().volume * 100)} %` }), key: 'menu-son', run: () => this.reglageSon() },
+      { label: tr('Mouvement réduit : {etat}', { etat: new URLSearchParams(location.search).has('reducedMotion') ? tr('imposé par l’adresse') : this.params.reducedMotion ? tr('oui') : tr('non') }), key: 'menu-mouvement', run: () => { if (!new URLSearchParams(location.search).has('reducedMotion')) { this.params.reducedMotion = !this.params.reducedMotion; ecrireMouvementReduit(stockageLocal(), this.params.reducedMotion); this.bandesCine?.replier(true); this.bandesCine = null; this.appliquerMouvement(); } this.fermerDialogue(); this.menu(); } },
+      { label: tr('Cinématiques : {etat}', { etat: !cinePermise(location.search) ? tr('coupées par l’adresse') : lireCine(stockageLocal()) ? tr('oui') : tr('non') }), key: 'menu-cine', run: () => { ecrireCine(stockageLocal(), !lireCine(stockageLocal())); this.fermerDialogue(); this.menu(); } },
+      { label: tr('Conseils du duel : {etat}', { etat: !conseilsPermis(location.search) ? tr('coupés par l’adresse') : lireConseils(stockageLocal()) ? tr('affichés') : tr('masqués') }), key: 'menu-conseils', run: () => this.reglageConseils() },
       // M18 (P1) : « Tour assisté » (par défaut) ou « Tour classique » (l'affichage d'avant), mémorisé dans ce navigateur
-      { label: `Tour du duel : ${tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : 'classique'}`, key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
-      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes. ') + (reperePermis(location.search) ? tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque. ') : '') + tr('Deck : seize cartes, quatre par Rang, une Signature au plus, deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque combat mené à son terme, victoire ou défaite ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.'), [fermer(this)]) },
+      { label: tr('Tour du duel : {etat}', { etat: tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : tr('classique') }), key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
+      ...(selecteurVisible() && !this.save?.duel ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
+      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), [tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'), ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []), tr('Deck : seize cartes, quatre par Rang, une Signature au plus, deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque combat mené à son terme, victoire ou défaite ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.')].join(' '), [fermer(this)]) },
       { label: tr('Écran titre'), key: 'menu-home', run: () => { this.fermerDialogue(); this.fondre(() => this.titre()); } },
     ], undefined, false, null, true);
+  }
+
+  /** Passe 241 : change de langue ; l'aventure est enregistrée, le rideau se ferme, la page se recharge (ADR 051). */
+  private async changerLangue(l: Langue): Promise<void> {
+    await appliquerLangue(l, { avant: () => { if (this.save) this.persist(); }, fermer: () => new Promise<void>((res) => this.rideau.fermer(res)), sansFondu: this.params.reducedMotion });
   }
 
   /** Passe 165 : l'apparence du protagoniste (silhouette, coupe, visage, peau, cheveux, yeux), modifiable à tout moment ; sauvegardée. */
@@ -2483,7 +2524,10 @@ export class AventureApp {
     const s = this.save;
     const lus = s?.conseils?.length ?? 0;
     const actifs = lireConseils(stockageLocal());
-    this.dire(tr('Conseils du duel'), `Un conseil à la fois, au-dessus des commandes du duel, la première fois qu’une situation se présente : les phases du tour, puis les signaux des cartes (RÉVÉLER, ARMÉ, la pastille de déclenchement, les temps forts, les regards privés). « Compris » le range. Conseils lus : ${lus}.${conseilsPermis(location.search) ? '' : tr(' Ils sont coupés par l’adresse de la page.')}`, [
+    this.dire(tr('Conseils du duel'), [
+      tr('Un conseil à la fois, au-dessus des commandes du duel, la première fois qu’une situation se présente : les phases du tour, puis les signaux des cartes (RÉVÉLER, ARMÉ, la pastille de déclenchement, les temps forts, les regards privés). « Compris » le range. Conseils lus : {lus}.', { lus }),
+      ...(conseilsPermis(location.search) ? [] : [tr('Ils sont coupés par l’adresse de la page.')]),
+    ].join(' '), [
       { label: actifs ? tr('Masquer les conseils') : tr('Afficher les conseils'), key: 'conseils-bascule', primary: true, run: () => { ecrireConseils(stockageLocal(), !actifs); this.reglageConseils(); } },
       ...(s && lus ? [{ label: tr('Tout réafficher'), key: 'conseils-reset', run: () => { s.conseils = []; this.persist(); this.reglageConseils(); } }] : []),
       { label: tr('Fermer'), key: 'dlg-close', run: () => this.fermerDialogue() },
@@ -2494,7 +2538,13 @@ export class AventureApp {
   private reglageSon(): void {
     const r = son().reglages();
     const musique = r.musique ? `${Math.round(r.musique * 100)} %` : tr('coupée');
-    this.dire(tr('Son'), `Effets, ambiances et musique, synthétisés par le jeu. Volume : ${Math.round(r.volume * 100)} %${r.coupe ? tr(' (coupé)') : ''} ; musique : ${musique}.${son().permis ? '' : tr(' Le son est désactivé par l’adresse de la page.')}`, [
+    const volume = Math.round(r.volume * 100);
+    this.dire(tr('Son'), [
+      r.coupe
+        ? tr('Effets, ambiances et musique, synthétisés par le jeu. Volume : {volume} % (coupé) ; musique : {musique}.', { volume, musique })
+        : tr('Effets, ambiances et musique, synthétisés par le jeu. Volume : {volume} % ; musique : {musique}.', { volume, musique }),
+      ...(son().permis ? [] : [tr('Le son est désactivé par l’adresse de la page.')]),
+    ].join(' '), [
       { label: r.coupe ? tr('Activer le son') : tr('Couper le son'), key: 'son-coupe', primary: true, run: () => { son().regler({ coupe: !r.coupe }); this.reglageSon(); } },
       { label: tr('Volume −'), key: 'son-moins', run: () => { son().regler({ volume: r.volume - 0.1 }); this.reglageSon(); } },
       { label: tr('Volume +'), key: 'son-plus', run: () => { son().regler({ volume: r.volume + 0.1 }); this.reglageSon(); } },
@@ -2519,9 +2569,9 @@ export class AventureApp {
     let caseSel: number | null = null;
     const body = h('div', { class: 'av-deck' });
     const carte = (defId: string) => (isNeutre(defId) ? neutreEl(defId) : cardEl(defId, { artSeed: art, tag: 'div' }));
-    const version = (defId: string) => (isNeutre(defId) ? 'Neutre' : CATALOG[defId]!.rarity === 'Basic' ? 'Basic' : EFFECTS[CATALOG[defId]!.effect!].name);
+    const version = (defId: string) => (isNeutre(defId) ? tr('Neutre') : CATALOG[defId]!.rarity === 'Basic' ? tr('Basic') : EFFECTS[CATALOG[defId]!.effect!].name);
     const modifie = () => JSON.stringify(draft) !== JSON.stringify(s.etat.deck);
-    const onglets = () => h('div', { class: 'av-onglets', role: 'tablist' }, ...([['deck', tr('Deck')], ['collection', 'Collection'], ['registre', tr('Registre des gains')]] as const).map(([k, l]) =>
+    const onglets = () => h('div', { class: 'av-onglets', role: 'tablist' }, ...([['deck', tr('Deck')], ['collection', tr('Collection')], ['registre', tr('Registre des gains')]] as const).map(([k, l]) =>
       h('button', { class: `ville-btn${onglet === k ? ' primary' : ''}`, type: 'button', role: 'tab', 'aria-selected': onglet === k ? 'true' : 'false', 'data-key': `av-onglet-${k}`, onclick: () => { onglet = k; caseSel = null; render(); } }, l)));
 
     const vueDeck = (): HTMLElement[] => {
@@ -2532,26 +2582,26 @@ export class AventureApp {
         h('span', { class: 'av-rang-nom' }, tr('Rang {ROMAIN}', { ROMAIN: ROMAIN[r] })),
         h('div', { class: 'av-rang-cases' }, ...draft.cartes.map((c, i) => [c, i] as const).filter(([c]) => rangDe(c) === r).map(([c, i]) => h('button', {
           class: `av-case${caseSel === i ? ' sel' : ''}`, type: 'button', 'data-key': `av-case-${i}`, 'aria-pressed': caseSel === i ? 'true' : 'false',
-          'aria-label': `Case ${i + 1} : ${isNeutre(c) ? 'neutre' : nomCarte(c)} — changer`, onclick: () => { caseSel = caseSel === i ? null : i; render(); },
+          'aria-label': isNeutre(c) ? tr('Case {n} : neutre — changer', { n: i + 1 }) : tr('Case {n} : {carte} — changer', { n: i + 1, carte: nomCarte(c) }), onclick: () => { caseSel = caseSel === i ? null : i; render(); },
         }, carte(c), h('small', null, version(c))))))));
       const sel = caseSel;
       const choix = sel === null ? [] : choixPourCase(draft, col, sel);
       const panneau = sel === null
         ? h('p', { class: 'av-aide' }, tr('Choisissez une case pour la changer.'), pastille(tr('Peut y entrer : une neutre, ou la Basic ou une variante possédée d’une identité qui n’est pas déjà dans le deck.')))
         : h('div', { class: 'av-choix', 'data-key': 'av-choix' },
-          h('p', null, choix.length > 1 ? `Rang ${ROMAIN[rangDe(draft.cartes[sel]!)]} : mettre dans cette case` : tr('Aucune autre carte possédée pour cette case (une identité ne se joue qu’une fois).')),
+          h('p', null, choix.length > 1 ? tr('Rang {rang} : mettre dans cette case', { rang: ROMAIN[rangDe(draft.cartes[sel]!)] }) : tr('Aucune autre carte possédée pour cette case (une identité ne se joue qu’une fois).')),
           ...choix.map((c) => h('button', {
             class: `av-case${c === draft.cartes[sel] ? ' actuelle' : ''}`, type: 'button', 'data-key': `av-choix-${c}`,
             onclick: () => { draft = remplacerCase(draft, col, sel, c); caseSel = null; render(); },
           }, carte(c), h('small', null, c === draft.cartes[sel] ? tr('{version} (en place)', { version: version(c) }) : version(c)))));
       const sigs = h('div', { class: 'ville-choices' }, ...[null, ...col.signatures].map((f) => h('button', { class: `ville-btn${draft.signature === f ? ' primary' : ''}`, type: 'button', 'data-key': `av-sig-${f ?? 'aucune'}`, onclick: () => { draft = equiperSignature(draft, f); render(); } }, f ? CATALOG[`sig-${f}`]!.name : tr('Aucune'))));
-      const techs = h('div', { class: 'ville-choices' }, ...col.techniques.map((t: TechniqueId) => h('button', { class: `ville-btn${draft.techniques.includes(t) ? ' primary' : ''}`, type: 'button', 'data-key': `av-tech-${t}`, 'data-info': TECHNIQUES[t].text, onclick: () => { draft = basculerTechnique(draft, col, t); render(); } }, t)));
+      const techs = h('div', { class: 'ville-choices' }, ...col.techniques.map((t: TechniqueId) => h('button', { class: `ville-btn${draft.techniques.includes(t) ? ' primary' : ''}`, type: 'button', 'data-key': `av-tech-${t}`, 'data-info': TECHNIQUES[t].text, onclick: () => { draft = basculerTechnique(draft, col, t); render(); } }, nomTechnique(t))));
       const cote = h('div', { class: 'av-deck-cote' },
         panneau,
-        h('h3', null, `Signature (${col.signatures.length ? `${col.signatures.length} possédée${col.signatures.length > 1 ? 's' : ''}, une seule équipée` : 'aucune : battez un chef'})`),
+        h('h3', null, col.signatures.length ? tn(col.signatures.length, 'Signature ({n} possédée, une seule équipée)', 'Signature ({n} possédées, une seule équipée)') : tr('Signature (aucune : battez un chef)')),
         h('div', { class: 'av-sig-ligne' }, draft.signature ? h('div', { class: 'av-cards' }, cardEl(`sig-${draft.signature}`, { artSeed: art, tag: 'div' })) : null, sigs),
         h('h3', null, tr('Techniques ({length} sur 2)', { length: draft.techniques.length })), techs,
-        issues.length ? h('ul', { class: 'av-issues', 'data-key': 'av-issues' }, ...issues.map((i) => h('li', null, i.text))) : h('p', { class: 'av-ok', 'data-key': 'av-deck-ok' }, `Deck valide (seize cartes, quatre par Rang)${modifie() ? tr(' — modifications non enregistrées') : ''}.`),
+        issues.length ? h('ul', { class: 'av-issues', 'data-key': 'av-issues' }, ...issues.map((i) => h('li', null, i.text))) : h('p', { class: 'av-ok', 'data-key': 'av-deck-ok' }, modifie() ? tr('Deck valide (seize cartes, quatre par Rang) — modifications non enregistrées.') : tr('Deck valide (seize cartes, quatre par Rang).')),
         !issues.length && standardLegal(draft, col) ? h('p', { class: 'av-standard', 'data-key': 'av-deck-standard' }, STANDARD) : null,
         h('div', { class: 'ville-choices' },
           h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-deck-save', disabled: issues.length ? true : null, onclick: () => { s.etat = { ...s.etat, deck: draft }; this.persist(); this.fermerModal(); this.toast(tr('Deck enregistré.')); } }, tr('Enregistrer et fermer')),
@@ -2566,7 +2616,7 @@ export class AventureApp {
         h('span', { class: 'av-col-titre' }, `${x.possedee ? '' : '🔒 '}${titre}`), cardEl(x.id, { artSeed: art, tag: 'div' }),
         x.dansDeck ? h('span', { class: 'av-badge' }, tr('dans le deck')) : null), x.texte);
       return [
-        h('p', null, 'Cartes familiales et Signatures : ', h('b', null, String(v.compte.possedees)), tr(' sur {total}', { total: v.compte.total }), pastille(tr('Rien n’est caché : survolez une carte pour savoir comment la gagner.'))),
+        h('p', null, tr('Cartes familiales et Signatures :'), ' ', h('b', null, String(v.compte.possedees)), ' ', tr('sur {total}', { total: v.compte.total }), pastille(tr('Rien n’est caché : survolez une carte pour savoir comment la gagner.'))),
         h('h3', null, tr('Neutres (la populace)')),
         h('div', { class: 'av-cards' }, ...v.neutres.map((n) => h('div', { class: 'av-col-entree' }, neutreEl(n.id, `×${n.possedees}`), h('span', { class: 'av-col-texte' }, tr('{dansDeck} dans le deck', { dansDeck: n.dansDeck }))))),
         ...v.familles.map((f) => h('section', { class: `av-col-fam fam-${f.famille}`, 'data-key': `av-col-fam-${f.famille}` },
@@ -2574,14 +2624,14 @@ export class AventureApp {
           // avenant 09 : une ligne par Rang (Basic, variantes A, B et C), la Signature à part
           h('div', { class: 'av-col-cartes' },
             ...RANGS.flatMap((r, i) => [entree(f.basics[i]!, tr('Basic {ROMAIN}', { ROMAIN: ROMAIN[r] })), ...f.variantes.slice(3 * i, 3 * i + 3).map((x) => entree(x, `${ROMAIN[r]} ${x.lettre ?? ''}`.trim()))]),
-            entree(f.signature, 'Signature')))),
+            entree(f.signature, tr('Signature'))))),
         h('h3', null, tr('Techniques')),
-        h('ul', { class: 'av-col-techs' }, ...v.techniques.map((t) => h('li', { class: t.possedee ? 'faite' : '', 'data-info': TECHNIQUES[t.id as TechniqueId].text }, `${t.possedee ? '✓' : '🔒'} ${t.id} — ${t.texte}${t.dansDeck ? tr(' (équipée)') : ''}`))),
+        h('ul', { class: 'av-col-techs' }, ...v.techniques.map((t) => h('li', { class: t.possedee ? 'faite' : '', 'data-info': TECHNIQUES[t.id as TechniqueId].text }, `${t.possedee ? '✓' : '🔒'} ${nomTechnique(t.id)} — ${t.texte}${t.dansDeck ? ` ${tr('(équipée)')}` : ''}`))),
       ];
     };
 
     const vueRegistre = (): HTMLElement[] => [
-      h('p', null, nombre(s.etat.registre.length, tr('gain inscrit'), tr('gains inscrits')), pastille(tr('Chaque gain est inscrit une fois, avec son origine : une reprise n’en ajoute jamais ; une revanche gagnée ne donne qu’une variante pas encore possédée.'))),
+      h('p', null, tn(s.etat.registre.length, '{n} gain inscrit', '{n} gains inscrits'), pastille(tr('Chaque gain est inscrit une fois, avec son origine : une reprise n’en ajoute jamais ; une revanche gagnée ne donne qu’une variante pas encore possédée.'))),
       h('ol', { class: 'av-registre', 'data-key': 'av-registre' }, ...s.etat.registre.map((g) => h('li', null, `${nomGain(g)} — ${origineGain(g)}`))),
     ];
 
@@ -2615,7 +2665,7 @@ export class AventureApp {
           h('ul', { class: 'av-familles', 'data-key': 'av-familles' }, ...FAMILIES.map((f) => h('li', { class: `fam-${f}` }, h('span', { html: emblemSvg(f, 16) }), `${capital(leF(f))}, ${this.etat.familles[f] === 'chef' ? chefVaincu(f) : ETAT_FAMILLE[this.etat.familles[f]]}`))),
           h('h3', null, tr('Derniers duels')),
           this.save!.historique.length
-        ? h('ol', { class: 'av-registre', 'data-key': 'av-historique' }, ...[...this.save!.historique].reverse().slice(0, 20).map((d) => h('li', null, `${titreRencontre(d.rencontre)} · ${ISSUE[d.issue]} · ${d.turns} tour${d.turns > 1 ? 's' : ''}`)))
+        ? h('ol', { class: 'av-registre', 'data-key': 'av-historique' }, ...[...this.save!.historique].reverse().slice(0, 20).map((d) => h('li', null, `${titreRencontre(d.rencontre)} · ${ISSUE[d.issue]} · ${tn(d.turns, '{n} tour', '{n} tours')}`)))
         : h('p', null, tr('Aucun duel joué.')))),
       h('div', { class: 'ville-choices' }, h('button', { class: 'ville-btn primary', type: 'button', 'data-key': 'av-journal-close', onclick: () => this.fermerModal() }, tr('Fermer')))));
   }
@@ -2691,7 +2741,7 @@ const LIEU: Record<VenueId, string> = { salle: tr('la salle de jeu de cartes'), 
 const lieuDe = (f: Family) => (f === 'Cendre' ? tr('à la Maison du Chantier, à l’ouest du Quai') : f === 'Ronce' ? tr('devant le Fanal, sur le Quai') : f === 'Voile' ? tr('dans les Ruelles, près de la fontaine') : tr('sur le Parvis de l’arène'));
 const nomCarte = (defId: string) => (CATALOG[defId] ? cardTitle(CATALOG[defId]!) : defId);
 /** Avenant 09 : « une variante au choix de Cendre III (Ferveur, Surenchère, Brûlure) ». */
-const auChoix = (defId: string) => `une variante au choix de ${CATALOG[defId]!.name} (${variantesIdentite(CATALOG[defId]!.identity).map((v) => EFFECTS[CATALOG[v]!.effect!].name).join(', ')})`;
+const auChoix = (defId: string) => tr('une variante au choix de {carte} ({variantes})', { carte: CATALOG[defId]!.name, variantes: variantesIdentite(CATALOG[defId]!.identity).map((v) => EFFECTS[CATALOG[v]!.effect!].name).join(', ') });
 /** Le deck au format standard (avenant M10-A, AV-04 ; A-6). */
 const STANDARD = tr('Format standard : 17 cartes, sans carte grise ; le validateur du mode Duel l’accepte tel quel.');
 /** État d'une bannière, lu par le joueur (Salle des Bannières). */
@@ -2705,7 +2755,7 @@ export function noteResultat(rencontre: string, issue: Issue, gains: readonly Ga
   const v = issue === 'victoire';
   const variante = gains.some((g) => g.kind === 'variante');
   if (rencontre === 'prologue') return tr('Quelle que soit l’issue, la foule a tout vu.');
-  if (rencontre.startsWith('champ:')) return v ? (gains.length ? tr('Le titre est à vous : les variantes qui vous manquaient encore entrent au registre.') : 'Le Championnat avance : aucune carte avant le titre.') : tr('Rien n’est perdu : la manche peut se rejouer.');
+  if (rencontre.startsWith('champ:')) return v ? (gains.length ? tr('Le titre est à vous : les variantes qui vous manquaient encore entrent au registre.') : tr('Le Championnat avance : aucune carte avant le titre.')) : tr('Rien n’est perdu : la manche peut se rejouer.');
   if (rencontre.startsWith('epreuve:')) {
     if (!v) return tr('La série repart du début.');
     if (variante) return choisie ? tr('Épreuve remportée : la variante de votre choix entre au registre.') : tr('Épreuve rejouée : la variante suivante entre au registre.');
@@ -2721,7 +2771,7 @@ export function noteResultat(rencontre: string, issue: Issue, gains: readonly Ga
   if (rencontre.startsWith('gardien:')) return v ? tr('Le gardien s’écarte : la carte qu’il gardait est à vous.') : tr('Le gardien garde sa carte : revenez le défier.');
   if (figureOuNull(rencontre)) {
     if (!v) return tr('Rien n’est perdu : le défi reste ouvert.');
-    if (gains.length) return variante && choisie ? 'Votre victoire entre au registre : la variante de votre choix.' : variante ? 'Revanche : la variante suivante entre au registre.' : tr('Votre victoire entre au registre.');
+    if (gains.length) return variante && choisie ? tr('Votre victoire entre au registre : la variante de votre choix.') : variante ? tr('Revanche : la variante suivante entre au registre.') : tr('Votre victoire entre au registre.');
     return tr('Revanche : rien de nouveau au registre (aucune duplication ; tout ce que ce défi donne est déjà à vous).');
   }
   // duels de rue, membres des familles : des parties sans enjeu
@@ -2731,8 +2781,8 @@ export function noteResultat(rencontre: string, issue: Issue, gains: readonly Ga
 const OU_ILOT: Record<IlotId, string> = { quai: tr('sur le Quai'), ruelles: tr('dans les Ruelles (sortie ouest du Quai)'), parvis: tr('sur le Parvis de l’arène (sortie est du Quai)'), cour: tr('dans la Grande Cour, au cœur de la ville'), port: tr('sur la Place du Fanal (au bout ouest de la cour de la Chapelle)'), haute: tr('dans la Ville haute (au bout ouest du Belvédère)') };
 /** État d'une famille, lu par le joueur (écran Collection). */
 /** Chapitre de la trame en clair (écran titre) ; épicène. */
-const CHAPITRE: Record<ReturnType<typeof chapitreDetaille>, string> = { prologue: 'Prologue', I: tr('Chapitre I, la maison'), II: tr('Chapitre II, les trois voies'), III: tr('Chapitre III, les trois voies'), IV: tr('Chapitre IV, les trois voies'), V: tr('Chapitre V, le Championnat'), titre: tr('Titre remporté') };
-const ISSUE: Record<Issue, string> = { victoire: 'Victoire', defaite: tr('Défaite'), abandon: 'Abandon' };
+const CHAPITRE: Record<ReturnType<typeof chapitreDetaille>, string> = { prologue: tr('Prologue'), I: tr('Chapitre I, la maison'), II: tr('Chapitre II, les trois voies'), III: tr('Chapitre III, les trois voies'), IV: tr('Chapitre IV, les trois voies'), V: tr('Chapitre V, le Championnat'), titre: tr('Titre remporté') };
+const ISSUE: Record<Issue, string> = { victoire: tr('Victoire'), defaite: tr('Défaite'), abandon: tr('Abandon') };
 /**
  * Fond de la Préparation (retour du responsable du 2026-11-14) : les façades éclairées du quartier où se joue la suite,
  * images du jeu déjà approuvées (`public/decors/`), assombries et floutées par CSS seulement.
@@ -2781,9 +2831,11 @@ function fermer(a: AventureApp): Choix {
 
 /** Une entrée du menu : son libellé, et sa valeur au bout (« Son : 70 % ») ; le texte complet reste celui de l'entrée. */
 function ligneMenu(label: string): Array<string | HTMLElement> {
-  const i = label.indexOf(' : ');
+  // le séparateur est « : » précédé d'une espace en français (« Son : 70 % »), collé au libellé dans d'autres langues
+  const i = label.indexOf(': ');
   if (i < 0) return [label];
-  return [h('span', null, label.slice(0, i), h('span', { class: 'av-menu-sep' }, ' : ')), h('span', { class: 'av-menu-val' }, label.slice(i + 3))];
+  const sep = i > 0 && label[i - 1] === ' ' ? ' : ' : ': ';
+  return [h('span', null, label.slice(0, i - (sep === ' : ' ? 1 : 0)), h('span', { class: 'av-menu-sep' }, sep)), h('span', { class: 'av-menu-val' }, label.slice(i + 2))];
 }
 
 function bouton(label: string, run: () => void, key: string, primary = false, sous?: string): HTMLElement {
@@ -2805,24 +2857,21 @@ function neutreEl(defId: string, note?: string): HTMLElement {
 function resumeDeck(d: DeckAv): string {
   const n = d.cartes.filter(isNeutre).length;
   const parFam = FAMILIES.map((f) => [f, d.cartes.filter((c) => CATALOG[c]?.family === f)] as const).filter(([, cs]) => cs.length);
-  const fam = parFam.map(([f, cs]) => { const v = cs.filter((c) => CATALOG[c]!.rarity !== 'Basic').length; return `${cs.length} ${f}${v ? ` (${v} variante${v > 1 ? 's' : ''})` : ''}`; });
-  return `${[n ? `${n} neutre${n > 1 ? 's' : ''}` : '', ...fam].filter(Boolean).join(' + ')}, ${d.signature ? `Signature ${CATALOG[`sig-${d.signature}`]!.name}` : tr('sans Signature')}`;
+  const fam = parFam.map(([f, cs]) => { const v = cs.filter((c) => CATALOG[c]!.rarity !== 'Basic').length; return `${cs.length} ${f}${v ? ` (${tn(v, '{n} variante', '{n} variantes')})` : ''}`; });
+  return `${[n ? tn(n, '{n} neutre', '{n} neutres') : '', ...fam].filter(Boolean).join(' + ')}, ${d.signature ? tr('Signature {nom}', { nom: CATALOG[`sig-${d.signature}`]!.name }) : tr('sans Signature')}`;
 }
-
-/** « 1 variante », « 0 variante », « 2 variantes ». */
-const nombre = (n: number, un: string, plusieurs: string): string => `${n} ${n > 1 ? plusieurs : un}`;
 
 /** M16 : ce que dit chaque Technique de la rue, en une ligne (nouvelle aventure). */
 const ACCROCHE_TECH: Partial<Record<TechniqueId, string>> = { Sondage: tr('Voir une carte de la main adverse.'), Recentrage: tr('Changer une carte de sa main.') };
 
 /** M16 : la Technique d'une famille, à gagner face à son chef. */
 function ligneTechniqueChef(tq: TechniqueId, chef: string): HTMLElement {
-  return h('div', { class: 'av-tech-ligne' }, h('small', null, tr('Technique')), h('b', null, tq), h('span', { class: 'av-tech-quand' }, tr('face à {chef}', { chef })), pastille(tr('{text} Elle s’apprend en battant {chef}.', { text: TECHNIQUES[tq].text, chef })));
+  return h('div', { class: 'av-tech-ligne' }, h('small', null, tr('Technique')), h('b', null, nomTechnique(tq)), h('span', { class: 'av-tech-quand' }, tr('face à {chef}', { chef })), pastille(tr('{text} Elle s’apprend en battant {chef}.', { text: TECHNIQUES[tq].text, chef })));
 }
 
 /** Une Technique reçue : son nom en évidence, ce qu'elle fait dessous. */
 function ligneTechnique(t: TechniqueId): HTMLElement {
-  return h('div', { class: 'av-tech-ligne' }, h('small', null, tr('Technique')), h('b', null, t), pastille(TECHNIQUES[t].text));
+  return h('div', { class: 'av-tech-ligne' }, h('small', null, tr('Technique')), h('b', null, nomTechnique(t)), pastille(TECHNIQUES[t].text));
 }
 
 /** Titre d'une rencontre « Genre — détail — adversaire » : le genre en surtitre, l'adversaire en évidence, le détail entre les deux. */
@@ -2835,11 +2884,11 @@ function decouperTitre(titre: string): { genre: string | null; adversaire: strin
 /** Chaque gain avec sa légende : nom de la carte, puis sa variante ou sa nature (Basic, Signature, Technique). */
 function gainLegendes(g: Gain, artSeed: number): HTMLElement[] {
   const fig = (el: HTMLElement | HTMLElement[], nom: string, nature: string, cls = '') => h('figure', { class: `av-gain ${cls}` }, ...(Array.isArray(el) ? el : [el]), h('figcaption', null, h('b', null, nom), h('small', null, nature)));
-  if (g.kind === 'technique') return [fig(gainEls(g, artSeed)[0]!, g.items[0]!, 'Technique')];
+  if (g.kind === 'technique') return [fig(gainEls(g, artSeed)[0]!, g.items[0]!, tr('Technique'))];
   if (g.kind === 'neutres') return [fig(h('div', { class: 'av-gain-pile' }, ...gainEls(g, artSeed)), tr('Seize cartes grises'), tr('quatre par Rang'), 'av-gain-large')];
   return g.items.map((id) => {
     const d = CATALOG[id]!;
-    return fig(cardEl(id, { artSeed, tag: 'div' }), d.name, d.signature ? 'Signature ∞' : d.effect ? EFFECTS[d.effect].name : 'Basic');
+    return fig(cardEl(id, { artSeed, tag: 'div' }), d.name, d.signature ? tr('Signature ∞') : d.effect ? EFFECTS[d.effect].name : tr('Basic'));
   });
 }
 

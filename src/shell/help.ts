@@ -20,7 +20,7 @@ const SECTIONS: Array<[string, string[]]> = [
     tr('5. Choix tactiques secrets et simultanés pour chaque Secondaire ACTIVE : Conserver, Amplifier le Rang, Amplifier les dégâts (Assaut seulement) ou Interférer.'),
     tr('6. Résolution du Clash, puis les deux Primaires partent à la défausse ; le tour suivant s’enchaîne seul (tour assisté, un clic ou Espace l’abrège) ou par « Tour suivant » (tour classique, dans les Options).'),
   ]],
-  ['Rang et Puissance : deux mesures distinctes', [
+  [tr('Rang et Puissance : deux mesures distinctes'), [
     tr('RANG = priorité : le plus haut score de Rang gagne le Clash. Une Signature ∞ bat toute Primaire ordinaire ; deux Signatures sont à égalité. Une Signature engagée est annoncée face visible dès son verrouillage ; son mode (Assaut ou Garde) reste secret jusqu’à la révélation. Si l’adversaire avait déjà verrouillé, il peut réviser son engagement une fois, définitivement.'),
     tr('PUISSANCE = dégâts et absorption. Assaut gagnant contre Assaut : Puissance × multiplicateur. Assaut gagnant contre Garde : la Garde dominée absorbe la moitié de sa Puissance (arrondie au supérieur : 2, 3, 5 ou 6), mais au moins 1 dégât passe ; (Puissance − absorption) × multiplicateur.'),
     tr('Garde gagnante contre Assaut (elle l’emporte à égalité de Rang) : l’Assaut est bloqué (0 blessure) et la Garde gagne 1 Insight. Deux Gardes : aucune blessure.'),

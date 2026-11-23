@@ -1,6 +1,6 @@
 import './styles.css';
 import { CATALOG, FAMILIES, SIGNATURES, type Family } from './game/catalog/cards';
-import { TECHNIQUE_IDS, TECHNIQUES, type TechniqueId } from './game/catalog/techniques';
+import { nomTechnique, TECHNIQUE_IDS, TECHNIQUES, type TechniqueId } from './game/catalog/techniques';
 import type { GameConfig } from './game/model/types';
 import { readParams, type AppParams } from './app/params';
 import { SCENARIOS } from './app/scenarios';
@@ -111,7 +111,7 @@ function setupScreen(): void {
   const draw = () => {
     overlay.replaceChildren(h('div', { class: 'dialog' },
       h('h1', null, tr('Les Quatre Voies — Duel')),
-      h('p', null, tr('Deck standard : 16 identités (une variante par identité, catalogue initial) + 1 Signature ∞. PV {hp} chacun · seed gameplay {seed} · seed art {artSeed}. Rival : {name}, {title} — Signature {family}, Techniques {join}.', { hp: params.hp, seed: params.seed, artSeed: params.artSeed, name: rival.name, title: rival.title, family: rival.family, join: rival.techniques.join(' + ') })),
+      h('p', null, tr('Deck standard : 16 identités (une variante par identité, catalogue initial) + 1 Signature ∞. PV {hp} chacun · seed gameplay {seed} · seed art {artSeed}. Rival : {name}, {title} — Signature {family}, Techniques {techniques}.', { hp: params.hp, seed: params.seed, artSeed: params.artSeed, name: rival.name, title: rival.title, family: rival.family, techniques: rival.techniques.map(nomTechnique).join(' + ') })),
       h('h2', { style: 'font-size:1rem' }, tr('Votre Signature')),
       h('div', { class: 'pick-row', role: 'group' }, FAMILIES.map((f) => h('button', { class: 'pick', type: 'button', 'aria-pressed': String(sig === f), 'data-key': `sig-${f}`, onclick: () => { sig = f; draw(); } },
         cardEl(`sig-${f}`, { artSeed: params.artSeed, tag: 'div' }), `${SIGNATURES[f].name} · P${SIGNATURES[f].power}`))),
@@ -119,10 +119,10 @@ function setupScreen(): void {
       h('div', { class: 'pick-row', role: 'group' }, TECHNIQUE_IDS.map((t) => h('button', {
         class: cls('tech-pick'), type: 'button', 'aria-pressed': String(techs.includes(t)), 'data-key': `tech-${t}`,
         onclick: () => { techs = techs.includes(t) ? techs.filter((x) => x !== t) : [...techs, t].slice(-2); draw(); },
-      }, h('b', null, tr('{t} · {cost} Insight', { t, cost: TECHNIQUES[t].cost })), h('small', null, `${TECHNIQUES[t].timing}. ${TECHNIQUES[t].text}`)))),
+      }, h('b', null, tr('{technique} · {cost} Insight', { technique: nomTechnique(t), cost: TECHNIQUES[t].cost })), h('small', null, `${TECHNIQUES[t].timing}. ${TECHNIQUES[t].text}`)))),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn', type: 'button', 'data-key': 'start-duel', disabled: techs.length !== 2, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), null); } }, tr('Commencer le duel')),
-        ...Object.values(SCENARIOS).map((s) => h('button', { class: tr('btn ghost'), type: 'button', title: s.description, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), s.id); } }, tr('Démo : {title}', { title: s.title }))),
+        ...Object.values(SCENARIOS).map((s) => h('button', { class: 'btn ghost', type: 'button', title: s.description, onclick: () => { overlay.remove(); start(makeConfig(params, sig, techs), s.id); } }, tr('Démo : {title}', { title: s.title }))),
       ),
     ));
   };
@@ -140,7 +140,7 @@ function gallery(): void {
   const t0 = performance.now();
   app.replaceChildren(h('div', { style: 'padding:16px' },
     h('h1', { class: 'serif', style: 'color:#ffe7b0;margin:0 0 8px' }, tr('Galerie procédurale — artSeed {artSeed}', { artSeed: params.artSeed })),
-    h('p', { style: 'color:#b9ae9c;margin:0 0 12px;font-size:13px' }, tr('{length} définitions (16 Basic, 48 variantes, 4 Signatures) + verso commun. 100 % Canvas 2D / SVG générés, aucune image téléchargée.', { length: ids.length })),
+    h('p', { style: 'color:#b9ae9c;margin:0 0 12px;font-size:13px' }, tr('{nombre} définitions (16 Basic, 48 variantes, 4 Signatures) + verso commun. 100 % Canvas 2D / SVG générés, aucune image téléchargée.', { nombre: ids.length })),
     h('div', { style: 'display:flex;flex-wrap:wrap;gap:10px;--card-w:112px;--card-h:157px;--radius:8px' },
       ...ids.map((id) => cardEl(id, { artSeed: params.artSeed, tag: 'div' })),
       backEl(params.artSeed),
@@ -179,7 +179,7 @@ else if (params.aventure) {
     console.error(err);
     const host = document.getElementById('shell')!;
     host.hidden = false;
-    host.innerHTML = '<section class="sh-screen" style="padding:2rem;text-align:center"><h1>Les Quatre Voies</h1><p>L’aventure n’a pas pu démarrer.</p><p><a href="?standard=1">Jeu standard</a></p></section>';
+    host.innerHTML = `<section class="sh-screen" style="padding:2rem;text-align:center"><h1>${tr('Les Quatre Voies')}</h1><p>${tr('L’aventure n’a pas pu démarrer.')}</p><p><a href="?standard=1">${tr('Jeu standard')}</a></p></section>`;
   });
 }
 else {

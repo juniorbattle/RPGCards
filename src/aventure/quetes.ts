@@ -11,7 +11,7 @@ import { EVENEMENTS_RIVAL } from './rival';
 import { collecteDe } from './aventure';
 import { POINTS_COLLECTE } from './collecteDonnees';
 import { bilanCollecte, pointActif } from './collecte';
-import { tr } from '../i18n';
+import { tn, tr } from '../i18n';
 
 export interface Quete {
   id: string;
@@ -29,7 +29,7 @@ export function objectif(e: AventureEtat, guide = false): string {
   if (e.prologue === null) return guide ? tr('{nom} vous lance un défi : relevez-le.', { nom: KAI_PROLOGUE.nom }) : tr('{nom} vous lance un défi. Retournez le voir pour le relever.', { nom: KAI_PROLOGUE.nom });
   if (e.affiliation === null) {
     const p = e.premier ? emissaire(e.premier) : null;
-    if (p && !e.scenes.includes('P6')) return `${p.nom}, ${deF(p.famille)}, veut vous parler.`;
+    if (p && !e.scenes.includes('P6')) return tr('{nom}, {deF}, veut vous parler.', { nom: p.nom, deF: deF(p.famille) });
     return guide ? tr('Les quatre familles vous invitent : écoutez leurs émissaires et choisissez votre voie.') : tr('Les quatre familles vous invitent. Rendez visite à leurs émissaires et choisissez votre voie.');
   }
   const f = e.affiliation;
@@ -47,14 +47,15 @@ export function objectif(e: AventureEtat, guide = false): string {
       if (!e.vaincues.includes(fig.id) && statutDefi(e, fig).ouvert) return tr('Défiez {nom}, {titre}.', { nom: fig.nom, titre: fig.titre });
     }
     const conquises = FAMILIES.filter((x) => x !== f && e.familles[x] === 'chef').length;
-    const salle = guide ? tr('à la Salle des Bannières') : `à la Salle des Bannières (salle de jeu de cartes${conquises ? ', sur le Quai' : ''})`;
+    const salle = guide ? tr('à la Salle des Bannières') : conquises ? tr('à la Salle des Bannières (salle de jeu de cartes, sur le Quai)') : tr('à la Salle des Bannières (salle de jeu de cartes)');
     return conquises
-      ? `${conquises} voie${conquises > 1 ? 's' : ''} sur 3 conquise${conquises > 1 ? 's' : ''} : engagez le défi d’une autre famille ${salle}.`
-      : `${cheffe(e.affiliation!) ? tr('Votre cheffe est vaincue') : tr('Votre chef est vaincu')} : engagez le défi d’une autre famille ${salle}.`;
+      ? tn(conquises, '{n} voie sur 3 conquise : engagez le défi d’une autre famille {salle}.', '{n} voies sur 3 conquises : engagez le défi d’une autre famille {salle}.', { salle })
+      : cheffe(e.affiliation!) ? tr('Votre cheffe est vaincue : engagez le défi d’une autre famille {salle}.', { salle }) : tr('Votre chef est vaincu : engagez le défi d’une autre famille {salle}.', { salle });
   }
   if (ch === 'championnat') {
     const m = manche(e.competitions);
-    if (m === 'poule') return `Championnat${guide ? '' : tr(' (le héraut, dans la Grande Cour, ou la porte de l’arène)')} — les Quatre Bannières : battez trois chefs ; la Signature change à chaque duel (${Object.keys(e.competitions.championnat.poule).length}/3).`;
+    const poule = Object.keys(e.competitions.championnat.poule).length;
+    if (m === 'poule') return guide ? tr('Championnat — les Quatre Bannières : battez trois chefs ; la Signature change à chaque duel ({poule}/3).', { poule }) : tr('Championnat (le héraut, dans la Grande Cour, ou la porte de l’arène) — les Quatre Bannières : battez trois chefs ; la Signature change à chaque duel ({poule}/3).', { poule });
     if (m === 'miroir') return tr('Championnat — le Miroir : un deck construit sur vos familles les plus jouées vous attend.');
     return tr('Championnat — la Finale : deux manches gagnantes contre la Tenante du titre, en changeant de Signature entre deux manches ; elle a annoncé son plan.');
   }
@@ -77,26 +78,26 @@ export function quetes(e: AventureEtat): Quete[] {
   // Les trois voies (PROGRESSION §6.2) : ouvertes quand le chef de la famille d'accueil est vaincu, dans l'ordre choisi.
   if (f && aGain(e.registre, `signature:${f}`)) {
     out.push({ id: 'voies', titre: tr('Les trois voies'), type: 'principale', etapes: FAMILIES.filter((x) => x !== f).map((x) => ({
-      texte: `La voie ${deF(x)} : ${e.familles[x] === 'chef' ? chefVaincu(x) : e.familles[x] === 'defiee' ? tr('défi engagé') : tr('défi à engager à la Salle des Bannières')}`,
+      texte: e.familles[x] === 'chef' ? tr('La voie {deF} : {chef}', { deF: deF(x), chef: chefVaincu(x) }) : e.familles[x] === 'defiee' ? tr('La voie {deF} : défi engagé', { deF: deF(x) }) : tr('La voie {deF} : défi à engager à la Salle des Bannières', { deF: deF(x) }),
       faite: e.familles[x] === 'chef',
     })) });
   }
   for (const x of FAMILIES) {
     if (x === f || (e.familles[x] !== 'defiee' && e.familles[x] !== 'chef')) continue;
     // l'engagement se lit dans l'état de la famille (les Basics peuvent venir d'une affiliation quittée)
-    out.push({ id: tr('voie:{x}', { x }), titre: tr('La voie {deF}', { deF: deF(x) }), type: 'famille', etapes: [{ texte: tr('Défi officiel engagé'), faite: true }, ...ROLES.map((r) => { const fig = figureDe(x, r); return { texte: tr('Battre {nom}', { nom: fig.nom }), faite: e.vaincues.includes(fig.id) }; })] });
+    out.push({ id: `voie:${x}`, titre: tr('La voie {deF}', { deF: deF(x) }), type: 'famille', etapes: [{ texte: tr('Défi officiel engagé'), faite: true }, ...ROLES.map((r) => { const fig = figureDe(x, r); return { texte: tr('Battre {nom}', { nom: fig.nom }), faite: e.vaincues.includes(fig.id) }; })] });
   }
   if (ouvertChampionnat(e.familles)) {
     const c = e.competitions.championnat;
     out.push({ id: 'championnat', titre: tr('Le Championnat des Champions'), type: 'principale', etapes: [
-      { texte: tr('Les Quatre Bannières ({length}/3 chefs, la Signature change à chaque duel)', { length: Object.keys(c.poule).length }), faite: Object.keys(c.poule).length >= 3 },
+      { texte: tr('Les Quatre Bannières ({poule}/3 chefs, la Signature change à chaque duel)', { poule: Object.keys(c.poule).length }), faite: Object.keys(c.poule).length >= 3 },
       { texte: tr('Le Miroir (vos familles les plus jouées)'), faite: c.miroir },
-      { texte: `La Finale (${c.finale.filter((m) => m.gagnee).length}/2 manches)`, faite: c.titre },
+      { texte: tr('La Finale ({gagnees}/2 manches)', { gagnees: c.finale.filter((m) => m.gagnee).length }), faite: c.titre },
     ] });
   }
   // M11-A : Kaï en événements fixes (contrat 2) : une étape par moment écrit, faite à l'issue du duel (gagné ou perdu)
   if (f) {
-    out.push({ id: 'rival', titre: tr('Kaï, la Braise du quai'), type: 'rival', etapes: EVENEMENTS_RIVAL.filter((k) => k.duel).map((k) => ({ texte: `${k.chapitre === 'V' ? tr('Le Championnat') : tr('Chapitre {chapitre}', { chapitre: k.chapitre })} : ${k.titre}`, faite: !!e.rival?.faits[k.id] })) });
+    out.push({ id: 'rival', titre: tr('Kaï, la Braise du quai'), type: 'rival', etapes: EVENEMENTS_RIVAL.filter((k) => k.duel).map((k) => ({ texte: k.chapitre === 'V' ? tr('Le Championnat : {titre}', { titre: k.titre }) : tr('Chapitre {chapitre} : {titre}', { chapitre: k.chapitre, titre: k.titre }), faite: !!e.rival?.faits[k.id] })) });
   }
   // M10-E : l'ombre de Kaï (PROGRESSION §6.2) : gardée pour une aventure d'avant M11 qui en a relevé (sinon remplacée)
   if (f && e.ombres?.length) {
@@ -108,11 +109,11 @@ export function quetes(e: AventureEtat): Quete[] {
     const c = collecteDe(e);
     const vus = POINTS_COLLECTE.filter((p) => c.trouves.includes(p.id) || pointActif(e, p));
     if (vus.length) {
-      out.push({ id: 'collecte', titre: tr('Les cartes de la ville ({trouves}/{length}, en Promenade libre)', { trouves: bilanCollecte(e).trouves, length: POINTS_COLLECTE.length }), type: 'facultative', etapes: vus.map((p) => ({
-        texte: c.trouves.includes(p.id) ? `Trouvée ${p.lieu} (${nomIlotCourt[p.ilot] ?? p.ilot})`
-          : c.pistes.includes(p.id) ? `Une piste : ${p.piste.replace(/^« |»$/g, '').trim()}`
-          : p.garde === 'gardien' ? `Une carte gardée (${nomIlotCourt[p.ilot] ?? p.ilot}) : une lueur, et quelqu’un devant`
-          : `Une lueur quelque part (${nomIlotCourt[p.ilot] ?? p.ilot}) ; les passants en parlent`,
+      out.push({ id: 'collecte', titre: tr('Les cartes de la ville ({trouves}/{total}, en Promenade libre)', { trouves: bilanCollecte(e).trouves, total: POINTS_COLLECTE.length }), type: 'facultative', etapes: vus.map((p) => ({
+        texte: c.trouves.includes(p.id) ? tr('Trouvée {lieu} ({quartier})', { lieu: p.lieu, quartier: nomIlotCourt[p.ilot] ?? p.ilot })
+          : c.pistes.includes(p.id) ? tr('Une piste : {piste}', { piste: p.piste.replace(/^(« |“)|(»|”)$/g, '').trim() })
+          : p.garde === 'gardien' ? tr('Une carte gardée ({quartier}) : une lueur, et quelqu’un devant', { quartier: nomIlotCourt[p.ilot] ?? p.ilot })
+          : tr('Une lueur quelque part ({quartier}) ; les passants en parlent', { quartier: nomIlotCourt[p.ilot] ?? p.ilot }),
         faite: c.trouves.includes(p.id),
       })) });
     }

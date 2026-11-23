@@ -74,14 +74,14 @@ export function statutEpreuve(c: EtatCompetitions, reg: readonly Gain[], f: Fami
   if (!aGain(reg, `basics:${f}`)) return { ouvert: false, texte: tr('Réservée aux duellistes qui ont reçu les cartes {deF}.', { deF: deF(f) }) };
   const e = c.epreuves[f];
   // lot de correction de clôture : rejouée, l'Épreuve donne la variante suivante qui manque (avenant 09)
-  if (e?.gagnee) return { ouvert: true, texte: prochaineVariante(reg, `${f}-1`) ? `Épreuve déjà remportée : rejouée, elle donne la variante suivante (${nomVariante(prochaineVariante(reg, `${f}-1`)!)}).` : tr('Épreuve déjà remportée, ses trois variantes sont à vous : rejouée, sans récompense.') };
-  return { ouvert: true, texte: `Duel ${(e?.etape ?? 0) + 1} sur 3 ; une défaite fait repartir la série du début.` };
+  if (e?.gagnee) return { ouvert: true, texte: prochaineVariante(reg, `${f}-1`) ? tr('Épreuve déjà remportée : rejouée, elle donne la variante suivante ({nomVariante}).', { nomVariante: nomVariante(prochaineVariante(reg, `${f}-1`)!) }) : tr('Épreuve déjà remportée, ses trois variantes sont à vous : rejouée, sans récompense.') };
+  return { ouvert: true, texte: tr('Duel {numero} sur 3 ; une défaite fait repartir la série du début.', { numero: (e?.etape ?? 0) + 1 }) };
 }
 
 export function statutJoute(c: EtatCompetitions, vaincues: readonly string[], f: Family, d: DeckAv, reg: readonly Gain[] = []): Statut {
   const suivante = prochaineVariante(reg, `${f}-2`);
   if (!vaincues.includes(`brasDroit-${f}`)) return { ouvert: false, texte: tr('Ouverte après la victoire contre le bras droit {deF}.', { deF: deF(f) }) };
-  if (!CONTRAINTE_JOUTE[f].ok(d)) return { ouvert: false, texte: `Contrainte de la Joute : ${CONTRAINTE_JOUTE[f].texte}. Ajustez votre deck.` };
+  if (!CONTRAINTE_JOUTE[f].ok(d)) return { ouvert: false, texte: tr('Contrainte de la Joute : {texte}. Ajustez votre deck.', { texte: CONTRAINTE_JOUTE[f].texte }) };
   return { ouvert: true, texte: c.joutes[f]?.gagnee ? (suivante ? tr('Joute déjà remportée : rejouée, elle donne la variante suivante ({nomVariante}).', { nomVariante: nomVariante(suivante) }) : tr('Joute déjà remportée, ses trois variantes sont à vous : sans récompense.')) : tr('Contrainte respectée : {texte}.', { texte: CONTRAINTE_JOUTE[f].texte }) };
 }
 
@@ -142,21 +142,22 @@ export function ouvertChampionnat(familles: Record<Family, string>): boolean {
  */
 export function statutPoule(c: EtatCompetitions, chef: Family, signature: Family | null): Statut {
   const p = c.championnat.poule;
-  if (p[chef]) return { ouvert: false, texte: `Victoire déjà acquise dans la poule contre ce chef (avec ${CATALOG[`sig-${p[chef]}`]!.name}).` };
+  if (p[chef]) return { ouvert: false, texte: tr('Victoire déjà acquise dans la poule contre ce chef (avec {signature}).', { signature: CATALOG[`sig-${p[chef]}`]!.name }) };
   if (!signature) return { ouvert: false, texte: tr('Équipez une Signature.') };
-  if (Object.values(p).includes(signature)) return { ouvert: false, texte: `${CATALOG[`sig-${signature}`]!.name} a déjà servi dans la poule : équipez une autre Signature.` };
-  if (c.championnat.dernier === signature) return { ouvert: false, texte: `La Signature change à chaque duel de la poule (le précédent : ${CATALOG[`sig-${signature}`]!.name}) : équipez-en une autre.` };
-  return { ouvert: true, texte: `Avec ${CATALOG[`sig-${signature}`]!.name}.` };
+  if (Object.values(p).includes(signature)) return { ouvert: false, texte: tr('{signature} a déjà servi dans la poule : équipez une autre Signature.', { signature: CATALOG[`sig-${signature}`]!.name }) };
+  if (c.championnat.dernier === signature) return { ouvert: false, texte: tr('La Signature change à chaque duel de la poule (le précédent : {signature}) : équipez-en une autre.', { signature: CATALOG[`sig-${signature}`]!.name }) };
+  return { ouvert: true, texte: tr('Avec {signature}.', { signature: CATALOG[`sig-${signature}`]!.name }) };
 }
 
 /** Finale : la Signature équipée doit différer de celle de la manche précédente. */
 export function statutFinale(c: EtatCompetitions, signature: Family | null): Statut {
   if (!signature) return { ouvert: false, texte: tr('Équipez une Signature.') };
   const prev = c.championnat.finale.at(-1);
-  if (prev && prev.signature === signature) return { ouvert: false, texte: `Changez de Signature entre deux manches (la précédente : ${CATALOG[`sig-${signature}`]!.name}).` };
+  if (prev && prev.signature === signature) return { ouvert: false, texte: tr('Changez de Signature entre deux manches (la précédente : {signature}).', { signature: CATALOG[`sig-${signature}`]!.name }) };
   const g = c.championnat.finale.filter((m) => m.gagnee).length;
   const p = c.championnat.finale.length - g;
-  return { ouvert: true, texte: `Manche ${c.championnat.finale.length + 1} — ${g} gagnée(s), ${p} perdue(s) ; deux manches gagnantes. La Tenante annonce son plan : ${PLAN_TENANTE.map((f, i) => `manche ${i + 1}, ${CATALOG[`sig-${f}`]!.name}`).join(' ; ')}.` };
+  const plan = PLAN_TENANTE.map((f, i) => tr('manche {numero}, {signature}', { numero: i + 1, signature: CATALOG[`sig-${f}`]!.name })).join(' ; ');
+  return { ouvert: true, texte: tr('Manche {numero} — {gagnees} gagnée(s), {perdues} perdue(s) ; deux manches gagnantes. La Tenante annonce son plan : {plan}.', { numero: c.championnat.finale.length + 1, gagnees: g, perdues: p, plan }) };
 }
 
 export function finPoule(c0: EtatCompetitions, chef: Family, signature: Family, victoire: boolean): EtatCompetitions {

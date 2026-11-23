@@ -3,7 +3,7 @@
  * local (brouillons non verrouillés) et la mise en scène dérivée des événements.
  * L’UI ne lit que `PlayerView` de p1 ; seuls le moteur et l’IA (via `viewFor('p2')`) touchent l’état.
  */
-import { cardDef, type Family } from '../game/catalog/cards';
+import { cardDef, EFFECTS, type Family } from '../game/catalog/cards';
 import { son } from '../son/moteur';
 import { sonsDuDuel } from '../son/evenements';
 import type { PvPublics } from '../son/musique/chef';
@@ -25,7 +25,7 @@ import { BEAT_ORDER, buildResolutionBeats, hpAfterBeat, hpBeforeSequence, resolu
 import { buildActivations, type Activation } from '../presentation/activations';
 import type { AppParams } from './params';
 import type { Scenario } from './scenarios';
-import { tr } from '../i18n';
+import { tn, tr } from '../i18n';
 
 export type DropKey = 'primary' | 'slot0' | 'slot1' | 'hand';
 
@@ -132,7 +132,7 @@ export interface Preview {
 export function resumeApercu(p: Preview): string {
   const score = tr('{myScore} contre {oppScore}', { myScore: p.myScore, oppScore: p.oppScore });
   // gagner sans blesser, c'est la Garde qui l'emporte (un Assaut victorieux inflige toujours au moins 1, avenant 07)
-  if (p.gagne === 'me') return p.dealt > 0 ? `tu gagnes ${score} : ${p.dealt} dégât${p.dealt > 1 ? 's' : ''}` : tr('ta Garde tient {score} : aucun dégât', { score });
+  if (p.gagne === 'me') return p.dealt > 0 ? tn(p.dealt, 'tu gagnes {score} : {n} dégât', 'tu gagnes {score} : {n} dégâts', { score }) : tr('ta Garde tient {score} : aucun dégât', { score });
   if (p.gagne === 'opp') return p.taken > 0 ? tr('tu perds {score} : −{taken} PV', { score, taken: p.taken }) : tr('sa Garde tient {score} : aucun dégât', { score });
   return `${p.outcome.toLowerCase()} (${score})`;
 }
@@ -895,7 +895,7 @@ export class Controller {
   lockCommit(): void {
     const dr = this.ui.draft;
     if (!dr.primaryId) return this.toast(tr('Une Primaire est obligatoire.'));
-    if (!dr.stance) return this.toast('Choisissez le mode de la Primaire : ASSAUT ou GARDE.');
+    if (!dr.stance) return this.toast(tr('Choisissez le mode de la Primaire : ASSAUT ou GARDE.'));
     const full = this.view.me.slots.every((s) => s !== null);
     const choice = {
       primaryId: dr.primaryId, stance: dr.stance,
@@ -988,7 +988,7 @@ export class Controller {
         return this.renderFn();
       }
       if (!s) return;
-      if (s.state === 'charging') return this.toast('Secondaire en chargement : inutilisable ce tour.');
+      if (s.state === 'charging') return this.toast(tr('Secondaire en chargement : inutilisable ce tour.'));
       if (s.state === 'hidden') return this.toast(tr('Réserve cachée inactive : révélez-la au début d’un tour pour l’utiliser.'));
       // M18 : refermer un menu ouvert d'office, c'est garder « Conserver » (le menu suivant s'ouvre)
       if (this.assiste && this.ui.menuSlot === slot) return this.cancel();
@@ -1053,7 +1053,7 @@ export class Controller {
     const s = v.opp.slots[slot];
     if (['DISSIPATION', 'REPEL', 'TACTICS'].includes(v.phase) && this.refuse({ k: 'case', cle: slot === 0 ? 'opp0' : 'opp1' })) return;
     if (v.phase === 'DISSIPATION' && v.awaitingMe) {
-      if (!s?.maskSource) return this.toast('Dissipation : visez la Secondaire adverse qui maintient le camouflage (Dissimulation).');
+      if (!s?.maskSource) return this.toast(tr('Dissipation : visez la Secondaire adverse qui maintient le camouflage (Dissimulation).'));
       this.ui.dissipTarget = this.ui.dissipTarget === slot ? null : slot;
       return this.renderFn();
     }
@@ -1063,7 +1063,7 @@ export class Controller {
     }
     if (v.phase === 'TACTICS' && v.awaitingMe) {
       if (this.ui.techTargeting === 'Rupture') {
-        if (s?.state !== 'active') return this.toast('Rupture : visez une Secondaire adverse active.');
+        if (s?.state !== 'active') return this.toast(tr('Rupture : visez une Secondaire adverse active.'));
         this.ui.tacticsTech = { id: 'Rupture', targetSlot: slot };
         this.ui.techTargeting = null;
         if (this.suiteTactique()) return;
@@ -1091,7 +1091,7 @@ export class Controller {
       if (t === 'Rupture' && this.view.me.primary?.stance !== 'guard') return this.toast(tr('Rupture exige une Primaire en Garde.'));
       this.ui.techTargeting = t;
       this.ui.tacticsTech = null;
-      if (!this.assiste) this.toast(t === 'Ancrage' ? tr('Ancrage : cliquez une de vos Secondaires engagées.') : 'Rupture : cliquez une Secondaire adverse active.', 'info');
+      if (!this.assiste) this.toast(t === 'Ancrage' ? tr('Ancrage : cliquez une de vos Secondaires engagées.') : tr('Rupture : cliquez une Secondaire adverse active.'), 'info');
     }
     this.renderFn();
   }
@@ -1398,10 +1398,10 @@ export class Controller {
     });
     const fmt = (n: number) => (Number.isFinite(n) ? String(n) : '∞');
     let outcome = '';
-    if (out.outcome === 'double-guard') outcome = 'Deux Gardes : aucune blessure';
+    if (out.outcome === 'double-guard') outcome = tr('Deux Gardes : aucune blessure');
     else if (out.outcome === 'tie-assault') outcome = tr('Égalité d’Assauts : impacts simultanés');
     else if (out.guardWin) outcome = out.winner === 'p1' ? tr('Votre Garde l’emporte') : tr('La Garde adverse l’emporte');
-    else outcome = out.winner === 'p1' ? (out.zeroDamageRankWin ? 'Vous dominez au Rang mais la Garde absorbe tout (0)' : tr('Vous dominez au Rang')) : tr('Le rival domine au Rang');
+    else outcome = out.winner === 'p1' ? (out.zeroDamageRankWin ? tr('Vous dominez au Rang mais la Garde absorbe tout (0)') : tr('Vous dominez au Rang')) : tr('Le rival domine au Rang');
     return { myScore: fmt(out.scores.p1), oppScore: fmt(out.scores.p2), myMult: out.multipliers.p1, dealt: out.damage.p2, taken: out.damage.p1, outcome, gagne: out.winner === 'p1' ? 'me' : out.winner === 'p2' ? 'opp' : null };
   }
 
@@ -1414,15 +1414,22 @@ export class Controller {
     const pd = cardDef(prim);
     // avenant M10-A (AV-02) : l'affinité exige une famille (jamais pour une carte neutre)
     const affinite = sd.family !== null && sd.family === pd.family;
-    if (mode === 'rank') return `+${rankSupport(sd, pd)}${affinite ? tr(' (affinité +1)') : ''}`;
-    return `×${damageCoefficient(sd, pd)}${affinite ? tr(' (même famille)') : sd.effect === 'prisme' ? ' (Prisme)' : sd.effect === 'convergence' ? ' (Convergence)' : ''}`;
+    if (mode === 'rank') {
+      const n = rankSupport(sd, pd);
+      return affinite ? tr('+{n} (affinité +1)', { n }) : `+${n}`;
+    }
+    const coef = damageCoefficient(sd, pd);
+    if (affinite) return tr('×{coef} (même famille)', { coef });
+    if (sd.effect === 'prisme') return tr('×{coef} ({nom})', { coef, nom: EFFECTS.prisme.name });
+    if (sd.effect === 'convergence') return tr('×{coef} ({nom})', { coef, nom: EFFECTS.convergence.name });
+    return `×${coef}`;
   }
 }
 
 const MOOD_LABEL: Record<string, string> = {
-  neutral: 'impassible', focused: tr('concentré·e'), confident: tr('sûr·e de soi'), smug: 'narquois·e', pleased: 'satisfait·e',
-  triumphant: 'triomphant·e', surprised: 'surpris·e', pained: tr('touché·e'), annoyed: tr('contrarié·e'), angry: 'furieux·se',
-  relieved: tr('soulagé·e'), defeated: 'abattu·e', thinking: tr('réfléchit'), shocked: tr('stupéfait·e'),
+  neutral: tr('impassible'), focused: tr('concentré·e'), confident: tr('sûr·e de soi'), smug: tr('narquois·e'), pleased: tr('satisfait·e'),
+  triumphant: tr('triomphant·e'), surprised: tr('surpris·e'), pained: tr('touché·e'), annoyed: tr('contrarié·e'), angry: tr('furieux·se'),
+  relieved: tr('soulagé·e'), defeated: tr('abattu·e'), thinking: tr('réfléchit'), shocked: tr('stupéfait·e'),
 };
 
 /** Légende lisible de l’expression du rival (faits publics uniquement). */

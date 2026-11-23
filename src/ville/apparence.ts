@@ -21,7 +21,7 @@ export interface Apparence {
   visage?: number;
 }
 /** Visages : celui de chaque feuille, puis trois redessinés sur chaque feuille (`<feuille>-v<k>`, passe 170). */
-export const VISAGES: readonly string[] = [tr('d’origine'), tr('yeux en amande'), 'rond', 'anguleux'];
+export const VISAGES: readonly string[] = [tr('d’origine'), tr('yeux en amande'), tr('rond'), tr('anguleux')];
 /** Coupe d'une silhouette : sa feuille (clé du manifeste), son nom, la coupe du portrait du duel et celle de l'atlas par code. */
 /** Coupe du portrait du duel (dessiné par code, `scene/v2/joueur.ts`). */
 export type CoupePortrait = 'carre' | 'court' | 'queue' | 'chignon' | 'effilee' | 'rase' | 'boucles';
@@ -56,7 +56,7 @@ export const COUPES: Readonly<Record<Silhouette, readonly Coupe[]>> = {
     { feuille: 'player-a3', nom: tr('chignon bas'), portrait: 'chignon', atlas: 'chignon' }, { feuille: 'player-a4', nom: tr('courte effilée'), portrait: 'effilee', atlas: 'courte' },
   ],
   b: [
-    { feuille: 'player-b', nom: 'courte', portrait: 'court', atlas: 'courte' }, { feuille: 'player-b2', nom: 'mi-longue', portrait: 'carre', atlas: 'milongs' },
+    { feuille: 'player-b', nom: tr('courte'), portrait: 'court', atlas: 'courte' }, { feuille: 'player-b2', nom: tr('mi-longue'), portrait: 'carre', atlas: 'milongs' },
     { feuille: 'player-b3', nom: tr('côtés rasés'), portrait: 'rase', atlas: 'rase' }, { feuille: 'player-b4', nom: tr('bouclée'), portrait: 'boucles', atlas: 'boucles' },
   ],
 };

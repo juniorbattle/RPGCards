@@ -116,6 +116,6 @@ export class ExpressionDirector {
     if (c.rivalDeciding) return this.x('thinking', 0.6, 'own-cards', null, 0, tr('réfléchit'));
     if (c.rivalHpRatio < 0.3) return this.x(this.p.id === 'braise' ? 'angry' : 'focused', 0.5, 'player', null, 0, tr('PV bas'));
     if (c.playerDeciding) return this.x(this.p.restMood, 0.45, 'player', null, 0, tr('vous observe'));
-    return this.x(this.p.restMood, 0.35, 'player', null, 0, 'attend');
+    return this.x(this.p.restMood, 0.35, 'player', null, 0, tr('attend'));
   }
 }

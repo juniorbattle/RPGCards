@@ -9,6 +9,7 @@ import type { Controller } from '../app/controller';
 import { cardDef, EFFECTS, INSTANT_PRIMARY_EFFECTS } from '../game/catalog/cards';
 import { visibleEvents } from '../game/visibility/view';
 import { tr } from '../i18n';
+import { nomTechnique } from '../game/catalog/techniques';
 
 export interface Tip {
   id: string; title: string; text: string;
@@ -77,11 +78,11 @@ function adverse(c: Controller, seen: readonly string[]): Tip | null {
  */
 const ELEMENTS: Record<string, Tip> = {
   'el-revision': { id: 'el-revision', title: tr('Nouveau : la révision'), text: tr('Le rival a annoncé sa Signature après ton engagement : tu pouvais changer le tien, une seule fois. Une leçon d’une minute le montre.'), lecon: 'revision', nouveau: true },
-  'el-signature': { id: 'el-signature', title: 'Nouveau : ta Signature', text: tr('Ta Signature, de Rang ∞, est annoncée dès que tu l’engages ; qui a engagé avant toi peut réviser. Une leçon d’une minute la montre.'), lecon: 'signature', nouveau: true },
-  'el-repousser': { id: 'el-repousser', title: 'Nouveau : le Repoussement', text: tr('Une Garde victorieuse a renvoyé une réserve cachée dans la main de son propriétaire. Une leçon d’une minute le montre, avec le remplacement d’une Secondaire.'), lecon: 'repousser', nouveau: true },
+  'el-signature': { id: 'el-signature', title: tr('Nouveau : ta Signature'), text: tr('Ta Signature, de Rang ∞, est annoncée dès que tu l’engages ; qui a engagé avant toi peut réviser. Une leçon d’une minute la montre.'), lecon: 'signature', nouveau: true },
+  'el-repousser': { id: 'el-repousser', title: tr('Nouveau : le Repoussement'), text: tr('Une Garde victorieuse a renvoyé une réserve cachée dans la main de son propriétaire. Une leçon d’une minute le montre, avec le remplacement d’une Secondaire.'), lecon: 'repousser', nouveau: true },
   'el-regard': { id: 'el-regard', title: tr('Nouveau : un regard privé'), text: tr('Tu as vu en secret une carte du rival : le journal du duel la garde, lui ne sait pas laquelle. Une leçon d’une minute le montre.'), lecon: 'regard', nouveau: true },
   'el-effet': { id: 'el-effet', title: tr('Nouveau : l’effet d’une carte'), text: tr('Un effet d’une de tes cartes a joué ; il est montré au centre de l’écran. Une leçon d’une minute montre quand une carte agit.'), lecon: 'effets', nouveau: true },
-  ...Object.fromEntries((['Sondage', 'Recentrage', 'Lecture', 'Ancrage', 'Rupture', 'Dissipation'] as const).map((t) => [`el-tech-${t}`, { id: `el-tech-${t}`, title: tr('Nouveau : {t}', { t }), text: tr('La Technique {t} vient d’être jouée. Une leçon d’une minute la montre.', { t }), lecon: `tech-${t}`, nouveau: true as const }])),
+  ...Object.fromEntries((['Sondage', 'Recentrage', 'Lecture', 'Ancrage', 'Rupture', 'Dissipation'] as const).map((t) => [`el-tech-${t}`, { id: `el-tech-${t}`, title: tr('Nouveau : {technique}', { technique: nomTechnique(t) }), text: tr('La Technique {technique} vient d’être jouée. Une leçon d’une minute la montre.', { technique: nomTechnique(t) }), lecon: `tech-${t}`, nouveau: true as const }])),
 };
 
 function element(c: Controller, seen: readonly string[]): Tip | null {

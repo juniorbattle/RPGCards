@@ -12,7 +12,7 @@ import {
   type SlotIndex, type Stance, type TacticPlan, type Visibility,
 } from '../model/types';
 import { computeClash, damageBonus, interferenceReaches, rankBonus, rankSupport, damageCoefficient, type ClashInput, type ClashUse } from './clash';
-import { hiddenSource, maskedOrigin, ownerEffect, publicEffect, publishInsight, type Concealment, type Observed } from './publication';
+import { hiddenSource, maskedEffectOrigin, ownerEffect, publicEffect, publishInsight, type Concealment, type Observed } from './publication';
 import { nextInt, seedToState, shuffleInPlace } from './rng';
 import { assertInvariants } from './invariants';
 import { tr } from '../../i18n';
@@ -37,7 +37,7 @@ class Ctx {
   }
   def(cardId: string): CardDef {
     const inst = this.s.cards[cardId];
-    if (!inst) throw new RuleError(`Instance inconnue : ${cardId}`);
+    if (!inst) throw new RuleError(tr('Instance inconnue : {cardId}', { cardId }));
     return cardDef(inst.defId);
   }
 }
@@ -46,7 +46,7 @@ const clone = <T>(x: T): T => structuredClone(x);
 
 export function defOf(state: GameState, cardId: string): CardDef {
   const inst = state.cards[cardId];
-  if (!inst) throw new RuleError(`Instance inconnue : ${cardId}`);
+  if (!inst) throw new RuleError(tr('Instance inconnue : {cardId}', { cardId }));
   return cardDef(inst.defId);
 }
 
@@ -95,9 +95,9 @@ export function createGame(config: GameConfig = DEFAULT_CONFIG): { state: GameSt
   for (const pid of PLAYERS) {
     const pc = config.players[pid];
     const techniques = [...new Set(pc.techniques)];
-    if (techniques.length > 2) throw new RuleError('Deux Techniques équipées au maximum.');
+    if (techniques.length > 2) throw new RuleError(tr('Deux Techniques équipées au maximum.'));
     // Avenant M10-A (AV-03) : deck explicite (mode Aventure), contrôlé à la forme R-AV ; sinon le deck standard, inchangé.
-    if (!pc.deck && pc.signature === null) throw new RuleError('Le deck standard exige une Signature.');
+    if (!pc.deck && pc.signature === null) throw new RuleError(tr('Le deck standard exige une Signature.'));
     const defs = pc.deck ? checkedExplicitDeck(pc.deck, pc.signature) : buildDeck({ signature: pc.signature!, variants: pc.variants });
     const ids: string[] = [];
     defs.forEach((defId, i) => {
@@ -127,13 +127,13 @@ export function createGame(config: GameConfig = DEFAULT_CONFIG): { state: GameSt
 function checkedExplicitDeck(deck: readonly string[], signature: Family | null): string[] {
   const defs = deck.map((id) => cardDef(id));
   const sigs = defs.filter((d) => d.signature);
-  if (sigs.length > 1) throw new RuleError('Une seule Signature par deck.');
-  if ((sigs[0]?.family ?? null) !== signature) throw new RuleError('La Signature du deck ne correspond pas à celle annoncée.');
+  if (sigs.length > 1) throw new RuleError(tr('Une seule Signature par deck.'));
+  if ((sigs[0]?.family ?? null) !== signature) throw new RuleError(tr('La Signature du deck ne correspond pas à celle annoncée.'));
   const ordinary = defs.filter((d) => !d.signature);
-  if (ordinary.length !== 16) throw new RuleError(`Le deck compte ${ordinary.length} cartes ordinaires au lieu de 16.`);
-  for (const r of [1, 2, 3, 4]) if (ordinary.filter((d) => d.rank === r).length !== 4) throw new RuleError(`Il faut exactement quatre cartes de Rang ${r}.`);
+  if (ordinary.length !== 16) throw new RuleError(tr('Le deck compte {length} cartes ordinaires au lieu de 16.', { length: ordinary.length }));
+  for (const r of [1, 2, 3, 4]) if (ordinary.filter((d) => d.rank === r).length !== 4) throw new RuleError(tr('Il faut exactement quatre cartes de Rang {r}.', { r }));
   const familial = ordinary.filter((d) => d.family !== null).map((d) => d.identity);
-  if (new Set(familial).size !== familial.length) throw new RuleError('Une identité familiale en double dans le deck.');
+  if (new Set(familial).size !== familial.length) throw new RuleError(tr('Une identité familiale en double dans le deck.'));
   return [...deck];
 }
 
@@ -246,64 +246,64 @@ function inHand(p: PlayerState, id: string): boolean {
 
 /** Contrôles d’un engagement : commande `commit`, ou nouvel engagement d’une révision (avenant 08, amendement 1). */
 function validateCommit(state: GameState, p: PlayerState, c: CommitChoice): void {
-  if (!inHand(p, c.primaryId)) throw new RuleError('La Primaire doit venir de votre main.');
-  if (c.stance !== 'assault' && c.stance !== 'guard') throw new RuleError('Mode Assaut ou Garde requis.');
+  if (!inHand(p, c.primaryId)) throw new RuleError(tr('La Primaire doit venir de votre main.'));
+  if (c.stance !== 'assault' && c.stance !== 'guard') throw new RuleError(tr('Mode Assaut ou Garde requis.'));
   if (c.secondaryId !== null) {
-    if (c.secondaryId === c.primaryId) throw new RuleError('Primaire et Secondaire doivent être distinctes.');
-    if (!inHand(p, c.secondaryId)) throw new RuleError('La Secondaire doit venir de votre main.');
-    if (defOf(state, c.secondaryId).signature) throw new RuleError('Une Signature ne peut jamais être Secondaire.');
+    if (c.secondaryId === c.primaryId) throw new RuleError(tr('Primaire et Secondaire doivent être distinctes.'));
+    if (!inHand(p, c.secondaryId)) throw new RuleError(tr('La Secondaire doit venir de votre main.'));
+    if (defOf(state, c.secondaryId).signature) throw new RuleError(tr('Une Signature ne peut jamais être Secondaire.'));
     const full = p.slots.every((x) => x !== null);
-    if (full && c.replaceSlot === null) throw new RuleError('Deux emplacements occupés : choisissez la Secondaire à remplacer.');
-    if (!full && c.replaceSlot !== null) throw new RuleError('Remplacement possible uniquement si les deux emplacements sont occupés.');
-    if (c.slot !== undefined && c.replaceSlot === null && p.slots[c.slot] !== null) throw new RuleError('Emplacement occupé : utilisez l’emplacement libre.');
-  } else if (c.replaceSlot !== null) throw new RuleError('Remplacement sans nouvelle Secondaire.');
+    if (full && c.replaceSlot === null) throw new RuleError(tr('Deux emplacements occupés : choisissez la Secondaire à remplacer.'));
+    if (!full && c.replaceSlot !== null) throw new RuleError(tr('Remplacement possible uniquement si les deux emplacements sont occupés.'));
+    if (c.slot !== undefined && c.replaceSlot === null && p.slots[c.slot] !== null) throw new RuleError(tr('Emplacement occupé : utilisez l’emplacement libre.'));
+  } else if (c.replaceSlot !== null) throw new RuleError(tr('Remplacement sans nouvelle Secondaire.'));
 }
 
 function validate(state: GameState, cmd: PlayerCommand): void {
   const pid = cmd.player;
   const p = state.players[pid];
   const o = state.players[other(pid)];
-  if (state.phase === 'ENDED') throw new RuleError('Le duel est terminé.');
-  if (!state.awaiting.includes(pid)) throw new RuleError('Aucune décision attendue de ce joueur dans cette phase.');
-  if (state.pending[pid]) throw new RuleError('Décision déjà verrouillée pour cette phase.');
+  if (state.phase === 'ENDED') throw new RuleError(tr('Le duel est terminé.'));
+  if (!state.awaiting.includes(pid)) throw new RuleError(tr('Aucune décision attendue de ce joueur dans cette phase.'));
+  if (state.pending[pid]) throw new RuleError(tr('Décision déjà verrouillée pour cette phase.'));
   const expect: Record<PlayerCommand['type'], Phase> = {
     start: 'START', prepare: 'PREPARE', dissipate: 'DISSIPATION', commit: 'COMMIT', revise: 'REVISION', lecture: 'LECTURE',
     lectureStance: 'LECTURE_CHANGE', tactics: 'TACTICS', repel: 'REPEL',
   };
-  if (expect[cmd.type] !== state.phase) throw new RuleError(`Commande « ${cmd.type} » invalide en phase ${state.phase}.`);
+  if (expect[cmd.type] !== state.phase) throw new RuleError(tr('Commande « {type} » invalide en phase {phase}.', { type: cmd.type, phase: state.phase }));
 
   switch (cmd.type) {
     case 'start': {
       const excess = Math.max(0, p.hand.length - 4);
       if (cmd.discard.length !== excess || new Set(cmd.discard).size !== excess) throw new RuleError(`Défaussez exactement ${excess} carte(s) pour revenir à 4.`);
-      for (const id of cmd.discard) if (!inHand(p, id)) throw new RuleError('Carte de défausse absente de la main.');
+      for (const id of cmd.discard) if (!inHand(p, id)) throw new RuleError(tr('Carte de défausse absente de la main.'));
       if (cmd.technique) {
         const t = cmd.technique.id;
-        if (!p.techniques.includes(t)) throw new RuleError(`${t} n’est pas équipée.`);
-        if (p.techniqueUsed) throw new RuleError('Une seule Technique par tour.');
-        if (p.insight < TECHNIQUES[t].cost) throw new RuleError('Coût Insight insuffisant.');
+        if (!p.techniques.includes(t)) throw new RuleError(tr('{t} n’est pas équipée.', { t }));
+        if (p.techniqueUsed) throw new RuleError(tr('Une seule Technique par tour.'));
+        if (p.insight < TECHNIQUES[t].cost) throw new RuleError(tr('Coût Insight insuffisant.'));
         if (cmd.technique.id === 'Recentrage') {
           const id = cmd.technique.cardId;
-          if (!inHand(p, id) || cmd.discard.includes(id)) throw new RuleError('Recentrage : choisissez une carte de votre main.');
+          if (!inHand(p, id) || cmd.discard.includes(id)) throw new RuleError(tr('Recentrage : choisissez une carte de votre main.'));
         }
       }
       return;
     }
     case 'prepare': {
       const eligible = eligibleReveals(state, pid);
-      if (new Set(cmd.reveal).size !== cmd.reveal.length) throw new RuleError('Révélation en double.');
+      if (new Set(cmd.reveal).size !== cmd.reveal.length) throw new RuleError(tr('Révélation en double.'));
       for (const i of cmd.reveal) {
         const sl = p.slots[i];
-        if (!sl) throw new RuleError('Emplacement vide.');
-        if (sl.active) throw new RuleError('Secondaire déjà active.');
-        if (!eligible.includes(i)) throw new RuleError('Secondaire en chargement : révélation impossible ce tour.');
+        if (!sl) throw new RuleError(tr('Emplacement vide.'));
+        if (sl.active) throw new RuleError(tr('Secondaire déjà active.'));
+        if (!eligible.includes(i)) throw new RuleError(tr('Secondaire en chargement : révélation impossible ce tour.'));
       }
       return;
     }
     case 'dissipate': {
       if (cmd.targetSlot === null) return;
-      if (!canUseTechnique(p, 'Dissipation')) throw new RuleError('Dissipation indisponible (équipement, Insight ou Technique déjà utilisée).');
-      if (!o.mask || o.mask.source !== cmd.targetSlot) throw new RuleError('Dissipation : la cible doit maintenir un effet de préparation actif.');
+      if (!canUseTechnique(p, 'Dissipation')) throw new RuleError(tr('Dissipation indisponible (équipement, Insight ou Technique déjà utilisée).'));
+      if (!o.mask || o.mask.source !== cmd.targetSlot) throw new RuleError(tr('Dissipation : la cible doit maintenir un effet de préparation actif.'));
       return;
     }
     case 'commit':
@@ -314,10 +314,10 @@ function validate(state: GameState, cmd: PlayerCommand): void {
       if (cmd.commit) validateCommit(state, p, cmd.commit);
       return;
     case 'lecture':
-      if (cmd.use && !canUseTechnique(p, 'Lecture')) throw new RuleError('Lecture indisponible.');
+      if (cmd.use && !canUseTechnique(p, 'Lecture')) throw new RuleError(tr('Lecture indisponible.'));
       return;
     case 'lectureStance':
-      if (cmd.stance !== 'assault' && cmd.stance !== 'guard') throw new RuleError('Mode invalide.');
+      if (cmd.stance !== 'assault' && cmd.stance !== 'guard') throw new RuleError(tr('Mode invalide.'));
       return;
     case 'tactics': {
       for (const i of SLOTS) {
@@ -325,38 +325,38 @@ function validate(state: GameState, cmd: PlayerCommand): void {
         const sl = p.slots[i];
         if (!sl?.active) {
           if (plan && plan.mode !== 'keep') {
-            throw new RuleError(sl ? (sl.placedTurn >= state.turn ? 'Secondaire en chargement : inutilisable ce tour.' : 'Secondaire cachée inactive : révélez-la en début de tour pour l’utiliser.') : 'Emplacement vide.');
+            throw new RuleError(sl ? (sl.placedTurn >= state.turn ? tr('Secondaire en chargement : inutilisable ce tour.') : tr('Secondaire cachée inactive : révélez-la en début de tour pour l’utiliser.')) : tr('Emplacement vide.'));
           }
           continue;
         }
         if (!plan) continue;
-        if (plan.mode === 'damage' && p.primary?.stance !== 'assault') throw new RuleError('Amplifier les dégâts exige une Primaire en Assaut.');
+        if (plan.mode === 'damage' && p.primary?.stance !== 'assault') throw new RuleError(tr('Amplifier les dégâts exige une Primaire en Assaut.'));
         if (plan.mode === 'interfere') {
-          if (plan.target === undefined) throw new RuleError('Interférence : cible requise.');
+          if (plan.target === undefined) throw new RuleError(tr('Interférence : cible requise.'));
           const t = o.slots[plan.target];
-          if (!t?.active) throw new RuleError('Interférence : la cible doit être une Secondaire adverse active.');
+          if (!t?.active) throw new RuleError(tr('Interférence : la cible doit être une Secondaire adverse active.'));
           const masked = o.mask?.target === plan.target;
           if (!masked && !interferenceReaches(defOf(state, sl.cardId), defOf(state, t.cardId))) {
-            throw new RuleError('Interférence : Rang imprimé insuffisant contre cette cible.');
+            throw new RuleError(tr('Interférence : Rang imprimé insuffisant contre cette cible.'));
           }
         }
       }
       const tech = cmd.technique;
       if (tech) {
-        if (!canUseTechnique(p, tech.id)) throw new RuleError(`${tech.id} indisponible (équipement, Insight ou Technique déjà utilisée).`);
+        if (!canUseTechnique(p, tech.id)) throw new RuleError(tr('{id} indisponible (équipement, Insight ou Technique déjà utilisée).', { id: tech.id }));
         if (tech.id === 'Ancrage') {
           const plan = cmd.plans[tech.slot];
-          if (!plan || plan.mode === 'keep' || !p.slots[tech.slot]?.active) throw new RuleError('Ancrage : désignez une Secondaire que vous engagez.');
+          if (!plan || plan.mode === 'keep' || !p.slots[tech.slot]?.active) throw new RuleError(tr('Ancrage : désignez une Secondaire que vous engagez.'));
         } else {
-          if (p.primary?.stance !== 'guard') throw new RuleError('Rupture exige une Primaire en Garde.');
-          if (!o.slots[tech.targetSlot]?.active) throw new RuleError('Rupture : la cible doit être une Secondaire adverse active.');
+          if (p.primary?.stance !== 'guard') throw new RuleError(tr('Rupture exige une Primaire en Garde.'));
+          if (!o.slots[tech.targetSlot]?.active) throw new RuleError(tr('Rupture : la cible doit être une Secondaire adverse active.'));
         }
       }
       return;
     }
     case 'repel': {
       if (cmd.targetSlot === null) return;
-      if (!state.repel?.choices.includes(cmd.targetSlot)) throw new RuleError('Cible de Repoussement non admissible.');
+      if (!state.repel?.choices.includes(cmd.targetSlot)) throw new RuleError(tr('Cible de Repoussement non admissible.'));
       return;
     }
   }
@@ -374,7 +374,7 @@ export function applyCommand(state: GameState, cmd: Command): TransitionResult {
   const s = clone(state);
   const ctx = new Ctx(s);
   if (cmd.type === 'nextTurn') {
-    if (s.phase !== 'RESOLVED') throw new RuleError('Le Clash doit être résolu avant le tour suivant.');
+    if (s.phase !== 'RESOLVED') throw new RuleError(tr('Le Clash doit être résolu avant le tour suivant.'));
     beginTurn(ctx);
   } else {
     validate(s, cmd);
@@ -533,7 +533,9 @@ function applyPrepare(ctx: Ctx): void {
       } else if (def.effect === 'repere') {
         const top = p.deck[p.deck.length - 1];
         announce({ player: pid, effect: 'repere', status: 'success', detail: tr('sommet de pioche observé') });
-        ctx.emit(pid, 'peek', { player: pid, source: tr('Repère'), defIds: top ? [ctx.def(top).defId] : [], own: true });
+        // `source` « Repère », « Sextant » et « Racine » sont des identifiants français bruts (comparés par l’IA et l’interface) :
+        // le journal et les temps forts les traduisent à l’affichage (`peekSourceName`)
+        ctx.emit(pid, 'peek', { player: pid, source: 'Repère', defIds: top ? [ctx.def(top).defId] : [], own: true });
       } else if (def.effect === 'dissimulation') {
         ctx.emit('public', 'effect', { player: pid, effect: 'dissimulation', status: p.mask ? 'success' : 'failed', detail: p.mask ? tr('l’autre Secondaire est masquée jusqu’à la fin du tour') : tr('aucune autre Secondaire active') });
       } else if (def.effect === 'sextant') {
@@ -864,7 +866,7 @@ function resolveClash(ctx: Ctx): void {
     const lost = Math.min(p.insight, out.insightDrain[pid]);
     p.insight -= lost;
     const src = out.effects.find((e) => e.effect === 'eclipse' && e.status === 'success' && e.player === other(pid));
-    const reason = src && hiddenSource(src, conceal) && src.source.kind === 'secondary' ? tr('effet de la {maskedOrigin}', { maskedOrigin: maskedOrigin(conceal.family(src.player, src.source.slot), src.source.slot) }) : EFFECTS.eclipse.name;
+    const reason = src && hiddenSource(src, conceal) && src.source.kind === 'secondary' ? maskedEffectOrigin(conceal.family(src.player, src.source.slot), src.source.slot) : EFFECTS.eclipse.name;
     ctx.emit('public', 'insight', { player: pid, gain: 0, drain: lost, reasons: [reason], insight: p.insight });
   }
   const publicEffects: PublicEffect[] = [];

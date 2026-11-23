@@ -86,12 +86,12 @@ export function bibliotheque(jouer: (ids: LeconId[]) => void, onFerme?: () => vo
   const profil = PROFILS.find((p) => p.id === e.profil);
   const tete = document.createElement('div');
   tete.className = 'lecon-tete';
-  tete.append(txt('span', 'sh-note', `Profil : ${profil?.label ?? tr('non choisi')}`), bouton(profil ? tr('Changer de profil') : tr('Choisir un profil'), 'lecon-changer-profil', () => { f.fermer(); void demanderProfil().then(() => bibliotheque(jouer, onFerme)); }, 'ghost'));
+  tete.append(txt('span', 'sh-note', profil ? tr('Profil : {profil}', { profil: profil.label }) : tr('Profil : non choisi')), bouton(profil ? tr('Changer de profil') : tr('Choisir un profil'), 'lecon-changer-profil', () => { f.fermer(); void demanderProfil().then(() => bibliotheque(jouer, onFerme)); }, 'ghost'));
   const f = fenetre([
     txt('div', 'lecon-plaque', PARTENAIRE),
     txt('h2', null, tr('Leçons')),
     tete,
-    txt('div', 'lecon-groupe', `Les bases du duel (${LECONS_BASE.filter((id) => e.faites.includes(id)).length} / ${LECONS_BASE.length})`),
+    txt('div', 'lecon-groupe', tr('Les bases du duel ({faites} / {total})', { faites: LECONS_BASE.filter((id) => e.faites.includes(id)).length, total: LECONS_BASE.length })),
     liste(LECONS_BASE),
     (() => { const r = document.createElement('div'); r.className = 'btn-row'; r.append(bouton(tr('Jouer toutes les bases'), 'lecon-jouer-bases', () => { f.fermer(); jouer([...LECONS_BASE]); })); return r; })(),
     txt('div', 'lecon-groupe', tr('Les nouveaux éléments')),
@@ -118,8 +118,10 @@ export function offrirLecons(ids: readonly LeconId[], intro?: string): Promise<b
     r.append(plusTard, oui);
     const f = fenetre([
       txt('div', 'lecon-plaque', PARTENAIRE),
-      txt('h2', null, ids.length > 1 ? tr('Nouvelles leçons') : tr('Nouvelle leçon : {noms}', { noms: noms[0] ?? '' })),
-      txt('p', null, intro ?? `${ids.length > 1 ? `Du nouveau dans ton jeu : ${noms.join(', ')}.` : `${LECONS[ids[0]!].resume}`} Une minute à ma table pour l’essayer, avant de la jouer pour de bon ?`),
+      txt('h2', null, ids.length > 1 ? tr('Nouvelles leçons') : tr('Nouvelle leçon : {nom}', { nom: noms[0] ?? '' })),
+      txt('p', null, intro ?? (ids.length > 1
+        ? tr('Du nouveau dans ton jeu : {noms}. Une minute à ma table pour l’essayer, avant de la jouer pour de bon ?', { noms: noms.join(', ') })
+        : tr('{resume} Une minute à ma table pour l’essayer, avant de la jouer pour de bon ?', { resume: LECONS[ids[0]!].resume }))),
       txt('p', 'sh-note', tr('Elles restent dans le menu « Leçons ».')),
       r,
     ], 'lecon-offre', () => fin(false));

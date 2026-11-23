@@ -29,7 +29,8 @@ export interface Observed {
   insightOnlyHidden: Record<PlayerId, boolean>;
 }
 
-export const maskedOrigin = (family: Family | null, slot: SlotIndex): string => `Secondaire ${family ?? 'neutre'} masquée (case ${slot + 1})`;
+/** « effet de la Secondaire Cendre masquée (case 2) » : l’origine générique d’un effet camouflé (famille et case seulement). */
+export const maskedEffectOrigin = (family: Family | null, slot: SlotIndex): string => tr('effet de la Secondaire {famille} masquée (case {slot})', { famille: family ?? tr('neutre'), slot: slot + 1 });
 
 export function hiddenSource(e: EffectOutcome, c: Concealment): boolean {
   return e.source.kind === 'secondary' && c.hidden(e.player, e.source.slot);
@@ -51,8 +52,8 @@ export function publicEffect(e: EffectOutcome, all: readonly EffectOutcome[], c:
   let detail: string | null = null;
   switch (q.kind) {
     case 'fixed-damage': detail = q.self ? tr('{amount} dégâts fixes subis par son propriétaire', { amount: q.amount }) : tr('+{amount} dégâts fixes', { amount: q.amount }); break;
-    case 'heal': detail = seen.healed[e.player] > 0 ? `soin de ${seen.healed[e.player]} PV` : null; break;
-    case 'insight': detail = seen.insightOnlyHidden[e.player] ? '+1 Insight' : null; break;
+    case 'heal': detail = seen.healed[e.player] > 0 ? tr('soin de {n} PV', { n: seen.healed[e.player] }) : null; break;
+    case 'insight': detail = seen.insightOnlyHidden[e.player] ? tr('+1 Insight') : null; break;
     case 'destination': detail = q.dest === 'top' ? tr('retour au sommet de la pioche') : q.dest === 'stay' ? tr('reste active dans sa case') : tr('retour sous la pioche'); break;
     case 'neutralize':
       detail = all.some((x) => x.player === other(e.player) && x.status === 'cancelled' && x.silencedBy?.player === e.player && x.silencedBy.slot === slot)
@@ -86,7 +87,7 @@ export function publishInsight(player: PlayerId, sources: readonly InsightSource
   const hidden = sources.filter(isHidden);
   let pub: Record<string, unknown> | null = null;
   if (gained) {
-    const reasons = shown.length ? shown.map(insightLabel) : hidden.map((x) => tr('effet de la {maskedOrigin}', { maskedOrigin: maskedOrigin(c.family(player, x.slot), x.slot) }));
+    const reasons = shown.length ? shown.map(insightLabel) : hidden.map((x) => maskedEffectOrigin(c.family(player, x.slot), x.slot));
     pub = { player, gain: 1, reasons, insight };
   } else if (shown.length) pub = { player, gain: 0, reasons: shown.map(insightLabel), insight, capped: true };
   const own = hidden.length ? { player, gain: gained ? 1 : 0, reasons: sources.map(insightLabel), insight, ...(gained ? {} : { capped: true }), own: true } : null;

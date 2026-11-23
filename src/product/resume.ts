@@ -18,6 +18,6 @@ export function verifyActiveCore(a: ActiveDuel): { ok: true } | { ok: false; rea
     const r = replay({ format: 'lqv-replay/1', rules: RULES, catalog: a.catalog, config: a.config, commands: a.commands });
     return r.hash === a.hash ? { ok: true } : { ok: false, reason: tr('Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).') };
   } catch (err) {
-    return { ok: false, reason: `Le rejeu du duel a échoué (${err instanceof Error ? err.message : 'erreur'}).` };
+    return { ok: false, reason: err instanceof Error ? tr('Le rejeu du duel a échoué ({erreur}).', { erreur: err.message }) : tr('Le rejeu du duel a échoué (erreur).') };
   }
 }

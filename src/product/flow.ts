@@ -69,7 +69,7 @@ export function transition(s: FlowState, e: FlowEvent, ctx: FlowContext): FlowRe
     if (e.type === 'overlay') return ok({ ...s, overlay: e.overlay });
     if (e.type === 'duelEnded') return ok({ ...s, screen: 'result', overlay: null, back: [] });
     if (e.type === 'leaveDuel') return ok({ ...s, screen: 'board', overlay: null, back: [] });
-    return refuse('Un duel est en cours : ouvrez le menu du duel pour le quitter.');
+    return refuse(tr('Un duel est en cours : ouvrez le menu du duel pour le quitter.'));
   }
   switch (e.type) {
     case 'open':

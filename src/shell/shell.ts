@@ -220,7 +220,7 @@ export class Shell {
     // Seed de profil aléatoire ; QA seulement (`?qa=1&profileSeed=…`) : imposée, pour des parcours reproductibles.
     const forced = this.params.qa ? Number(new URLSearchParams(window.location.search).get('profileSeed')) : NaN;
     const seed = Number.isInteger(forced) && forced > 0 ? forced >>> 0 : (crypto.getRandomValues(new Uint32Array(1))[0] ?? Date.now()) >>> 0;
-    const s = newSave(new Date(), name.trim() || 'Duelliste', seed, deck);
+    const s = newSave(new Date(), name.trim() || tr('Duelliste'), seed, deck);
     // Les options déjà réglées (accessibilité) survivent à une nouvelle partie.
     if (this.save) s.options = { ...this.save.options };
     if (this.load.status === 'corrupt') this.store.quarantine();
@@ -232,7 +232,7 @@ export class Shell {
   }
 
   async eraseSave(): Promise<void> {
-    const r = await confirmDialog({ title: 'Effacer la sauvegarde ?', text: tr('Profil, deck, options et historique seront supprimés de ce navigateur. Cette action est définitive.'), confirm: tr('Effacer'), danger: true });
+    const r = await confirmDialog({ title: tr('Effacer la sauvegarde ?'), text: tr('Profil, deck, options et historique seront supprimés de ce navigateur. Cette action est définitive.'), confirm: tr('Effacer'), danger: true });
     if (r !== 'confirm') return;
     this.store.erase();
     this.save = null;
@@ -306,7 +306,7 @@ export class Shell {
     const check = verifyActive(a);
     if (!check.ok) { void this.unresumable(a, check.reason); return; }
     const enc = encounterById(a.encounterId)!;
-    const r = await confirmDialog({ title: 'Abandonner le duel en cours ?', text: tr('Le duel contre {name} (tour {turn}) sera compté comme un ABANDON, distinct d’une défaite par K.-O.', { name: personalityOf(enc.rival).name, turn: a.turn }), confirm: tr('Abandonner'), danger: true });
+    const r = await confirmDialog({ title: tr('Abandonner le duel en cours ?'), text: tr('Le duel contre {name} (tour {turn}) sera compté comme un ABANDON, distinct d’une défaite par K.-O.', { name: personalityOf(enc.rival).name, turn: a.turn }), confirm: tr('Abandonner'), danger: true });
     if (r !== 'confirm') return;
     const rep = replay({ format: 'lqv-replay/1', rules: a.rules as GameState['rules'], catalog: a.catalog, config: a.config, commands: a.commands });
     this.recordEnd({ id: a.id, encounter: enc, seed: a.seed }, viewFor(rep.state, 'p1'), rep.events, a.config.players.p1.signature!, true);
@@ -390,7 +390,7 @@ export class Shell {
   async abandon(): Promise<void> {
     const live = this.live;
     if (!live) return;
-    const r = await confirmDialog({ title: 'Abandonner le duel ?', text: tr('Le duel contre {name} sera compté comme un ABANDON (distinct d’une défaite par K.-O.).', { name: personalityOf(live.encounter.rival).name }), confirm: tr('Abandonner'), danger: true });
+    const r = await confirmDialog({ title: tr('Abandonner le duel ?'), text: tr('Le duel contre {name} sera compté comme un ABANDON (distinct d’une défaite par K.-O.).', { name: personalityOf(live.encounter.rival).name }), confirm: tr('Abandonner'), danger: true });
     if (r !== 'confirm') return;
     this.duelEnded(live.session.controller, true);
   }
@@ -491,7 +491,7 @@ export class Shell {
     host.replaceChildren(...(veil ? [veil] : []), ...(content ? [content] : []));
     host.scrollTop = scroll;
     this.renderedScreen = screenKey;
-    document.title = `Les Quatre Voies${TITLES[scr] ? ` — ${TITLES[scr]}` : ''}`;
+    document.title = TITLES[scr] ? tr('Les Quatre Voies — {titre}', { titre: TITLES[scr] }) : tr('Les Quatre Voies');
     const keep = focusKey ? host.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`) : null;
     const primary = keep ?? host.querySelector<HTMLElement>('[data-shell-primary]:not(:disabled)') ?? host.querySelector<HTMLElement>('.sh-title');
     if (primary && !host.hidden) primary.focus({ preventScroll: true });
@@ -581,7 +581,7 @@ export class Shell {
         h('p', { class: 'sh-sub' }, tr('Contre {name}. Rien n’est décidé à votre place pendant la pause.', { name })),
         h('div', { class: 'sh-menu-list' },
           menuBtn(tr('Reprendre le duel'), () => this.setOverlay(null), 'menu-resume', true),
-          menuBtn('Options', () => this.setOverlay('options'), 'menu-options'),
+          menuBtn(tr('Options'), () => this.setOverlay('options'), 'menu-options'),
           menuBtn(tr('Aide et règles'), () => this.setOverlay('help'), 'menu-help'),
           menuBtn(tr('Sauvegarder et quitter'), () => this.saveAndQuit(), 'menu-quit'),
           menuBtn(tr('Abandonner le duel…'), () => void this.abandon(), 'menu-abandon', false, true)),
@@ -618,7 +618,7 @@ export const verifyActive = verifyActiveCore;
 /** M07 L4 (ADR 020) : plan de feux de la scène derrière chaque écran (galerie par défaut). */
 const STAGING_OF: Record<string, Staging> = { home: 'title', board: 'board', prep: 'portrait', result: 'portrait' };
 
-const TITLES: Record<string, string> ={ home: 'Accueil', new: tr('Nouveau duelliste'), deck: tr('Deck'), collection: 'Collection', board: 'Rencontres', prep: tr('Préparation'), duel: tr('Duel'), result: tr('Résultat'), options: 'Options', help: 'Aide' };
+const TITLES: Record<string, string> ={ home: tr('Accueil'), new: tr('Nouveau duelliste'), deck: tr('Deck'), collection: tr('Collection'), board: tr('Rencontres'), prep: tr('Préparation'), duel: tr('Duel'), result: tr('Résultat'), options: tr('Options'), help: tr('Aide') };
 
 function menuBtn(label: string, onclick: () => void, key: string, primary = false, danger = false): HTMLElement {
   return h('button', { class: `sh-menu-item${danger ? ' danger' : ''}`, type: 'button', 'data-key': key, 'data-shell-primary': primary ? 'true' : null, onclick }, label);

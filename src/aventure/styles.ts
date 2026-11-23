@@ -41,6 +41,11 @@ export function installAventureStyles(): void {
 .av-profil b { color: var(--lqv-or-clair); font-size: 16px; }
 .av-profil > span::before { content: "◆"; margin: 0 9px; color: var(--lqv-or); font-size: 8px; vertical-align: 2px; }
 .av-link { color: #b8c4dc; font-size: 13px; }
+.av-langues { display: flex; gap: 6px; margin-top: 2px; }
+.av-langue { background: rgba(8, 9, 14, 0.5); border: 1px solid rgba(184, 196, 220, 0.3); border-radius: 2px; color: #b8c4dc; font: 13px/1 Georgia, serif; padding: 7px 14px; cursor: pointer; }
+.av-langue:hover { border-color: var(--lqv-or-clair); color: #efe6d4; }
+.av-langue.on { border-color: var(--lqv-or); color: var(--lqv-or-clair); cursor: default; }
+.av-langue:focus-visible { outline: 3px solid #ffe7b0; outline-offset: 2px; }
 .av-label { display: block; margin-top: 14px; color: #efe6d4; }
 .av-apparence { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin: 6px auto 0; max-width: 620px; text-align: left; }
 .av-ap-apercu { display: grid; place-items: center; width: 136px; height: 188px; border-radius: 0; border: 1px solid rgba(226, 196, 138, 0.3); background: radial-gradient(ellipse at 50% 70%, rgba(80, 70, 50, 0.35), rgba(10, 10, 18, 0.6)); }
