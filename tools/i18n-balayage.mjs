@@ -37,7 +37,8 @@ async function parcourir(base, lang, { captures, stable }) {
   p.setDefaultTimeout(60000);
   watchConsole(p, issues);
   let n = 0;
-  const q = `qa=1&aiDelay=0&profileSeed=31&lang=${lang}${stable ? '&reducedMotion=1' : ''}`;
+  // `lang` nul : aucune langue demandée, comme un joueur en QA par défaut (le réglage de langue reste alors coupé)
+  const q = `qa=1&aiDelay=0&profileSeed=31${lang ? `&lang=${lang}` : ''}${stable ? '&reducedMotion=1' : ''}`;
   const calme = async () => {
     await p.waitForFunction(() => !document.querySelector('.ville-fade.in, .sortie, .shell-fantome'), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(stable ? 500 : 1400);
@@ -71,7 +72,11 @@ async function parcourir(base, lang, { captures, stable }) {
   await p.click('[data-key="new-sig-Cendre"]');
   await etape('standard-nouvelle-partie-choix', async () => {});
   await p.click('[data-key="new-create"]');
-  await etape('duel-debut', async () => { await p.waitForSelector('[data-screen="board"]'); await p.waitForFunction(() => !!window.__lqv?.controller?.view?.awaitingMe, null, { timeout: 120000 }); });
+  await etape('standard-rencontres', async () => { await p.waitForSelector('[data-key="enc-libre-braise"]'); });
+  await p.click('[data-key="enc-libre-braise"]');
+  await etape('standard-preparation', async () => { await p.waitForSelector('[data-key="prep-start"]'); });
+  await p.click('[data-key="prep-start"]');
+  await etape('duel-debut', async () => { await p.waitForSelector('main.board'); await p.waitForFunction(() => !!window.__lqv?.controller?.view?.awaitingMe, null, { timeout: 120000 }); });
   const stats = newStats();
   await etape('duel-un-geste', async () => { await playTurn(p, { name: 'once', useLecture: false, mode: 'click', maxDecisions: 1 }, stats); });
   await etape('duel-menu', async () => { await av(() => window.__lqvShell.setOverlay('menu')); await p.waitForTimeout(400); });
@@ -141,10 +146,12 @@ try {
     resultats[lang] = await parcourir(server.base, lang, { captures, stable: false });
   }
   let identique = null;
+  let consoleIdentique = null;
   if (AVANT) {
     console.log('── identité du français contre le build d’avant');
-    const a = await parcourir(serveurAvant.base, 'fr', { stable: true });
-    const b = await parcourir(server.base, 'fr', { stable: true });
+    const a = await parcourir(serveurAvant.base, null, { stable: true });
+    const b = await parcourir(server.base, null, { stable: true });
+    consoleIdentique = { avant: [...new Set(a.issues)], apres: [...new Set(b.issues)] };
     identique = b.ecrans.map((e, i) => {
       const o = a.ecrans[i];
       if (!o || o.nom !== e.nom) return { nom: e.nom, egal: false, raison: 'parcours différent' };
@@ -156,16 +163,22 @@ try {
   }
 
   // ───────────── rapport
-  const rapport = { vp: VP, langues: {}, identique };
+  const rapport = { vp: VP, langues: {}, identique, consoleIdentique };
   let nProblemes = 0;
   for (const lang of LANGUES) {
     const r = resultats[lang];
     const fr = lang === 'en' ? resultats.fr : null;
     const noms = new Set();
-    const items = { francais: [], identiques: [], debordements: [], erreurs: [], console: r.issues, manquants: [] };
+    const nouveauxConsole = (r.issues ?? []).filter((m) => !(consoleIdentique?.avant ?? []).includes(m));
+    const items = { francais: [], identiques: [], debordements: [], debordementsEnPlus: [], erreurs: [], console: nouveauxConsole, manquants: [] };
+    const sigFr = new Set((resultats.fr?.ecrans ?? []).flatMap((x) => (x.deborde ?? []).map((d) => `${x.nom}|${d.genre}|${d.ou}`)));
     for (const e of r.ecrans) {
       if (e.erreur) { items.erreurs.push(`${e.nom} : ${e.erreur}`); continue; }
-      for (const d of e.deborde) items.debordements.push(`${e.nom} : ${d.genre} — ${d.ou} « ${d.texte} »`);
+      for (const d of e.deborde) {
+        const ligne = `${e.nom} : ${d.genre} — ${d.ou} « ${d.texte} »`;
+        items.debordements.push(ligne);
+        if (lang === 'en' && !sigFr.has(`${e.nom}|${d.genre}|${d.ou}`)) items.debordementsEnPlus.push(ligne);
+      }
       if (lang === 'en') {
         for (const t of e.textes) { const why = ressembleFrancais(t.t); if (why) items.francais.push(`${e.nom} : « ${t.t.slice(0, 110)} » (${why}) — ${t.ou} ${t.genre}`); }
         const efr = fr?.ecrans.find((x) => x.nom === e.nom);
@@ -174,9 +187,9 @@ try {
       }
     }
     rapport.langues[lang] = items;
-    nProblemes += items.francais.length + items.debordements.length + items.erreurs.length + items.console.length;
+    nProblemes += items.francais.length + (lang === 'en' ? items.debordementsEnPlus.length : 0) + items.erreurs.length + items.console.length;
     console.log(`\n=== ${lang} : ${r.ecrans.length} écrans ; ${items.francais.length} texte(s) d’allure française, ${items.identiques.length} identique(s) au français à relire, ${items.debordements.length} débordement(s), ${items.erreurs.length} étape(s) en échec, ${items.console.length} message(s) console`);
-    for (const k of ['francais', 'debordements', 'erreurs', 'console']) for (const l of [...new Set(items[k])].slice(0, 60)) console.log(`  [${k}] ${l}`);
+    for (const k of ['francais', lang === 'en' ? 'debordementsEnPlus' : 'debordements', 'erreurs', 'console']) for (const l of [...new Set(items[k])].slice(0, 60)) console.log(`  [${k}] ${l}`);
     for (const l of items.identiques.slice(0, 80)) console.log(`  [identique] ${l}`);
   }
   if (identique) {

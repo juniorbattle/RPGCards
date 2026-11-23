@@ -49,6 +49,14 @@ Règle : un mot de règle ou de nom se traduit **toujours de la même façon**. 
 | Préparation | Preparation | écran avant un duel du Récit guidé |
 | Leçon, Apprendre | Lesson, Learn | |
 | Collection, Deck | Collection, Deck | |
+| Épreuve, Joute | Trial, Joust | compétitions de la Cendre / du Voile (Épreuve) et de la Ronce / de l'Astre (Joute) |
+| Cadet | junior member | « le premier cadet » → « the first junior member » ; jamais de genre |
+| Maître de table | table master | le personnage qui donne les leçons |
+| Abandonner | Forfeit | un duel en cours ; « Forfeit » seul pour le bouton |
+| Mouvement réduit | Reduced motion | réglage du jeu, jamais déduit du système |
+| Repère d'objectif | Objective marker | losange d'or de la Promenade libre |
+| Conseils du duel, Cinématiques | Duel tips, Cutscenes | réglages du menu de l'aventure |
+| Journal | Journal | quêtes et « Les cartes de la ville » → « The cards of the city » |
 
 ## Techniques (choix N6)
 
@@ -74,6 +82,13 @@ Règle : un mot de règle ou de nom se traduit **toujours de la même façon**. 
   l'Observatoire → the Observatory ; la Salle des Bannières → the Hall of Banners ; le Belvédère → the Belvedere ;
   l'arène → the arena ; le Fanal (taverne du port) → the Fanal.
 - Cartes, effets et variantes (N5) : traduits (56 noms), un seul nom anglais par nom français.
+
+## Constat de la passe 241 : dictionnaire complet
+
+3 140 clés dans neuf fichiers de zone (`src/i18n/en/`) : aventure, écrans de l'aventure, cartes, duel, interface, leçons, récit,
+règles, ville. Tout y suit ce glossaire ; `test/i18n.test.ts` contrôle les termes, les trous `{nom}` et l'absence de français
+(les noms propres sont bornés par `p{L}`, car `` ne reconnaît pas « Kaï »). Les noms de lieux se déclinent selon un seul patron :
+« the Quay », « the Forecourt », « the Alleys »… avec l'article, partout (HUD, journal, repère d'objectif, scènes, quêtes).
 
 ## Style
 

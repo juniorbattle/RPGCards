@@ -25,7 +25,7 @@ en français.
    QA `?qa=1`), sinon le français. Le dictionnaire anglais (`src/i18n/en/*.json`, un fichier par zone) est un import dynamique attendu en
    tête de module : un joueur français ne le charge jamais, et les tables de données qui appellent `tr` à l'import voient déjà la bonne
    langue. Changer de langue depuis un menu recharge la page sous le rideau noir (`src/i18n/changer.ts`, pas de coupe sèche) ; le choix
-   est grisé pendant un duel. La langue ne s'écrit dans aucune sauvegarde.
+   est grisé pendant un duel et tant qu'un duel est sauvegardé (voir 6). La langue ne s'écrit dans aucune sauvegarde.
 3. **Rien de dynamique dans les clés.** Un outil lit les appels `tr` et `tn` avec le compilateur TypeScript (`tools/i18n-cles.mjs`) :
    les clés sont des littéraux ; un nom choisi parmi un ensemble fermé passe par une table de littéraux. Les phrases bâties par
    morceaux conjugués ou accordés (`verb(...)`, suffixes de pluriel) sont réécrites en phrases entières, une clé par variante.
@@ -36,10 +36,20 @@ en français.
    en français : les écrans de développement (laboratoire de la musique, de la ville, scénarios), les identifiants, la sauvegarde. Les
    images ne contiennent aucun texte (règle du contrat des images, vérifiée) ; la musique n'a ni paroles ni sous-titres.
 
+6. **Le texte du journal d'un duel suit la langue ; la logique, jamais.** Les textes de règles que le moteur écrit dans ses événements
+   (`detail`, motifs, noms d'effets) sont traduits à l'émission, donc l'empreinte d'un duel (`hashGame`, qui couvre les
+   événements) dépend de la langue. Un duel sauvegardé reprend dans la langue où il a commencé, et le choix de langue est grisé
+   tant qu'il existe (le jeu l'explique en infobulle) ; changer la façon de calculer l'empreinte aurait invalidé les sauvegardes et
+   les empreintes de référence. Les décisions, dégâts et issues, eux, ne dépendent pas de la langue : `test/i18n.test.ts` joue des
+   duels entiers d'IA contre IA dans les deux langues (cinq graines, modules neufs à chaque partie, comme un rechargement) et exige
+   les mêmes commandes, les mêmes événements, le même vainqueur et les mêmes PV. Les identifiants (Techniques, effets, cartes) restent
+   français partout ; seul l'affichage passe par une couche (`nomTechnique`).
+
 ## Conséquences
 
 - Nouveau texte visible : l'écrire en français dans `tr(...)`, puis `node tools/i18n-extraire.mjs --manquants` donne ce qui reste à
   traduire ; le test échoue tant qu'une clé manque.
 - Changer un texte français change sa clé : l'ancienne entrée devient orpheline (le test le dit) et la nouvelle est à traduire.
 - Les noms de lieux, de cartes, de Techniques et de personnages dépendent des décisions de la fiche (glossaire).
-- Coût : aucune dépendance ; le dictionnaire anglais pèse environ 200 Ko avant compression, chargé à la demande.
+- Coût : aucune dépendance ; le dictionnaire anglais (3 140 clés en neuf fichiers de zone) pèse environ 200 Ko avant compression, chargé à la demande.
+- Le texte anglais s'améliore par édition directe des fichiers JSON (la clé française ne change pas) ; `node tools/i18n-extraire.mjs --relecture` en tire le tableau de relecture (`docs/i18n/en-relecture.tsv`).

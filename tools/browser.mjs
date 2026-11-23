@@ -2,6 +2,7 @@
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { forcerLangue } from './langue-qa.mjs';
 
 export const CHROMIUM = process.env.CHROMIUM_PATH || ['/opt/pw-browsers/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => existsSync(p));
 
@@ -33,7 +34,7 @@ export async function launch() {
       throw new Error(`LQV_GPU=1 mais rendu logiciel : ${renderer}`);
     }
   }
-  return browser;
+  return forcerLangue(browser); // sans LQV_LANG : le navigateur tel quel (voir tools/langue-qa.mjs)
 }
 
 /** Profil PERSISTANT (dossier `userDataDir`) : caches disque de Chrome (shaders compris) conservés d’un lancement à l’autre. */

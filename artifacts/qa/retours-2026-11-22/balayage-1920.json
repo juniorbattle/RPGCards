@@ -1,0 +1,436 @@
+{
+ "vp": [
+  1920,
+  1080
+ ],
+ "langues": {
+  "fr": {
+   "francais": [],
+   "identiques": [],
+   "debordements": [
+    "standard-aide : hors fenêtre — button.btn[help-back]{help} « Retour »",
+    "standard-nouvelle-partie : points de suspension — span.name.xlong[new-sig-Ronce]{new} « Couronne de Ronce »",
+    "standard-nouvelle-partie : points de suspension — span.name.xlong[new-sig-Astre]{new} « Convergence Astrale »",
+    "standard-nouvelle-partie-choix : points de suspension — span.name.xlong[new-sig-Ronce]{new} « Couronne de Ronce »",
+    "standard-nouvelle-partie-choix : points de suspension — span.name.xlong[new-sig-Astre]{new} « Convergence Astrale »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-docker-1]{board} « Défier »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-marchande-9]{board} « Défier »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-commis-5]{board} « Défier »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-joueuse-5]{board} « Défier »",
+    "standard-rencontres : hors fenêtre — button.btn.ghost[board-home]{board} « Accueil »",
+    "standard-rencontres : hors fenêtre — button.btn.ghost[board-collection]{board} « Collection »",
+    "standard-rencontres : hors fenêtre — button.btn.ghost[board-deck]{board} « Deck »",
+    "duel-debut : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-un-geste : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-menu : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-options : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-resultat : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-home : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-deck : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-collection : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-encounters : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "aventure-duel : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "deck-aventure : points de suspension — span.name.xlong[av-collection] « Convergence Astrale »",
+    "collection-aventure : points de suspension — span.name.xlong[av-col-sig-Ronce] « Couronne de Ronce »",
+    "collection-aventure : points de suspension — span.name.xlong[av-col-sig-Astre] « Convergence Astrale »"
+   ],
+   "debordementsEnPlus": [],
+   "erreurs": [],
+   "console": [],
+   "manquants": []
+  },
+  "en": {
+   "francais": [],
+   "identiques": [
+    "standard-accueil-neuf : « Options » — span.lbl[home-options]{home} texte",
+    "standard-options : « Options » — h1.sh-title{options} texte",
+    "standard-options : « Langue · Language » — span.sh-opt-l{options} texte",
+    "standard-options : « Normal » — button.sh-filter.on[opt-pace-normal]{options} texte",
+    "standard-nouvelle-partie : « Signature » — div.sh-pick-row{new} aria-label",
+    "standard-nouvelle-partie-choix : « Signature » — div.sh-pick-row{new} aria-label",
+    "standard-rencontres : « Victor » — h2{board} texte",
+    "standard-rencontres : « Agathe » — h2{board} texte",
+    "standard-rencontres : « Collection » — button.btn.ghost[board-collection]{board} texte",
+    "standard-rencontres : « Deck » — button.btn.ghost[board-deck]{board} texte",
+    "standard-preparation : « prototype » — span.sh-chip.tone-proto{prep} texte",
+    "standard-preparation : « Deck » — button.btn.ghost[prep-deck]{prep} texte",
+    "duel-debut : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "duel-debut : « Journal » — button.tool[tool-journal] texte",
+    "duel-debut : « Insight » — span.lbl texte",
+    "duel-debut : « Basic » — span.variant[hand-p1#15] texte",
+    "duel-debut : « Signature Cendre » — span.fam-icon title",
+    "duel-un-geste : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "duel-un-geste : « Journal » — button.tool[tool-journal] texte",
+    "duel-un-geste : « Insight » — span.lbl texte",
+    "duel-un-geste : « Rival » — span.lockchip texte",
+    "duel-un-geste : « Basic » — span.variant[hand-p1#10] texte",
+    "duel-un-geste : « Signature Cendre » — span.fam-icon title",
+    "duel-menu : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "duel-menu : « Journal » — button.tool[tool-journal] texte",
+    "duel-menu : « Insight » — span.lbl texte",
+    "duel-menu : « Rival » — span.lockchip texte",
+    "duel-menu : « Basic » — span.variant[hand-p1#10] texte",
+    "duel-menu : « Options » — button.sh-menu-item[menu-options] texte",
+    "duel-menu : « Signature Cendre » — span.fam-icon title",
+    "duel-options : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "duel-options : « Journal » — button.tool[tool-journal] texte",
+    "duel-options : « Insight » — span.lbl texte",
+    "duel-options : « Rival » — span.lockchip texte",
+    "duel-options : « Basic » — span.variant[hand-p1#10] texte",
+    "duel-options : « Options » — h1.sh-title{options} texte",
+    "duel-options : « Langue · Language » — span.sh-opt-l{options} texte",
+    "duel-options : « Normal » — button.sh-filter.on[opt-pace-normal]{options} texte",
+    "duel-options : « Progression » — button.sh-filter.on[opt-full-off]{options} texte",
+    "duel-options : « Signature Cendre » — span.fam-icon title",
+    "duel-resultat : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "duel-resultat : « Journal » — button.tool[tool-journal] texte",
+    "duel-resultat : « Insight » — span.lbl texte",
+    "duel-resultat : « Basic » — span.variant[hand-p1#10] texte",
+    "duel-resultat : « Signature Cendre » — span.fam-icon title",
+    "standard-home : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "standard-home : « Journal » — button.tool[tool-journal] texte",
+    "standard-home : « Insight » — span.lbl texte",
+    "standard-home : « Basic » — span.variant[hand-p1#10] texte",
+    "standard-home : « Signature Cendre » — span.fam-icon title",
+    "standard-deck : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "standard-deck : « Journal » — button.tool[tool-journal] texte",
+    "standard-deck : « Insight » — span.lbl texte",
+    "standard-deck : « Basic » — span.variant[hand-p1#10] texte",
+    "standard-deck : « Signature Cendre » — span.fam-icon title",
+    "standard-collection : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "standard-collection : « Journal » — button.tool[tool-journal] texte",
+    "standard-collection : « Insight » — span.lbl texte",
+    "standard-collection : « Basic » — span.variant[hand-p1#10] texte",
+    "standard-collection : « Signature Cendre » — span.fam-icon title",
+    "standard-encounters : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "standard-encounters : « Journal » — button.tool[tool-journal] texte",
+    "standard-encounters : « Insight » — span.lbl texte",
+    "standard-encounters : « Basic » — span.variant[hand-p1#10] texte",
+    "standard-encounters : « Signature Cendre » — span.fam-icon title",
+    "aventure-titre-neuf : « Langue · Language » — div.av-langues{av-titre} aria-label",
+    "aventure-nouvelle : « Silhouette » — span.av-ap-titre[av-apparence]{av-nouveau} texte",
+    "aventure-nouvelle : « Silhouette A » — button.av-ap-sil.choisi[av-ap-sil-a]{av-nouveau} aria-label",
+    "aventure-nouvelle : « Silhouette B » — button.av-ap-sil[av-ap-sil-b]{av-nouveau} aria-label",
+    "ville-libre : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "ville-libre : « Journal » — button.ville-btn[av-journal] texte",
+    "ville-libre : « Deck » — button.ville-btn[av-deck] texte",
+    "ville-libre : « Menu » — button.ville-btn[av-menu] texte",
+    "ville-bulle : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "ville-bulle : « Journal » — button.ville-btn[av-journal] texte",
+    "ville-bulle : « Deck » — button.ville-btn[av-deck] texte",
+    "ville-bulle : « Menu » — button.ville-btn[av-menu] texte",
+    "dialogue : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "dialogue : « Journal » — button.ville-btn[av-journal] texte",
+    "dialogue : « Deck » — button.ville-btn[av-deck] texte",
+    "dialogue : « Menu » — button.ville-btn[av-menu] texte",
+    "preparation-duel : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "preparation-duel : « Journal » — button.ville-btn[av-journal] texte",
+    "preparation-duel : « Deck » — button.ville-btn[av-deck] texte",
+    "preparation-duel : « Menu » — button.ville-btn[av-menu] texte",
+    "aventure-duel : « Menu » — button.tool.tool-menu[tool-menu] texte",
+    "aventure-duel : « Journal » — button.tool[tool-journal] texte",
+    "aventure-duel : « Insight » — span.lbl texte",
+    "dialogue-foule : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "dialogue-foule : « Journal » — button.ville-btn[av-journal] texte",
+    "dialogue-foule : « Deck » — button.ville-btn[av-deck] texte",
+    "dialogue-foule : « Menu » — button.ville-btn[av-menu] texte",
+    "dialogue-trois-choix : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "dialogue-trois-choix : « Journal » — button.ville-btn[av-journal] texte",
+    "dialogue-trois-choix : « Deck » — button.ville-btn[av-deck] texte",
+    "dialogue-trois-choix : « Menu » — button.ville-btn[av-menu] texte",
+    "confirmation-affiliation : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "confirmation-affiliation : « Journal » — button.ville-btn[av-journal] texte",
+    "confirmation-affiliation : « Deck » — button.ville-btn[av-deck] texte",
+    "confirmation-affiliation : « Menu » — button.ville-btn[av-menu] texte",
+    "confirmation-affiliation : « Basic » — span.variant[av-confirmation] texte",
+    "confirmation-affiliation : « Technique » — small[av-confirmation] texte",
+    "menu : « Prologue » — span.av-chapitre[av-chapitre] texte",
+    "menu : « Journal » — button.ville-btn[av-journal] texte",
+    "menu : « Deck » — button.ville-btn[av-deck] texte",
+    "menu : « Menu » — button.ville-btn[av-menu] texte",
+    "menu : « Langue · Language » — span[menu-langue] texte",
+    "ville-chapitre-II : « Journal » — button.ville-btn[av-journal] texte",
+    "ville-chapitre-II : « Deck » — button.ville-btn[av-deck] texte",
+    "ville-chapitre-II : « Menu » — button.ville-btn[av-menu] texte",
+    "journal : « Journal » — button.ville-btn[av-journal] texte",
+    "journal : « Deck » — button.ville-btn[av-deck] texte",
+    "journal : « Menu » — button.ville-btn[av-menu] texte",
+    "deck-aventure : « Journal » — button.ville-btn[av-journal] texte",
+    "deck-aventure : « Deck » — button.ville-btn[av-deck] texte",
+    "deck-aventure : « Menu » — button.ville-btn[av-menu] texte",
+    "deck-aventure : « Collection » — button.ville-btn[av-onglet-collection] texte",
+    "deck-aventure : « Basic » — span.variant[av-case-0] texte",
+    "deck-aventure : « Convergence » — span.variant[av-case-12] texte",
+    "collection-aventure : « Journal » — button.ville-btn[av-journal] texte",
+    "collection-aventure : « Deck » — button.ville-btn[av-deck] texte",
+    "collection-aventure : « Menu » — button.ville-btn[av-menu] texte",
+    "collection-aventure : « Collection » — button.ville-btn.primary[av-onglet-collection] texte",
+    "collection-aventure : « 🔒 Basic I » — span.av-col-titre[av-col-Cendre-1-basic] texte",
+    "collection-aventure : « Basic » — span.variant[av-col-Cendre-1-basic] texte",
+    "collection-aventure : « 🔒 Basic II » — span.av-col-titre[av-col-Cendre-2-basic] texte",
+    "collection-aventure : « 🔒 Basic III » — span.av-col-titre[av-col-Cendre-3-basic] texte",
+    "collection-aventure : « 🔒 Basic IV » — span.av-col-titre[av-col-Cendre-4-basic] texte",
+    "collection-aventure : « 🔒 Signature » — span.av-col-titre[av-col-sig-Cendre] texte",
+    "collection-aventure : « Silence » — span.variant[av-col-Voile-4-silence] texte",
+    "collection-aventure : « Basic I » — span.av-col-titre[av-col-Astre-1-basic] texte",
+    "collection-aventure : « Basic II » — span.av-col-titre[av-col-Astre-2-basic] texte",
+    "collection-aventure : « Constellation » — span.variant[av-col-Astre-2-constellation] texte",
+    "collection-aventure : « Sextant » — span.variant[av-col-Astre-2-sextant] texte",
+    "collection-aventure : « Basic III » — span.av-col-titre[av-col-Astre-3-basic] texte",
+    "collection-aventure : « Basic IV » — span.av-col-titre[av-col-Astre-4-basic] texte",
+    "collection-aventure : « Convergence » — span.variant[av-col-Astre-4-convergence] texte",
+    "collection-aventure : « Solstice » — span.variant[av-col-Astre-4-solstice] texte",
+    "collection-aventure : « Signature » — span.av-col-titre[av-col-sig-Astre] texte",
+    "collection-aventure : « Techniques » — h3[av-collection] texte",
+    "registre-aventure : « Journal » — button.ville-btn[av-journal] texte",
+    "registre-aventure : « Deck » — button.ville-btn[av-deck] texte",
+    "registre-aventure : « Menu » — button.ville-btn[av-menu] texte",
+    "registre-aventure : « Collection » — button.ville-btn[av-onglet-collection] texte",
+    "salle-des-bannieres : « Journal » — button.ville-btn[av-journal] texte",
+    "salle-des-bannieres : « Deck » — button.ville-btn[av-deck] texte",
+    "salle-des-bannieres : « Menu » — button.ville-btn[av-menu] texte",
+    "confirmation-engagement : « Journal » — button.ville-btn[av-journal] texte",
+    "confirmation-engagement : « Deck » — button.ville-btn[av-deck] texte",
+    "confirmation-engagement : « Menu » — button.ville-btn[av-menu] texte",
+    "confirmation-engagement : « Basic » — span.variant[av-engagement] texte",
+    "confirmation-engagement : « Technique » — small[av-engagement] texte",
+    "preparation-recit-guide : « Agathe » — b[av-rue-rue-joueuse]{av-prepa} texte",
+    "preparation-recit-guide : « Victor » — b[av-rue-rue-commis]{av-prepa} texte",
+    "preparation-recit-guide : « Clara » — b[av-rue-rue-cour]{av-prepa} texte",
+    "preparation-recit-guide : « Malo » — b[av-rue-rue-port]{av-prepa} texte",
+    "preparation-recit-guide : « Deck » — button.ville-btn.av-prepa-outil[av-prepa-deck]{av-prepa} texte",
+    "preparation-recit-guide : « Journal » — button.ville-btn.av-prepa-outil[av-prepa-journal]{av-prepa} texte",
+    "preparation-recit-guide : « Menu » — button.ville-btn.av-prepa-outil[av-prepa-menu]{av-prepa} texte",
+    "titre-reprise : « Langue · Language » — div.av-langues{av-titre} aria-label"
+   ],
+   "debordements": [
+    "standard-aide : hors fenêtre — button.btn[help-back]{help} « Back »",
+    "standard-nouvelle-partie : points de suspension — span.name.xlong[new-sig-Ronce]{new} « Crown of the Ronce »",
+    "standard-nouvelle-partie-choix : points de suspension — span.name.xlong[new-sig-Ronce]{new} « Crown of the Ronce »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-docker-1]{board} « Challenge »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-marchande-9]{board} « Challenge »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-commis-5]{board} « Challenge »",
+    "standard-rencontres : hors fenêtre — button.btn[enc-ville-pnj-joueuse-5]{board} « Challenge »",
+    "standard-rencontres : hors fenêtre — button.btn.ghost[board-home]{board} « Home »",
+    "standard-rencontres : hors fenêtre — button.btn.ghost[board-collection]{board} « Collection »",
+    "standard-rencontres : hors fenêtre — button.btn.ghost[board-deck]{board} « Deck »",
+    "duel-debut : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-un-geste : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-menu : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-options : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "duel-resultat : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-home : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-deck : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-collection : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "standard-encounters : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "aventure-duel : hors fenêtre — button.tool.sq[drawer-close] « ✕ »",
+    "deck-aventure : points de suspension — span.name.xlong[av-collection] « Astral Convergence »",
+    "collection-aventure : points de suspension — span.name.xlong[av-col-sig-Ronce] « Crown of the Ronce »"
+   ],
+   "debordementsEnPlus": [],
+   "erreurs": [],
+   "console": [],
+   "manquants": []
+  }
+ },
+ "identique": [
+  {
+   "nom": "standard-accueil-neuf",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-aide",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-options",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-nouvelle-partie",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-nouvelle-partie-choix",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-rencontres",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-preparation",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "duel-debut",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "duel-un-geste",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "duel-menu",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "duel-options",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "duel-resultat",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-home",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-deck",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-collection",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "standard-encounters",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "aventure-titre-neuf",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "aventure-nouvelle",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "aventure-recit",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "ville-libre",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "ville-bulle",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "dialogue",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "preparation-duel",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "aventure-duel",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "resultat",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "dialogue-foule",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "dialogue-trois-choix",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "confirmation-affiliation",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "menu",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "ville-chapitre-II",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "journal",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "deck-aventure",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "collection-aventure",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "registre-aventure",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "salle-des-bannieres",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "confirmation-engagement",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "preparation-recit-guide",
+   "egal": true,
+   "raison": ""
+  },
+  {
+   "nom": "titre-reprise",
+   "egal": true,
+   "raison": ""
+  }
+ ],
+ "consoleIdentique": {
+  "avant": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "apres": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ }
+}

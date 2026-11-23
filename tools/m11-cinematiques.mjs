@@ -334,7 +334,7 @@ try {
   const ct = await attendreCarton(/titre de la ville/);
   check(true, `le titre : carton et plan large de la Grande Cour (${ct})`);
   await rshot('titre');
-  await r.waitForFunction(() => /Championnat/.test(document.querySelector('.ville-dialog b')?.textContent ?? ''), null, { timeout: 240000 });
+  await r.waitForFunction(() => /Championnat|Championship/.test(document.querySelector('.ville-dialog b')?.textContent ?? ''), null, { timeout: 240000 });
   await rframes(3);
   const ht = await milieu('pnj-commis-40');
   check((await rcine()).bandes && !!ht && Math.abs(ht.mid - 0.5) < 0.15, `proclamation cadrée sur le héraut et le joueur, en bandes (milieu à ${ht?.mid.toFixed(2)})`);

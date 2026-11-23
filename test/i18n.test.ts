@@ -106,6 +106,32 @@ describe('dictionnaire anglais', () => {
     [/\bSignatures?\b/, /\bSignatures?\b/, 'Signature → Signature'],
     [/\bClash(es)?\b/, /\bClash/, 'Clash → Clash'],
   ];
+  // les noms de lieux et de personnages se disent partout de la même façon (scènes, journal, HUD, repère d'objectif, quêtes)
+  const L = (s: string) => new RegExp(`(?<!\\p{L})${s}(?!\\p{L})`, 'iu');
+  const NOMS_COHERENTS: Array<[RegExp, RegExp, string]> = [
+    [L('Quai'), /\bquay\b/i, 'Quai → Quay'],
+    [L('Parvis'), /forecourt/i, 'Parvis → Forecourt'],
+    [L('Ruelles?'), /\balleys?\b/i, 'Ruelles → Alleys'],
+    [L('Grande Cour'), /great court/i, 'Grande Cour → Great Court'],
+    [L('Salle des Bannières'), /hall of banners/i, 'Salle des Bannières → Hall of Banners'],
+    [L('Ville haute'), /upper town/i, 'Ville haute → Upper Town'],
+    [L('Observatoire'), /observatory/i, 'Observatoire → Observatory'],
+    [L('Place du Fanal'), /fanal square/i, 'Place du Fanal → Fanal Square'],
+    [L('Belvédère'), /belvedere/i, 'Belvédère → Belvedere'],
+    [L('Championnat'), /championship/i, 'Championnat → Championship'],
+    [L('Kaï'), /kaï/i, 'Kaï → Kaï'],
+    [L('Maëlle'), /maëlle/i, 'Maëlle → Maëlle'],
+    [L('Sélène'), /sélène/i, 'Sélène → Sélène'],
+    [L('Halvard'), /halvard/i, 'Halvard → Halvard'],
+    [L('Orin'), /\borin\b/i, 'Orin → Orin'],
+    [L('Aubépine'), /aubépine/i, 'Aubépine → Aubépine'],
+  ];
+  it('les noms de lieux et de personnages sont les mêmes dans toutes les scènes', () => {
+    const ecarts: string[] = [];
+    for (const [k, v] of Object.entries(DICO_EN)) for (const [fr, en, nom] of NOMS_COHERENTS) if (fr.test(k) && !en.test(v)) ecarts.push(`[${nom}] ${k.slice(0, 120)}  →  ${v.slice(0, 120)}`);
+    expect(ecarts.slice(0, 25), `${ecarts.length} écart(s) de noms`).toEqual([]);
+  });
+
   it('le vocabulaire des règles est le même partout', () => {
     const ecarts: string[] = [];
     for (const [k, v] of Object.entries(DICO_EN)) for (const [fr, en, nom] of TERMES) if (fr.test(k) && !en.test(v)) ecarts.push(`[${nom}] ${k}  →  ${v}`);

@@ -75,7 +75,7 @@ try {
   const presse = (k) => p.getAttribute(`[data-key="av-recit-${k}"]`, 'aria-pressed');
   check(await presse('libre') === 'true' && await presse('guide') === 'false', 'nouvelle aventure : Promenade libre présélectionnée');
   await p.click('[data-key="av-recit-guide"]');
-  check(await presse('guide') === 'true' && /événement en événement/.test(await p.getAttribute('[data-key="av-recit-guide"]', 'data-info')), 'Récit guidé choisi, son texte en infobulle (passe 209)');
+  check(await presse('guide') === 'true' && /événement en événement|event by event/.test(await p.getAttribute('[data-key="av-recit-guide"]', 'data-info')), 'Récit guidé choisi, son texte en infobulle (passe 209)');
   await shot('choix-du-mode');
   await p.click('[data-key="av-start"]');
   await pret();
@@ -152,7 +152,7 @@ try {
     else if (vu.startsWith('dialogue:')) {
       if (/^dialogue:Kaï —/.test(vu)) rivalVu.push(vu.slice(9));
       // le Championnat : ses règles (Signature à changer) sont vérifiées par `qa:championnat`, on proclame par le crochet
-      if (/Championnat|héraut/i.test(vu) && await av(() => window.__lqvAventure.etat.familles && Object.values(window.__lqvAventure.etat.familles).every((f) => f === 'chef'))) {
+      if (/Championnat|Championship|héraut|herald/i.test(vu) && await av(() => window.__lqvAventure.etat.familles && Object.values(window.__lqvAventure.etat.familles).every((f) => f === 'chef'))) {
         await av(() => { window.__lqvAventure.fermerDialogue(); window.__lqvAventure.qaTitre(); });
         continue;
       }
@@ -184,8 +184,8 @@ try {
   // (6) la reprise, (7) le changement de mode dans le menu
   await p.goto(`${server.base}/?aventure=1&qa=1&aiDelay=0&profileSeed=32&recit=guide`, { timeout: 90000 });
   await p.click('[data-key="av-new"]');
-  await p.waitForFunction(() => /Recommencer/.test(document.body.textContent) || !!document.querySelector('[data-key="av-name"]'));
-  const conf = await p.$('button:has-text("Recommencer")');
+  await p.waitForFunction(() => /Recommencer|Start over/.test(document.body.textContent) || !!document.querySelector('[data-key="av-name"]'));
+  const conf = await p.$('button:has-text("Recommencer"), button:has-text("Start over")');
   if (conf) await conf.click();
   await p.waitForSelector('[data-key="av-name"]');
   check(await presse('guide') === 'true', '`?recit=guide` en QA présélectionne le mode');
@@ -215,8 +215,8 @@ try {
   // (8) la Promenade libre
   await p.goto(`${server.base}/?aventure=1&qa=1&aiDelay=0&profileSeed=33`, { timeout: 90000 });
   await p.click('[data-key="av-new"]');
-  await p.waitForFunction(() => /Recommencer/.test(document.body.textContent) || !!document.querySelector('[data-key="av-name"]'));
-  const conf2 = await p.$('button:has-text("Recommencer")');
+  await p.waitForFunction(() => /Recommencer|Start over/.test(document.body.textContent) || !!document.querySelector('[data-key="av-name"]'));
+  const conf2 = await p.$('button:has-text("Recommencer"), button:has-text("Start over")');
   if (conf2) await conf2.click();
   await p.waitForSelector('[data-key="av-suite"]');
   await p.click('[data-key="av-suite"]'); await p.click('[data-key="av-start"]');

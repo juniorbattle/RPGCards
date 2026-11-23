@@ -165,8 +165,8 @@ try {
   await p.goto(`${server.base}/?aventure=1&qa=1&aiDelay=0&profileSeed=42&cine=1`, { timeout: 90000 });
   await av(sonde);
   await p.click('[data-key="av-new"]');
-  await p.waitForFunction(() => /Recommencer/.test(document.body.textContent) || !!document.querySelector('[data-key="av-name"]'));
-  const conf = await p.$('button:has-text("Recommencer")');
+  await p.waitForFunction(() => /Recommencer|Start over/.test(document.body.textContent) || !!document.querySelector('[data-key="av-name"]'));
+  const conf = await p.$('button:has-text("Recommencer"), button:has-text("Start over")');
   if (conf) await conf.click();
   await p.waitForSelector('[data-key="av-suite"]');
   await p.click('[data-key="av-suite"]'); await p.click('[data-key="av-start"]');
