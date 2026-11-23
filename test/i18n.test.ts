@@ -2,12 +2,10 @@
  * Langue du jeu (passe 241, ADR 051) : le mécanisme, puis la complétude du dictionnaire anglais : chaque clé de `src/` y est,
  * aucune clé orpheline, mêmes trous des deux côtés, aucun mot français resté dans l'anglais, vocabulaire des règles constant.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DICO_EN } from '../src/i18n/en/index';
 import { LANGUES, chargerLangue, enAnglais, langue, langueDeLAdresse, langueInitiale, manquants, tn, tr } from '../src/i18n/index';
 import { extraireCles, trous } from '../tools/i18n-cles.mjs';
-import { autoplay } from '../src/game/match';
-import { config } from './helpers';
 
 const { cles, dynamiques } = extraireCles(process.cwd());
 
@@ -128,16 +126,23 @@ describe('dictionnaire anglais', () => {
 
 describe('la langue n’entre pas dans la logique du jeu', () => {
   // Un duel d'IA contre IA entier, même graine, joué en français puis en anglais : mêmes décisions, mêmes dégâts, même issue.
+  // La langue du jeu est fixée une fois par chargement de page, avant l'évaluation des modules du moteur : chaque partie
+  // repart donc de modules neufs (comme un rechargement), sans quoi les listes de noms calculées à l'import resteraient françaises.
   const jouer = async (lg: 'fr' | 'en', seed: number) => {
-    await chargerLangue(lg);
-    const m = autoplay(config({ seed, sig1: 'Cendre', sig2: 'Astre', v1: 'A', v2: 'B' }), 120);
+    vi.resetModules();
+    const i18n = await import('../src/i18n/index');
+    await i18n.chargerLangue(lg);
+    const { autoplay } = await import('../src/game/match');
+    const { config } = await import('./helpers');
+    const m = autoplay(config({ seed, sig1: 'Cendre', sig2: 'Astre', v1: 'none', v2: 'all' }), 120);
     return {
       commandes: JSON.stringify(m.commands),
       genres: m.events.map((e) => `${e.kind}/${e.vis}`).join(','),
       vainqueur: m.state.winner,
       tour: m.state.turn,
       pv: [m.state.players.p1.hp, m.state.players.p2.hp],
-      textes: m.events.map((e) => JSON.stringify(e)).join('\n'),
+      textes: m.events.map((e) => JSON.stringify(e)).join('|'),
+      manquants: i18n.manquants(),
     };
   };
 
@@ -152,13 +157,11 @@ describe('la langue n’entre pas dans la logique du jeu', () => {
       expect(en.pv, `PV, graine ${seed}`).toEqual(fr.pv);
       expect(en.textes, `le texte du journal change bien de langue, graine ${seed}`).not.toBe(fr.textes);
     }
-    await chargerLangue('fr');
   });
 
   it('le journal anglais ne contient plus de phrase française du moteur', async () => {
     const en = await jouer('en', 42);
-    expect(manquants()).toEqual([]);
+    expect(en.manquants).toEqual([]);
     expect(en.textes).not.toMatch(/dégâts|Rang \d|Assaut|Garde|Puissance/);
-    await chargerLangue('fr');
   });
 });
