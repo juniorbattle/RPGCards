@@ -3,7 +3,8 @@
  * un rideau noir se ferme (jamais de coupe sèche, instructions du responsable §6 bis), puis la page se recharge à la même
  * adresse, sans `?lang=` (il l'emporterait). La langue n'est jamais écrite dans une sauvegarde.
  */
-import { type Langue, langue, memoriserLangue } from './index';
+import { type Langue, langue, memoriserLangue, tr } from './index';
+import { confirmDialog } from '../shell/ui';
 
 /** Les noms de langue s'écrivent dans leur propre langue, jamais traduits : on les retrouve d'où qu'on vienne. */
 export const NOM_LANGUE: Record<Langue, string> = { fr: 'Français', en: 'English' };
@@ -51,4 +52,20 @@ export async function appliquerLangue(l: Langue, opts: { avant?: () => void; fer
 export function adresseDuJeu(requete: string): string {
   const l = new URLSearchParams(location.search).get('lang');
   return `${location.pathname}?${requete}${l === 'fr' || l === 'en' ? `&lang=${l}` : ''}`;
+}
+
+/**
+ * Un duel sauvegardé se reprend dans la langue où il a été commencé (son empreinte en dépend) : changer de langue le
+ * recommence donc depuis le début (même adversaire, même configuration). On le dit et on demande, au lieu de griser le
+ * réglage sans un mot. Rend `true` s'il faut changer.
+ */
+export async function confirmerAvecDuel(duelSauvegarde: boolean): Promise<boolean> {
+  if (!duelSauvegarde) return true;
+  const r = await confirmDialog({
+    title: tr('Changer de langue ?'),
+    text: tr('Un duel est en cours. Changer de langue le recommence depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.'),
+    confirm: tr('Changer de langue'),
+    cancel: tr('Annuler'),
+  });
+  return r === 'confirm';
 }

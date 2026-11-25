@@ -9,7 +9,7 @@ import { btn, chip, cls, confirmDialog, h, screen } from './ui';
 import { son } from '../son/moteur';
 import { ecrireTour, tourDeLAdresse } from '../app/params';
 import { LANGUES, langue, tr } from '../i18n';
-import { appliquerLangue, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
+import { appliquerLangue, confirmerAvecDuel, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export function renderOptions(sh: Shell, inDuel: boolean): HTMLElement {
   const save = sh.save;
@@ -59,7 +59,15 @@ export function renderOptions(sh: Shell, inDuel: boolean): HTMLElement {
       h('span', { class: 'sh-opt-l', id: 'opt-langue' }, TITRE_REGLAGE),
       h('div', { class: 'sh-seg', role: 'radiogroup', 'aria-labelledby': 'opt-langue' }, LANGUES.map((l) => h('button', {
         class: cls('sh-filter', langue() === l && 'on'), type: 'button', role: 'radio', 'aria-checked': String(langue() === l), 'data-key': `opt-langue-${l}`,
-        disabled: inDuel || sh.save?.activeDuel ? true : null, title: inDuel ? tr('Modifiable hors duel') : sh.save?.activeDuel ? tr('Terminez ou abandonnez d’abord le duel en cours : il se reprend dans la langue où il a été commencé.') : null, onclick: () => void appliquerLangue(l),
+        disabled: inDuel ? true : null, title: inDuel ? tr('Modifiable hors duel') : null,
+        onclick: () => void (async () => {
+          if (l === langue()) return;
+          const a = sh.save?.activeDuel;
+          if (!(await confirmerAvecDuel(!!a))) return;
+          // le duel sauvegardé recommence depuis le début dans la nouvelle langue (son empreinte dépend de la langue)
+          if (a && sh.save?.activeDuel === a) sh.save.activeDuel = { ...a, commands: [], hash: '', turn: 0 };
+          await appliquerLangue(l, { avant: () => { if (sh.save) sh.persist(); } });
+        })(),
       }, NOM_LANGUE[l])))));
   }
   if (save && o) {

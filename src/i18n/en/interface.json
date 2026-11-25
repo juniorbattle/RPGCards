@@ -304,5 +304,8 @@
  "Nouveau : l’effet d’une carte": "New: a card’s effect",
  "Un effet d’une de tes cartes a joué ; il est montré au centre de l’écran. Une leçon d’une minute montre quand une carte agit.": "An effect from one of your cards played; it is shown at the center of the screen. A one-minute lesson shows when a card acts.",
  "Nouveau : {technique}": "New: {technique}",
- "La Technique {technique} vient d’être jouée. Une leçon d’une minute la montre.": "The Technique {technique} has just been played. A one-minute lesson shows it."
+ "La Technique {technique} vient d’être jouée. Une leçon d’une minute la montre.": "The Technique {technique} has just been played. A one-minute lesson shows it.",
+ "Changer de langue ?": "Change language?",
+ "Un duel est en cours. Changer de langue le recommence depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.": "A duel is in progress. Changing language restarts it from the beginning (same opponent, same setup); nothing else is lost.",
+ "Changer de langue": "Change language"
 }

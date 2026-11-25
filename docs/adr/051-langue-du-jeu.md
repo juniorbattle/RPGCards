@@ -38,8 +38,9 @@ en français.
 
 6. **Le texte du journal d'un duel suit la langue ; la logique, jamais.** Les textes de règles que le moteur écrit dans ses événements
    (`detail`, motifs, noms d'effets) sont traduits à l'émission, donc l'empreinte d'un duel (`hashGame`, qui couvre les
-   événements) dépend de la langue. Un duel sauvegardé reprend dans la langue où il a commencé, et le choix de langue est grisé
-   tant qu'il existe (le jeu l'explique en infobulle) ; changer la façon de calculer l'empreinte aurait invalidé les sauvegardes et
+   événements) dépend de la langue. Un duel sauvegardé reprend dans la langue où il a commencé, et changer de langue le
+   recommence depuis le début (passe 242 : le réglage était d'abord grisé sans un mot, et un joueur au prologue croyait le bouton
+   cassé ; il demande maintenant confirmation, puis remet ce duel à zéro) ; changer la façon de calculer l'empreinte aurait invalidé les sauvegardes et
    les empreintes de référence. Les décisions, dégâts et issues, eux, ne dépendent pas de la langue : `test/i18n.test.ts` joue des
    duels entiers d'IA contre IA dans les deux langues (cinq graines, modules neufs à chaque partie, comme un rechargement) et exige
    les mêmes commandes, les mêmes événements, le même vainqueur et les mêmes PV. Les identifiants (Techniques, effets, cartes) restent

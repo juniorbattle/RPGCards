@@ -74,7 +74,7 @@ import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conse
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
 import { enumerer, LANGUES, langue, locale, type Langue, tn, tr } from '../i18n';
-import { adresseDuJeu, appliquerLangue, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
+import { adresseDuJeu, appliquerLangue, confirmerAvecDuel, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export interface DepsAventure {
   app: HTMLElement;
@@ -321,7 +321,7 @@ export class AventureApp {
     if (this.charge.status === 'future') items.push(h('p', { class: 'warn' }, tr('{raison} « Nouvelle aventure » demandera confirmation et la mettra à l’écart (sans l’effacer).', { raison: this.charge.raison })));
     if (this.charge.status === 'indisponible') items.push(h('p', { class: 'warn' }, tr('Stockage local indisponible : l’aventure ne pourra pas être conservée.')));
     items.push(info(h('a', { class: 'av-link', href: adresseDuJeu('standard=1'), 'data-key': 'av-standard' }, tr('Jeu standard')), tr('Duels libres et Tournoi du Quai, hors du récit.')));
-    if (selecteurVisible()) items.push(h('div', { class: 'av-langues', role: 'group', 'aria-label': TITRE_REGLAGE }, ...LANGUES.map((l) => h('button', { class: `av-langue${langue() === l ? ' on' : ''}`, type: 'button', 'aria-pressed': String(langue() === l), 'data-key': `av-langue-${l}`, disabled: this.save?.duel ? true : null, title: this.save?.duel ? tr('Terminez ou abandonnez d’abord le duel en cours : il se reprend dans la langue où il a été commencé.') : null, onclick: () => void this.changerLangue(l) }, NOM_LANGUE[l]))));
+    if (selecteurVisible()) items.push(h('div', { class: 'av-langues', role: 'group', 'aria-label': TITRE_REGLAGE }, ...LANGUES.map((l) => h('button', { class: `av-langue${langue() === l ? ' on' : ''}`, type: 'button', 'aria-pressed': String(langue() === l), 'data-key': `av-langue-${l}`, onclick: () => void this.changerLangue(l) }, NOM_LANGUE[l]))));
     this.ecranShell('scr-home av-scr',
       h('section', { class: 'av-titre av-accroche', 'data-screen': 'av-titre', 'aria-labelledby': 'av-t' },
         h('div', { class: 'av-emblems', 'aria-hidden': 'true', html: FAMILIES.map((f) => `<span class="fam-${f}">${emblemSvg(f, 30)}</span>`).join('') }),
@@ -2487,7 +2487,7 @@ export class AventureApp {
       { label: tr('Conseils du duel : {etat}', { etat: !conseilsPermis(location.search) ? tr('coupés par l’adresse') : lireConseils(stockageLocal()) ? tr('affichés') : tr('masqués') }), key: 'menu-conseils', run: () => this.reglageConseils() },
       // M18 (P1) : « Tour assisté » (par défaut) ou « Tour classique » (l'affichage d'avant), mémorisé dans ce navigateur
       { label: tr('Tour du duel : {etat}', { etat: tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : tr('classique') }), key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
-      ...(selecteurVisible() && !this.save?.duel ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
+      ...(selecteurVisible() ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
       { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), [tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'), ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []), tr('Deck : seize cartes, quatre par Rang, une Signature au plus, deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque combat mené à son terme, victoire ou défaite ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.')].join(' '), [fermer(this)]) },
       { label: tr('Écran titre'), key: 'menu-home', run: () => { this.fermerDialogue(); this.fondre(() => this.titre()); } },
     ], undefined, false, null, true);
@@ -2495,6 +2495,11 @@ export class AventureApp {
 
   /** Passe 241 : change de langue ; l'aventure est enregistrée, le rideau se ferme, la page se recharge (ADR 051). */
   private async changerLangue(l: Langue): Promise<void> {
+    if (l === langue()) return;
+    const d = this.save?.duel;
+    if (!(await confirmerAvecDuel(!!d))) return;
+    // le duel sauvegardé recommence depuis le début dans la nouvelle langue (son empreinte dépend de la langue)
+    if (d && this.save?.duel === d) this.save.duel = { ...d, commands: [], hash: '', turn: 0 };
     await appliquerLangue(l, { avant: () => { if (this.save) this.persist(); }, fermer: () => new Promise<void>((res) => this.rideau.fermer(res)), sansFondu: this.params.reducedMotion });
   }
 
