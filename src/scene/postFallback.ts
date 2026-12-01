@@ -32,6 +32,8 @@ export interface FallbackConfig {
   settleSlices: number;
   /** Tranche lente : médiane > `medianRatio` × nominal. */
   medianRatio: number;
+  /** Plancher absolu de la médiane, ms (passe 243, ville) : en deçà, une tranche n'est jamais lente quel que soit le nominal ; 0 : sans plancher (l'arène). */
+  medianFloorMs: number;
   /** Image en retard : intervalle > max(`lateRatio` × nominal, `lateFloorMs`). */
   lateRatio: number;
   lateFloorMs: number;
@@ -49,6 +51,7 @@ export const DEFAULT_FALLBACK: FallbackConfig = {
   warmupSlices: 2,
   settleSlices: 1,
   medianRatio: 1.6,
+  medianFloorMs: 0,
   lateRatio: 1.6,
   // Sous 60 images/s, avec une marge pour la gigue : 16,7 ms (deux images d’un écran à 120 Hz) n’est pas un retard.
   lateFloorMs: 17.3,
@@ -160,7 +163,7 @@ export class PostFallback {
     let late = 0;
     for (let i = n - 1; i >= 0 && s[i]! > lateMs; i--) late++;
     const share = late / n;
-    const bad: FallbackReason | null = median > this.cfg.medianRatio * nominal ? 'median' : share >= this.cfg.lateShare ? 'late' : null;
+    const bad: FallbackReason | null = median > Math.max(this.cfg.medianRatio * nominal, this.cfg.medianFloorMs) ? 'median' : share >= this.cfg.lateShare ? 'late' : null;
     this.slice = { frames: n, medianMs: r2(median), lateShare: r2(share), bad };
     if (this.skip > 0) {
       this.skip--;

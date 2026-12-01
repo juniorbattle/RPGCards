@@ -74,6 +74,7 @@ import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conse
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
 import { enumerer, LANGUES, langue, locale, type Langue, tn, tr } from '../i18n';
+import { ecrireQualite } from '../ville/qualiteVille';
 import { adresseDuJeu, appliquerLangue, confirmerAvecDuel, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export interface DepsAventure {
@@ -2068,6 +2069,23 @@ export class AventureApp {
   }
 
   /** M18 (P1) : bascule le tour du duel (assisté ↔ classique), mémorisé dans ce navigateur ; l'adresse l'emporte. */
+  /** Passe 243 : le réglage de la qualité graphique de la ville, tel qu'il se lit dans le menu. */
+  private etatQualite(): string {
+    const q = this.town?.qualite();
+    if (!q || !q.auto) return tr('toujours complète');
+    const niveau = q.niveau === 'full' ? tr('complète') : q.niveau === 'nobloom' ? tr('réduite') : tr('minimale');
+    return q.logiciel ? tr('automatique, {niveau} (pas de carte graphique utilisée)', { niveau }) : tr('automatique, {niveau}', { niveau });
+  }
+
+  /** Passe 243 : repli automatique de la qualité (par défaut) ou rendu toujours complet. */
+  private basculerQualite(): void {
+    const t = this.town;
+    if (!t) return;
+    const auto = !t.qualite().auto;
+    ecrireQualite(stockageLocal(), auto ? 'auto' : 'fixe');
+    t.setQualiteAuto(auto);
+  }
+
   private basculerTour(): void {
     if (tourDeLAdresse(location.search)) return;
     this.params.tour = this.params.tour === 'assiste' ? 'classique' : 'assiste';
@@ -2487,6 +2505,7 @@ export class AventureApp {
       { label: tr('Conseils du duel : {etat}', { etat: !conseilsPermis(location.search) ? tr('coupés par l’adresse') : lireConseils(stockageLocal()) ? tr('affichés') : tr('masqués') }), key: 'menu-conseils', run: () => this.reglageConseils() },
       // M18 (P1) : « Tour assisté » (par défaut) ou « Tour classique » (l'affichage d'avant), mémorisé dans ce navigateur
       { label: tr('Tour du duel : {etat}', { etat: tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : tr('classique') }), key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
+      ...(!this.params.qa || new URLSearchParams(location.search).has('qualite') ? [{ label: tr('Qualité graphique : {etat}', { etat: this.etatQualite() }), key: 'menu-qualite', run: () => { this.basculerQualite(); this.fermerDialogue(); this.menu(); } }] : []),
       ...(selecteurVisible() ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
       { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), [tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'), ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []), tr('Deck : seize cartes, quatre par Rang, une Signature au plus, deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque combat mené à son terme, victoire ou défaite ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.')].join(' '), [fermer(this)]) },
       { label: tr('Écran titre'), key: 'menu-home', run: () => { this.fermerDialogue(); this.fondre(() => this.titre()); } },

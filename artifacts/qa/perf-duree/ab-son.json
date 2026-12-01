@@ -1,0 +1,166 @@
+{
+ "viewport": [
+  1280,
+  720
+ ],
+ "minutes": 1.5,
+ "query": "&son=1",
+ "echantillons": [
+  {
+   "ilot": "quai",
+   "images": 313,
+   "medianeMs": 30.4,
+   "p95Ms": 54.9,
+   "maxMs": 145,
+   "sup33": 152,
+   "tasMo": 72,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 298,
+   "triangles": 6070,
+   "textures": 64,
+   "geometries": 186,
+   "programmes": 23,
+   "cpuMs": 20,
+   "tMin": 0.17,
+   "voyages": 0
+  },
+  {
+   "ilot": "parvis",
+   "images": 380,
+   "medianeMs": 30.3,
+   "p95Ms": 60.7,
+   "maxMs": 1673,
+   "sup33": 153,
+   "tasMo": 60,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 285,
+   "triangles": 5856,
+   "textures": 63,
+   "geometries": 182,
+   "programmes": 23,
+   "cpuMs": 22.1,
+   "tMin": 0.41,
+   "voyages": 1
+  },
+  {
+   "ilot": "ruelles",
+   "images": 363,
+   "medianeMs": 30.4,
+   "p95Ms": 66.6,
+   "maxMs": 897,
+   "sup33": 177,
+   "tasMo": 60,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 244,
+   "triangles": 5766,
+   "textures": 60,
+   "geometries": 151,
+   "programmes": 23,
+   "cpuMs": 8.1,
+   "tMin": 0.63,
+   "voyages": 2
+  },
+  {
+   "ilot": "cour",
+   "images": 564,
+   "medianeMs": 18.2,
+   "p95Ms": 42.4,
+   "maxMs": 503,
+   "sup33": 90,
+   "tasMo": 92,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 176,
+   "triangles": 5244,
+   "textures": 52,
+   "geometries": 103,
+   "programmes": 23,
+   "cpuMs": 3.8,
+   "tMin": 0.84,
+   "voyages": 3
+  },
+  {
+   "ilot": "port",
+   "images": 460,
+   "medianeMs": 24.2,
+   "p95Ms": 42.5,
+   "maxMs": 545,
+   "sup33": 96,
+   "tasMo": 104,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 189,
+   "triangles": 5358,
+   "textures": 56,
+   "geometries": 117,
+   "programmes": 23,
+   "cpuMs": 7.1,
+   "tMin": 1.05,
+   "voyages": 4
+  },
+  {
+   "ilot": "haute",
+   "images": 474,
+   "medianeMs": 24.2,
+   "p95Ms": 42,
+   "maxMs": 515,
+   "sup33": 87,
+   "tasMo": 119,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 203,
+   "triangles": 5490,
+   "textures": 54,
+   "geometries": 129,
+   "programmes": 23,
+   "cpuMs": 6,
+   "tMin": 1.26,
+   "voyages": 5
+  },
+  {
+   "ilot": "quai",
+   "images": 408,
+   "medianeMs": 30.2,
+   "p95Ms": 48.6,
+   "maxMs": 406,
+   "sup33": 135,
+   "tasMo": 91,
+   "noeudsDOM": 57,
+   "ecouteurs": {
+    "window": 26,
+    "document": 8
+   },
+   "appels": 298,
+   "triangles": 6070,
+   "textures": 65,
+   "geometries": 185,
+   "programmes": 23,
+   "cpuMs": 8.4,
+   "tMin": 1.47,
+   "voyages": 6
+  }
+ ],
+ "renderer": "ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "console": []
+}

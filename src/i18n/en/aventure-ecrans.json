@@ -504,5 +504,12 @@
  "{text} Elle s’apprend en battant {chef}.": "{text} It is learned by defeating {chef}.",
  "Seize cartes grises": "Sixteen gray cards",
  "quatre par Rang": "four per Rank",
- "Signature ∞": "Signature ∞"
+ "Signature ∞": "Signature ∞",
+ "toujours complète": "always full",
+ "complète": "full",
+ "réduite": "reduced",
+ "minimale": "minimal",
+ "automatique, {niveau} (pas de carte graphique utilisée)": "automatic, {niveau} (no graphics card in use)",
+ "automatique, {niveau}": "automatic, {niveau}",
+ "Qualité graphique : {etat}": "Graphics quality: {etat}"
 }

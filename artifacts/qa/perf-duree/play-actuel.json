@@ -1,0 +1,3676 @@
+{
+  "commit": "0e14040",
+  "date": "2026-12-01T03:55:11.156Z",
+  "machine": {
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+    "cores": 16,
+    "memGB": 31,
+    "platform": "win32 10.0.26300",
+    "node": "v22.14.0"
+  },
+  "chrome": "158.0.8127.36",
+  "gpu": true,
+  "chromeArgs": [],
+  "query": null,
+  "gpuStressMs": null,
+  "renderer": "ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "runs": [
+    {
+      "name": "jeu-1280-clic",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "seed": 202,
+      "outcome": "ended",
+      "winner": "opp",
+      "turns": 11,
+      "durationS": 91,
+      "sequencesWatched": 10,
+      "stagesSeen": 9,
+      "leaks": [],
+      "viewErrors": [],
+      "consoleIssues": [],
+      "all": {
+        "frames": 13836,
+        "medianMs": 6.1,
+        "fps": 163.9,
+        "p95Ms": 6.2,
+        "p99Ms": 18,
+        "maxMs": 527.1,
+        "over16_7ms": 139,
+        "over33_3ms": 30
+      },
+      "slow": [
+        {
+          "tS": 0.16,
+          "ms": 30.2,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 0.693,
+          "ms": 527.1,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 0.742,
+          "ms": 48.6,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 0.784,
+          "ms": 36.5,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 0.821,
+          "ms": 36.3,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.075,
+          "ms": 248.4,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.124,
+          "ms": 48.5,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.148,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.215,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.269,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.348,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.463,
+          "ms": 36.4,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "flip",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.688,
+          "ms": 218.5,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "flip",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 1.815,
+          "ms": 127.1,
+          "tag": "A",
+          "act": "act act-technique tone-good side-me fam-neutre",
+          "anims": [
+            "flip",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-seal-ring"
+          ]
+        },
+        {
+          "tS": 2.081,
+          "ms": 54.5,
+          "tag": "A",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 2.323,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 2.639,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 3.026,
+          "ms": 369.6,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 3.239,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 3.463,
+          "ms": 78.7,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 4.408,
+          "ms": 54.6,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 4.45,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Ronce",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 5.208,
+          "ms": 206.1,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 5.305,
+          "ms": 96.9,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 5.359,
+          "ms": 54.5,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 5.378,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 7.377,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "opacity",
+            "lqvPulse",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield"
+          ]
+        },
+        {
+          "tS": 7.511,
+          "ms": 121.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "opacity",
+            "lqvPulse",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield"
+          ]
+        },
+        {
+          "tS": 7.541,
+          "ms": 18.3,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "opacity",
+            "lqvPulse",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield"
+          ]
+        },
+        {
+          "tS": 7.971,
+          "ms": 24.1,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "legendary-shine",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 8.099,
+          "ms": 97,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "legendary-shine",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 8.25,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 8.686,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 8.735,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 8.795,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 8.898,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 9.05,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 9.183,
+          "ms": 36.4,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 9.226,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 12.116,
+          "ms": 24.3,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "hudHit",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 13.843,
+          "ms": 30.4,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "floatup",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 14.164,
+          "ms": 30.3,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "floatup",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 15.389,
+          "ms": 48.8,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "floatup",
+            "lqvPulse",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 16.576,
+          "ms": 18.1,
+          "tag": "A",
+          "act": null,
+          "anims": [
+            "lqvRevealHint",
+            "legendary-shine",
+            "lqvPulse"
+          ]
+        },
+        {
+          "tS": 16.613,
+          "ms": 30.5,
+          "tag": "A",
+          "act": null,
+          "anims": [
+            "lqvRevealHint",
+            "legendary-shine",
+            "lqvPulse"
+          ]
+        },
+        {
+          "tS": 16.728,
+          "ms": 36.4,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "lqvPulse",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 16.867,
+          "ms": 18.3,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "lqvPulse",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 16.928,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 17.006,
+          "ms": 30.3,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 17.122,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 17.176,
+          "ms": 30.2,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 17.279,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "row"
+          ]
+        },
+        {
+          "tS": 17.315,
+          "ms": 36.3,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "row"
+          ]
+        },
+        {
+          "tS": 17.346,
+          "ms": 24.3,
+          "tag": "B",
+          "act": "act act-revelation tone-neutral side-opp fam-Astre",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "row"
+          ]
+        },
+        {
+          "tS": 17.8,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-effet tone-good side-me fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 18.6,
+          "ms": 24.1,
+          "tag": "A",
+          "act": "act act-effet tone-good side-me fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 19.012,
+          "ms": 103.1,
+          "tag": "clash",
+          "act": "act act-effet tone-good side-me fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 20.182,
+          "ms": 18.3,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "act"
+          ]
+        },
+        {
+          "tS": 20.327,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "hudHit",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict"
+          ]
+        },
+        {
+          "tS": 20.564,
+          "ms": 24.3,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "hudHit",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "act"
+          ]
+        },
+        {
+          "tS": 20.582,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "hudHit",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "act"
+          ]
+        },
+        {
+          "tS": 20.6,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "hudHit",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "act"
+          ]
+        },
+        {
+          "tS": 20.794,
+          "ms": 54.8,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 21.224,
+          "ms": 200.3,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 21.321,
+          "ms": 96.7,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "act",
+            "",
+            "act-center",
+            "act-banner"
+          ]
+        },
+        {
+          "tS": 21.515,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-regard tone-good side-me fam-Cendre",
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "act",
+            "",
+            "act-center",
+            "act-banner"
+          ]
+        },
+        {
+          "tS": 22.618,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "opacity",
+            "floatup",
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "cs-body",
+            "cs-crack"
+          ]
+        },
+        {
+          "tS": 32.362,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "floatup",
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "cs-body",
+            "cs-crack",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 36.368,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "lqvPulse",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 36.416,
+          "ms": 36.4,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "lqvPulse",
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 36.586,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 36.755,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 36.786,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 36.895,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 37.155,
+          "ms": 18.4,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 38.034,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "legendary-shine",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 39.561,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict"
+          ]
+        },
+        {
+          "tS": 39.9,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 41.106,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 42.197,
+          "ms": 18.3,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "legendary-shine",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap",
+            "cs-verdict"
+          ]
+        },
+        {
+          "tS": 42.639,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 42.93,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 43.536,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 44.173,
+          "ms": 36.4,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 44.294,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 44.397,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 45.197,
+          "ms": 18.2,
+          "tag": "A",
+          "act": null,
+          "anims": []
+        },
+        {
+          "tS": 47.778,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 49.172,
+          "ms": 24.3,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "opacity",
+            "lqvPulse",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 49.378,
+          "ms": 18.3,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "opacity",
+            "lqvPulse",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 49.42,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 49.554,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 49.651,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 49.772,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 50.123,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 50.463,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 50.487,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 50.584,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 50.784,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 51.044,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "flip",
+            "lqvArmed",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 51.978,
+          "ms": 18.2,
+          "tag": "A",
+          "act": null,
+          "anims": [
+            "lqvArmed"
+          ]
+        },
+        {
+          "tS": 52.075,
+          "ms": 18.2,
+          "tag": "A",
+          "act": null,
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict"
+          ]
+        },
+        {
+          "tS": 56.122,
+          "ms": 30.3,
+          "tag": "clash",
+          "act": "act act-echec tone-neutral side-me fam-neutre",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 56.165,
+          "ms": 24.3,
+          "tag": "clash",
+          "act": "act act-echec tone-neutral side-me fam-neutre",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 56.226,
+          "ms": 24.4,
+          "tag": "clash",
+          "act": "act act-echec tone-neutral side-me fam-neutre",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 56.989,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "opacity",
+            "lqvPulse",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 58.043,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 58.316,
+          "ms": 30.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 58.437,
+          "ms": 108.9,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 58.462,
+          "ms": 18.5,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 58.498,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 58.813,
+          "ms": 24.3,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvArmed",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 58.849,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-neutre",
+          "anims": [
+            "lqvArmed",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 60.455,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": "act act-camouflage tone-warn side-opp fam-Voile",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 60.504,
+          "ms": 18,
+          "tag": "clash",
+          "act": "act act-camouflage tone-warn side-opp fam-Voile",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 60.558,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-camouflage tone-warn side-opp fam-Voile",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 60.576,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-camouflage tone-warn side-opp fam-Voile",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 60.795,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": "act act-camouflage tone-warn side-opp fam-Voile",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "act",
+            ""
+          ]
+        },
+        {
+          "tS": 61.698,
+          "ms": 18.3,
+          "tag": "clash",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "hudHit",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict",
+            "cs-crack"
+          ]
+        },
+        {
+          "tS": 62.17,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "hudHit",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "cs-shield",
+            "cs-crack"
+          ]
+        },
+        {
+          "tS": 62.225,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-verdict",
+            "cs-shield",
+            "cs-crack",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 63.449,
+          "ms": 18.1,
+          "tag": "clash",
+          "act": "act act-effet tone-bad side-opp fam-Voile",
+          "anims": [
+            "floatup",
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "cs-body",
+            "cs-crack",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 64.988,
+          "ms": 18.3,
+          "tag": "clash",
+          "act": "act act-echec tone-neutral side-me fam-neutre",
+          "anims": [
+            "floatup",
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "cs-body",
+            "cs-crack",
+            "cs-shield",
+            "cs-flash"
+          ]
+        },
+        {
+          "tS": 66.273,
+          "ms": 18.2,
+          "tag": "clash",
+          "act": "act act-echec tone-neutral side-me fam-neutre",
+          "anims": [
+            "cs-backdrop",
+            "cs-score",
+            "cs-vs",
+            "cs-body",
+            "cs-crack",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring"
+          ]
+        },
+        {
+          "tS": 68.933,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "sig-announce",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.006,
+          "ms": 60.7,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "sig-announce",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.036,
+          "ms": 18.3,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "sig-announce",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.387,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.46,
+          "ms": 24.2,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "lqvArmed",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.502,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "lqvArmed",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.563,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "lqvArmed",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 69.581,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-revelation tone-neutral side-me fam-Astre",
+          "anims": [
+            "lqvArmed",
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        },
+        {
+          "tS": 70.078,
+          "ms": 18.2,
+          "tag": "A",
+          "act": "act act-signature tone-warn side-opp fam-Ronce",
+          "anims": [
+            "lqvArmed",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-emblem"
+          ]
+        },
+        {
+          "tS": 70.587,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-signature tone-warn side-opp fam-Ronce",
+          "anims": [
+            "lqvArmed",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-emblem"
+          ]
+        },
+        {
+          "tS": 70.824,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": "act act-signature tone-warn side-opp fam-Ronce",
+          "anims": [
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-emblem",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 72.394,
+          "ms": 19.1,
+          "tag": "clash",
+          "act": "act act-signature tone-warn side-opp fam-Ronce",
+          "anims": [
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons",
+            "act-emblem",
+            "cs-backdrop",
+            "cs-body"
+          ]
+        },
+        {
+          "tS": 72.599,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": null,
+          "anims": [
+            "opacity",
+            "hudHit",
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-verdict"
+          ]
+        },
+        {
+          "tS": 87.476,
+          "ms": 24.2,
+          "tag": "clash",
+          "act": "act act-echec tone-neutral side-me fam-neutre",
+          "anims": [
+            "cs-backdrop",
+            "cs-body",
+            "cs-score",
+            "cs-vs",
+            "cs-shield",
+            "cs-flash",
+            "cs-ring",
+            "cs-cardwrap"
+          ]
+        },
+        {
+          "tS": 90.282,
+          "ms": 18.1,
+          "tag": "A",
+          "act": "act act-repousse tone-bad side-opp fam-Astre",
+          "anims": [
+            "lqvPulse",
+            "act",
+            "",
+            "act-center",
+            "act-banner",
+            "act-cons"
+          ]
+        }
+      ],
+      "byView": {
+        "A": {
+          "frames": {
+            "frames": 4047,
+            "medianMs": 6.1,
+            "fps": 163.9,
+            "p95Ms": 12.1,
+            "p99Ms": 24.1,
+            "maxMs": 527.1,
+            "over16_7ms": 78,
+            "over33_3ms": 17
+          },
+          "arenaStats": {
+            "samples": 58,
+            "medianFrameMsCpu": 2.01,
+            "maxFrameMsCpu": 3.45,
+            "drawCalls": 110,
+            "triangles": 7029
+          }
+        },
+        "B": {
+          "frames": {
+            "frames": 8,
+            "medianMs": 6.1,
+            "fps": 163.9,
+            "p95Ms": 24.3,
+            "p99Ms": 24.3,
+            "maxMs": 24.3,
+            "over16_7ms": 1,
+            "over33_3ms": 0
+          },
+          "arenaStats": null
+        },
+        "clash": {
+          "frames": {
+            "frames": 9781,
+            "medianMs": 6.1,
+            "fps": 163.9,
+            "p95Ms": 6.2,
+            "p99Ms": 12.2,
+            "maxMs": 369.6,
+            "over16_7ms": 60,
+            "over33_3ms": 13
+          },
+          "arenaStats": {
+            "samples": 123,
+            "medianFrameMsCpu": 1.84,
+            "maxFrameMsCpu": 3.72,
+            "drawCalls": 100,
+            "triangles": 5691
+          }
+        }
+      },
+      "byLevel": {
+        "full": {
+          "frames": 13836,
+          "medianMs": 6.1,
+          "fps": 163.9,
+          "p95Ms": 6.2,
+          "p99Ms": 18,
+          "maxMs": 527.1,
+          "over16_7ms": 139,
+          "over33_3ms": 30
+        }
+      },
+      "post": {
+        "level": "full",
+        "auto": true,
+        "nominalMs": 6,
+        "slice": {
+          "frames": 157,
+          "medianMs": 6.1,
+          "lateShare": 0.01,
+          "bad": null
+        },
+        "badSlices": 0,
+        "steps": [],
+        "runs": 1
+      },
+      "programs": {
+        "start": 52,
+        "end": 52
+      },
+      "stress": null,
+      "levelTimeline": [
+        [
+          0.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          1,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          1.5,
+          "full",
+          null,
+          6.1,
+          0.15,
+          "late"
+        ],
+        [
+          2,
+          "full",
+          null,
+          6.1,
+          0.15,
+          "late"
+        ],
+        [
+          2.5,
+          "full",
+          null,
+          6.1,
+          0.12,
+          "late"
+        ],
+        [
+          3,
+          "full",
+          null,
+          6.1,
+          0.12,
+          "late"
+        ],
+        [
+          3.5,
+          "full",
+          null,
+          6.1,
+          0.03,
+          null
+        ],
+        [
+          4,
+          "full",
+          null,
+          6.1,
+          0.03,
+          null
+        ],
+        [
+          4.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          5.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          6,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          6.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          7,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          7.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          8,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          8.5,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          9,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          9.5,
+          "full",
+          null,
+          6.1,
+          0.06,
+          "late"
+        ],
+        [
+          10,
+          "full",
+          null,
+          6.1,
+          0.06,
+          "late"
+        ],
+        [
+          10.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          11,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          11.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          12,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          12.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          13,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          13.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          14,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          14.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          15,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          15.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          16,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          16.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          17,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          17.5,
+          "full",
+          null,
+          6.1,
+          0.07,
+          "late"
+        ],
+        [
+          18,
+          "full",
+          null,
+          6.1,
+          0.07,
+          "late"
+        ],
+        [
+          18.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          19,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          19.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          20,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          20.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          21,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          21.5,
+          "full",
+          null,
+          6.1,
+          0.07,
+          "late"
+        ],
+        [
+          22,
+          "full",
+          null,
+          6.1,
+          0.07,
+          "late"
+        ],
+        [
+          22.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          23,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          23.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          24,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          24.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          25,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          25.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          26,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          26.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          27,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          27.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          28,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          28.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          29,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          29.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          30,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          30.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          31,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          31.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          32,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          32.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          33,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          33.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          34,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          34.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          35,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          35.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          36,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          36.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          37,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          37.5,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          38,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          38.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          39,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          39.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          40,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          40.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          41,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          41.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          42,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          42.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          43,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          43.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          44,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          44.5,
+          "full",
+          null,
+          6.1,
+          0.03,
+          null
+        ],
+        [
+          45,
+          "full",
+          null,
+          6.1,
+          0.03,
+          null
+        ],
+        [
+          45.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          46,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          46.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          47,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          47.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          48,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          48.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          49,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          49.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          50,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          50.5,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          51,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          51.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          52,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          52.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          53,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          53.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          54,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          54.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          55,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          55.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          56,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          56.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          57,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          57.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          58,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          58.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          59,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          59.5,
+          "full",
+          null,
+          6.1,
+          0.04,
+          null
+        ],
+        [
+          60,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          60.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          61,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          61.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          62,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          62.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          63,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          63.5,
+          "full",
+          null,
+          6.1,
+          0.02,
+          null
+        ],
+        [
+          64,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          64.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          65,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          65.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          66,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          66.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          67,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          67.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          68,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          68.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          69,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          69.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          70,
+          "full",
+          null,
+          6.1,
+          0.06,
+          "late"
+        ],
+        [
+          70.5,
+          "full",
+          null,
+          6.1,
+          0.06,
+          "late"
+        ],
+        [
+          71,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          71.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          72,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          72.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          73,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          73.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          74,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          74.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          75,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          75.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          76,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          76.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          77,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          77.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          78,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          78.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          79,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          79.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          80,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          80.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          81,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          81.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          82,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          82.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          83,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          83.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          84,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          84.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          85,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          85.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          86,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          86.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          87,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          87.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          88,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          88.5,
+          "full",
+          null,
+          6.1,
+          0.01,
+          null
+        ],
+        [
+          89,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          89.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          90,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ],
+        [
+          90.5,
+          "full",
+          null,
+          6.1,
+          0,
+          null
+        ]
+      ]
+    }
+  ],
+  "rendererLabel": "Chrome headless, GPU réel : ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}

@@ -29,6 +29,8 @@ import { LAYER_NOREFLECT, PlanarReflection } from './reflets';
 import type { QuaiScene } from './scene';
 import { WALKER_H, createWalkerSprite, recolorTargets, type WalkerSprite } from './sprites';
 import { definirMarche, marcheManette } from '../entree/manette';
+import { PostFallback, type PostLevel } from '../scene/postFallback';
+import { ECHELLE_NIVEAU, lireQualite, niveauDeDepart, qualiteAutoPermise, rendererLogiciel, SEUILS_VILLE } from './qualiteVille';
 import { createSheetResolver, type ExternalReport, type SheetSpec, type SpritePolicy } from './spritesExternes';
 
 export interface TownOptions {
@@ -89,6 +91,10 @@ export interface TownStats {
   programs: number;
   lights: number;
   cpuMs: number;
+  /** Passe 243 : niveau de qualité du moment, repli automatique actif, moteur de rendu WebGL. */
+  qualite: PostLevel;
+  qualiteAuto: boolean;
+  rendu: string | null;
   frames: number;
   buildMs: number;
   /** Première entrée : de la création de la ville à sa première image (feuilles préparées comprises). */
@@ -115,6 +121,10 @@ export interface Town {
   /** Bloque les entrées du joueur (dialogue ouvert). */
   setInputLocked(l: boolean): void;
   stats(): TownStats;
+  /** Qualité graphique du moment (passe 243) : niveau du repli, repli automatique actif, rendu logiciel, nom du moteur de rendu. */
+  qualite(): { niveau: PostLevel; auto: boolean; logiciel: boolean; rendu: string | null };
+  /** Active ou coupe le repli automatique ; coupé, la ville revient au rendu complet. */
+  setQualiteAuto(auto: boolean): void;
   /**
    * Feuilles de personnages : politique, personnages dessinés par une feuille (dont non approuvées, en QA), refus motivés ;
    * `hiddenFrames` : images rendues alors qu'un personnage attendait encore sa feuille (0 attendu : préparation avant).
@@ -318,8 +328,16 @@ export function createTown(o: TownOptions): Town {
   // fondus des dialogues et cartons (`ui.ts`) : selon le réglage de qui monte la ville (la démo : le système ; l'aventure : le sien)
   document.documentElement.classList.toggle('lqv-fondus', !o.freeze && !o.reducedMotion);
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1);
+  const ratioBase = Math.min(window.devicePixelRatio || 1, 1);
+  let pixelRatio = ratioBase;
   renderer.setPixelRatio(pixelRatio);
+  // Passe 243 : repli automatique de la qualité (voir `qualiteVille.ts`) ; rendu logiciel : niveau minimal d'emblée
+  const stockageQualite = (() => { try { return window.localStorage; } catch { return null; } })();
+  let qualiteAuto = qualiteAutoPermise(location.search, lireQualite(stockageQualite));
+  const nomRendu = (() => { try { const gl = renderer.getContext(); const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : null; } catch { return null; } })();
+  const logiciel = rendererLogiciel(nomRendu);
+  let niveau: PostLevel = niveauDeDepart(logiciel, qualiteAuto);
+  let repli = new PostFallback(niveau, qualiteAuto, SEUILS_VILLE);
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.info.autoReset = false;
@@ -520,7 +538,7 @@ export function createTown(o: TownOptions): Town {
     ink.enabled = encre || peint;
     ink.uniforms.uInk!.value = peint ? 0 : 0.92;
     // le flou de profondeur lit la profondeur écrite par la passe d'encre ; il remplace alors le flou de bascule
-    dof.enabled = (encre || peint) && !!def.dof;
+    dof.enabled = (encre || peint) && !!def.dof && niveau === 'full';
     finish.uniforms.uPaper!.value = encre ? 1 : 0;
     finish.uniforms.toneMappingExposure!.value = encre ? 1.22 : 1.05;
     if (def.reflets) U.uReflProxy.value.set(def.reflets.proxyZ, def.reflets.proxyY);
@@ -552,7 +570,18 @@ export function createTown(o: TownOptions): Town {
     refl.setSize(w * pixelRatio, h * pixelRatio);
   };
   window.addEventListener('resize', resize);
+  /** Applique un niveau de qualité : halo et flou de profondeur coupés dès `nobloom`, image à 75 % de la résolution en `direct`. */
+  const appliquerNiveau = (l: PostLevel) => {
+    niveau = l;
+    bloom.enabled = l === 'full';
+    pixelRatio = ratioBase * ECHELLE_NIVEAU[l];
+    renderer.setPixelRatio(pixelRatio);
+    composer.setPixelRatio(pixelRatio);
+    applyRig();
+    resize();
+  };
   resize();
+  if (niveau !== 'full') appliquerNiveau(niveau);
 
   // --- entrées ---
   const keys = new Set<string>();
@@ -639,6 +668,7 @@ export function createTown(o: TownOptions): Town {
   let paused = false;
   let raf = 0;
   let last = performance.now();
+  let prevRaf = -1; // dernier rappel de la boucle, pour le repli de qualité (-1 : après une pause)
   let acc = 0;
   let time = o.freeze ? 1 : 0;
   let frames = 0;
@@ -725,7 +755,10 @@ export function createTown(o: TownOptions): Town {
   const holding = () => (pending.size > 0 && performance.now() - pendingSince < HOLD_MS) || (decorPending && performance.now() - decorSince < HOLD_MS);
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
-    if (paused) { last = now; return; }
+    if (paused) { last = now; prevRaf = -1; return; }
+    // repli de qualité : seuls comptent les intervalles entre deux images consécutives de la boucle (pas celui d'une reprise)
+    if (prevRaf >= 0) { const prochain = repli.frame(now - prevRaf); if (prochain) appliquerNiveau(prochain); }
+    prevRaf = now;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (!o.freeze) {
@@ -873,6 +906,8 @@ export function createTown(o: TownOptions): Town {
     },
     walker: () => walker,
     zone: () => activeZone(def.ilot, walker.pos),
+    qualite: () => ({ niveau, auto: qualiteAuto, logiciel, rendu: nomRendu }),
+    setQualiteAuto(b) { qualiteAuto = b; const n = niveauDeDepart(logiciel, b); repli = new PostFallback(n, b, SEUILS_VILLE); appliquerNiveau(n); },
     setPaused(p) { paused = p; renderer.domElement.style.visibility = p ? 'hidden' : 'visible'; keys.clear(); },
     setInputLocked(l) { locked = l; if (l) { keys.clear(); target = null; } },
     stats() {
@@ -880,7 +915,7 @@ export function createTown(o: TownOptions): Town {
       return {
         camera: rig.params.id, cam: [camera.position.x, camera.position.y, camera.position.z], calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures,
         geometries: info.memory.geometries, programs: info.programs?.length ?? 0, lights: world.lights.length,
-        cpuMs: Math.round(cpuMs * 10) / 10, frames, buildMs, firstFrameMs, mountMs, mountFrameMs,
+        cpuMs: Math.round(cpuMs * 10) / 10, qualite: niveau, qualiteAuto, rendu: nomRendu, frames, buildMs, firstFrameMs, mountMs, mountFrameMs,
       };
     },
     externalReport: () => ({ ...sheets.report(), hiddenFrames, marche: Object.fromEntries([['joueur', playerSprite.profil()], ...npcSprites.map((e) => [e.n.id, e.s.profil()] as const)]) }),

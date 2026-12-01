@@ -1,0 +1,132 @@
+{
+ "query": "&son=1",
+ "sec": 10,
+ "totalMs": 10423,
+ "top": [
+  {
+   "f": "(idle) :0",
+   "ms": 5793,
+   "pct": 55.6
+  },
+  {
+   "f": "(program) :0",
+   "ms": 700,
+   "pct": 6.7
+  },
+  {
+   "f": "upload three-J2VIroJh.js:3729",
+   "ms": 433,
+   "pct": 4.2
+  },
+  {
+   "f": "nr three-J2VIroJh.js:3832",
+   "ms": 253,
+   "pct": 2.4
+  },
+  {
+   "f": "ja three-J2VIroJh.js:3832",
+   "ms": 220,
+   "pct": 2.1
+  },
+  {
+   "f": "renderBufferDirect three-J2VIroJh.js:3832",
+   "ms": 212,
+   "pct": 2
+  },
+  {
+   "f": "bindVertexArray :0",
+   "ms": 174,
+   "pct": 1.7
+  },
+  {
+   "f": "updateMatrixWorld three-J2VIroJh.js:1",
+   "ms": 147,
+   "pct": 1.4
+  },
+  {
+   "f": "a three-J2VIroJh.js:40",
+   "ms": 130,
+   "pct": 1.2
+  },
+  {
+   "f": "Xn three-J2VIroJh.js:3729",
+   "ms": 121,
+   "pct": 1.2
+  },
+  {
+   "f": "mi three-J2VIroJh.js:3832",
+   "ms": 111,
+   "pct": 1.1
+  },
+  {
+   "f": "se ville-DDr4mFnQ.js:577",
+   "ms": 89,
+   "pct": 0.9
+  },
+  {
+   "f": "me three-J2VIroJh.js:3729",
+   "ms": 79,
+   "pct": 0.8
+  },
+  {
+   "f": "f three-J2VIroJh.js:3579",
+   "ms": 77,
+   "pct": 0.7
+  },
+  {
+   "f": "h three-J2VIroJh.js:3579",
+   "ms": 73,
+   "pct": 0.7
+  },
+  {
+   "f": "multiplyMatrices three-J2VIroJh.js:1",
+   "ms": 67,
+   "pct": 0.6
+  },
+  {
+   "f": "setValue three-J2VIroJh.js:3729",
+   "ms": 66,
+   "pct": 0.6
+  },
+  {
+   "f": "drawElements :0",
+   "ms": 59,
+   "pct": 0.6
+  },
+  {
+   "f": "render three-J2VIroJh.js:3832",
+   "ms": 54,
+   "pct": 0.5
+  },
+  {
+   "f": "getBoundingClientRect :0",
+   "ms": 52,
+   "pct": 0.5
+  },
+  {
+   "f": "K three-J2VIroJh.js:3808",
+   "ms": 48,
+   "pct": 0.5
+  },
+  {
+   "f": "Bh three-J2VIroJh.js:3729",
+   "ms": 47,
+   "pct": 0.5
+  },
+  {
+   "f": "uniform4fv :0",
+   "ms": 46,
+   "pct": 0.4
+  },
+  {
+   "f": "uniformMatrix4fv :0",
+   "ms": 44,
+   "pct": 0.4
+  },
+  {
+   "f": "getNormalMatrix three-J2VIroJh.js:1",
+   "ms": 39,
+   "pct": 0.4
+  }
+ ]
+}
