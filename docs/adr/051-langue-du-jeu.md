@@ -1,9 +1,9 @@
 # ADR 051 — La langue du jeu : français par défaut, anglais au choix (texte source comme clé)
 
-**Date :** 2026-11-22. **Statut : PROPOSÉ** (demande du responsable, 2026-11-22 : « ajouter une traduction anglaise afin de proposer
+**Date :** 2026-11-22. **Statut : APPROUVÉ** (fiche remplie, `docs/FICHE_ARBITRAGES_TRADUCTION.md`) (demande du responsable, 2026-11-22 : « ajouter une traduction anglaise afin de proposer
 de jouer au jeu en français ou en anglais à partir du menu ; s'assurer que les dialogues soient bien implémentés et cohérents » ;
 les décisions de noms, de ton et de menus sont à la fiche d'arbitrages « Arbitrages de la traduction anglaise »,
-<https://claude.ai/artifact/QnvceoVEUdAG73LUADhMrW>, en attente ; l'option recommandée de chaque entrée est appliquée en attendant).
+<https://claude.ai/artifact/QnvceoVEUdAG73LUADhMrW> ; les 14 choix sont sur l'option recommandée).
 Passe 241.
 
 ## Constat
@@ -25,7 +25,7 @@ en français.
    QA `?qa=1`), sinon le français. Le dictionnaire anglais (`src/i18n/en/*.json`, un fichier par zone) est un import dynamique attendu en
    tête de module : un joueur français ne le charge jamais, et les tables de données qui appellent `tr` à l'import voient déjà la bonne
    langue. Changer de langue depuis un menu recharge la page sous le rideau noir (`src/i18n/changer.ts`, pas de coupe sèche) ; le choix
-   est grisé pendant un duel et tant qu'un duel est sauvegardé (voir 6). La langue ne s'écrit dans aucune sauvegarde.
+   est grisé pendant un duel affiché ; avec un duel sauvegardé, il demande confirmation (voir 6). La langue ne s'écrit dans aucune sauvegarde.
 3. **Rien de dynamique dans les clés.** Un outil lit les appels `tr` et `tn` avec le compilateur TypeScript (`tools/i18n-cles.mjs`) :
    les clés sont des littéraux ; un nom choisi parmi un ensemble fermé passe par une table de littéraux. Les phrases bâties par
    morceaux conjugués ou accordés (`verb(...)`, suffixes de pluriel) sont réécrites en phrases entières, une clé par variante.

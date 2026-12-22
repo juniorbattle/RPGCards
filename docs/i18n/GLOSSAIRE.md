@@ -1,7 +1,6 @@
 # Glossaire français → anglais (traduction anglaise, passe 241)
 
-Statut : **proposé** (fiche d'arbitrages « Traduction anglaise », entrées N1 à N6 et L1). Les choix recommandés sont appliqués
-en attendant les réponses ; un choix différent ne change que ce fichier et le dictionnaire.
+Statut : **approuvé** (L1, N1 à N6 ; `docs/FICHE_ARBITRAGES_TRADUCTION.md`, 14 choix sur l'option recommandée).
 Règle : un mot de règle ou de nom se traduit **toujours de la même façon**. `test/i18n.test.ts` contrôle les termes ci-dessous
 (si la clé française contient le terme français, la traduction contient le terme anglais).
 
