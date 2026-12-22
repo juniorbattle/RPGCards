@@ -146,7 +146,7 @@
  "Lever un camouflage avant l’engagement.": "Lift a concealment before committing.",
  "J’ai révélé Dissimulation : mon autre Secondaire est masquée. Dissipation (1 Insight) neutralise ce camouflage jusqu’à la fin du tour. Utilise Dissipation sur ma Dissimulation.": "I revealed Concealment: my other Secondary is masked. Dispel (1 Insight) neutralizes that concealment until the end of the turn. Use Dispel on my Concealment.",
  "Dissipation sur ma Dissimulation.": "Dispel on my Concealment.",
- "Le camouflage est levé : tu as vu ma carte masquée. Ce que j’avais déjà vu, je l’ai vu ; Dissipation n’efface rien.": "The concealment is lifted: you saw my masked card. What you had already seen, you saw; Dispel erases nothing.",
+ "Le camouflage est levé : tu as vu ma carte masquée. Ce que j’avais déjà vu, je l’ai vu ; Dissipation n’efface rien.": "The concealment is lifted: you saw my masked card. What I had already seen, I saw; Dispel erases nothing.",
  "Camouflage levé.": "Concealment lifted.",
  "La Signature": "The Signature",
  "Rang ∞, annoncée dès son engagement ; l’adversaire peut réviser.": "Rank ∞, announced as soon as it is committed; the opponent may revise.",
@@ -212,7 +212,6 @@
  "{resume} Une minute à ma table pour l’essayer, avant de la jouer pour de bon ?": "{resume} A minute at my table to try it out, before playing it for real?",
  "Elles restent dans le menu « Leçons ».": "They stay in the “Lessons” menu.",
  "Je découvre les jeux de cartes": "I’m new to card games",
- "Les six leçons, dans l’ordre, avec toutes les explications.": "The six lessons, in order, with every explanation.",
  "J’ai l’habitude des jeux de cartes": "I’m used to card games",
  "Les trois leçons de ce qui diffère des autres jeux, phrases courtes.": "The three lessons on what differs from other games, in short sentences.",
  "Je connais Les Quatre Voies": "I know Les Quatre Voies",
@@ -276,5 +275,6 @@
  "Garde ta Secondaire {n} cachée.": "Keep your Secondary {n} hidden.",
  "Valide tes choix.": "Confirm your choices.",
  "Défausse : « Défausser ».": "Discard: “Discard”.",
- "Utilise Dissipation : vise ma Dissimulation.": "Use Dispel: target my Concealment."
+ "Utilise Dissipation : vise ma Dissimulation.": "Use Dispel: target my Concealment.",
+ "Les sept leçons, dans l’ordre, avec toutes les explications.": "The seven lessons, in order, with every explanation."
 }

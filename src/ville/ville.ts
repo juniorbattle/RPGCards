@@ -535,16 +535,17 @@ export function createTown(o: TownOptions): Town {
     // diorama (ADR 028) : ni encre ni papier ; la passe d'encre, à force nulle, ne fait que porter la profondeur au flou
     const peint = worldKind === 'diorama';
     const encre = def.style === 'encre' && !peint;
-    ink.enabled = encre || peint;
+    // au rendu réduit, plus personne ne lit cette profondeur : la passe est coupée dans un diorama
+    ink.enabled = encre || (peint && niveau === 'full');
     ink.uniforms.uInk!.value = peint ? 0 : 0.92;
     // le flou de profondeur lit la profondeur écrite par la passe d'encre ; il remplace alors le flou de bascule
     dof.enabled = (encre || peint) && !!def.dof && niveau === 'full';
     finish.uniforms.uPaper!.value = encre ? 1 : 0;
     finish.uniforms.toneMappingExposure!.value = encre ? 1.22 : 1.05;
     if (def.reflets) U.uReflProxy.value.set(def.reflets.proxyZ, def.reflets.proxyY);
-    else U.uReflReady.value = 0;
+    if (!def.reflets || niveau === 'direct') U.uReflReady.value = 0;
     const tl = TILT[rig.params.id];
-    finish.uniforms.uTilt!.value = dof.enabled ? 0 : tl.amount;
+    finish.uniforms.uTilt!.value = dof.enabled || niveau !== 'full' ? 0 : tl.amount;
     finish.uniforms.uFocusW!.value = tl.width;
     playerSprite.setTilt(rig.params.spriteTilt);
     for (const { s } of npcSprites) s.setTilt(rig.params.spriteTilt);
@@ -740,7 +741,8 @@ export function createTown(o: TownOptions): Town {
     }
     const c0 = performance.now();
     renderer.info.reset();
-    if (def.reflets) refl.update(renderer, scene, camera);
+    // niveau minimal : le reflet redessinerait toute la scène une seconde fois
+    if (def.reflets && niveau !== 'direct') refl.update(renderer, scene, camera);
     composer.render();
     cpuMs = performance.now() - c0;
     frames++;

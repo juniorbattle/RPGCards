@@ -15,10 +15,10 @@ import type { PostLevel } from '../scene/postFallback';
 /** Part de la résolution de l'image calculée, par niveau. */
 /**
  * Seuils du juge pour la ville : l'écran d'un portable alterne entre une et deux périodes (82 et 164 images par seconde) sans que le
- * jeu soit lent ; on ne baisse donc le rendu que sous environ 45 images par seconde (médiane > 22 ms) ou quand une image sur dix
- * dépasse 40 ms (moins de 25 images par seconde).
+ * jeu soit lent ; on ne baisse donc le rendu que sous environ 45 images par seconde (médiane > 22 ms) ou quand trois images
+ * sur dix dépassent 28 ms : à 60 Hz, un rendu trop lent alterne entre 17 et 33 ms et sa médiane reste bonne (passe 245).
  */
-export const SEUILS_VILLE = { medianFloorMs: 22, lateFloorMs: 40, lateShare: 0.1 } as const;
+export const SEUILS_VILLE = { medianFloorMs: 22, lateFloorMs: 28, lateShare: 0.3 } as const;
 
 export const ECHELLE_NIVEAU: Readonly<Record<PostLevel, number>> = { full: 1, nobloom: 1, direct: 0.75 };
 

@@ -202,8 +202,6 @@
  "Une carte gardée ({quartier}) : une lueur, et quelqu’un devant": "A guarded card ({quartier}): a glimmer, and someone standing in front",
  "Une lueur quelque part ({quartier}) ; les passants en parlent": "A glimmer somewhere ({quartier}); passersby are talking about it",
  "Compétitions {deF} (facultatives)": "Competitions {deF} (optional)",
- "Épreuve du quartier (trois duels) : {nomV}": "District Trial (three duels): {nomV}",
- "Joute de la maison ({texte}) : {nomV}": "House Joust ({texte}): {nomV}",
  "le Quai": "the Quay",
  "le Parvis": "the Forecourt",
  "les Ruelles": "the Alleys",
@@ -397,5 +395,7 @@
  "rusé": "sly",
  "agressif": "aggressive",
  "calculateur": "calculating",
- "vicieux": "vicious"
+ "vicieux": "vicious",
+ "Épreuve du quartier (trois duels) : une variante de {carte} au choix": "District Trial (three duels): a {carte} variant of your choice",
+ "Joute de la maison ({texte}) : une variante de {carte} au choix": "House Joust ({texte}): a {carte} variant of your choice"
 }

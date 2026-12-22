@@ -414,5 +414,11 @@
  "Sauvegarde refusée (données incohérentes) : {join}": "Save refused (inconsistent data): {join}",
  "Relecture de la sauvegarde différente de l’écriture.": "Save read-back differs from what was written.",
  "Écriture impossible ({erreur}) : stockage plein ou refusé.": "Write failed ({erreur}): storage full or refused.",
- "Écriture impossible (erreur) : stockage plein ou refusé.": "Write failed (error): storage full or refused."
+ "Écriture impossible (erreur) : stockage plein ou refusé.": "Write failed (error): storage full or refused.",
+ "Cette carte part déjà à la défausse : choisissez-en une autre pour le Recentrage.": "This card is already going to the discard pile: choose another one for Refocus.",
+ "+{n} ({nom})": "+{n} ({nom})",
+ "effets compensés : la Garde absorbe la moitié de sa Puissance": "effects offset: the Guard absorbs half its Power",
+ "Bravade empêche tout Repoussement": "Bravado prevents any Repulsion",
+ "Assauts à égalité ({gagnant} contre {perdant}) : Équinoxe vous donne la victoire, {power} × {multiplier} = {damage}.": "Tied Assaults ({gagnant} against {perdant}): Equinox gives you the win, {power} × {multiplier} = {damage}.",
+ "Assauts à égalité ({gagnant} contre {perdant}) : Équinoxe donne la victoire au rival, {power} × {multiplier} = {damage}.": "Tied Assaults ({gagnant} against {perdant}): Equinox gives the rival the win, {power} × {multiplier} = {damage}."
 }

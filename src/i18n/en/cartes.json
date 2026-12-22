@@ -81,7 +81,6 @@
  "Si la Garde gagne et Repousse effectivement une carte cachée : vous voyez privément son identité.": "If the Guard wins and actually Repels a hidden card: you privately see its identity.",
  "Si la Garde gagne contre Assaut : soigne 2 PV après le Clash, sans dépasser PV max.": "If the Guard wins against an Assault: heals 2 HP after the Clash, without exceeding max HP.",
  "Primaire · Garde": "Primary · Guard",
- "Si elle gagne contre Assaut et Repousse une carte cachée (Basic) : la cible va sous la pioche adverse au lieu de la main.": "If it wins against an Assault and Repels a hidden card (Basic): the target goes under the opponent’s draw pile instead of their hand.",
  "Si la Garde perd malgré l’Amplification et que Ténacité n’est pas Interférée : retourne sous votre pioche au lieu de la défausse.": "If the Guard loses despite the Amplification and Tenacity is not Interfered with: goes back under your draw pile instead of the discard pile.",
  "Montre privément la carte au sommet de votre pioche.": "Privately shows the card on top of your draw pile.",
  "Obtient +1 d’affinité au coefficient même avec une Primaire d’une autre famille (sans double +1).": "Gets +1 affinity on the multiplier even with a Primary from another family (no double +1).",
@@ -140,7 +139,6 @@
  "Interfère un Rang IV : éteint l’effet de la Primaire adverse": "Interferes with a Rank IV: shuts down the opposing Primary’s effect",
  "Garde qui Repousse une carte cachée : vous voyez laquelle": "Guard that Repels a hidden card: you see which one",
  "Garde victorieuse contre un Assaut : soin 2 PV": "Guard that beats an Assault: heal 2 HP",
- "Garde qui Repousse une Basic : sous la pioche adverse": "Guard that Repels a Basic: under the opponent’s draw pile",
  "Garde vaincue : revient sous votre pioche": "Defeated Guard: returns under your draw pile",
  "Révélée : voyez le sommet de votre pioche": "Revealed: see the top of your draw pile",
  "Affinité +1 avec une Primaire de toute famille": "Affinity +1 with a Primary from any family",
@@ -222,5 +220,7 @@
  "Lecture": "Read",
  "Ancrage": "Anchor",
  "Rupture": "Breach",
- "Dissipation": "Dispel"
+ "Dissipation": "Dispel",
+ "Si elle gagne contre Assaut et Repousse une carte cachée (Repoussement de base) : la cible va sous la pioche adverse au lieu de la main.": "If it wins against an Assault and Repels a hidden card (basic Repulsion): the target goes under the opponent’s draw pile instead of their hand.",
+ "Garde qui Repousse une carte cachée : sous la pioche adverse": "Guard that Repels a hidden card: under the opponent’s draw pile"
 }

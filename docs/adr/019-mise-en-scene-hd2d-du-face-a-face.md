@@ -138,3 +138,11 @@ sont des images isolées qui manquent deux intervalles d’écran (18,2 ms), pas
   voit (halo, puis étalonnage et vignettage) ; il n’est pas fondu.
 
 **L’amendement n’introduit aucune règle métier nouvelle.**
+
+## Amendement du 2026-12-22 — un écran plus lent n'est pas un ralentissement (passe 245)
+
+Le repli comparait chaque seconde au meilleur rythme vu depuis le début du duel. Quand l'écran passait de 165 à 60 Hz (batterie, autre écran), un
+rendu parfaitement régulier perdait le halo en 3 s, puis tout le post-traitement en 7 s. Désormais, une tranche dont le premier quartile tient 17,3 ms
+ou moins (57 images par seconde) est jugée contre son propre rythme (`steadyMs`). Conséquence voulue : un rendu régulier à 82 images par seconde sur un
+écran à 165 Hz garde aussi ses effets. Inchangé : des images en retard répétées (passe 18) ou un rythme sous 57 images par seconde font toujours
+baisser le rendu. Même règle pour la ville, qui garde ses seuils propres. `test/postFallback.test.ts`.

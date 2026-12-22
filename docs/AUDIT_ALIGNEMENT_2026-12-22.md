@@ -11,6 +11,9 @@ décisions de clôture concordent (réserves ci-dessous sur B3 et E3) ; E6 (docu
 
 ## 1. Défauts du jeu
 
+> **Corrigés à la passe 245 (J1 à J12), sur l'accord du responsable.** J6 : chacun des trois adversaires d'une Épreuve rapporte ses 3 PV une seule
+> fois, même si la série est à recommencer. Preuves : `test/alignement-2026-12.test.ts`, `tools/langue-deux-modes.mjs`, journal.
+
 | # | Gravité | Défaut | Preuve |
 |---|---|---|---|
 | J1 | Important ✔ | Le menu tactique affiche un bonus faux pour les variantes à bonus (Surenchère avec une Primaire Voile : « +3 », réel +5 ; Boussole, Mur de ronces, Zénith, Tison, Harmonie, Constellation) | `controller.ts` `supportLabel` |

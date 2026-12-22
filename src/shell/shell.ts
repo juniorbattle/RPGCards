@@ -254,7 +254,7 @@ export class Shell {
     if (issues.length) { this.toast(issues[0]!.text, 'error'); return; }
     if (!this.go({ type: 'startDuel' })) return;
     const n = this.save.duelCounter;
-    const seed = this.explicit.has('seed') ? this.params.seed : duelSeed(this.save.profile.seed, n);
+    const seed = this.params.qa && this.explicit.has('seed') ? this.params.seed : duelSeed(this.save.profile.seed, n);
     this.save.duelCounter = n + 1;
     this.persist();
     const config = encounterConfig(enc, this.save.deck, seed);

@@ -10,7 +10,7 @@ import type { PvPublics } from '../son/musique/chef';
 import { TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
 import { decide, PROFILES } from '../game/ai/policy';
 import { buildMemory } from '../game/ai/memory';
-import { computeClash, damageCoefficient, interferenceReaches, rankSupport, type ClashUse } from '../game/engine/clash';
+import { computeClash, damageBonus, damageCoefficient, interferenceReaches, rankBonus, rankSupport, type ClashUse } from '../game/engine/clash';
 import { checkCommand } from '../game/engine/engine';
 import { Match } from '../game/match';
 import type { Command, GameConfig, GameEvent, PlayerCommand, PlayerId, SlotIndex, Stance, StartTechnique, TacticPlan, TacticsTechnique } from '../game/model/types';
@@ -804,6 +804,11 @@ export class Controller {
       // T2 (retours du 2026-11-13) : un clic sur une carte ne dépense jamais d'Insight. La carte du Recentrage ne se
       // choisit qu'après « Utiliser » (`recentrageArmed`) ; sinon, le clic marque (ou rend) une carte de la défausse.
       if (this.ui.recentrageArmed) {
+        // tour assisté : une carte déjà marquée pour la défausse rouvrirait la défausse et ferait perdre ce choix
+        if (this.assiste && v.me.handCount > 4 && this.ui.trim.includes(cardId)) {
+          this.toast(tr('Cette carte part déjà à la défausse : choisissez-en une autre pour le Recentrage.'), 'info');
+          return;
+        }
         this.ui.startTech = { id: 'Recentrage', cardId };
         this.ui.recentrageArmed = false;
         this.ui.trim = this.ui.trim.filter((x) => x !== cardId);
@@ -1414,11 +1419,21 @@ export class Controller {
     const pd = cardDef(prim);
     // avenant M10-A (AV-02) : l'affinité exige une famille (jamais pour une carte neutre)
     const affinite = sd.family !== null && sd.family === pd.family;
+    // avenant 09 : le bonus propre à la variante, compté comme le moteur ; Harmonie et Constellation dépendent de l'autre
+    // Secondaire, donc des choix du moment (les mêmes que l'aperçu)
+    const camp = { primary: pd, stance: v.reveal.primaries?.me.stance ?? null };
+    const usage = (i: SlotIndex, m: 'rank' | 'damage'): ClashUse | null => { const c = v.me.slots[i]; return c?.card && c.state === 'active' ? { slot: i, def: cardDef(c.card.defId), mode: m } : null; };
+    const soi: ClashUse = { slot, def: sd, mode };
+    const i2: SlotIndex = slot === 0 ? 1 : 0;
+    const p2 = this.ui.plans[i2];
+    const voisin = p2 && (p2.mode === 'rank' || p2.mode === 'damage') ? usage(i2, p2.mode) : null;
+    const usages = voisin ? [soi, voisin] : [soi];
     if (mode === 'rank') {
-      const n = rankSupport(sd, pd);
-      return affinite ? tr('+{n} (affinité +1)', { n }) : `+${n}`;
+      const bonus = rankBonus(soi, camp, usages);
+      const n = rankSupport(sd, pd) + bonus;
+      return affinite ? tr('+{n} (affinité +1)', { n }) : bonus && sd.effect ? tr('+{n} ({nom})', { n, nom: EFFECTS[sd.effect].name }) : `+${n}`;
     }
-    const coef = damageCoefficient(sd, pd);
+    const coef = damageCoefficient(sd, pd) + damageBonus(soi, camp, usages);
     if (affinite) return tr('×{coef} (même famille)', { coef });
     if (sd.effect === 'prisme') return tr('×{coef} ({nom})', { coef, nom: EFFECTS.prisme.name });
     if (sd.effect === 'convergence') return tr('×{coef} ({nom})', { coef, nom: EFFECTS.convergence.name });

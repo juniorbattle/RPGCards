@@ -100,12 +100,17 @@ export function buildResolutionBeats(events: readonly GameEvent[], ctx: BeatCont
       if (def.signature) return tr('∞ ({name}, Signature)', { name: def.name });
       const parts = [`${def.name} ${def.rank}`];
       const list = ((tactics?.data as Record<PlayerId, Array<RevealedTactic | null>> | undefined)?.[p] ?? []).filter(Boolean) as RevealedTactic[];
+      let somme = def.rank ?? 0;
       for (const t of list) {
         if (t.mode !== 'rank') continue;
         const cancelled = report.cancelled?.[p]?.includes(t.slot);
         const name = t.masked ? familleMasquee(t.family) : cardDef(t.defId!).name;
+        if (!cancelled) somme += typeof t.value === 'number' ? t.value : NaN;
         parts.push(cancelled ? tr('{name} (annulé)', { name }) : t.affinity ? tr('{name} +{value} (affinité +1)', { name, value: t.value ?? '?' }) : `${name} +${t.value ?? '?'}`);
       }
+      // Harmonie : son bonus dépend des annulations, il n'est pas dans la valeur révélée ; le total doit tomber juste
+      const reste = Number(report.publicScores[p]) - somme;
+      if (reste > 0) parts.push(`${EFFECTS.harmonie.name} +${reste}`);
       return `${report.publicScores[p]} = ${parts.join(' + ')}`;
     };
     beats.push({

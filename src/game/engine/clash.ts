@@ -143,8 +143,11 @@ function otherFamilySupport(u: ClashUse, valid: readonly ClashUse[]): boolean {
   return valid.some((x) => x.slot !== u.slot && (x.mode === 'rank' || x.mode === 'damage') && x.def.family !== u.def.family);
 }
 
+/** Ce qu'un bonus lit de son camp ; `stance` nulle : posture pas encore connue (aucun bonus de posture). */
+export interface CampBonus { primary: CardDef; stance: ClashSideInput['stance'] | null }
+
 /** Avenant 09 : bonus d'un soutien Rang au-delà de `rankSupport` (`valid` : usages non annulés du propriétaire). */
-export function rankBonus(u: ClashUse, side: Pick<ClashSideInput, 'primary' | 'stance'>, valid: readonly ClashUse[]): number {
+export function rankBonus(u: ClashUse, side: CampBonus, valid: readonly ClashUse[]): number {
   switch (u.def.effect) {
     case 'boussole': return u.def.family !== side.primary.family ? 1 : 0; // affinité avec toute famille, sans double +1
     case 'surenchere': return 2;
@@ -156,7 +159,7 @@ export function rankBonus(u: ClashUse, side: Pick<ClashSideInput, 'primary' | 's
 }
 
 /** Avenant 09 : bonus d'un soutien Dégâts au-delà de `damageCoefficient` (Tison, Constellation). */
-export function damageBonus(u: ClashUse, side: Pick<ClashSideInput, 'primary' | 'stance'>, valid: readonly ClashUse[]): number {
+export function damageBonus(u: ClashUse, side: CampBonus, valid: readonly ClashUse[]): number {
   switch (u.def.effect) {
     case 'tison': return side.stance === 'assault' ? 1 : 0;
     case 'constellation': return otherFamilySupport(u, valid) ? 1 : 0;
@@ -301,17 +304,20 @@ export function computeClash(input: ClashInput): ClashOutcome {
     const attacker: PlayerId = s1 === 'assault' ? 'p1' : 'p2';
     const defender = OPP[attacker];
     const dominated = winner === attacker;
+    // fiche de clôture (A2) : Fournaise et Rempart ensemble se compensent (moitié) ; le dire sans nommer l'autre effet
+    // (ADR 011 : une Fournaise camouflée ne se trahit pas)
+    const compense = dominated && input[defender].primary.effect === 'rempart' && !silenced[defender] && uses[attacker].some((u) => u.def.effect === 'fournaise' && u.mode === 'damage' && !u.cancelled);
     for (const u of uses[attacker]) {
       const e = u.def.effect;
       if ((e === 'percee' && u.mode === 'rank') || (e === 'fournaise' && u.mode === 'damage')) {
         if (u.cancelled) effects.push({ player: attacker, effect: e, status: 'cancelled', detail: tr('Interférée'), source: sec(u) });
-        else if (dominated) effects.push({ player: attacker, effect: e, status: 'success', detail: e === 'percee' ? tr('la Garde absorbe 2 de moins') : tr('la Garde n’absorbe que le quart de sa Puissance'), source: sec(u), consequence: { kind: 'absorption' } });
+        else if (dominated) effects.push({ player: attacker, effect: e, status: 'success', detail: e === 'percee' ? tr('la Garde absorbe 2 de moins') : compense ? tr('effets compensés : la Garde absorbe la moitié de sa Puissance') : tr('la Garde n’absorbe que le quart de sa Puissance'), source: sec(u), consequence: { kind: 'absorption' } });
         else effects.push({ player: attacker, effect: e, status: 'failed', detail: tr('victoire en Assaut contre une Garde requise'), source: sec(u) });
       }
     }
     if (input[defender].primary.effect === 'rempart') {
       if (silenced[defender]) effects.push({ player: defender, effect: 'rempart', status: 'cancelled', detail: tr('neutralisé par Silence'), source: PRIMARY, ...muted(defender) });
-      else effects.push({ player: defender, effect: 'rempart', status: dominated ? 'success' : 'failed', detail: dominated ? tr('la Garde dominée absorbe les trois quarts de sa Puissance') : tr('la Garde n’est pas dominée'), source: PRIMARY });
+      else effects.push({ player: defender, effect: 'rempart', status: dominated ? 'success' : 'failed', detail: compense ? tr('effets compensés : la Garde absorbe la moitié de sa Puissance') : dominated ? tr('la Garde dominée absorbe les trois quarts de sa Puissance') : tr('la Garde n’est pas dominée'), source: PRIMARY });
     }
   } else {
     for (const p of IDS) {

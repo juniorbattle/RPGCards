@@ -957,7 +957,7 @@ function resolveClash(ctx: Ctx): void {
   for (const pid of PLAYERS) {
     if (input[pid].ruptureTarget === null || input[pid].ruptureTarget === undefined) continue;
     if (s.repel?.kind === 'rupture' && s.repel.owner === pid) continue;
-    const detail = !(out.guardWin && out.winner === pid) ? tr('la Garde ne gagne pas contre un Assaut') : tr('une autre cible de Repoussement existe ou la cible n’est plus active');
+    const detail = !(out.guardWin && out.winner === pid) ? tr('la Garde ne gagne pas contre un Assaut') : out.effects.some((e) => e.effect === 'bravade' && e.status === 'success' && e.player === other(pid)) ? tr('Bravade empêche tout Repoussement') : tr('une autre cible de Repoussement existe ou la cible n’est plus active');
     ctx.emit('public', 'effect', { player: pid, effect: 'rupture', status: 'failed', detail, technique: true });
   }
   finishPrimaries(ctx, out.primaryToHand);

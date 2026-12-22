@@ -41,10 +41,10 @@ describe('repli automatique du post-traitement', () => {
     expect(feed(gov, jank(HZ165, 100, 3), 120_000)).toEqual([]);
   });
 
-  it('rendu durablement deux fois plus lent que l’écran : halo coupé après 3 s, puis rendu direct (raison : médiane)', () => {
+  it('rendu durablement trois fois plus lent que l’écran (55 images/s) : halo coupé après 3 s, puis rendu direct (raison : médiane)', () => {
     const gov = new PostFallback('full', true);
     expect(feed(gov, () => HZ165, 5000)).toEqual([]);
-    const steps = feed(gov, () => 2 * HZ165, 20_000, 5000);
+    const steps = feed(gov, () => 3 * HZ165, 20_000, 5000);
     expect(steps.map((s) => s.to)).toEqual(['nobloom', 'direct']);
     // Trois tranches d’une seconde mauvaises, puis une tranche d’observation et trois nouvelles tranches.
     expect(steps[0]!.t).toBeGreaterThan(7900);
@@ -54,7 +54,21 @@ describe('repli automatique du post-traitement', () => {
     const st = gov.state();
     expect(st.steps.map((s) => [s.from, s.to, s.reason])).toEqual([['full', 'nobloom', 'median'], ['nobloom', 'direct', 'median']]);
     expect(st.steps[0]!.nominalMs).toBeCloseTo(HZ165, 1);
-    expect(st.steps[0]!.medianMs).toBeCloseTo(2 * HZ165, 1);
+    expect(st.steps[0]!.medianMs).toBeCloseTo(3 * HZ165, 1);
+  });
+
+  it('passe 245 : un écran qui passe de 165 à 60 Hz (ou un rendu régulier à 82 images/s) ne coupe aucun effet ; à 60 Hz, de vrais retards si', () => {
+    for (const ms of [HZ60, 2 * HZ165]) {
+      const gov = new PostFallback('full', true);
+      feed(gov, () => HZ165, 5000);
+      expect(feed(gov, () => ms, 30_000, 5000)).toEqual([]);
+    }
+    const lent = new PostFallback('full', true);
+    feed(lent, () => HZ165, 5000);
+    expect(feed(lent, jank(HZ60, 5, 2), 20_000, 5000).map((s) => s.to)).toEqual(['nobloom', 'direct']);
+    const stable30 = new PostFallback('full', true);
+    feed(stable30, () => HZ165, 5000);
+    expect(feed(stable30, () => 2 * HZ60, 20_000, 5000).map((s) => s.to)).toEqual(['nobloom', 'direct']);
   });
 
   it('GPU intégré ralenti (passe 18) : médiane au rythme de l’écran, une image sur dix à 18,2 ms → crans (raison : retards)', () => {
@@ -70,7 +84,7 @@ describe('repli automatique du post-traitement', () => {
   it('le repli suffit : après le premier cran, un rendu redevenu sain ne descend pas plus bas', () => {
     const gov = new PostFallback('full', true);
     feed(gov, () => HZ165, 5000);
-    const first = feed(gov, () => 2 * HZ165, 4000, 5000);
+    const first = feed(gov, () => 3 * HZ165, 4000, 5000);
     expect(first.map((s) => s.to)).toEqual(['nobloom']);
     expect(feed(gov, () => HZ165, 60_000, 9000)).toEqual([]);
     expect(gov.current).toBe('nobloom');
@@ -79,7 +93,7 @@ describe('repli automatique du post-traitement', () => {
   it('jamais de remontée pendant un duel, même après une minute de rendu sain', () => {
     const gov = new PostFallback('full', true);
     feed(gov, () => HZ165, 5000);
-    feed(gov, () => 2 * HZ165, 15_000, 5000);
+    feed(gov, () => 3 * HZ165, 15_000, 5000);
     expect(gov.current).toBe('direct');
     expect(feed(gov, () => HZ165, 60_000, 20_000)).toEqual([]);
     expect(gov.current).toBe('direct');
@@ -130,12 +144,13 @@ describe('repli automatique du post-traitement', () => {
     expect(feed(slow, jank(HZ60, 8, 2), 20_000).map((s) => s.to)).toEqual(['nobloom', 'direct']);
   });
 
-  it('écran à 120 Hz : deux intervalles d’écran (16,7 ms) de temps en temps ne sont pas des retards ; tout le temps, si', () => {
+  it('écran à 120 Hz : deux intervalles d’écran (16,7 ms) de temps en temps ne sont pas des retards ; tout le temps non plus (60 images/s régulières) ; trois intervalles, si', () => {
     const occasional = new PostFallback('full', true);
     expect(feed(occasional, jank(HZ120, 8, 2), 30_000)).toEqual([]);
     const always = new PostFallback('full', true);
     feed(always, () => HZ120, 5000);
-    expect(feed(always, () => 2 * HZ120, 20_000, 5000).map((s) => s.to)).toEqual(['nobloom', 'direct']);
+    expect(feed(always, () => 2 * HZ120, 20_000, 5000)).toEqual([]);
+    expect(feed(always, () => 3 * HZ120, 20_000, 25_000).map((s) => s.to)).toEqual(['nobloom', 'direct']);
   });
 
   it('un poste régulier mais plus lent que l’écran dès le début n’est pas pris pour un décrochage (nominal mesuré)', () => {
@@ -155,7 +170,9 @@ describe('repli automatique du post-traitement', () => {
   it('nouveau duel (menus) : niveau de départ, nominal remesuré (autre écran), historique remis à zéro', () => {
     const gov = new PostFallback('full', true);
     feed(gov, () => HZ165, 3000);
-    feed(gov, () => HZ60, 15_000, 3000); // fenêtre glissée sur un écran à 60 Hz pendant le duel : faux décrochage
+    feed(gov, () => HZ60, 15_000, 3000); // fenêtre glissée sur un écran à 60 Hz pendant le duel : plus de faux décrochage (passe 245)
+    expect(gov.current).toBe('full');
+    feed(gov, () => 2 * HZ60, 15_000, 18_000); // un vrai ralentissement
     expect(gov.current).toBe('direct');
     gov.reset();
     let st = gov.state();
@@ -169,7 +186,7 @@ describe('repli automatique du post-traitement', () => {
   it('halo déjà retiré (ablation QA) : le premier cran est le rendu direct', () => {
     const gov = new PostFallback('nobloom', true);
     feed(gov, () => HZ165, 5000);
-    expect(feed(gov, () => 2 * HZ165, 15_000, 5000).map((s) => s.to)).toEqual(['direct']);
+    expect(feed(gov, () => 3 * HZ165, 15_000, 5000).map((s) => s.to)).toEqual(['direct']);
   });
 
   it('repli désactivé ou niveau imposé : rien n’est décidé, l’état le dit', () => {

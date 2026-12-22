@@ -14,7 +14,7 @@ import { tr } from '../i18n';
 export const CLE_LECONS = 'lqv.lecons';
 export type Profil = 'decouverte' | 'habitue' | 'connaisseur';
 export const PROFILS: ReadonlyArray<{ id: Profil; label: string; detail: string }> = [
-  { id: 'decouverte', label: tr('Je découvre les jeux de cartes'), detail: tr('Les six leçons, dans l’ordre, avec toutes les explications.') },
+  { id: 'decouverte', label: tr('Je découvre les jeux de cartes'), detail: tr('Les sept leçons, dans l’ordre, avec toutes les explications.') },
   { id: 'habitue', label: tr('J’ai l’habitude des jeux de cartes'), detail: tr('Les trois leçons de ce qui diffère des autres jeux, phrases courtes.') },
   { id: 'connaisseur', label: tr('Je connais Les Quatre Voies'), detail: tr('Rien d’imposé : les leçons restent dans le menu.') },
 ];

@@ -122,549 +122,559 @@ famille inconnue : {key}	unknown family: {key}	src/aventure/registre.ts:96
 Kaï · une revanche à prendre	Kaï · a rematch awaits	src/aventure/repereObjectif.ts:124
 Kaï vous attend	Kaï is waiting for you	src/aventure/repereObjectif.ts:124
 Championnat des Champions	Championship of Champions	src/aventure/repereObjectif.ts:135
-etat.deck invalide	etat.deck invalid	src/aventure/sauvegarde.ts:105
-etat.registre invalide	etat.registre invalid	src/aventure/sauvegarde.ts:106
-etat.{k} invalide	etat.{k} invalid	src/aventure/sauvegarde.ts:107
-etat.changements invalide	etat.changements invalid	src/aventure/sauvegarde.ts:109
-etat.ombres invalide	etat.ombres invalid	src/aventure/sauvegarde.ts:110
-etat.rival invalide	etat.rival invalid	src/aventure/sauvegarde.ts:112
-etat.collecte invalide	etat.collecte invalid	src/aventure/sauvegarde.ts:114
-etat.calendrier invalide	etat.calendrier invalid	src/aventure/sauvegarde.ts:115
-racine : objet attendu	root: object expected	src/aventure/sauvegarde.ts:122
-schema : {schema}	schema: {schema}	src/aventure/sauvegarde.ts:123
-profil invalide	profil invalid	src/aventure/sauvegarde.ts:124
-profil.apparence invalide	profil.apparence invalid	src/aventure/sauvegarde.ts:125
-etat : objet attendu	etat: object expected	src/aventure/sauvegarde.ts:127
-etat.scenes invalide	etat.scenes invalid	src/aventure/sauvegarde.ts:128
-etat.familles invalide	etat.familles invalid	src/aventure/sauvegarde.ts:129
-etat.competitions invalide	etat.competitions invalid	src/aventure/sauvegarde.ts:131
-etat.combats invalide	etat.combats invalid	src/aventure/sauvegarde.ts:132
-deck : {text}	deck: {text}	src/aventure/sauvegarde.ts:136
-directeur invalide	directeur invalid	src/aventure/sauvegarde.ts:137
-ville invalide	ville invalid	src/aventure/sauvegarde.ts:138
-historique invalide	historique invalid	src/aventure/sauvegarde.ts:139
-recit invalide	recit invalid	src/aventure/sauvegarde.ts:140
-duel invalide	duel invalid	src/aventure/sauvegarde.ts:142
-contrôle impossible ({erreur})	check failed ({erreur})	src/aventure/sauvegarde.ts:148
-Sauvegarde illisible (JSON).	Unreadable save (JSON).	src/aventure/sauvegarde.ts:160
-Sauvegarde d’une version plus récente ({schema}) : elle n’est pas modifiée.	Save from a newer version ({schema}): it is left unchanged.	src/aventure/sauvegarde.ts:162
-Sauvegarde incohérente : {join}	Inconsistent save: {join}	src/aventure/sauvegarde.ts:171
-Stockage local indisponible.	Local storage unavailable.	src/aventure/sauvegarde.ts:193
-Sauvegarde refusée : {join}	Save refused: {join}	src/aventure/sauvegarde.ts:196
-Relecture différente de l’écriture.	Read-back differs from what was written.	src/aventure/sauvegarde.ts:204
-Écriture impossible ({erreur}).	Write failed ({erreur}).	src/aventure/sauvegarde.ts:209
-Écriture impossible (erreur).	Write failed (error).	src/aventure/sauvegarde.ts:209
-Version des règles ou du catalogue différente.	Rules or catalog version differs.	src/aventure/sauvegarde.ts:245
-Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).	The duel replay does not reproduce the saved state (data modified?).	src/aventure/sauvegarde.ts:249
-Le rejeu du duel a échoué ({erreur}).	The duel replay failed ({erreur}).	src/aventure/sauvegarde.ts:251
-Le rejeu du duel a échoué (erreur).	The duel replay failed (error).	src/aventure/sauvegarde.ts:251
-un docker	a dockworker	src/aventure/app.ts:100
-Tu as vu ça ? Avec des cartes grises ! Les familles ne vont pas te lâcher.	You saw that? With gray cards! The families won’t let you go.	src/aventure/app.ts:100
-une marchande	a merchant	src/aventure/app.ts:101
-Les gens de la Cendre aiment ceux qui frappent fort ; ceux de la Ronce, ceux qui tiennent. Le Voile regarde les yeux, l’Astre regarde tout.	The Cendre folks like those who hit hard; the Ronce, those who hold. The Voile watches the eyes, the Astre watches everything.	src/aventure/app.ts:101
-un commis	a clerk	src/aventure/app.ts:102
-Ne choisis pas trop vite. Une famille, c’est pour longtemps… même si on dit que l’Astre aime ceux qui touchent à tout.	Don’t choose too fast. A family is for a long time… though they say the Astre likes those who dabble in everything.	src/aventure/app.ts:102
-une joueuse	a player	src/aventure/app.ts:103
-Au tournoi de la salle, ils n’ont pas joué la moitié de ce qu’on vient de voir ici.	At the hall tournament, they didn’t play half of what we just saw here.	src/aventure/app.ts:103
-Les Quatre Voies — Aventure	Les Quatre Voies — Adventure	src/aventure/app.ts:208
-Aventure non sauvegardée : {raison}	Adventure not saved: {raison}	src/aventure/app.ts:245
-Reprendre le duel en cours	Resume the duel in progress	src/aventure/app.ts:296
-Continuer l’aventure	Continue the adventure	src/aventure/app.ts:298
-voie {de}	path {de}	src/aventure/app.ts:300
-sans famille	no family	src/aventure/app.ts:300
-Collection : {cartes} · {variantes} · {signatures}	Collection: {cartes} · {variantes} · {signatures}	src/aventure/app.ts:300
-{n} carte familiale	{n} family card	src/aventure/app.ts:300
-{n} cartes familiales	{n} family cards	src/aventure/app.ts:300
-{n} variante	{n} variant	src/aventure/app.ts:300
-{n} variantes	{n} variants	src/aventure/app.ts:300
-{n} Signature	{n} Signature	src/aventure/app.ts:300
-{n} Signatures	{n} Signatures	src/aventure/app.ts:300
-Nouvelle aventure	New adventure	src/aventure/app.ts:302
-Seize cartes grises, aucune famille : tout commence sur le Quai.	Sixteen gray cards, no family: it all begins on the Quay.	src/aventure/app.ts:302
-Commencer au chapitre {dep} (heure de ville)	Start at chapter {dep} (town time)	src/aventure/app.ts:310
-Aventure d’essai : voie {de}, famille rejointe ; elle remplace l’aventure en cours	Test adventure: path {de}, family joined; it replaces the current adventure	src/aventure/app.ts:310
-Aventure d’essai : voie {de}, chefs vaincus jusqu’à ce chapitre ; elle remplace l’aventure en cours	Test adventure: path {de}, leaders defeated up to this chapter; it replaces the current adventure	src/aventure/app.ts:310
-{raison} Vous pouvez restaurer la copie de secours, ou commencer une nouvelle aventure : l’aventure illisible sera mise à l’écart (sans l’effacer).	{raison} You can restore the backup copy, or start a new adventure: the unreadable adventure will be set aside (without erasing it).	src/aventure/app.ts:316
-{raison} « Nouvelle aventure » l’aventure illisible sera mise à l’écart (sans l’effacer).	{raison} “New adventure” will set the unreadable adventure aside (without erasing it).	src/aventure/app.ts:317
-Restaurer la copie de secours	Restore the backup copy	src/aventure/app.ts:319
-{nom} · {chapitre} · copie du {date}	{nom} · {chapitre} · copy from {date}	src/aventure/app.ts:319
-{raison} « Nouvelle aventure » demandera confirmation et la mettra à l’écart (sans l’effacer).	{raison} “New adventure” will ask for confirmation and set it aside (without erasing it).	src/aventure/app.ts:321
-Stockage local indisponible : l’aventure ne pourra pas être conservée.	Local storage unavailable: the adventure cannot be saved.	src/aventure/app.ts:322
-Jeu standard	Standard game	src/aventure/app.ts:323
-Duels libres et Tournoi du Quai, hors du récit.	Free duels and the Quay Tournament, outside the story.	src/aventure/app.ts:323
-Terminez ou abandonnez d’abord le duel en cours : il se reprend dans la langue où il a été commencé.	Finish or forfeit the duel in progress first: it resumes in the language it was started in.	src/aventure/app.ts:324
-Les Quatre Voies	Les Quatre Voies	src/aventure/app.ts:328
-Aventure	Adventure	src/aventure/app.ts:329
-Restauration impossible	Restore failed	src/aventure/app.ts:337
-Compris	Got it	src/aventure/app.ts:337
-Fermer	Close	src/aventure/app.ts:337
-Nouvelle aventure ?	New adventure?	src/aventure/app.ts:345
-L’aventure en cours sera remplacée (le jeu standard n’est pas touché).	The current adventure will be replaced (the standard game is not affected).	src/aventure/app.ts:345
-Recommencer	Start over	src/aventure/app.ts:345
-Remplacer une aventure plus récente ?	Replace a newer adventure?	src/aventure/app.ts:349
-Une aventure enregistrée par une version plus récente du jeu est sur ce navigateur. Elle sera mise à l’écart, sans être effacée.	An adventure saved by a newer version of the game is on this browser. It will be set aside, without being erased.	src/aventure/app.ts:349
-Remplacer	Replace	src/aventure/app.ts:349
-Duelliste	Duelist	src/aventure/app.ts:353
-Votre nom	Your name	src/aventure/app.ts:353
-{text} {timing} ; coût : {cost} Insight.	{text} {timing}; cost: {cost} Insight.	src/aventure/app.ts:363
-Nom	Name	src/aventure/app.ts:376
-1 · Personnage	1 · Character	src/aventure/app.ts:378
-2 · Récit	2 · Story	src/aventure/app.ts:378
-Apparence	Appearance	src/aventure/app.ts:380
-Retour	Back	src/aventure/app.ts:382
-Suivant	Next	src/aventure/app.ts:382
-Comment voulez-vous vivre le récit ?	How do you want to experience the story?	src/aventure/app.ts:384
-Vous pourrez en changer à tout moment, dans le menu de l’aventure.	You can change this at any time, in the adventure menu.	src/aventure/app.ts:384
-Votre première Technique ?	Your first Technique?	src/aventure/app.ts:386
-Une seule au départ. L’autre Technique de la rue se gagne contre un premier cadet ; celle de chaque famille, contre son chef.	Only one at the start. The street’s other Technique is won against a first junior member; each family’s, against its leader.	src/aventure/app.ts:386
-Commencer	Begin	src/aventure/app.ts:388
-De la populace	A commoner	src/aventure/app.ts:405
-Ni famille ni Signature : seize cartes grises. Le soir du tournoi, le Quai est plein.	No family, no Signature: sixteen gray cards. On tournament night, the Quay is full.	src/aventure/app.ts:405
-Commencer au chapitre {dep} ?	Start at chapter {dep}?	src/aventure/app.ts:418
-L’aventure en cours sera remplacée par une aventure d’essai (le jeu standard n’est pas touché).	The current adventure will be replaced by a test adventure (the standard game is not affected).	src/aventure/app.ts:418
-Approcher de la lueur	Approach the glow	src/aventure/app.ts:492
-Ramasser la carte	Pick up the card	src/aventure/app.ts:492
-Le mode Aventure demande WebGL (la ville ne peut pas s’afficher sur ce poste).	Adventure mode requires WebGL (the city cannot be displayed on this machine).	src/aventure/app.ts:610
-Le Quai	The Quay	src/aventure/app.ts:647
-soir de tournoi	tournament night	src/aventure/app.ts:647
-Journal	Journal	src/aventure/app.ts:691
-Deck	Deck	src/aventure/app.ts:691
-Menu	Menu	src/aventure/app.ts:691
-Échap	Esc	src/aventure/app.ts:691
-Une carte scintille dans ce quartier	A card glitters in this district	src/aventure/app.ts:700
-{n} cartes scintillent dans ce quartier	{n} cards glitter in this district	src/aventure/app.ts:700
-QA : décor en images NON APPROUVÉES ({length} plans) — hors QA, décor par code	QA: scenery in UNAPPROVED images ({length} layers) — outside QA, scenery by code	src/aventure/app.ts:714
- · personnages : feuilles non approuvées ({length})	 · characters: unapproved sheets ({length})	src/aventure/app.ts:715
-Voie {de}	Path {de}	src/aventure/app.ts:721
-Sans famille	No family	src/aventure/app.ts:721
-Relever le défi	Take up the challenge	src/aventure/app.ts:1038
-Kaï, la Braise du quai	Kaï, the Ember of the Quay	src/aventure/app.ts:1072
-Kaï — {titre}	Kaï — {titre}	src/aventure/app.ts:1080
-« Hé, toi ! Nos regards se sont croisés : chez nous, ça veut dire une partie. »	“Hey, you! Our eyes met: around here, that means a game.”	src/aventure/app.ts:1118
-« On se retrouve. Un duel ? »	“We meet again. A duel?”	src/aventure/app.ts:1124
-Préparation	Preparation	src/aventure/app.ts:1231
-PV	HP	src/aventure/app.ts:1237
-Joueurs de rue	Street players	src/aventure/app.ts:1242
-{length} vous attendent	{length} are waiting for you	src/aventure/app.ts:1243
-1 vous attend	1 is waiting for you	src/aventure/app.ts:1243
-Aucun joueur de rue ne vous attend pour ce chapitre.	No street player is waiting for you in this chapter.	src/aventure/app.ts:1246
-Votre deck : {deck}.	Your deck: {deck}.	src/aventure/app.ts:1249
-Suite du récit	Continue the story	src/aventure/app.ts:1291
-À suivre	Up next	src/aventure/app.ts:1292
-{titre} · une revanche à prendre	{titre} · a rematch to take	src/aventure/app.ts:1299
-La Salle des Bannières	The Hall of Banners	src/aventure/app.ts:1302
-Le Championnat des Champions	The Championship of Champions	src/aventure/app.ts:1303
-Écouter	Listen	src/aventure/app.ts:1308
-Défier	Challenge	src/aventure/app.ts:1308
-Il vous attend.	Waiting for you.	src/aventure/app.ts:1312
-{pv} PV	{pv} HP	src/aventure/app.ts:1322
-{hp} PV	{hp} HP	src/aventure/app.ts:1366
-{gagnes} V · {perdus} D	{gagnes} W · {perdus} L	src/aventure/app.ts:1372
-jamais affronté	never faced	src/aventure/app.ts:1372
-Cette étape se joue à pied : retour à la Promenade libre.	This step is played on foot: back to Free Roam.	src/aventure/app.ts:1414
-Le Fanal	The Fanal	src/aventure/app.ts:1449
-La taverne du port, maison de la Ronce.	The harbor tavern, house of the Ronce.	src/aventure/app.ts:1449
-Gaspard et Maëlle y tiennent la maison ; Mère Aubépine veille plus haut, dans la ruelle des Lanternes.	Gaspard and Maëlle run the place; Mère Aubépine keeps watch higher up, in Lantern Alley.	src/aventure/app.ts:1449
-Gaspard, Maëlle et Mère Aubépine y tiennent la maison.	Gaspard, Maëlle, and Mère Aubépine run the place.	src/aventure/app.ts:1449
-On dit que la Ronce y garde le feu du port.	They say the Ronce keeps the harbor’s fire there.	src/aventure/app.ts:1449
-La fontaine du Voile : les duellistes y jettent une carte usée avant un grand duel. Lior, l’émissaire du Voile, n’est jamais loin.	The Voile Fountain: duelists toss a worn card into it before a big duel. Lior, the Voile’s envoy, is never far.	src/aventure/app.ts:1456
-La place de la Halle : on y joue aux cartes entre deux livraisons. Quand la Cendre ouvre son Épreuve, c’est ici.	Hall Square: people play cards here between deliveries. When the Cendre opens its Trial, this is where.	src/aventure/app.ts:1457
-La placette du Puits : on y tire l’eau et les défis. La Ronce y tient sa Joute.	Little Well Square: people draw water and challenges here. The Ronce holds its Joust here.	src/aventure/app.ts:1458
-La cour de la Chapelle, le cœur du Quai. Bran, le Premier Feu, y attend les duellistes qui montent jusqu’à lui. Par la porte cochère, on monte vers la Grande Cour.	Chapel Court, the heart of the Quay. Bran, the First Flame, waits here for duelists who climb up to him. Through the carriage gate, you go up to the Great Court.	src/aventure/app.ts:1459
-La place des Paris : on y mise sur les duels de l’arène, et les rumeurs y vont plus vite que les cartes.	Betting Square: bets are placed on the arena duels, and rumors travel faster than cards.	src/aventure/app.ts:1461
-La placette du Tableau : les annonces du Tournoi y sont épinglées, les défis aussi.	Little Scoreboard Square: the Tournament announcements are pinned up here, and so are the challenges.	src/aventure/app.ts:1462
-La cour des Champions, au pied de l’arène : les duellistes y attendent leur tour. Par la porte cochère, on monte vers la Grande Cour.	Champions’ Court, at the foot of the arena: duelists wait their turn here. Through the carriage gate, you go up to the Great Court.	src/aventure/app.ts:1463
-La placette de l’Olivier : un banc, un vieil arbre, et le calme des Ruelles entre deux lectures.	Little Olive Square: a bench, an old tree, and the calm of the Alleys between two readings.	src/aventure/app.ts:1464
-La cour de la Guilde des joueurs : on y joue toute la nuit sous les arcades. Par la porte cochère, on monte vers la Grande Cour.	Players’ Guild Court: people play all night under the arcades. Through the carriage gate, you go up to the Great Court.	src/aventure/app.ts:1465
-Le monument des Quatre Voies : quatre bras, quatre familles, une seule fontaine. On y donne rendez-vous avant les grands duels.	The Monument of Les Quatre Voies: four arms, four families, a single fountain. People meet here before the big duels.	src/aventure/app.ts:1466
-L’estrade des duels publics : la ville entière vient y voir les grands duels, et c’est ici que le Championnat proclame son vainqueur.	The public duel platform: the whole city comes here to watch the big duels, and this is where the Championship proclaims its winner.	src/aventure/app.ts:1467
-Le tableau des annonces : le Championnat des Champions s’ouvre aux duellistes qui ont vaincu les quatre chefs.	The notice board: the Championship of Champions opens to duelists who have defeated the four leaders.	src/aventure/app.ts:1468
-Le Belvédère : la ville haute, au-delà de la balustrade. Toutes les ruelles finissent par monter jusqu’ici.	The Belvedere: the upper town, beyond the balustrade. Every alley eventually climbs up here.	src/aventure/app.ts:1469
-La placette des Filets : on y raccommode les filets autour du puits, et on y joue aux cartes quand la marée est basse.	Little Nets Square: nets are mended around the well here, and cards are played when the tide is low.	src/aventure/app.ts:1472
-La cour de la Ronce, au cœur du Port, devant la vieille maison de la famille. On y parle bas et on y joue longtemps ; mais c’est au Fanal, sur le Quai, que la Ronce reçoit les duellistes.	The Ronce Court, in the heart of the Harbor, in front of the family’s old house. People speak softly and play for hours here; but it is at the Fanal, on the Quay, that the Ronce receives duelists.	src/aventure/app.ts:1473
-Le jardin des Sphères : une fontaine, des cadrans, et des joueurs qui calculent leur coup comme on calcule une éclipse.	The Garden of Spheres: a fountain, dials, and players who calculate their move the way one calculates an eclipse.	src/aventure/app.ts:1474
-Le parvis de l’Observatoire, au sommet de la ville : l’Astre y observe le ciel et y tient le registre des grands duels. Ses duellistes, eux, se mesurent au Parvis, devant l’arène.	The Observatory Forecourt, at the top of the city: the Astre watches the sky here and keeps the register of the great duels. Its duelists, though, face each other at the Forecourt, in front of the arena.	src/aventure/app.ts:1475
-Rien de plus ici.	Nothing more here.	src/aventure/app.ts:1477
-« La prochaine fois, je ne te ferai pas de cadeau. Va voir les familles, elles t’attendent. »	“Next time, I won’t go easy on you. Go see the families, they’re waiting for you.”	src/aventure/app.ts:1483
-« Pas mal, avec des cartes grises. Va voir les familles, elles t’attendent. »	“Not bad, with gray cards. Go see the families, they’re waiting for you.”	src/aventure/app.ts:1483
-« Une partie est une partie. La carte est à toi : ramasse-la. »	“A game is a game. The card is yours: pick it up.”	src/aventure/app.ts:1502
-{ligne} (une carte en jeu, {lieu})	{ligne} (a card at stake, {lieu})	src/aventure/app.ts:1503
-Jouer pour la carte	Play for the card	src/aventure/app.ts:1504
-Plus tard	Later	src/aventure/app.ts:1505
-Trouvée en ville	Found in the city	src/aventure/app.ts:1528
-Une carte dans la lueur	A card in the glow	src/aventure/app.ts:1529
-La lueur s’éteint	The glow fades	src/aventure/app.ts:1529
-variante	variant	src/aventure/app.ts:1531
-Rien de neuf : toutes les variantes de vos familles sont déjà à vous. Les prochaines lueurs donneront des cartes des familles que vous rejoindrez.	Nothing new: you already own every variant of your families. The next glows will yield cards from the families you join.	src/aventure/app.ts:1531
-Trouvée	Found	src/aventure/app.ts:1533
-La chasse	The hunt	src/aventure/app.ts:1534
-cartes de la ville	city cards	src/aventure/app.ts:1534
-Votre deck	Your deck	src/aventure/app.ts:1535
-Équipée à la place de sa carte de base.	Equipped in place of its basic card.	src/aventure/app.ts:1535
-À équiper dans l’éditeur de deck.	To equip in the deck editor.	src/aventure/app.ts:1535
-Continuer	Continue	src/aventure/app.ts:1536
-« Ce soir, toute la ville joue aux cartes. »	“Tonight, the whole city is playing cards.”	src/aventure/app.ts:1547
-Le héraut du Tournoi	The Tournament herald	src/aventure/app.ts:1561
-« Personne en ville ne joue mieux que vous. »	“Nobody in the city plays better than you.”	src/aventure/app.ts:1561
-« Duellistes de la ville ! » Sur l’estrade, les quatre chefs lèvent leur bannière. « Quiconque a vaincu les quatre maisons peut prétendre au titre : quatre bannières, un miroir, une finale. » La foule de la Grande Cour se tourne vers vous.	“Duelists of the city!” On the platform, the four leaders raise their banners. “Anyone who has defeated the four houses may claim the title: four banners, a mirror, a final.” The crowd in the Great Court turns toward you.	src/aventure/app.ts:1568
-S’inscrire	Sign up	src/aventure/app.ts:1569
-quatre bannières, un miroir, une finale	four banners, a mirror, a final	src/aventure/app.ts:1573
-Alors, tu te décides ? La foule commence à regarder.	Well, have you made up your mind? The crowd is starting to look.	src/aventure/app.ts:1590
-Toi aussi, ils t’ont fermé la porte du tournoi ? Cartes grises, pas de famille… Alors jouons ici, sur le Quai. Qu’ils voient ce qu’ils ratent.	They shut the tournament door on you too? Gray cards, no family… Then let’s play here, on the Quay. Let them see what they’re missing.	src/aventure/app.ts:1591
-Pas maintenant	Not now	src/aventure/app.ts:1593
-{nom} fend la foule : « {offre} » Puis, plus bas : « Je ne suis pas la seule à avoir vu ton jeu. {autres} l’ont remarqué aussi. Le choix est à toi. »	{nom} pushes through the crowd: “{offre}” Then, more quietly: “I’m not the only one who saw your game. {autres} noticed it too. The choice is yours.”	src/aventure/app.ts:1608
-{nom} fend la foule : « {offre} » Puis, plus bas : « Je ne suis pas le seul à avoir vu ton jeu. {autres} l’ont remarqué aussi. Le choix est à toi. »	{nom} pushes through the crowd: “{offre}” Then, more quietly: “I’m not the only one who saw your game. {autres} noticed it too. The choice is yours.”	src/aventure/app.ts:1609
-« {offre} » {devise}	“{offre}” {devise}	src/aventure/app.ts:1610
-Accepter {la}…	Accept {la}…	src/aventure/app.ts:1612
-Différer	Postpone	src/aventure/app.ts:1613
-« Prends ton temps. Tu me trouveras {lieuDe}. L’invitation tient. »	“Take your time. You’ll find me {lieuDe}. The invitation stands.”	src/aventure/app.ts:1613
-Chercher une autre voie	Seek another path	src/aventure/app.ts:1614
-Les autres voies	The other paths	src/aventure/app.ts:1614
-« Va les voir, c’est ton droit. » {autres}. L’invitation {de} reste valable.	“Go see them, it’s your right.” {autres}. The invitation {de} remains open.	src/aventure/app.ts:1614
-{nom} ({famille}) vous attend {lieuDe}	{nom} ({famille}) is waiting for you {lieuDe}	src/aventure/app.ts:1614
-Rejoindre {la}	Join {la}	src/aventure/app.ts:1625
-Vous recevrez tout de suite	You will receive right away	src/aventure/app.ts:1626
-Les quatre cartes de base {de} (I à IV) : une carte grise de chaque Rang leur cède sa place dans votre deck.	The four basic cards {de} (I to IV): a gray card of each Rank gives up its place to them in your deck.	src/aventure/app.ts:1626
-Ensuite	Then	src/aventure/app.ts:1629
-une variante · {join}	a variant · {join}	src/aventure/app.ts:1631
-une variante	a variant	src/aventure/app.ts:1631
-sa Signature ∞ · {technique}	its Signature ∞ · {technique}	src/aventure/app.ts:1633
-sa Signature ∞	its Signature ∞	src/aventure/app.ts:1633
-Changement de voie : les cartes déjà reçues restent à vous.	Changing paths: the cards you already received stay yours.	src/aventure/app.ts:1634
-Vos adversaires ne comptent que les familles que vous avez rejointes ou dont vous avez engagé le défi : {la} ne comptera qu’à l’engagement de son défi.	Your opponents only count the families you joined or whose challenge you committed to: {la} will only count once you commit to its challenge.	src/aventure/app.ts:1634
-Confirmer l’affiliation	Confirm affiliation	src/aventure/app.ts:1636
-Les autres familles restent ouvertes ; quand {leChef} {de} sera vaincue, vous pourrez engager leur défi à la Salle des Bannières.	The other families remain open; once {leChef} {de} is defeated, you can commit to their challenge at the Hall of Banners.	src/aventure/app.ts:1638
-Les autres familles restent ouvertes ; quand {leChef} {de} sera vaincu, vous pourrez engager leur défi à la Salle des Bannières.	The other families remain open; once {leChef} {de} is defeated, you can commit to their challenge at the Hall of Banners.	src/aventure/app.ts:1639
-Jusqu’à votre premier défi de lieutenant, vous pourrez encore changer de voie.	Until your first lieutenant challenge, you can still change paths.	src/aventure/app.ts:1640
-Revenir	Go back	src/aventure/app.ts:1642
-Bienvenue {aF}	Welcome {aF}	src/aventure/app.ts:1650
-Bienvenue dans {leF}	Welcome to {leF}	src/aventure/app.ts:1650
-« Te voilà des nôtres. Maintenant, montre-moi ce que valent tes nouvelles cartes : je mets en jeu {enjeu}. »	“You’re one of us now. Now show me what your new cards are worth: I’m putting {enjeu} on the line.”	src/aventure/app.ts:1667
-Défier {nom}	Challenge {nom}	src/aventure/app.ts:1668
-Ta cheffe est tombée : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.	Your leader has fallen: if you want to challenge us, commit to our family’s challenge at the Hall of Banners, on the Quay.	src/aventure/app.ts:1686
-Ton chef est tombé : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.	Your leader has fallen: if you want to challenge us, commit to our family’s challenge at the Hall of Banners, on the Quay.	src/aventure/app.ts:1687
-Ta voie est engagée ; viens nous défier quand ta cheffe sera tombée.	Your path is set; come challenge us once your leader has fallen.	src/aventure/app.ts:1689
-Ta voie est engagée ; viens nous défier quand ton chef sera tombé.	Your path is set; come challenge us once your leader has fallen.	src/aventure/app.ts:1690
-« Tu as choisi {la}. {suite} »	“You chose {la}. {suite}”	src/aventure/app.ts:1691
-Si ce n’était pas la bonne voie, il est encore temps.	If that wasn’t the right path, there’s still time.	src/aventure/app.ts:1691
-Rejoindre {la} à la place…	Join {la} instead…	src/aventure/app.ts:1692
-Au revoir	Goodbye	src/aventure/app.ts:1693
-Revanche : en jeu, {nomCarte}, une autre variante de la carte gagnée.	Rematch: at stake, {nomCarte}, another variant of the card won.	src/aventure/app.ts:1701
-Revanche, sans récompense : vos victoires sont déjà au registre.	Rematch, no reward: your victories are already in the register.	src/aventure/app.ts:1701
-En jeu : {enjeu}, et la Technique {technique}.	At stake: {enjeu}, and the Technique {technique}.	src/aventure/app.ts:1703
-la Signature ∞ {de}	the Signature ∞ {de}	src/aventure/app.ts:1703
-ou	or	src/aventure/app.ts:1703
-En jeu : {enjeu}.	At stake: {enjeu}.	src/aventure/app.ts:1704
-« Pas encore. » {raison}	“Not yet.” {raison}	src/aventure/app.ts:1705
-Revanche — {nom}	Rematch — {nom}	src/aventure/app.ts:1709
-Défier — {nom}	Challenge — {nom}	src/aventure/app.ts:1709
-« L’Épreuve du quartier : trois de nos membres, l’un après l’autre. Une défaite, et l’on recommence. »	“The district Trial: three of our members, one after another. One defeat, and you start over.”	src/aventure/app.ts:1726
-Récompense : la variante de Rang I de votre choix (A, B ou C).	Reward: the Rank I variant of your choice (A, B, or C).	src/aventure/app.ts:1726
-Duel {n} sur 3	Duel {n} of 3	src/aventure/app.ts:1727
-« La Joute de la maison se joue avec {contrainte}. »	“The House Joust is played with {contrainte}.”	src/aventure/app.ts:1738
-Récompense : la variante de Rang II de votre choix (A, B ou C).	Reward: the Rank II variant of your choice (A, B, or C).	src/aventure/app.ts:1738
-Rejouer la Joute	Replay the Joust	src/aventure/app.ts:1739
-Jouter	Joust	src/aventure/app.ts:1739
-Ouvrir le deck	Open the deck	src/aventure/app.ts:1741
-L’arène	The arena	src/aventure/app.ts:1749
-La grande scène des duels. Le Championnat des Champions s’ouvre aux duellistes qui ont vaincu les quatre chefs ({n}/4).	The great stage of the duels. The Championship of Champions opens to duelists who have defeated the four leaders ({n}/4).	src/aventure/app.ts:1749
-Personne en ville ne joue mieux que vous. La foule scande votre nom ; Kaï, le premier, vous salue.	Nobody in the city plays better than you. The crowd chants your name; Kaï, the first, salutes you.	src/aventure/app.ts:1754
-Les Quatre Bannières	The Four Banners	src/aventure/app.ts:1761
-Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel ({vaincus}/3). Signature équipée : {signature}.	Defeat three of the four leaders, with a different Signature for each victory, and one that changes with each duel ({vaincus}/3). Equipped Signature: {signature}.	src/aventure/app.ts:1763
-Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel ({vaincus}/3). Signature équipée : aucune.	Defeat three of the four leaders, with a different Signature for each victory, and one that changes with each duel ({vaincus}/3). Equipped Signature: none.	src/aventure/app.ts:1764
-Aucun duel possible avec cette Signature : changez-la dans le deck.	No duel possible with this Signature: change it in the deck.	src/aventure/app.ts:1765
-Le Miroir	The Mirror	src/aventure/app.ts:1774
-« On a commencé ensemble, le soir du tournoi. On finit ensemble. » Kaï a gagné sa place en demi-finale.	“We started together, on tournament night. We finish together.” Kaï earned his place in the semifinal.	src/aventure/app.ts:1775
-{qui} a gagné sa place en demi-finale.	{qui} earned their place in the semifinal.	src/aventure/app.ts:1775
-Son deck est construit sur vos deux familles les plus jouées : {familles}.	Their deck is built on your two most-played families: {familles}.	src/aventure/app.ts:1776
-Affronter {qui}	Face {qui}	src/aventure/app.ts:1778
-La Finale	The Finale	src/aventure/app.ts:1783
-{nom}, {titre}, vous attend. Deux manches gagnantes ; changez de Signature entre deux manches.	{nom}, {titre}, is waiting for you. First to win two rounds; change Signature between rounds.	src/aventure/app.ts:1783
-Jouer la manche	Play the round	src/aventure/app.ts:1784
-« Alors, tu as rejoint {la} ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »	“So, you joined {la}? Me, the Cendre took me. A game, to see who’s learned the most?”	src/aventure/app.ts:1798
-« Alors, toujours sans famille ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »	“So, still without a family? Me, the Cendre took me. A game, to see who’s learned the most?”	src/aventure/app.ts:1799
-« Tu as fait tomber {chef}, à ce qu’on dit. Moi, je monte aussi. {suite} »	“You took down {chef}, they say. I’m rising too. {suite}”	src/aventure/app.ts:1800
-ta cheffe	your leader	src/aventure/app.ts:1800
-ton chef	your leader	src/aventure/app.ts:1800
-Tu mènes, mais pas pour longtemps.	You’re ahead, but not for long.	src/aventure/app.ts:1800
-Et je mène, ne l’oublie pas.	And I’m ahead, don’t forget it.	src/aventure/app.ts:1800
-« Le Championnat approche. On se retrouvera là-bas, j’en suis sûr. En attendant, une dernière pour la route ? »	“The Championship is coming. We’ll meet again there, I’m sure. Meanwhile, one last for the road?”	src/aventure/app.ts:1801
-« Ici, on joue vite et on frappe fort. Une partie, pour voir ce que vaut ta braise ? »	“Here we play fast and strike hard. A game, to see what your ember is worth?”	src/aventure/app.ts:1804
-« Une partie lente, comme on les aime à la Ronce ? Prends ton temps, la nuit est longue. »	“A slow game, the way we like them in the Ronce? Take your time, the night is long.”	src/aventure/app.ts:1805
-« Je lis déjà ton jeu… Une partie pour me prouver le contraire ? »	“I’m already reading your game… A game to prove me wrong?”	src/aventure/app.ts:1806
-« Les astres disaient qu’on jouerait ce soir. Une partie ? »	“The stars said we’d play tonight. A game?”	src/aventure/app.ts:1807
-« Au Port, une partie se joue entre deux marées. Une main, pour voir si tu tiens ? »	“At the Harbor, a game is played between two tides. One hand, to see if you hold?”	src/aventure/app.ts:1812
-« Ici, on joue sous les étoiles, et on compte chaque carte. Une partie ? »	“Up here, we play under the stars, and we count every card. A game?”	src/aventure/app.ts:1813
-{ligneKai} (défi facultatif, sans récompense ; vos duels contre lui : {victoires} sur {total})	{ligneKai} (optional challenge, no reward; your duels against him: {victoires} out of {total})	src/aventure/app.ts:1817
-{n} victoire	{n} victory	src/aventure/app.ts:1817
-{n} victoires	{n} victories	src/aventure/app.ts:1817
-{ligne} (duel de rue, sans récompense)	{ligne} (street duel, no reward)	src/aventure/app.ts:1818
-« Une partie, pour passer le temps ? »	“A game, to pass the time?”	src/aventure/app.ts:1818
-Accepter	Accept	src/aventure/app.ts:1820
-Refuser	Decline	src/aventure/app.ts:1821
-« Le tournoi est réservé aux duellistes des familles. Revenez quand vous appartiendrez à une Voie. » La porte reste close.	“The tournament is reserved for duelists of the families. Come back when you belong to a Path.” The door stays shut.	src/aventure/app.ts:1832
-Engager le défi…	Commit to the challenge…	src/aventure/app.ts:1839
-Le maître de table montre les quatre bannières. « Ici, on engage officiellement le défi d’une famille. Entrer dans son quartier, parler à ses membres ou battre l’un d’eux dans la rue n’engage rien : c’est ici, et nulle part ailleurs. »	The table master points to the four banners. “Here, you officially commit to a family’s challenge. Entering its district, talking to its members, or beating one of them in the street commits you to nothing: it’s here, and nowhere else.”	src/aventure/app.ts:1841
-une variante au choix	a variant of your choice	src/aventure/app.ts:1858
-Les quatre cartes de base {de} sont déjà à vous ({origine}) : rien n’est remis une seconde fois.	The four basic cards {de} are already yours ({origine}): nothing is handed over a second time.	src/aventure/app.ts:1862
-registre	register	src/aventure/app.ts:1862
-La Technique {technique} est déjà apprise.	The Technique {technique} is already learned.	src/aventure/app.ts:1863
-Les quatre cartes de base {de} (I à IV) ; la Technique {technique} est déjà apprise.	The four basic cards {de} (I to IV); the Technique {technique} is already learned.	src/aventure/app.ts:1866
-Les quatre cartes de base {de} (I à IV).	The four basic cards {de} (I to IV).	src/aventure/app.ts:1867
-Votre deck ne change pas ({n} carte grise).	Your deck does not change ({n} gray card).	src/aventure/app.ts:1869
-Votre deck ne change pas ({n} cartes grises).	Your deck does not change ({n} gray cards).	src/aventure/app.ts:1869
-Une carte grise de chaque Rang cède sa place à la Basic du même Rang : {avant} → {apres} cartes grises.	A gray card of each Rank gives way to the Basic of the same Rank: {avant} → {apres} gray cards.	src/aventure/app.ts:1870
-Engager le défi {de}	Commit to the challenge {de}	src/aventure/app.ts:1872
-Déjà à vous	Already yours	src/aventure/app.ts:1873
-Leur maison : {nom} ; ses figures reçoivent les défis {ou}. Dans le quartier, l’Épreuve ({epreuve}) ; après le bras droit, la Joute de la maison ({joute}).	Their house: {nom}; its figures take challenges {ou}. In the district, the Trial ({epreuve}); after the lieutenant, the House Joust ({joute}).	src/aventure/app.ts:1880
-Leur maison : {nom}, {ou}. Dans le quartier, l’Épreuve ({epreuve}) ; après le bras droit, la Joute de la maison ({joute}).	Their house: {nom}, {ou}. In the district, the Trial ({epreuve}); after the lieutenant, the House Joust ({joute}).	src/aventure/app.ts:1881
-Engager le défi	Commit to the challenge	src/aventure/app.ts:1885
-Votre famille reste {la}. Les autres défis restent ouverts, dans l’ordre que vous voulez ; une défaite ne ferme rien.	Your family remains {la}. The other challenges stay open, in any order you like; a defeat closes nothing.	src/aventure/app.ts:1885
-Les cartes de base {de} étaient déjà à vous : rien n’est remis une seconde fois (registre des gains).	The basic cards {de} were already yours: nothing is handed over a second time (register of gains).	src/aventure/app.ts:1895
-Votre deck : {format}	Your deck: {format}	src/aventure/app.ts:1896
-Défi {de} engagé	Challenge {de} committed	src/aventure/app.ts:1898
-Une variante au choix	A variant of your choice	src/aventure/app.ts:1918
-à la première victoire	on the first victory	src/aventure/app.ts:1918
-en revanche	on a rematch	src/aventure/app.ts:1919
-Aucune récompense en jeu.	No reward at stake.	src/aventure/app.ts:1921
-En jeu	At stake	src/aventure/app.ts:1927
-La carte qu’il garde, à ramasser après votre victoire.	The card they guard, to pick up after your victory.	src/aventure/app.ts:1927
-Technique	Technique	src/aventure/app.ts:1928
-Points de vie	Hit points	src/aventure/app.ts:1929
-Vous	You	src/aventure/app.ts:1929
-Commencer le duel	Start the duel	src/aventure/app.ts:1931
-Ce duel ne se refuse pas.	This duel cannot be refused.	src/aventure/app.ts:1933
-Vous pourrez l’abandonner depuis le menu du duel, sans rien perdre.	You can forfeit it from the duel menu, losing nothing.	src/aventure/app.ts:1933
-Rencontre inconnue.	Unknown encounter.	src/aventure/app.ts:2001
-Reprise exacte impossible	Exact resume impossible	src/aventure/app.ts:2014
-{raison} Vous pouvez recommencer ce duel depuis le début (même adversaire, même configuration) ou le retirer sans qu’il soit compté.	{raison} You can restart this duel from the beginning (same opponent, same setup) or remove it without it being counted.	src/aventure/app.ts:2014
-Recommencer depuis le début	Restart from the beginning	src/aventure/app.ts:2014
-Retirer ce duel	Remove this duel	src/aventure/app.ts:2014
-Duel en cours retiré (non compté).	Duel in progress removed (not counted).	src/aventure/app.ts:2025
-Reprise exacte impossible : {raison} Duel en cours retiré (non compté).	Exact resume impossible: {raison} Duel in progress removed (not counted).	src/aventure/app.ts:2025
-Duel en pause	Duel paused	src/aventure/app.ts:2054
-Contre {name}. Le duel est sauvegardé à chaque action : en le quittant, vous le reprendrez exactement où il en est.	Against {name}. The duel is saved after every action: if you leave it, you will resume exactly where it stands.	src/aventure/app.ts:2055
-Abandonner…	Forfeit…	src/aventure/app.ts:2056
-Sauvegarder et quitter	Save and quit	src/aventure/app.ts:2056
-Tour : assisté	Turn: assisted	src/aventure/app.ts:2056
-Tour : classique	Turn: classic	src/aventure/app.ts:2056
-Reprendre le duel	Resume the duel	src/aventure/app.ts:2056
-Abandonner le duel ?	Forfeit the duel?	src/aventure/app.ts:2065
-Compté comme un abandon : rien n’est perdu, le défi reste ouvert.	Counted as a forfeit: nothing is lost, the challenge stays open.	src/aventure/app.ts:2065
-Abandonner	Forfeit	src/aventure/app.ts:2065
-Duel sauvegardé : « Continuer l’aventure » le reprendra.	Duel saved: “Continue the adventure” will resume it.	src/aventure/app.ts:2086
-Victoire	Victory	src/aventure/app.ts:2132
-contre	against	src/aventure/app.ts:2133
-Choisissez votre {name}	Choose your {name}	src/aventure/app.ts:2135
-La variante choisie entre au registre et remplace la carte de base dans votre deck. Les deux autres se gagnent ensuite, en revanche ou au titre du Championnat.	The chosen variant enters the register and replaces the basic card in your deck. The other two are won later, on a rematch or through the Championship title.	src/aventure/app.ts:2135
-Prendre cette carte	Take this card	src/aventure/app.ts:2142
-{n} tour	{n} turn	src/aventure/app.ts:2169
-{n} tours	{n} turns	src/aventure/app.ts:2169
-Entraînement	Training	src/aventure/app.ts:2173
-+{PV_PAR_COMBAT} PV à chaque combat mené à son terme.	+{PV_PAR_COMBAT} HP for every fight played to its end.	src/aventure/app.ts:2173
-Un abandon ne fait pas monter vos PV.	A forfeit does not raise your HP.	src/aventure/app.ts:2173
-passent à	rise to	src/aventure/app.ts:2175
-Ce que la foule a vu	What the crowd saw	src/aventure/app.ts:2178
-Clash gagné en Assaut	Clash won as Assault	src/aventure/app.ts:2180
-Clashes gagnés en Assaut	Clashes won as Assault	src/aventure/app.ts:2180
-Clash gagné en Garde	Clash won as Guard	src/aventure/app.ts:2181
-Clashes gagnés en Garde	Clashes won as Guard	src/aventure/app.ts:2181
-Interférence réussie	Successful Interference	src/aventure/app.ts:2182
-Interférences réussies	Successful Interferences	src/aventure/app.ts:2182
-Entre au registre	Enters the register	src/aventure/app.ts:2184
-Récompense	Reward	src/aventure/app.ts:2184
-Aucune carte cette fois.	No card this time.	src/aventure/app.ts:2185
-Retour en ville	Back to the city	src/aventure/app.ts:2187
-La Grande Cour déborde jusqu’au Belvédère. Sur l’estrade, les quatre chefs lèvent leur bannière, et le héraut proclame : « Le titre de la ville vous revient : personne ne joue mieux ! » Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »	The Great Court overflows all the way to the Belvedere. On the platform, the four leaders raise their banners, and the herald proclaims: “The city’s title is yours: nobody plays better!” Kaï holds out his hand: “Nobody in the city plays better than you. I knew it from the very first night.”	src/aventure/app.ts:2210
-La foule envahit le Parvis. Les quatre chefs se lèvent ; Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »	The crowd floods the Forecourt. The four leaders rise; Kaï holds out his hand: “Nobody in the city plays better than you. I knew it from the very first night.”	src/aventure/app.ts:2211
-Le héraut vous attend dans la Grande Cour pour la proclamation.	The herald is waiting for you in the Great Court for the proclamation.	src/aventure/app.ts:2211
-Le titre de la ville	The city’s title	src/aventure/app.ts:2220
-personne ne joue mieux	nobody plays better	src/aventure/app.ts:2220
-La foule	The crowd	src/aventure/app.ts:2253
-« Des cartes grises ont battu la Braise du quai ! Des cartes de rien ! »	“Gray cards beat the Ember of the Quay! Cards from nothing!”	src/aventure/app.ts:2253
-« Avec des cartes grises, tenir tête à Kaï jusqu’au bout… Des cartes de rien ! »	“With gray cards, standing up to Kaï to the very end… Cards from nothing!”	src/aventure/app.ts:2253
-« La prochaine fois, je ne te ferai pas de cadeau. »	“Next time, I won’t go easy on you.”	src/aventure/app.ts:2254
-« Pas mal. Avec des cartes grises. »	“Not bad. With gray cards.”	src/aventure/app.ts:2254
-{nom} s’incline	{nom} bows	src/aventure/app.ts:2287
-Signature {de} gagnée	Signature {de} won	src/aventure/app.ts:2287
-Inscrit une seule fois : un rechargement ou une reprise ne le duplique pas.	Recorded only once: a reload or a resume does not duplicate it.	src/aventure/app.ts:2393
-Avant de jouer devant la foule, une partie d’entraînement à ma table ? Une minute par leçon, pour apprendre le duel en jouant. Kaï peut attendre.	Before playing in front of the crowd, a practice game at my table? One minute per lesson, to learn the duel by playing. Kaï can wait.	src/aventure/app.ts:2409
-Volontiers	Gladly	src/aventure/app.ts:2410
-Je connais le duel	I know the duel	src/aventure/app.ts:2411
-Reprendre	Resume	src/aventure/app.ts:2476
-Deck et collection	Deck and collection	src/aventure/app.ts:2477
-Journal des quêtes	Quest journal	src/aventure/app.ts:2478
-Leçons	Lessons	src/aventure/app.ts:2479
-Récit : {mode}	Story: {mode}	src/aventure/app.ts:2480
-Repère d’objectif : {etat}	Objective marker: {etat}	src/aventure/app.ts:2482
-coupé par l’adresse	turned off by the address	src/aventure/app.ts:2482
-affiché	shown	src/aventure/app.ts:2482
-masqué	hidden	src/aventure/app.ts:2482
-Son : {etat}	Sound: {etat}	src/aventure/app.ts:2484
-coupé	muted	src/aventure/app.ts:2484
-Mouvement réduit : {etat}	Reduced motion: {etat}	src/aventure/app.ts:2485
-imposé par l’adresse	set by the address	src/aventure/app.ts:2485
-oui	yes	src/aventure/app.ts:2485
-non	no	src/aventure/app.ts:2485
-Cinématiques : {etat}	Cutscenes: {etat}	src/aventure/app.ts:2486
-coupées par l’adresse	turned off by the address	src/aventure/app.ts:2486
-Conseils du duel : {etat}	Duel tips: {etat}	src/aventure/app.ts:2487
-coupés par l’adresse	turned off by the address	src/aventure/app.ts:2487
-affichés	shown	src/aventure/app.ts:2487
-masqués	hidden	src/aventure/app.ts:2487
-Tour du duel : {etat}	Duel turn: {etat}	src/aventure/app.ts:2489
-assisté	assisted	src/aventure/app.ts:2489
-classique	classic	src/aventure/app.ts:2489
-Aide	Help	src/aventure/app.ts:2491
-Aide de l’aventure	Adventure help	src/aventure/app.ts:2491
-Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.	Walk: WASD, ZQSD (AZERTY), arrow keys, or click the ground (Shift: slow step). Talk, enter, leave: E, Enter, or Space, or click the bubble. Esc: menu. In Free Roam, cards glitter around the city, one or two per chapter: pick them up; some are guarded by a street player, and passersby marked “?” put you on the trail (Journal: “The cards of the city”). Only one Technique at the start: the street’s other Technique is won against a first junior member, each family’s against its leader. With a controller (Xbox, PlayStation…): left stick or D-pad to walk and to move from one button to the next, A (Cross) to talk and confirm, B (Circle) to go back, Start (Options) for the menu; a cutscene is skipped with B or Start. Markers: “!” a challenge or a scene, “?” someone to listen to. The city’s card players look straight ahead: stepping into their line of sight means accepting their challenge (a “!” bubble lights up and they come to you); go behind them or take cover at a stall to avoid them. Kaï bursts in at certain moments of your story; the current objective is shown at the top, and the Journal tracks your quests.	src/aventure/app.ts:2491
-En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.	In Free Roam, a golden diamond shows where the next step of the story takes place, or the passage leading to it; “Objective marker”, in this menu, hides it.	src/aventure/app.ts:2491
-Deck : seize cartes, quatre par Rang, une Signature au plus, deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque combat mené à son terme, victoire ou défaite ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.	Deck: sixteen cards, four per Rank, at most one Signature, two Techniques; the Collection tells you how to win each card. Your HP rise by 3 with every fight played to its end, win or lose; a defeat costs you nothing, the challenge stays open. After your leader, commit to the other families at the Hall of Banners; the four leaders defeated open the Championship of Champions. The adventure is saved at every step, a duel at every action (duel menu: save and quit). Duels play like in the standard game (duel help: “?” button); tips, one at a time, explain each phase and each card signal the first time it appears (“Duel tips”, in this menu). The table master gives playable one-minute lessons: the duel basics before the prologue, then each new element when you obtain it; “Lessons”, in this menu, replays them all. Sound is adjusted in this menu (“Sound”). The big moments of your story play as cutscenes (first arrival in a district, Kaï bursting in, your affiliation, a defeated leader, a new chapter, the Championship): Esc, Space, Enter, or “Skip” to skip them; “Cutscenes”, in this menu, turns them off. “Story”, in this menu, switches from Free Roam, where you walk the city, to the Guided Story, a film in sequences: the scenes follow one another, and the Preparation, before each duel, gathers the deck, the journal, and the street players; you can switch whenever you like, losing nothing.	src/aventure/app.ts:2491
-Écran titre	Title screen	src/aventure/app.ts:2492
-Valider	Confirm	src/aventure/app.ts:2518
-Annuler	Cancel	src/aventure/app.ts:2519
-Conseils du duel	Duel tips	src/aventure/app.ts:2527
-Un conseil à la fois, au-dessus des commandes du duel, la première fois qu’une situation se présente : les phases du tour, puis les signaux des cartes (RÉVÉLER, ARMÉ, la pastille de déclenchement, les temps forts, les regards privés). « Compris » le range. Conseils lus : {lus}.	One tip at a time, above the duel controls, the first time a situation comes up: the turn phases, then the card signals (REVEAL, ARMED, the trigger badge, key moments, private looks). “Got it” puts it away. Tips read: {lus}.	src/aventure/app.ts:2528
-Ils sont coupés par l’adresse de la page.	They are turned off by the page address.	src/aventure/app.ts:2529
-Masquer les conseils	Hide the tips	src/aventure/app.ts:2531
-Afficher les conseils	Show the tips	src/aventure/app.ts:2531
-Tout réafficher	Show everything again	src/aventure/app.ts:2532
-coupée	off	src/aventure/app.ts:2540
-Son	Sound	src/aventure/app.ts:2542
-Effets, ambiances et musique, synthétisés par le jeu. Volume : {volume} % (coupé) ; musique : {musique}.	Effects, ambiences, and music, synthesized by the game. Volume: {volume}% (muted); music: {musique}.	src/aventure/app.ts:2544
-Effets, ambiances et musique, synthétisés par le jeu. Volume : {volume} % ; musique : {musique}.	Effects, ambiences, and music, synthesized by the game. Volume: {volume}%; music: {musique}.	src/aventure/app.ts:2545
-Le son est désactivé par l’adresse de la page.	Sound is disabled by the page address.	src/aventure/app.ts:2546
-Activer le son	Turn sound on	src/aventure/app.ts:2548
-Couper le son	Mute sound	src/aventure/app.ts:2548
-Volume −	Volume −	src/aventure/app.ts:2549
-Volume +	Volume +	src/aventure/app.ts:2550
-Musique −	Music −	src/aventure/app.ts:2551
-Musique +	Music +	src/aventure/app.ts:2552
-Neutre	Neutral	src/aventure/app.ts:2572
-Collection	Collection	src/aventure/app.ts:2574
-Registre des gains	Register of gains	src/aventure/app.ts:2574
-Rang {ROMAIN}	Rank {ROMAIN}	src/aventure/app.ts:2582
-Case {n} : neutre — changer	Slot {n}: neutral — change	src/aventure/app.ts:2585
-Case {n} : {carte} — changer	Slot {n}: {carte} — change	src/aventure/app.ts:2585
-Choisissez une case pour la changer.	Choose a slot to change it.	src/aventure/app.ts:2590
-Peut y entrer : une neutre, ou la Basic ou une variante possédée d’une identité qui n’est pas déjà dans le deck.	Can go in: a neutral, or the Basic or an owned variant of an identity that is not already in the deck.	src/aventure/app.ts:2590
-Rang {rang} : mettre dans cette case	Rank {rang}: put in this slot	src/aventure/app.ts:2592
-Aucune autre carte possédée pour cette case (une identité ne se joue qu’une fois).	No other owned card for this slot (an identity can only be played once).	src/aventure/app.ts:2592
-{version} (en place)	{version} (in place)	src/aventure/app.ts:2596
-Aucune	None	src/aventure/app.ts:2597
-Signature ({n} possédée, une seule équipée)	Signature ({n} owned, only one equipped)	src/aventure/app.ts:2601
-Signature ({n} possédées, une seule équipée)	Signature ({n} owned, only one equipped)	src/aventure/app.ts:2601
-Signature (aucune : battez un chef)	Signature (none: defeat a leader)	src/aventure/app.ts:2601
-Techniques ({length} sur 2)	Techniques ({length} of 2)	src/aventure/app.ts:2603
-Deck valide (seize cartes, quatre par Rang) — modifications non enregistrées.	Valid deck (sixteen cards, four per Rank) — unsaved changes.	src/aventure/app.ts:2604
-Deck valide (seize cartes, quatre par Rang).	Valid deck (sixteen cards, four per Rank).	src/aventure/app.ts:2604
-Deck enregistré.	Deck saved.	src/aventure/app.ts:2607
-Enregistrer et fermer	Save and close	src/aventure/app.ts:2607
-Annuler les changements	Discard changes	src/aventure/app.ts:2608
-dans le deck	in the deck	src/aventure/app.ts:2617
-Cartes familiales et Signatures :	Family cards and Signatures:	src/aventure/app.ts:2619
-sur {total}	out of {total}	src/aventure/app.ts:2619
-Rien n’est caché : survolez une carte pour savoir comment la gagner.	Nothing is hidden: hover over a card to learn how to win it.	src/aventure/app.ts:2619
-Neutres (la populace)	Neutrals (the commoners)	src/aventure/app.ts:2620
-{dansDeck} dans le deck	{dansDeck} in the deck	src/aventure/app.ts:2621
-Basic {ROMAIN}	Basic {ROMAIN}	src/aventure/app.ts:2626
-Signature	Signature	src/aventure/app.ts:2627
-Techniques	Techniques	src/aventure/app.ts:2628
-(équipée)	(equipped)	src/aventure/app.ts:2629
-{n} gain inscrit	{n} gain recorded	src/aventure/app.ts:2634
-{n} gains inscrits	{n} gains recorded	src/aventure/app.ts:2634
-Chaque gain est inscrit une fois, avec son origine : une reprise n’en ajoute jamais ; une revanche gagnée ne donne qu’une variante pas encore possédée.	Each gain is recorded once, with its origin: a resume never adds any; a rematch won only gives a variant you do not own yet.	src/aventure/app.ts:2634
-Modifications du deck abandonnées.	Deck changes discarded.	src/aventure/app.ts:2641
-{faites} sur {length}	{faites} of {length}	src/aventure/app.ts:2660
-Les familles	The families	src/aventure/app.ts:2664
-Derniers duels	Latest duels	src/aventure/app.ts:2666
-Aucun duel joué.	No duel played.	src/aventure/app.ts:2669
-QA seulement	QA only	src/aventure/app.ts:2694
-la salle de jeu de cartes	the card-game hall	src/aventure/app.ts:2739
-la rue, le Quai la nuit	the street, the Quay at night	src/aventure/app.ts:2739
-le Fanal	the Fanal	src/aventure/app.ts:2739
-l’arène	the arena	src/aventure/app.ts:2739
-à la Maison du Chantier, à l’ouest du Quai	at the House of the Worksite, on the west of the Quay	src/aventure/app.ts:2741
-devant le Fanal, sur le Quai	in front of the Fanal, on the Quay	src/aventure/app.ts:2741
-dans les Ruelles, près de la fontaine	in the Alleys, near the fountain	src/aventure/app.ts:2741
-sur le Parvis de l’arène	on the Arena Forecourt	src/aventure/app.ts:2741
-une variante au choix de {carte} ({variantes})	a variant of your choice of {carte} ({variantes})	src/aventure/app.ts:2744
-Format standard : 17 cartes, sans carte grise ; le validateur du mode Duel l’accepte tel quel.	Standard format: 17 cards, no gray card; the Duel mode validator accepts it as is.	src/aventure/app.ts:2746
-votre famille	your family	src/aventure/app.ts:2748
-défi à engager	challenge to commit to	src/aventure/app.ts:2748
-défi engagé	challenge committed	src/aventure/app.ts:2748
-chef vaincu	leader defeated	src/aventure/app.ts:2748
-pas encore	not yet	src/aventure/app.ts:2748
-Quelle que soit l’issue, la foule a tout vu.	Whatever the outcome, the crowd saw it all.	src/aventure/app.ts:2757
-Le titre est à vous : les variantes qui vous manquaient encore entrent au registre.	The title is yours: the variants you were still missing enter the register.	src/aventure/app.ts:2758
-Le Championnat avance : aucune carte avant le titre.	The Championship moves forward: no card before the title.	src/aventure/app.ts:2758
-Rien n’est perdu : la manche peut se rejouer.	Nothing is lost: the round can be replayed.	src/aventure/app.ts:2758
-La série repart du début.	The series restarts from the beginning.	src/aventure/app.ts:2760
-Épreuve remportée : la variante de votre choix entre au registre.	Trial won: the variant of your choice enters the register.	src/aventure/app.ts:2761
-Épreuve rejouée : la variante suivante entre au registre.	Trial replayed: the next variant enters the register.	src/aventure/app.ts:2761
-Épreuve remportée : ses trois variantes sont déjà à vous.	Trial won: you already own its three variants.	src/aventure/app.ts:2763
-Duel gagné : la série continue.	Duel won: the series continues.	src/aventure/app.ts:2763
-Rien n’est perdu : la Joute peut se rejouer.	Nothing is lost: the Joust can be replayed.	src/aventure/app.ts:2766
-Joute remportée : la variante de votre choix entre au registre.	Joust won: the variant of your choice enters the register.	src/aventure/app.ts:2767
-Joute rejouée : la variante suivante entre au registre.	Joust replayed: the next variant enters the register.	src/aventure/app.ts:2767
-Joute remportée : ses trois variantes sont déjà à vous.	Joust won: you already own its three variants.	src/aventure/app.ts:2768
-Kaï encaisse : rien à gagner au registre, mais il ne l’oubliera pas.	Kaï takes it: nothing to gain in the register, but he won’t forget.	src/aventure/app.ts:2770
-Kaï reviendra : tant que vous ne l’avez pas battu, il reste sur votre chemin.	Kaï will be back: as long as you haven’t beaten him, he stays on your path.	src/aventure/app.ts:2770
-Le gardien s’écarte : la carte qu’il gardait est à vous.	The guardian steps aside: the card they were guarding is yours.	src/aventure/app.ts:2771
-Le gardien garde sa carte : revenez le défier.	The guardian keeps their card: come back to challenge them.	src/aventure/app.ts:2771
-Rien n’est perdu : le défi reste ouvert.	Nothing is lost: the challenge stays open.	src/aventure/app.ts:2773
-Votre victoire entre au registre : la variante de votre choix.	Your victory enters the register: the variant of your choice.	src/aventure/app.ts:2774
-Revanche : la variante suivante entre au registre.	Rematch: the next variant enters the register.	src/aventure/app.ts:2774
-Votre victoire entre au registre.	Your victory enters the register.	src/aventure/app.ts:2774
-Revanche : rien de nouveau au registre (aucune duplication ; tout ce que ce défi donne est déjà à vous).	Rematch: nothing new in the register (no duplicates; everything this challenge gives is already yours).	src/aventure/app.ts:2775
-Partie gagnée : la ville en parle (aucune carte en jeu).	Game won: the city is talking about it (no card at stake).	src/aventure/app.ts:2778
-Partie perdue : rien n’est perdu, la ville en reparle.	Game lost: nothing is lost, the city will talk about it again.	src/aventure/app.ts:2778
-sur le Quai	on the Quay	src/aventure/app.ts:2781
-dans les Ruelles (sortie ouest du Quai)	in the Alleys (west exit of the Quay)	src/aventure/app.ts:2781
-sur le Parvis de l’arène (sortie est du Quai)	on the Arena Forecourt (east exit of the Quay)	src/aventure/app.ts:2781
-dans la Grande Cour, au cœur de la ville	in the Great Court, in the heart of the city	src/aventure/app.ts:2781
-sur la Place du Fanal (au bout ouest de la cour de la Chapelle)	on Fanal Square (at the west end of Chapel Court)	src/aventure/app.ts:2781
-dans la Ville haute (au bout ouest du Belvédère)	in the Upper Town (at the west end of the Belvedere)	src/aventure/app.ts:2781
-Prologue	Prologue	src/aventure/app.ts:2784
-Chapitre I, la maison	Chapter I, the house	src/aventure/app.ts:2784
-Chapitre II, les trois voies	Chapter II, the three paths	src/aventure/app.ts:2784
-Chapitre III, les trois voies	Chapter III, the three paths	src/aventure/app.ts:2784
-Chapitre IV, les trois voies	Chapter IV, the three paths	src/aventure/app.ts:2784
-Chapitre V, le Championnat	Chapter V, the Championship	src/aventure/app.ts:2784
-Titre remporté	Title won	src/aventure/app.ts:2784
-Défaite	Defeat	src/aventure/app.ts:2785
-Abandon	Forfeit	src/aventure/app.ts:2785
-Duel public contre {nom}	Public duel against {nom}	src/aventure/app.ts:2803
-Épreuve du quartier {deF}	District Trial {deF}	src/aventure/app.ts:2806
-Joute de la maison {deF}	House Joust {deF}	src/aventure/app.ts:2807
-{capital}, pour une carte {lieu}	{capital}, for a card {lieu}	src/aventure/app.ts:2809
-Une carte gardée	A guarded card	src/aventure/app.ts:2809
-Championnat, poule : {nom}	Championship, pool: {nom}	src/aventure/app.ts:2810
-Championnat, le Miroir	Championship, the Mirror	src/aventure/app.ts:2810
-Championnat, la Finale	Championship, the Finale	src/aventure/app.ts:2810
-pas encore rencontrée	not yet met	src/aventure/app.ts:2814
-a remarqué votre jeu	has noticed your play	src/aventure/app.ts:2814
-vous invite	is inviting you	src/aventure/app.ts:2814
-défi officiel engagé	official challenge committed	src/aventure/app.ts:2814
-Seize cartes neutres	Sixteen neutral cards	src/aventure/app.ts:2817
-Cartes de base {deF}	Basic cards {deF}	src/aventure/app.ts:2818
-Technique {v}	Technique {v}	src/aventure/app.ts:2819
-« Encore ? Soit. Je joue chaque partie comme la première. »	“Again? Fine. I play every game like it’s the first.”	src/aventure/app.ts:2824
-« Voyons si tu tiens la distance. »	“Let’s see if you can go the distance.”	src/aventure/app.ts:2825
-« Avant {leChef}, il y a moi. »	“Before {leChef}, there’s me.”	src/aventure/app.ts:2825
-« Tout ce chemin jusqu’à moi. Montre-moi pourquoi. »	“All this way to me. Show me why.”	src/aventure/app.ts:2825
-{name}, Puissance {power}, sans famille ni effet	{name}, Power {power}, no family or effect	src/aventure/app.ts:2849
-{n} neutre	{n} neutral	src/aventure/app.ts:2861
-{n} neutres	{n} neutrals	src/aventure/app.ts:2861
-Signature {nom}	Signature {nom}	src/aventure/app.ts:2861
-sans Signature	no Signature	src/aventure/app.ts:2861
-Voir une carte de la main adverse.	See a card from the opponent’s hand.	src/aventure/app.ts:2865
-Changer une carte de sa main.	Swap a card in your hand.	src/aventure/app.ts:2865
-face à {chef}	against {chef}	src/aventure/app.ts:2869
-{text} Elle s’apprend en battant {chef}.	{text} It is learned by defeating {chef}.	src/aventure/app.ts:2869
-Seize cartes grises	Sixteen gray cards	src/aventure/app.ts:2888
-quatre par Rang	four per Rank	src/aventure/app.ts:2888
-Signature ∞	Signature ∞	src/aventure/app.ts:2891
+etat.deck invalide	etat.deck invalid	src/aventure/sauvegarde.ts:107
+etat.registre invalide	etat.registre invalid	src/aventure/sauvegarde.ts:108
+etat.{k} invalide	etat.{k} invalid	src/aventure/sauvegarde.ts:109
+etat.changements invalide	etat.changements invalid	src/aventure/sauvegarde.ts:111
+etat.ombres invalide	etat.ombres invalid	src/aventure/sauvegarde.ts:112
+etat.rival invalide	etat.rival invalid	src/aventure/sauvegarde.ts:114
+etat.collecte invalide	etat.collecte invalid	src/aventure/sauvegarde.ts:116
+etat.calendrier invalide	etat.calendrier invalid	src/aventure/sauvegarde.ts:117
+racine : objet attendu	root: object expected	src/aventure/sauvegarde.ts:124
+schema : {schema}	schema: {schema}	src/aventure/sauvegarde.ts:125
+profil invalide	profil invalid	src/aventure/sauvegarde.ts:126
+profil.apparence invalide	profil.apparence invalid	src/aventure/sauvegarde.ts:127
+etat : objet attendu	etat: object expected	src/aventure/sauvegarde.ts:129
+etat.scenes invalide	etat.scenes invalid	src/aventure/sauvegarde.ts:130
+etat.familles invalide	etat.familles invalid	src/aventure/sauvegarde.ts:131
+etat.competitions invalide	etat.competitions invalid	src/aventure/sauvegarde.ts:133
+etat.combats invalide	etat.combats invalid	src/aventure/sauvegarde.ts:134
+deck : {text}	deck: {text}	src/aventure/sauvegarde.ts:138
+directeur invalide	directeur invalid	src/aventure/sauvegarde.ts:139
+ville invalide	ville invalid	src/aventure/sauvegarde.ts:140
+historique invalide	historique invalid	src/aventure/sauvegarde.ts:141
+dejaVaincus invalide	dejaVaincus invalid	src/aventure/sauvegarde.ts:142
+recit invalide	recit invalid	src/aventure/sauvegarde.ts:143
+duel invalide	duel invalid	src/aventure/sauvegarde.ts:145
+contrôle impossible ({erreur})	check failed ({erreur})	src/aventure/sauvegarde.ts:151
+Sauvegarde illisible (JSON).	Unreadable save (JSON).	src/aventure/sauvegarde.ts:163
+Sauvegarde d’une version plus récente ({schema}) : elle n’est pas modifiée.	Save from a newer version ({schema}): it is left unchanged.	src/aventure/sauvegarde.ts:165
+Sauvegarde incohérente : {join}	Inconsistent save: {join}	src/aventure/sauvegarde.ts:174
+Stockage local indisponible.	Local storage unavailable.	src/aventure/sauvegarde.ts:196
+Sauvegarde refusée : {join}	Save refused: {join}	src/aventure/sauvegarde.ts:199
+Relecture différente de l’écriture.	Read-back differs from what was written.	src/aventure/sauvegarde.ts:207
+Écriture impossible ({erreur}).	Write failed ({erreur}).	src/aventure/sauvegarde.ts:212
+Écriture impossible (erreur).	Write failed (error).	src/aventure/sauvegarde.ts:212
+Version des règles ou du catalogue différente.	Rules or catalog version differs.	src/aventure/sauvegarde.ts:248
+Le rejeu du duel ne retrouve pas l’état sauvegardé (données modifiées ?).	The duel replay does not reproduce the saved state (data modified?).	src/aventure/sauvegarde.ts:252
+Le rejeu du duel a échoué ({erreur}).	The duel replay failed ({erreur}).	src/aventure/sauvegarde.ts:254
+Le rejeu du duel a échoué (erreur).	The duel replay failed (error).	src/aventure/sauvegarde.ts:254
+un docker	a dockworker	src/aventure/app.ts:101
+Tu as vu ça ? Avec des cartes grises ! Les familles ne vont pas te lâcher.	You saw that? With gray cards! The families won’t let you go.	src/aventure/app.ts:101
+une marchande	a merchant	src/aventure/app.ts:102
+Les gens de la Cendre aiment ceux qui frappent fort ; ceux de la Ronce, ceux qui tiennent. Le Voile regarde les yeux, l’Astre regarde tout.	The Cendre folks like those who hit hard; the Ronce, those who hold. The Voile watches the eyes, the Astre watches everything.	src/aventure/app.ts:102
+un commis	a clerk	src/aventure/app.ts:103
+Ne choisis pas trop vite. Une famille, c’est pour longtemps… même si on dit que l’Astre aime ceux qui touchent à tout.	Don’t choose too fast. A family is for a long time… though they say the Astre likes those who dabble in everything.	src/aventure/app.ts:103
+une joueuse	a player	src/aventure/app.ts:104
+Au tournoi de la salle, ils n’ont pas joué la moitié de ce qu’on vient de voir ici.	At the hall tournament, they didn’t play half of what we just saw here.	src/aventure/app.ts:104
+Les Quatre Voies — Aventure	Les Quatre Voies — Adventure	src/aventure/app.ts:209
+Aventure non sauvegardée : {raison}	Adventure not saved: {raison}	src/aventure/app.ts:246
+Reprendre le duel en cours	Resume the duel in progress	src/aventure/app.ts:298
+Continuer l’aventure	Continue the adventure	src/aventure/app.ts:300
+voie {de}	path {de}	src/aventure/app.ts:302
+sans famille	no family	src/aventure/app.ts:302
+Collection : {cartes} · {variantes} · {signatures}	Collection: {cartes} · {variantes} · {signatures}	src/aventure/app.ts:302
+{n} carte familiale	{n} family card	src/aventure/app.ts:302
+{n} cartes familiales	{n} family cards	src/aventure/app.ts:302
+{n} variante	{n} variant	src/aventure/app.ts:302
+{n} variantes	{n} variants	src/aventure/app.ts:302
+{n} Signature	{n} Signature	src/aventure/app.ts:302
+{n} Signatures	{n} Signatures	src/aventure/app.ts:302
+Nouvelle aventure	New adventure	src/aventure/app.ts:304
+Seize cartes grises, aucune famille : tout commence sur le Quai.	Sixteen gray cards, no family: it all begins on the Quay.	src/aventure/app.ts:304
+Commencer au chapitre {dep} (heure de ville)	Start at chapter {dep} (town time)	src/aventure/app.ts:312
+Aventure d’essai : voie {de}, famille rejointe ; elle remplace l’aventure en cours	Test adventure: path {de}, family joined; it replaces the current adventure	src/aventure/app.ts:312
+Aventure d’essai : voie {de}, chefs vaincus jusqu’à ce chapitre ; elle remplace l’aventure en cours	Test adventure: path {de}, leaders defeated up to this chapter; it replaces the current adventure	src/aventure/app.ts:312
+{raison} Vous pouvez restaurer la copie de secours, ou commencer une nouvelle aventure : l’aventure illisible sera mise à l’écart (sans l’effacer).	{raison} You can restore the backup copy, or start a new adventure: the unreadable adventure will be set aside (without erasing it).	src/aventure/app.ts:318
+{raison} « Nouvelle aventure » l’aventure illisible sera mise à l’écart (sans l’effacer).	{raison} “New adventure” will set the unreadable adventure aside (without erasing it).	src/aventure/app.ts:319
+Restaurer la copie de secours	Restore the backup copy	src/aventure/app.ts:321
+{nom} · {chapitre} · copie du {date}	{nom} · {chapitre} · copy from {date}	src/aventure/app.ts:321
+{raison} « Nouvelle aventure » demandera confirmation et la mettra à l’écart (sans l’effacer).	{raison} “New adventure” will ask for confirmation and set it aside (without erasing it).	src/aventure/app.ts:323
+Stockage local indisponible : l’aventure ne pourra pas être conservée.	Local storage unavailable: the adventure cannot be saved.	src/aventure/app.ts:324
+Jeu standard	Standard game	src/aventure/app.ts:325
+Duels libres et Tournoi du Quai, hors du récit.	Free duels and the Quay Tournament, outside the story.	src/aventure/app.ts:325
+Les Quatre Voies	Les Quatre Voies	src/aventure/app.ts:330
+Aventure	Adventure	src/aventure/app.ts:331
+Restauration impossible	Restore failed	src/aventure/app.ts:339
+Compris	Got it	src/aventure/app.ts:339
+Fermer	Close	src/aventure/app.ts:339
+Nouvelle aventure ?	New adventure?	src/aventure/app.ts:347
+L’aventure en cours sera remplacée (le jeu standard n’est pas touché).	The current adventure will be replaced (the standard game is not affected).	src/aventure/app.ts:347
+Recommencer	Start over	src/aventure/app.ts:347
+Remplacer une aventure plus récente ?	Replace a newer adventure?	src/aventure/app.ts:351
+Une aventure enregistrée par une version plus récente du jeu est sur ce navigateur. Elle sera mise à l’écart, sans être effacée.	An adventure saved by a newer version of the game is on this browser. It will be set aside, without being erased.	src/aventure/app.ts:351
+Remplacer	Replace	src/aventure/app.ts:351
+Duelliste	Duelist	src/aventure/app.ts:355
+Votre nom	Your name	src/aventure/app.ts:355
+{text} {timing} ; coût : {cost} Insight.	{text} {timing}; cost: {cost} Insight.	src/aventure/app.ts:365
+Nom	Name	src/aventure/app.ts:378
+1 · Personnage	1 · Character	src/aventure/app.ts:380
+2 · Récit	2 · Story	src/aventure/app.ts:380
+Apparence	Appearance	src/aventure/app.ts:382
+Retour	Back	src/aventure/app.ts:384
+Suivant	Next	src/aventure/app.ts:384
+Comment voulez-vous vivre le récit ?	How do you want to experience the story?	src/aventure/app.ts:386
+Vous pourrez en changer à tout moment, dans le menu de l’aventure.	You can change this at any time, in the adventure menu.	src/aventure/app.ts:386
+Votre première Technique ?	Your first Technique?	src/aventure/app.ts:388
+Une seule au départ. L’autre Technique de la rue se gagne contre un premier cadet ; celle de chaque famille, contre son chef.	Only one at the start. The street’s other Technique is won against a first junior member; each family’s, against its leader.	src/aventure/app.ts:388
+Commencer	Begin	src/aventure/app.ts:390
+De la populace	A commoner	src/aventure/app.ts:407
+Ni famille ni Signature : seize cartes grises. Le soir du tournoi, le Quai est plein.	No family, no Signature: sixteen gray cards. On tournament night, the Quay is full.	src/aventure/app.ts:407
+Commencer au chapitre {dep} ?	Start at chapter {dep}?	src/aventure/app.ts:420
+L’aventure en cours sera remplacée par une aventure d’essai (le jeu standard n’est pas touché).	The current adventure will be replaced by a test adventure (the standard game is not affected).	src/aventure/app.ts:420
+Approcher de la lueur	Approach the glow	src/aventure/app.ts:494
+Ramasser la carte	Pick up the card	src/aventure/app.ts:494
+Le mode Aventure demande WebGL (la ville ne peut pas s’afficher sur ce poste).	Adventure mode requires WebGL (the city cannot be displayed on this machine).	src/aventure/app.ts:612
+Le Quai	The Quay	src/aventure/app.ts:649
+soir de tournoi	tournament night	src/aventure/app.ts:649
+Journal	Journal	src/aventure/app.ts:693
+Deck	Deck	src/aventure/app.ts:693
+Menu	Menu	src/aventure/app.ts:693
+Échap	Esc	src/aventure/app.ts:693
+Une carte scintille dans ce quartier	A card glitters in this district	src/aventure/app.ts:702
+{n} cartes scintillent dans ce quartier	{n} cards glitter in this district	src/aventure/app.ts:702
+QA : décor en images NON APPROUVÉES ({length} plans) — hors QA, décor par code	QA: scenery in UNAPPROVED images ({length} layers) — outside QA, scenery by code	src/aventure/app.ts:716
+ · personnages : feuilles non approuvées ({length})	 · characters: unapproved sheets ({length})	src/aventure/app.ts:717
+Voie {de}	Path {de}	src/aventure/app.ts:723
+Sans famille	No family	src/aventure/app.ts:723
+Relever le défi	Take up the challenge	src/aventure/app.ts:1040
+Kaï, la Braise du quai	Kaï, the Ember of the Quay	src/aventure/app.ts:1074
+Kaï — {titre}	Kaï — {titre}	src/aventure/app.ts:1082
+« Hé, toi ! Nos regards se sont croisés : chez nous, ça veut dire une partie. »	“Hey, you! Our eyes met: around here, that means a game.”	src/aventure/app.ts:1120
+« On se retrouve. Un duel ? »	“We meet again. A duel?”	src/aventure/app.ts:1126
+Préparation	Preparation	src/aventure/app.ts:1233
+PV	HP	src/aventure/app.ts:1239
+Joueurs de rue	Street players	src/aventure/app.ts:1244
+{length} vous attendent	{length} are waiting for you	src/aventure/app.ts:1245
+1 vous attend	1 is waiting for you	src/aventure/app.ts:1245
+Aucun joueur de rue ne vous attend pour ce chapitre.	No street player is waiting for you in this chapter.	src/aventure/app.ts:1248
+Votre deck : {deck}.	Your deck: {deck}.	src/aventure/app.ts:1251
+Suite du récit	Continue the story	src/aventure/app.ts:1293
+À suivre	Up next	src/aventure/app.ts:1294
+{titre} · une revanche à prendre	{titre} · a rematch to take	src/aventure/app.ts:1301
+La Salle des Bannières	The Hall of Banners	src/aventure/app.ts:1304
+Le Championnat des Champions	The Championship of Champions	src/aventure/app.ts:1305
+Écouter	Listen	src/aventure/app.ts:1310
+Défier	Challenge	src/aventure/app.ts:1310
+Il vous attend.	Waiting for you.	src/aventure/app.ts:1314
+{pv} PV	{pv} HP	src/aventure/app.ts:1324
+{hp} PV	{hp} HP	src/aventure/app.ts:1368
+{gagnes} V · {perdus} D	{gagnes} W · {perdus} L	src/aventure/app.ts:1374
+jamais affronté	never faced	src/aventure/app.ts:1374
+Cette étape se joue à pied : retour à la Promenade libre.	This step is played on foot: back to Free Roam.	src/aventure/app.ts:1416
+Le Fanal	The Fanal	src/aventure/app.ts:1451
+La taverne du port, maison de la Ronce.	The harbor tavern, house of the Ronce.	src/aventure/app.ts:1451
+Gaspard et Maëlle y tiennent la maison ; Mère Aubépine veille plus haut, dans la ruelle des Lanternes.	Gaspard and Maëlle run the place; Mère Aubépine keeps watch higher up, in Lantern Alley.	src/aventure/app.ts:1451
+Gaspard, Maëlle et Mère Aubépine y tiennent la maison.	Gaspard, Maëlle, and Mère Aubépine run the place.	src/aventure/app.ts:1451
+On dit que la Ronce y garde le feu du port.	They say the Ronce keeps the harbor’s fire there.	src/aventure/app.ts:1451
+La fontaine du Voile : les duellistes y jettent une carte usée avant un grand duel. Lior, l’émissaire du Voile, n’est jamais loin.	The Voile Fountain: duelists toss a worn card into it before a big duel. Lior, the Voile’s envoy, is never far.	src/aventure/app.ts:1458
+La place de la Halle : on y joue aux cartes entre deux livraisons. Quand la Cendre ouvre son Épreuve, c’est ici.	Hall Square: people play cards here between deliveries. When the Cendre opens its Trial, this is where.	src/aventure/app.ts:1459
+La placette du Puits : on y tire l’eau et les défis. La Ronce y tient sa Joute.	Little Well Square: people draw water and challenges here. The Ronce holds its Joust here.	src/aventure/app.ts:1460
+La cour de la Chapelle, le cœur du Quai. Bran, le Premier Feu, y attend les duellistes qui montent jusqu’à lui. Par la porte cochère, on monte vers la Grande Cour.	Chapel Court, the heart of the Quay. Bran, the First Flame, waits here for duelists who climb up to him. Through the carriage gate, you go up to the Great Court.	src/aventure/app.ts:1461
+La place des Paris : on y mise sur les duels de l’arène, et les rumeurs y vont plus vite que les cartes.	Betting Square: bets are placed on the arena duels, and rumors travel faster than cards.	src/aventure/app.ts:1463
+La placette du Tableau : les annonces du Tournoi y sont épinglées, les défis aussi.	Little Scoreboard Square: the Tournament announcements are pinned up here, and so are the challenges.	src/aventure/app.ts:1464
+La cour des Champions, au pied de l’arène : les duellistes y attendent leur tour. Par la porte cochère, on monte vers la Grande Cour.	Champions’ Court, at the foot of the arena: duelists wait their turn here. Through the carriage gate, you go up to the Great Court.	src/aventure/app.ts:1465
+La placette de l’Olivier : un banc, un vieil arbre, et le calme des Ruelles entre deux lectures.	Little Olive Square: a bench, an old tree, and the calm of the Alleys between two readings.	src/aventure/app.ts:1466
+La cour de la Guilde des joueurs : on y joue toute la nuit sous les arcades. Par la porte cochère, on monte vers la Grande Cour.	Players’ Guild Court: people play all night under the arcades. Through the carriage gate, you go up to the Great Court.	src/aventure/app.ts:1467
+Le monument des Quatre Voies : quatre bras, quatre familles, une seule fontaine. On y donne rendez-vous avant les grands duels.	The Monument of Les Quatre Voies: four arms, four families, a single fountain. People meet here before the big duels.	src/aventure/app.ts:1468
+L’estrade des duels publics : la ville entière vient y voir les grands duels, et c’est ici que le Championnat proclame son vainqueur.	The public duel platform: the whole city comes here to watch the big duels, and this is where the Championship proclaims its winner.	src/aventure/app.ts:1469
+Le tableau des annonces : le Championnat des Champions s’ouvre aux duellistes qui ont vaincu les quatre chefs.	The notice board: the Championship of Champions opens to duelists who have defeated the four leaders.	src/aventure/app.ts:1470
+Le Belvédère : la ville haute, au-delà de la balustrade. Toutes les ruelles finissent par monter jusqu’ici.	The Belvedere: the upper town, beyond the balustrade. Every alley eventually climbs up here.	src/aventure/app.ts:1471
+La placette des Filets : on y raccommode les filets autour du puits, et on y joue aux cartes quand la marée est basse.	Little Nets Square: nets are mended around the well here, and cards are played when the tide is low.	src/aventure/app.ts:1474
+La cour de la Ronce, au cœur du Port, devant la vieille maison de la famille. On y parle bas et on y joue longtemps ; mais c’est au Fanal, sur le Quai, que la Ronce reçoit les duellistes.	The Ronce Court, in the heart of the Harbor, in front of the family’s old house. People speak softly and play for hours here; but it is at the Fanal, on the Quay, that the Ronce receives duelists.	src/aventure/app.ts:1475
+Le jardin des Sphères : une fontaine, des cadrans, et des joueurs qui calculent leur coup comme on calcule une éclipse.	The Garden of Spheres: a fountain, dials, and players who calculate their move the way one calculates an eclipse.	src/aventure/app.ts:1476
+Le parvis de l’Observatoire, au sommet de la ville : l’Astre y observe le ciel et y tient le registre des grands duels. Ses duellistes, eux, se mesurent au Parvis, devant l’arène.	The Observatory Forecourt, at the top of the city: the Astre watches the sky here and keeps the register of the great duels. Its duelists, though, face each other at the Forecourt, in front of the arena.	src/aventure/app.ts:1477
+Rien de plus ici.	Nothing more here.	src/aventure/app.ts:1479
+« La prochaine fois, je ne te ferai pas de cadeau. Va voir les familles, elles t’attendent. »	“Next time, I won’t go easy on you. Go see the families, they’re waiting for you.”	src/aventure/app.ts:1485
+« Pas mal, avec des cartes grises. Va voir les familles, elles t’attendent. »	“Not bad, with gray cards. Go see the families, they’re waiting for you.”	src/aventure/app.ts:1485
+« Une partie est une partie. La carte est à toi : ramasse-la. »	“A game is a game. The card is yours: pick it up.”	src/aventure/app.ts:1504
+{ligne} (une carte en jeu, {lieu})	{ligne} (a card at stake, {lieu})	src/aventure/app.ts:1505
+Jouer pour la carte	Play for the card	src/aventure/app.ts:1506
+Plus tard	Later	src/aventure/app.ts:1507
+Trouvée en ville	Found in the city	src/aventure/app.ts:1530
+Une carte dans la lueur	A card in the glow	src/aventure/app.ts:1531
+La lueur s’éteint	The glow fades	src/aventure/app.ts:1531
+variante	variant	src/aventure/app.ts:1533
+Rien de neuf : toutes les variantes de vos familles sont déjà à vous. Les prochaines lueurs donneront des cartes des familles que vous rejoindrez.	Nothing new: you already own every variant of your families. The next glows will yield cards from the families you join.	src/aventure/app.ts:1533
+Trouvée	Found	src/aventure/app.ts:1535
+La chasse	The hunt	src/aventure/app.ts:1536
+cartes de la ville	city cards	src/aventure/app.ts:1536
+Votre deck	Your deck	src/aventure/app.ts:1537
+Équipée à la place de sa carte de base.	Equipped in place of its basic card.	src/aventure/app.ts:1537
+À équiper dans l’éditeur de deck.	To equip in the deck editor.	src/aventure/app.ts:1537
+Continuer	Continue	src/aventure/app.ts:1538
+« Ce soir, toute la ville joue aux cartes. »	“Tonight, the whole city is playing cards.”	src/aventure/app.ts:1549
+Le héraut du Tournoi	The Tournament herald	src/aventure/app.ts:1563
+« Personne en ville ne joue mieux que vous. »	“Nobody in the city plays better than you.”	src/aventure/app.ts:1563
+« Duellistes de la ville ! » Sur l’estrade, les quatre chefs lèvent leur bannière. « Quiconque a vaincu les quatre maisons peut prétendre au titre : quatre bannières, un miroir, une finale. » La foule de la Grande Cour se tourne vers vous.	“Duelists of the city!” On the platform, the four leaders raise their banners. “Anyone who has defeated the four houses may claim the title: four banners, a mirror, a final.” The crowd in the Great Court turns toward you.	src/aventure/app.ts:1570
+S’inscrire	Sign up	src/aventure/app.ts:1571
+quatre bannières, un miroir, une finale	four banners, a mirror, a final	src/aventure/app.ts:1575
+Alors, tu te décides ? La foule commence à regarder.	Well, have you made up your mind? The crowd is starting to look.	src/aventure/app.ts:1592
+Toi aussi, ils t’ont fermé la porte du tournoi ? Cartes grises, pas de famille… Alors jouons ici, sur le Quai. Qu’ils voient ce qu’ils ratent.	They shut the tournament door on you too? Gray cards, no family… Then let’s play here, on the Quay. Let them see what they’re missing.	src/aventure/app.ts:1593
+Pas maintenant	Not now	src/aventure/app.ts:1595
+{nom} fend la foule : « {offre} » Puis, plus bas : « Je ne suis pas la seule à avoir vu ton jeu. {autres} l’ont remarqué aussi. Le choix est à toi. »	{nom} pushes through the crowd: “{offre}” Then, more quietly: “I’m not the only one who saw your game. {autres} noticed it too. The choice is yours.”	src/aventure/app.ts:1610
+{nom} fend la foule : « {offre} » Puis, plus bas : « Je ne suis pas le seul à avoir vu ton jeu. {autres} l’ont remarqué aussi. Le choix est à toi. »	{nom} pushes through the crowd: “{offre}” Then, more quietly: “I’m not the only one who saw your game. {autres} noticed it too. The choice is yours.”	src/aventure/app.ts:1611
+« {offre} » {devise}	“{offre}” {devise}	src/aventure/app.ts:1612
+Accepter {la}…	Accept {la}…	src/aventure/app.ts:1614
+Différer	Postpone	src/aventure/app.ts:1615
+« Prends ton temps. Tu me trouveras {lieuDe}. L’invitation tient. »	“Take your time. You’ll find me {lieuDe}. The invitation stands.”	src/aventure/app.ts:1615
+Chercher une autre voie	Seek another path	src/aventure/app.ts:1616
+Les autres voies	The other paths	src/aventure/app.ts:1616
+« Va les voir, c’est ton droit. » {autres}. L’invitation {de} reste valable.	“Go see them, it’s your right.” {autres}. The invitation {de} remains open.	src/aventure/app.ts:1616
+{nom} ({famille}) vous attend {lieuDe}	{nom} ({famille}) is waiting for you {lieuDe}	src/aventure/app.ts:1616
+Rejoindre {la}	Join {la}	src/aventure/app.ts:1627
+Vous recevrez tout de suite	You will receive right away	src/aventure/app.ts:1628
+Les quatre cartes de base {de} (I à IV) : une carte grise de chaque Rang leur cède sa place dans votre deck.	The four basic cards {de} (I to IV): a gray card of each Rank gives up its place to them in your deck.	src/aventure/app.ts:1628
+Ensuite	Then	src/aventure/app.ts:1631
+une variante · {join}	a variant · {join}	src/aventure/app.ts:1633
+une variante	a variant	src/aventure/app.ts:1633
+sa Signature ∞ · {technique}	its Signature ∞ · {technique}	src/aventure/app.ts:1635
+sa Signature ∞	its Signature ∞	src/aventure/app.ts:1635
+Changement de voie : les cartes déjà reçues restent à vous.	Changing paths: the cards you already received stay yours.	src/aventure/app.ts:1636
+Vos adversaires ne comptent que les familles que vous avez rejointes ou dont vous avez engagé le défi : {la} ne comptera qu’à l’engagement de son défi.	Your opponents only count the families you joined or whose challenge you committed to: {la} will only count once you commit to its challenge.	src/aventure/app.ts:1636
+Confirmer l’affiliation	Confirm affiliation	src/aventure/app.ts:1638
+Les autres familles restent ouvertes ; quand {leChef} {de} sera vaincue, vous pourrez engager leur défi à la Salle des Bannières.	The other families remain open; once {leChef} {de} is defeated, you can commit to their challenge at the Hall of Banners.	src/aventure/app.ts:1640
+Les autres familles restent ouvertes ; quand {leChef} {de} sera vaincu, vous pourrez engager leur défi à la Salle des Bannières.	The other families remain open; once {leChef} {de} is defeated, you can commit to their challenge at the Hall of Banners.	src/aventure/app.ts:1641
+Jusqu’à votre premier défi de lieutenant, vous pourrez encore changer de voie.	Until your first lieutenant challenge, you can still change paths.	src/aventure/app.ts:1642
+Revenir	Go back	src/aventure/app.ts:1644
+Bienvenue {aF}	Welcome {aF}	src/aventure/app.ts:1652
+Bienvenue dans {leF}	Welcome to {leF}	src/aventure/app.ts:1652
+« Te voilà des nôtres. Maintenant, montre-moi ce que valent tes nouvelles cartes : je mets en jeu {enjeu}. »	“You’re one of us now. Now show me what your new cards are worth: I’m putting {enjeu} on the line.”	src/aventure/app.ts:1669
+Défier {nom}	Challenge {nom}	src/aventure/app.ts:1670
+Ta cheffe est tombée : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.	Your leader has fallen: if you want to challenge us, commit to our family’s challenge at the Hall of Banners, on the Quay.	src/aventure/app.ts:1688
+Ton chef est tombé : si tu veux nous défier, engage le défi de notre famille à la Salle des Bannières, sur le Quai.	Your leader has fallen: if you want to challenge us, commit to our family’s challenge at the Hall of Banners, on the Quay.	src/aventure/app.ts:1689
+Ta voie est engagée ; viens nous défier quand ta cheffe sera tombée.	Your path is set; come challenge us once your leader has fallen.	src/aventure/app.ts:1691
+Ta voie est engagée ; viens nous défier quand ton chef sera tombé.	Your path is set; come challenge us once your leader has fallen.	src/aventure/app.ts:1692
+« Tu as choisi {la}. {suite} »	“You chose {la}. {suite}”	src/aventure/app.ts:1693
+Si ce n’était pas la bonne voie, il est encore temps.	If that wasn’t the right path, there’s still time.	src/aventure/app.ts:1693
+Rejoindre {la} à la place…	Join {la} instead…	src/aventure/app.ts:1694
+Au revoir	Goodbye	src/aventure/app.ts:1695
+Revanche : en jeu, {nomCarte}, une autre variante de la carte gagnée.	Rematch: at stake, {nomCarte}, another variant of the card won.	src/aventure/app.ts:1703
+Revanche, sans récompense : vos victoires sont déjà au registre.	Rematch, no reward: your victories are already in the register.	src/aventure/app.ts:1703
+En jeu : {enjeu}, et la Technique {technique}.	At stake: {enjeu}, and the Technique {technique}.	src/aventure/app.ts:1705
+la Signature ∞ {de}	the Signature ∞ {de}	src/aventure/app.ts:1705
+ou	or	src/aventure/app.ts:1705
+En jeu : {enjeu}.	At stake: {enjeu}.	src/aventure/app.ts:1706
+« Pas encore. » {raison}	“Not yet.” {raison}	src/aventure/app.ts:1707
+Revanche — {nom}	Rematch — {nom}	src/aventure/app.ts:1711
+Défier — {nom}	Challenge — {nom}	src/aventure/app.ts:1711
+« L’Épreuve du quartier : trois de nos membres, l’un après l’autre. Une défaite, et l’on recommence. »	“The district Trial: three of our members, one after another. One defeat, and you start over.”	src/aventure/app.ts:1728
+Récompense : la variante de Rang I de votre choix (A, B ou C).	Reward: the Rank I variant of your choice (A, B, or C).	src/aventure/app.ts:1728
+Duel {n} sur 3	Duel {n} of 3	src/aventure/app.ts:1729
+« La Joute de la maison se joue avec {contrainte}. »	“The House Joust is played with {contrainte}.”	src/aventure/app.ts:1740
+Récompense : la variante de Rang II de votre choix (A, B ou C).	Reward: the Rank II variant of your choice (A, B, or C).	src/aventure/app.ts:1740
+Rejouer la Joute	Replay the Joust	src/aventure/app.ts:1741
+Jouter	Joust	src/aventure/app.ts:1741
+Ouvrir le deck	Open the deck	src/aventure/app.ts:1743
+L’arène	The arena	src/aventure/app.ts:1751
+La grande scène des duels. Le Championnat des Champions s’ouvre aux duellistes qui ont vaincu les quatre chefs ({n}/4).	The great stage of the duels. The Championship of Champions opens to duelists who have defeated the four leaders ({n}/4).	src/aventure/app.ts:1751
+Personne en ville ne joue mieux que vous. La foule scande votre nom ; Kaï, le premier, vous salue.	Nobody in the city plays better than you. The crowd chants your name; Kaï, the first, salutes you.	src/aventure/app.ts:1756
+Les Quatre Bannières	The Four Banners	src/aventure/app.ts:1763
+Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel ({vaincus}/3). Signature équipée : {signature}.	Defeat three of the four leaders, with a different Signature for each victory, and one that changes with each duel ({vaincus}/3). Equipped Signature: {signature}.	src/aventure/app.ts:1765
+Battez trois des quatre chefs, avec une Signature différente à chaque victoire, et qui change à chaque duel ({vaincus}/3). Signature équipée : aucune.	Defeat three of the four leaders, with a different Signature for each victory, and one that changes with each duel ({vaincus}/3). Equipped Signature: none.	src/aventure/app.ts:1766
+Aucun duel possible avec cette Signature : changez-la dans le deck.	No duel possible with this Signature: change it in the deck.	src/aventure/app.ts:1767
+Le Miroir	The Mirror	src/aventure/app.ts:1776
+« On a commencé ensemble, le soir du tournoi. On finit ensemble. » Kaï a gagné sa place en demi-finale.	“We started together, on tournament night. We finish together.” Kaï earned his place in the semifinal.	src/aventure/app.ts:1777
+{qui} a gagné sa place en demi-finale.	{qui} earned their place in the semifinal.	src/aventure/app.ts:1777
+Son deck est construit sur vos deux familles les plus jouées : {familles}.	Their deck is built on your two most-played families: {familles}.	src/aventure/app.ts:1778
+Affronter {qui}	Face {qui}	src/aventure/app.ts:1780
+La Finale	The Finale	src/aventure/app.ts:1785
+{nom}, {titre}, vous attend. Deux manches gagnantes ; changez de Signature entre deux manches.	{nom}, {titre}, is waiting for you. First to win two rounds; change Signature between rounds.	src/aventure/app.ts:1785
+Jouer la manche	Play the round	src/aventure/app.ts:1786
+« Alors, tu as rejoint {la} ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »	“So, you joined {la}? Me, the Cendre took me. A game, to see who’s learned the most?”	src/aventure/app.ts:1800
+« Alors, toujours sans famille ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »	“So, still without a family? Me, the Cendre took me. A game, to see who’s learned the most?”	src/aventure/app.ts:1801
+« Tu as fait tomber {chef}, à ce qu’on dit. Moi, je monte aussi. {suite} »	“You took down {chef}, they say. I’m rising too. {suite}”	src/aventure/app.ts:1802
+ta cheffe	your leader	src/aventure/app.ts:1802
+ton chef	your leader	src/aventure/app.ts:1802
+Tu mènes, mais pas pour longtemps.	You’re ahead, but not for long.	src/aventure/app.ts:1802
+Et je mène, ne l’oublie pas.	And I’m ahead, don’t forget it.	src/aventure/app.ts:1802
+« Le Championnat approche. On se retrouvera là-bas, j’en suis sûr. En attendant, une dernière pour la route ? »	“The Championship is coming. We’ll meet again there, I’m sure. Meanwhile, one last for the road?”	src/aventure/app.ts:1803
+« Ici, on joue vite et on frappe fort. Une partie, pour voir ce que vaut ta braise ? »	“Here we play fast and strike hard. A game, to see what your ember is worth?”	src/aventure/app.ts:1806
+« Une partie lente, comme on les aime à la Ronce ? Prends ton temps, la nuit est longue. »	“A slow game, the way we like them in the Ronce? Take your time, the night is long.”	src/aventure/app.ts:1807
+« Je lis déjà ton jeu… Une partie pour me prouver le contraire ? »	“I’m already reading your game… A game to prove me wrong?”	src/aventure/app.ts:1808
+« Les astres disaient qu’on jouerait ce soir. Une partie ? »	“The stars said we’d play tonight. A game?”	src/aventure/app.ts:1809
+« Au Port, une partie se joue entre deux marées. Une main, pour voir si tu tiens ? »	“At the Harbor, a game is played between two tides. One hand, to see if you hold?”	src/aventure/app.ts:1814
+« Ici, on joue sous les étoiles, et on compte chaque carte. Une partie ? »	“Up here, we play under the stars, and we count every card. A game?”	src/aventure/app.ts:1815
+{ligneKai} (défi facultatif, sans récompense ; vos duels contre lui : {victoires} sur {total})	{ligneKai} (optional challenge, no reward; your duels against him: {victoires} out of {total})	src/aventure/app.ts:1819
+{n} victoire	{n} victory	src/aventure/app.ts:1819
+{n} victoires	{n} victories	src/aventure/app.ts:1819
+{ligne} (duel de rue, sans récompense)	{ligne} (street duel, no reward)	src/aventure/app.ts:1820
+« Une partie, pour passer le temps ? »	“A game, to pass the time?”	src/aventure/app.ts:1820
+Accepter	Accept	src/aventure/app.ts:1822
+Refuser	Decline	src/aventure/app.ts:1823
+« Le tournoi est réservé aux duellistes des familles. Revenez quand vous appartiendrez à une Voie. » La porte reste close.	“The tournament is reserved for duelists of the families. Come back when you belong to a Path.” The door stays shut.	src/aventure/app.ts:1834
+Engager le défi…	Commit to the challenge…	src/aventure/app.ts:1841
+Le maître de table montre les quatre bannières. « Ici, on engage officiellement le défi d’une famille. Entrer dans son quartier, parler à ses membres ou battre l’un d’eux dans la rue n’engage rien : c’est ici, et nulle part ailleurs. »	The table master points to the four banners. “Here, you officially commit to a family’s challenge. Entering its district, talking to its members, or beating one of them in the street commits you to nothing: it’s here, and nowhere else.”	src/aventure/app.ts:1843
+une variante au choix	a variant of your choice	src/aventure/app.ts:1860
+Les quatre cartes de base {de} sont déjà à vous ({origine}) : rien n’est remis une seconde fois.	The four basic cards {de} are already yours ({origine}): nothing is handed over a second time.	src/aventure/app.ts:1864
+registre	register	src/aventure/app.ts:1864
+La Technique {technique} est déjà apprise.	The Technique {technique} is already learned.	src/aventure/app.ts:1865
+Les quatre cartes de base {de} (I à IV) ; la Technique {technique} est déjà apprise.	The four basic cards {de} (I to IV); the Technique {technique} is already learned.	src/aventure/app.ts:1868
+Les quatre cartes de base {de} (I à IV).	The four basic cards {de} (I to IV).	src/aventure/app.ts:1869
+Votre deck ne change pas ({n} carte grise).	Your deck does not change ({n} gray card).	src/aventure/app.ts:1871
+Votre deck ne change pas ({n} cartes grises).	Your deck does not change ({n} gray cards).	src/aventure/app.ts:1871
+Une carte grise de chaque Rang cède sa place à la Basic du même Rang : {avant} → {apres} cartes grises.	A gray card of each Rank gives way to the Basic of the same Rank: {avant} → {apres} gray cards.	src/aventure/app.ts:1872
+Engager le défi {de}	Commit to the challenge {de}	src/aventure/app.ts:1874
+Déjà à vous	Already yours	src/aventure/app.ts:1875
+Leur maison : {nom} ; ses figures reçoivent les défis {ou}. Dans le quartier, l’Épreuve (une variante de {epreuve} au choix) ; après le bras droit, la Joute de la maison (une variante de {joute} au choix).	Their house: {nom}; its figures take challenges {ou}. In the district, the Trial (a {epreuve} variant of your choice); after the lieutenant, the House Joust (a {joute} variant of your choice).	src/aventure/app.ts:1882
+Leur maison : {nom}, {ou}. Dans le quartier, l’Épreuve (une variante de {epreuve} au choix) ; après le bras droit, la Joute de la maison (une variante de {joute} au choix).	Their house: {nom}, {ou}. In the district, the Trial (a {epreuve} variant of your choice); after the lieutenant, the House Joust (a {joute} variant of your choice).	src/aventure/app.ts:1883
+Engager le défi	Commit to the challenge	src/aventure/app.ts:1887
+Votre famille reste {la}. Les autres défis restent ouverts, dans l’ordre que vous voulez ; une défaite ne ferme rien.	Your family remains {la}. The other challenges stay open, in any order you like; a defeat closes nothing.	src/aventure/app.ts:1887
+Les cartes de base {de} étaient déjà à vous : rien n’est remis une seconde fois (registre des gains).	The basic cards {de} were already yours: nothing is handed over a second time (register of gains).	src/aventure/app.ts:1897
+Votre deck : {format}	Your deck: {format}	src/aventure/app.ts:1898
+Défi {de} engagé	Challenge {de} committed	src/aventure/app.ts:1900
+Une variante au choix	A variant of your choice	src/aventure/app.ts:1920
+à la première victoire	on the first victory	src/aventure/app.ts:1920
+en revanche	on a rematch	src/aventure/app.ts:1921
+Aucune récompense en jeu.	No reward at stake.	src/aventure/app.ts:1923
+En jeu	At stake	src/aventure/app.ts:1929
+La carte qu’il garde, à ramasser après votre victoire.	The card they guard, to pick up after your victory.	src/aventure/app.ts:1929
+Technique	Technique	src/aventure/app.ts:1930
+Points de vie	Hit points	src/aventure/app.ts:1931
+Vous	You	src/aventure/app.ts:1931
+Commencer le duel	Start the duel	src/aventure/app.ts:1933
+Ce duel ne se refuse pas.	This duel cannot be refused.	src/aventure/app.ts:1935
+Vous pourrez l’abandonner depuis le menu du duel, sans rien perdre.	You can forfeit it from the duel menu, losing nothing.	src/aventure/app.ts:1935
+Rencontre inconnue.	Unknown encounter.	src/aventure/app.ts:2003
+Reprise exacte impossible	Exact resume impossible	src/aventure/app.ts:2016
+{raison} Vous pouvez recommencer ce duel depuis le début (même adversaire, même configuration) ou le retirer sans qu’il soit compté.	{raison} You can restart this duel from the beginning (same opponent, same setup) or remove it without it being counted.	src/aventure/app.ts:2016
+Recommencer depuis le début	Restart from the beginning	src/aventure/app.ts:2016
+Retirer ce duel	Remove this duel	src/aventure/app.ts:2016
+Duel en cours retiré (non compté).	Duel in progress removed (not counted).	src/aventure/app.ts:2027
+Reprise exacte impossible : {raison} Duel en cours retiré (non compté).	Exact resume impossible: {raison} Duel in progress removed (not counted).	src/aventure/app.ts:2027
+Duel en pause	Duel paused	src/aventure/app.ts:2056
+Contre {name}. Le duel est sauvegardé à chaque action : en le quittant, vous le reprendrez exactement où il en est.	Against {name}. The duel is saved after every action: if you leave it, you will resume exactly where it stands.	src/aventure/app.ts:2057
+Abandonner…	Forfeit…	src/aventure/app.ts:2058
+Sauvegarder et quitter	Save and quit	src/aventure/app.ts:2058
+Tour : assisté	Turn: assisted	src/aventure/app.ts:2058
+Tour : classique	Turn: classic	src/aventure/app.ts:2058
+Reprendre le duel	Resume the duel	src/aventure/app.ts:2058
+Abandonner le duel ?	Forfeit the duel?	src/aventure/app.ts:2067
+Compté comme un abandon : rien n’est perdu, le défi reste ouvert.	Counted as a forfeit: nothing is lost, the challenge stays open.	src/aventure/app.ts:2067
+Abandonner	Forfeit	src/aventure/app.ts:2067
+automatique	automatic	src/aventure/app.ts:2076
+toujours complète	always full	src/aventure/app.ts:2076
+complète	full	src/aventure/app.ts:2078
+réduite	reduced	src/aventure/app.ts:2078
+minimale	minimal	src/aventure/app.ts:2078
+automatique, {niveau} (pas de carte graphique utilisée)	automatic, {niveau} (no graphics card in use)	src/aventure/app.ts:2079
+automatique, {niveau}	automatic, {niveau}	src/aventure/app.ts:2079
+Duel sauvegardé : « Continuer l’aventure » le reprendra.	Duel saved: “Continue the adventure” will resume it.	src/aventure/app.ts:2106
+Victoire	Victory	src/aventure/app.ts:2152
+contre	against	src/aventure/app.ts:2153
+Choisissez votre {name}	Choose your {name}	src/aventure/app.ts:2155
+La variante choisie entre au registre et remplace la carte de base dans votre deck. Les deux autres se gagnent ensuite, en revanche ou au titre du Championnat.	The chosen variant enters the register and replaces the basic card in your deck. The other two are won later, on a rematch or through the Championship title.	src/aventure/app.ts:2155
+La variante choisie entre au registre et remplace la carte de base dans votre deck. L’autre se gagne ensuite, en revanche ou au titre du Championnat.	The chosen variant enters the register and replaces the basic card in your deck. The other one is won later, on a rematch or through the Championship title.	src/aventure/app.ts:2155
+Prendre cette carte	Take this card	src/aventure/app.ts:2162
+{n} tour	{n} turn	src/aventure/app.ts:2189
+{n} tours	{n} turns	src/aventure/app.ts:2189
+Entraînement	Training	src/aventure/app.ts:2193
++{PV_PAR_COMBAT} PV pour une victoire qui apporte quelque chose : première contre cet adversaire, duel du récit ou carte gagnée.	+{PV_PAR_COMBAT} HP for a win that brings something: first against this opponent, story duel, or card won.	src/aventure/app.ts:2193
+Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.	Your HP do not rise: you had already defeated this opponent, and this duel brings no card.	src/aventure/app.ts:2193
+Seule une victoire fait monter vos PV ; vous ne perdez rien.	Only a win raises your HP; you lose nothing.	src/aventure/app.ts:2193
+passent à	rise to	src/aventure/app.ts:2195
+Ce que la foule a vu	What the crowd saw	src/aventure/app.ts:2198
+Clash gagné en Assaut	Clash won as Assault	src/aventure/app.ts:2200
+Clashes gagnés en Assaut	Clashes won as Assault	src/aventure/app.ts:2200
+Clash gagné en Garde	Clash won as Guard	src/aventure/app.ts:2201
+Clashes gagnés en Garde	Clashes won as Guard	src/aventure/app.ts:2201
+Interférence réussie	Successful Interference	src/aventure/app.ts:2202
+Interférences réussies	Successful Interferences	src/aventure/app.ts:2202
+Entre au registre	Enters the register	src/aventure/app.ts:2204
+Récompense	Reward	src/aventure/app.ts:2204
+Aucune carte cette fois.	No card this time.	src/aventure/app.ts:2205
+Retour en ville	Back to the city	src/aventure/app.ts:2207
+La Grande Cour déborde jusqu’au Belvédère. Sur l’estrade, les quatre chefs lèvent leur bannière, et le héraut proclame : « Le titre de la ville vous revient : personne ne joue mieux ! » Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »	The Great Court overflows all the way to the Belvedere. On the platform, the four leaders raise their banners, and the herald proclaims: “The city’s title is yours: nobody plays better!” Kaï holds out his hand: “Nobody in the city plays better than you. I knew it from the very first night.”	src/aventure/app.ts:2230
+La foule envahit le Parvis. Les quatre chefs se lèvent ; Kaï vous tend la main : « Personne en ville ne joue mieux que toi. Je le savais depuis le premier soir. »	The crowd floods the Forecourt. The four leaders rise; Kaï holds out his hand: “Nobody in the city plays better than you. I knew it from the very first night.”	src/aventure/app.ts:2231
+Le héraut vous attend dans la Grande Cour pour la proclamation.	The herald is waiting for you in the Great Court for the proclamation.	src/aventure/app.ts:2231
+Le titre de la ville	The city’s title	src/aventure/app.ts:2240
+personne ne joue mieux	nobody plays better	src/aventure/app.ts:2240
+La foule	The crowd	src/aventure/app.ts:2273
+« Des cartes grises ont battu la Braise du quai ! Des cartes de rien ! »	“Gray cards beat the Ember of the Quay! Cards from nothing!”	src/aventure/app.ts:2273
+« Avec des cartes grises, tenir tête à Kaï jusqu’au bout… Des cartes de rien ! »	“With gray cards, standing up to Kaï to the very end… Cards from nothing!”	src/aventure/app.ts:2273
+« La prochaine fois, je ne te ferai pas de cadeau. »	“Next time, I won’t go easy on you.”	src/aventure/app.ts:2274
+« Pas mal. Avec des cartes grises. »	“Not bad. With gray cards.”	src/aventure/app.ts:2274
+{nom} s’incline	{nom} bows	src/aventure/app.ts:2307
+Signature {de} gagnée	Signature {de} won	src/aventure/app.ts:2307
+Inscrit une seule fois : un rechargement ou une reprise ne le duplique pas.	Recorded only once: a reload or a resume does not duplicate it.	src/aventure/app.ts:2413
+Avant de jouer devant la foule, une partie d’entraînement à ma table ? Une minute par leçon, pour apprendre le duel en jouant. Kaï peut attendre.	Before playing in front of the crowd, a practice game at my table? One minute per lesson, to learn the duel by playing. Kaï can wait.	src/aventure/app.ts:2429
+Volontiers	Gladly	src/aventure/app.ts:2430
+Je connais le duel	I know the duel	src/aventure/app.ts:2431
+Reprendre	Resume	src/aventure/app.ts:2496
+Deck et collection	Deck and collection	src/aventure/app.ts:2497
+Journal des quêtes	Quest journal	src/aventure/app.ts:2498
+Leçons	Lessons	src/aventure/app.ts:2499
+Récit : {mode}	Story: {mode}	src/aventure/app.ts:2500
+Repère d’objectif : {etat}	Objective marker: {etat}	src/aventure/app.ts:2502
+coupé par l’adresse	turned off by the address	src/aventure/app.ts:2502
+affiché	shown	src/aventure/app.ts:2502
+masqué	hidden	src/aventure/app.ts:2502
+Son : {etat}	Sound: {etat}	src/aventure/app.ts:2504
+coupé	muted	src/aventure/app.ts:2504
+Mouvement réduit : {etat}	Reduced motion: {etat}	src/aventure/app.ts:2505
+imposé par l’adresse	set by the address	src/aventure/app.ts:2505
+oui	yes	src/aventure/app.ts:2505
+non	no	src/aventure/app.ts:2505
+Cinématiques : {etat}	Cutscenes: {etat}	src/aventure/app.ts:2506
+coupées par l’adresse	turned off by the address	src/aventure/app.ts:2506
+Conseils du duel : {etat}	Duel tips: {etat}	src/aventure/app.ts:2507
+coupés par l’adresse	turned off by the address	src/aventure/app.ts:2507
+affichés	shown	src/aventure/app.ts:2507
+masqués	hidden	src/aventure/app.ts:2507
+Tour du duel : {etat}	Duel turn: {etat}	src/aventure/app.ts:2509
+assisté	assisted	src/aventure/app.ts:2509
+classique	classic	src/aventure/app.ts:2509
+Qualité graphique : {etat}	Graphics quality: {etat}	src/aventure/app.ts:2510
+Aide	Help	src/aventure/app.ts:2512
+Aide de l’aventure	Adventure help	src/aventure/app.ts:2512
+Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.	Walk: WASD, ZQSD (AZERTY), arrow keys, or click the ground (Shift: slow step). Talk, enter, leave: E, Enter, or Space, or click the bubble. Esc: menu. In Free Roam, cards glitter around the city, one or two per chapter: pick them up; some are guarded by a street player, and passersby marked “?” put you on the trail (Journal: “The cards of the city”). Only one Technique at the start: the street’s other Technique is won against a first junior member, each family’s against its leader. With a controller (Xbox, PlayStation…): left stick or D-pad to walk and to move from one button to the next, A (Cross) to talk and confirm, B (Circle) to go back, Start (Options) for the menu; a cutscene is skipped with B or Start. Markers: “!” a challenge or a scene, “?” someone to listen to. The city’s card players look straight ahead: stepping into their line of sight means accepting their challenge (a “!” bubble lights up and they come to you); go behind them or take cover at a stall to avoid them. Kaï bursts in at certain moments of your story; the current objective is shown at the top, and the Journal tracks your quests.	src/aventure/app.ts:2512
+En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.	In Free Roam, a golden diamond shows where the next step of the story takes place, or the passage leading to it; “Objective marker”, in this menu, hides it.	src/aventure/app.ts:2512
+Deck : seize cartes, quatre par Rang, une Signature au plus, une ou deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque victoire qui apporte quelque chose : la première contre chaque adversaire, les duels du récit, une carte gagnée ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.	Deck: sixteen cards, four per Rank, at most one Signature, one or two Techniques; the Collection tells you how to win each card. Your HP rise by 3 with every win that brings something: the first against each opponent, story duels, a card won; a defeat costs you nothing, the challenge stays open. After your leader, commit to the other families at the Hall of Banners; the four leaders defeated open the Championship of Champions. The adventure is saved at every step, a duel at every action (duel menu: save and quit). Duels play like in the standard game (duel help: “?” button); tips, one at a time, explain each phase and each card signal the first time it appears (“Duel tips”, in this menu). The table master gives playable one-minute lessons: the duel basics before the prologue, then each new element when you obtain it; “Lessons”, in this menu, replays them all. Sound is adjusted in this menu (“Sound”). The big moments of your story play as cutscenes (first arrival in a district, Kaï bursting in, your affiliation, a defeated leader, a new chapter, the Championship): Esc, Space, Enter, or “Skip” to skip them; “Cutscenes”, in this menu, turns them off. “Story”, in this menu, switches from Free Roam, where you walk the city, to the Guided Story, a film in sequences: the scenes follow one another, and the Preparation, before each duel, gathers the deck, the journal, and the street players; you can switch whenever you like, losing nothing.	src/aventure/app.ts:2512
+Écran titre	Title screen	src/aventure/app.ts:2513
+Valider	Confirm	src/aventure/app.ts:2545
+Annuler	Cancel	src/aventure/app.ts:2546
+Conseils du duel	Duel tips	src/aventure/app.ts:2554
+Un conseil à la fois, au-dessus des commandes du duel, la première fois qu’une situation se présente : les phases du tour, puis les signaux des cartes (RÉVÉLER, ARMÉ, la pastille de déclenchement, les temps forts, les regards privés). « Compris » le range. Conseils lus : {lus}.	One tip at a time, above the duel controls, the first time a situation comes up: the turn phases, then the card signals (REVEAL, ARMED, the trigger badge, key moments, private looks). “Got it” puts it away. Tips read: {lus}.	src/aventure/app.ts:2555
+Ils sont coupés par l’adresse de la page.	They are turned off by the page address.	src/aventure/app.ts:2556
+Masquer les conseils	Hide the tips	src/aventure/app.ts:2558
+Afficher les conseils	Show the tips	src/aventure/app.ts:2558
+Tout réafficher	Show everything again	src/aventure/app.ts:2559
+coupée	off	src/aventure/app.ts:2567
+Son	Sound	src/aventure/app.ts:2569
+Effets, ambiances et musique, synthétisés par le jeu. Volume : {volume} % (coupé) ; musique : {musique}.	Effects, ambiences, and music, synthesized by the game. Volume: {volume}% (muted); music: {musique}.	src/aventure/app.ts:2571
+Effets, ambiances et musique, synthétisés par le jeu. Volume : {volume} % ; musique : {musique}.	Effects, ambiences, and music, synthesized by the game. Volume: {volume}%; music: {musique}.	src/aventure/app.ts:2572
+Le son est désactivé par l’adresse de la page.	Sound is disabled by the page address.	src/aventure/app.ts:2573
+Activer le son	Turn sound on	src/aventure/app.ts:2575
+Couper le son	Mute sound	src/aventure/app.ts:2575
+Volume −	Volume −	src/aventure/app.ts:2576
+Volume +	Volume +	src/aventure/app.ts:2577
+Musique −	Music −	src/aventure/app.ts:2578
+Musique +	Music +	src/aventure/app.ts:2579
+Neutre	Neutral	src/aventure/app.ts:2599
+Collection	Collection	src/aventure/app.ts:2601
+Registre des gains	Register of gains	src/aventure/app.ts:2601
+Rang {ROMAIN}	Rank {ROMAIN}	src/aventure/app.ts:2609
+Case {n} : neutre — changer	Slot {n}: neutral — change	src/aventure/app.ts:2612
+Case {n} : {carte} — changer	Slot {n}: {carte} — change	src/aventure/app.ts:2612
+Choisissez une case pour la changer.	Choose a slot to change it.	src/aventure/app.ts:2617
+Peut y entrer : une neutre, ou la Basic ou une variante possédée d’une identité qui n’est pas déjà dans le deck.	Can go in: a neutral, or the Basic or an owned variant of an identity that is not already in the deck.	src/aventure/app.ts:2617
+Rang {rang} : mettre dans cette case	Rank {rang}: put in this slot	src/aventure/app.ts:2619
+Aucune autre carte possédée pour cette case (une identité ne se joue qu’une fois).	No other owned card for this slot (an identity can only be played once).	src/aventure/app.ts:2619
+{version} (en place)	{version} (in place)	src/aventure/app.ts:2623
+Aucune	None	src/aventure/app.ts:2624
+Signature ({n} possédée, une seule équipée)	Signature ({n} owned, only one equipped)	src/aventure/app.ts:2628
+Signature ({n} possédées, une seule équipée)	Signature ({n} owned, only one equipped)	src/aventure/app.ts:2628
+Signature (aucune : battez un chef)	Signature (none: defeat a leader)	src/aventure/app.ts:2628
+Techniques ({length} sur 2)	Techniques ({length} of 2)	src/aventure/app.ts:2630
+Deck valide (seize cartes, quatre par Rang) — modifications non enregistrées.	Valid deck (sixteen cards, four per Rank) — unsaved changes.	src/aventure/app.ts:2631
+Deck valide (seize cartes, quatre par Rang).	Valid deck (sixteen cards, four per Rank).	src/aventure/app.ts:2631
+Deck enregistré.	Deck saved.	src/aventure/app.ts:2634
+Enregistrer et fermer	Save and close	src/aventure/app.ts:2634
+Annuler les changements	Discard changes	src/aventure/app.ts:2635
+dans le deck	in the deck	src/aventure/app.ts:2644
+Cartes familiales et Signatures :	Family cards and Signatures:	src/aventure/app.ts:2646
+sur {total}	out of {total}	src/aventure/app.ts:2646
+Rien n’est caché : survolez une carte pour savoir comment la gagner.	Nothing is hidden: hover over a card to learn how to win it.	src/aventure/app.ts:2646
+Neutres (la populace)	Neutrals (the commoners)	src/aventure/app.ts:2647
+{dansDeck} dans le deck	{dansDeck} in the deck	src/aventure/app.ts:2648
+Basic {ROMAIN}	Basic {ROMAIN}	src/aventure/app.ts:2653
+Signature	Signature	src/aventure/app.ts:2654
+Techniques	Techniques	src/aventure/app.ts:2655
+(équipée)	(equipped)	src/aventure/app.ts:2656
+{n} gain inscrit	{n} gain recorded	src/aventure/app.ts:2661
+{n} gains inscrits	{n} gains recorded	src/aventure/app.ts:2661
+Chaque gain est inscrit une fois, avec son origine : une reprise n’en ajoute jamais ; une revanche gagnée ne donne qu’une variante pas encore possédée.	Each gain is recorded once, with its origin: a resume never adds any; a rematch won only gives a variant you do not own yet.	src/aventure/app.ts:2661
+Modifications du deck abandonnées.	Deck changes discarded.	src/aventure/app.ts:2668
+{faites} sur {length}	{faites} of {length}	src/aventure/app.ts:2687
+Les familles	The families	src/aventure/app.ts:2691
+Derniers duels	Latest duels	src/aventure/app.ts:2693
+Aucun duel joué.	No duel played.	src/aventure/app.ts:2696
+QA seulement	QA only	src/aventure/app.ts:2721
+la salle de jeu de cartes	the card-game hall	src/aventure/app.ts:2766
+la rue, le Quai la nuit	the street, the Quay at night	src/aventure/app.ts:2766
+le Fanal	the Fanal	src/aventure/app.ts:2766
+l’arène	the arena	src/aventure/app.ts:2766
+à la Maison du Chantier, à l’ouest du Quai	at the House of the Worksite, on the west of the Quay	src/aventure/app.ts:2768
+devant le Fanal, sur le Quai	in front of the Fanal, on the Quay	src/aventure/app.ts:2768
+dans les Ruelles, près de la fontaine	in the Alleys, near the fountain	src/aventure/app.ts:2768
+sur le Parvis de l’arène	on the Arena Forecourt	src/aventure/app.ts:2768
+une variante au choix de {carte} ({variantes})	a variant of your choice of {carte} ({variantes})	src/aventure/app.ts:2771
+Format standard : 17 cartes, sans carte grise ; le validateur du mode Duel l’accepte tel quel.	Standard format: 17 cards, no gray card; the Duel mode validator accepts it as is.	src/aventure/app.ts:2773
+votre famille	your family	src/aventure/app.ts:2775
+défi à engager	challenge to commit to	src/aventure/app.ts:2775
+défi engagé	challenge committed	src/aventure/app.ts:2775
+chef vaincu	leader defeated	src/aventure/app.ts:2775
+pas encore	not yet	src/aventure/app.ts:2775
+Quelle que soit l’issue, la foule a tout vu.	Whatever the outcome, the crowd saw it all.	src/aventure/app.ts:2784
+Le titre est à vous : les variantes qui vous manquaient encore entrent au registre.	The title is yours: the variants you were still missing enter the register.	src/aventure/app.ts:2785
+Le Championnat avance : aucune carte avant le titre.	The Championship moves forward: no card before the title.	src/aventure/app.ts:2785
+Rien n’est perdu : la manche peut se rejouer.	Nothing is lost: the round can be replayed.	src/aventure/app.ts:2785
+La série repart du début.	The series restarts from the beginning.	src/aventure/app.ts:2787
+Épreuve remportée : la variante de votre choix entre au registre.	Trial won: the variant of your choice enters the register.	src/aventure/app.ts:2788
+Épreuve rejouée : la variante suivante entre au registre.	Trial replayed: the next variant enters the register.	src/aventure/app.ts:2788
+Épreuve remportée : ses trois variantes sont déjà à vous.	Trial won: you already own its three variants.	src/aventure/app.ts:2790
+Duel gagné : la série continue.	Duel won: the series continues.	src/aventure/app.ts:2790
+Rien n’est perdu : la Joute peut se rejouer.	Nothing is lost: the Joust can be replayed.	src/aventure/app.ts:2793
+Joute remportée : la variante de votre choix entre au registre.	Joust won: the variant of your choice enters the register.	src/aventure/app.ts:2794
+Joute rejouée : la variante suivante entre au registre.	Joust replayed: the next variant enters the register.	src/aventure/app.ts:2794
+Joute remportée : ses trois variantes sont déjà à vous.	Joust won: you already own its three variants.	src/aventure/app.ts:2795
+Kaï encaisse : rien à gagner au registre, mais il ne l’oubliera pas.	Kaï takes it: nothing to gain in the register, but he won’t forget.	src/aventure/app.ts:2797
+Kaï reviendra : tant que vous ne l’avez pas battu, il reste sur votre chemin.	Kaï will be back: as long as you haven’t beaten him, he stays on your path.	src/aventure/app.ts:2797
+Le gardien s’écarte : la carte qu’il gardait est à vous.	The guardian steps aside: the card they were guarding is yours.	src/aventure/app.ts:2798
+Le gardien garde sa carte : revenez le défier.	The guardian keeps their card: come back to challenge them.	src/aventure/app.ts:2798
+Rien n’est perdu : le défi reste ouvert.	Nothing is lost: the challenge stays open.	src/aventure/app.ts:2800
+Votre victoire entre au registre : la variante de votre choix.	Your victory enters the register: the variant of your choice.	src/aventure/app.ts:2801
+Revanche : la variante suivante entre au registre.	Rematch: the next variant enters the register.	src/aventure/app.ts:2801
+Votre victoire entre au registre.	Your victory enters the register.	src/aventure/app.ts:2801
+Revanche : rien de nouveau au registre (aucune duplication ; tout ce que ce défi donne est déjà à vous).	Rematch: nothing new in the register (no duplicates; everything this challenge gives is already yours).	src/aventure/app.ts:2802
+Partie gagnée : la ville en parle (aucune carte en jeu).	Game won: the city is talking about it (no card at stake).	src/aventure/app.ts:2805
+Partie perdue : rien n’est perdu, la ville en reparle.	Game lost: nothing is lost, the city will talk about it again.	src/aventure/app.ts:2805
+sur le Quai	on the Quay	src/aventure/app.ts:2808
+dans les Ruelles (sortie ouest du Quai)	in the Alleys (west exit of the Quay)	src/aventure/app.ts:2808
+sur le Parvis de l’arène (sortie est du Quai)	on the Arena Forecourt (east exit of the Quay)	src/aventure/app.ts:2808
+dans la Grande Cour, au cœur de la ville	in the Great Court, in the heart of the city	src/aventure/app.ts:2808
+sur la Place du Fanal (au bout ouest de la cour de la Chapelle)	on Fanal Square (at the west end of Chapel Court)	src/aventure/app.ts:2808
+dans la Ville haute (au bout ouest du Belvédère)	in the Upper Town (at the west end of the Belvedere)	src/aventure/app.ts:2808
+Prologue	Prologue	src/aventure/app.ts:2811
+Chapitre I, la maison	Chapter I, the house	src/aventure/app.ts:2811
+Chapitre II, les trois voies	Chapter II, the three paths	src/aventure/app.ts:2811
+Chapitre III, les trois voies	Chapter III, the three paths	src/aventure/app.ts:2811
+Chapitre IV, les trois voies	Chapter IV, the three paths	src/aventure/app.ts:2811
+Chapitre V, le Championnat	Chapter V, the Championship	src/aventure/app.ts:2811
+Titre remporté	Title won	src/aventure/app.ts:2811
+Défaite	Defeat	src/aventure/app.ts:2812
+Abandon	Forfeit	src/aventure/app.ts:2812
+Duel public contre {nom}	Public duel against {nom}	src/aventure/app.ts:2830
+Épreuve du quartier {deF}	District Trial {deF}	src/aventure/app.ts:2833
+Joute de la maison {deF}	House Joust {deF}	src/aventure/app.ts:2834
+{capital}, pour une carte {lieu}	{capital}, for a card {lieu}	src/aventure/app.ts:2836
+Une carte gardée	A guarded card	src/aventure/app.ts:2836
+Championnat, poule : {nom}	Championship, pool: {nom}	src/aventure/app.ts:2837
+Championnat, le Miroir	Championship, the Mirror	src/aventure/app.ts:2837
+Championnat, la Finale	Championship, the Finale	src/aventure/app.ts:2837
+pas encore rencontrée	not yet met	src/aventure/app.ts:2841
+a remarqué votre jeu	has noticed your play	src/aventure/app.ts:2841
+vous invite	is inviting you	src/aventure/app.ts:2841
+défi officiel engagé	official challenge committed	src/aventure/app.ts:2841
+Seize cartes neutres	Sixteen neutral cards	src/aventure/app.ts:2844
+Cartes de base {deF}	Basic cards {deF}	src/aventure/app.ts:2845
+Technique {v}	Technique {v}	src/aventure/app.ts:2846
+« Encore ? Soit. Je joue chaque partie comme la première. »	“Again? Fine. I play every game like it’s the first.”	src/aventure/app.ts:2851
+« Voyons si tu tiens la distance. »	“Let’s see if you can go the distance.”	src/aventure/app.ts:2852
+« Avant {leChef}, il y a moi. »	“Before {leChef}, there’s me.”	src/aventure/app.ts:2852
+« Tout ce chemin jusqu’à moi. Montre-moi pourquoi. »	“All this way to me. Show me why.”	src/aventure/app.ts:2852
+{name}, Puissance {power}, sans famille ni effet	{name}, Power {power}, no family or effect	src/aventure/app.ts:2876
+{n} neutre	{n} neutral	src/aventure/app.ts:2888
+{n} neutres	{n} neutrals	src/aventure/app.ts:2888
+Signature {nom}	Signature {nom}	src/aventure/app.ts:2888
+sans Signature	no Signature	src/aventure/app.ts:2888
+Voir une carte de la main adverse.	See a card from the opponent’s hand.	src/aventure/app.ts:2892
+Changer une carte de sa main.	Swap a card in your hand.	src/aventure/app.ts:2892
+face à {chef}	against {chef}	src/aventure/app.ts:2896
+{text} Elle s’apprend en battant {chef}.	{text} It is learned by defeating {chef}.	src/aventure/app.ts:2896
+Seize cartes grises	Sixteen gray cards	src/aventure/app.ts:2915
+quatre par Rang	four per Rank	src/aventure/app.ts:2915
+Signature ∞	Signature ∞	src/aventure/app.ts:2918
 Pression, prise de risque offensive	Pressure and offensive risk-taking	src/game/catalog/cards.ts:14
 Information, camouflage et perturbation	Information, concealment, and disruption	src/game/catalog/cards.ts:15
 Garde, contrôle et préservation	Guard, control, and preservation	src/game/catalog/cards.ts:16
@@ -695,7 +705,7 @@ Si la Garde gagne et Repousse effectivement une carte cachée : vous voyez priv�
 Si la Garde gagne contre Assaut : soigne 2 PV après le Clash, sans dépasser PV max.	If the Guard wins against an Assault: heals 2 HP after the Clash, without exceeding max HP.	src/game/catalog/cards.ts:62
 Entrave	Shackle	src/game/catalog/cards.ts:63
 Primaire · Garde	Primary · Guard	src/game/catalog/cards.ts:63
-Si elle gagne contre Assaut et Repousse une carte cachée (Basic) : la cible va sous la pioche adverse au lieu de la main.	If it wins against an Assault and Repels a hidden card (Basic): the target goes under the opponent’s draw pile instead of their hand.	src/game/catalog/cards.ts:63
+Si elle gagne contre Assaut et Repousse une carte cachée (Repoussement de base) : la cible va sous la pioche adverse au lieu de la main.	If it wins against an Assault and Repels a hidden card (basic Repulsion): the target goes under the opponent’s draw pile instead of their hand.	src/game/catalog/cards.ts:63
 Ténacité	Tenacity	src/game/catalog/cards.ts:64
 Si la Garde perd malgré l’Amplification et que Ténacité n’est pas Interférée : retourne sous votre pioche au lieu de la défausse.	If the Guard loses despite the Amplification and Tenacity is not Interfered with: goes back under your draw pile instead of the discard pile.	src/game/catalog/cards.ts:64
 Repère	Bearing	src/game/catalog/cards.ts:65
@@ -796,7 +806,7 @@ Révélée : masque votre autre Secondaire	Revealed: hides your other Secondary	
 Interfère un Rang IV : éteint l’effet de la Primaire adverse	Interferes with a Rank IV: shuts down the opposing Primary’s effect	src/game/catalog/cardText.ts:19
 Garde qui Repousse une carte cachée : vous voyez laquelle	Guard that Repels a hidden card: you see which one	src/game/catalog/cardText.ts:20
 Garde victorieuse contre un Assaut : soin 2 PV	Guard that beats an Assault: heal 2 HP	src/game/catalog/cardText.ts:21
-Garde qui Repousse une Basic : sous la pioche adverse	Guard that Repels a Basic: under the opponent’s draw pile	src/game/catalog/cardText.ts:22
+Garde qui Repousse une carte cachée : sous la pioche adverse	Guard that Repels a hidden card: under the opponent’s draw pile	src/game/catalog/cardText.ts:22
 Garde vaincue : revient sous votre pioche	Defeated Guard: returns under your draw pile	src/game/catalog/cardText.ts:23
 Révélée : voyez le sommet de votre pioche	Revealed: see the top of your draw pile	src/game/catalog/cardText.ts:24
 Affinité +1 avec une Primaire de toute famille	Affinity +1 with a Primary from any family	src/game/catalog/cardText.ts:25
@@ -955,22 +965,23 @@ Effet masqué	Masked effect	src/presentation/activations.ts:253
 Effet d’une Secondaire {famille} masquée (case {n}).	Effect of a masked {famille} Secondary (slot {n}).	src/presentation/activations.ts:255
 Effet d’une Secondaire {famille} masquée du rival (case {n}).	Effect of a masked {famille} Secondary of the rival (slot {n}).	src/presentation/activations.ts:256
 ANNULÉE	CANCELED	src/presentation/activations.ts:263
-ÉTEINT PAR SILENCE	SHUT DOWN BY SILENCE	src/presentation/activations.ts:277
-{detail} (neutralisé par une Secondaire {famille} masquée).	{detail} (neutralized by a masked {famille} Secondary).	src/presentation/activations.ts:278
-−{drain} INSIGHT	−{drain} INSIGHT	src/presentation/activations.ts:289
-Soin	Heal	src/presentation/activations.ts:296
-+{amount} PV	+{amount} HP	src/presentation/activations.ts:296
-Une Secondaire cachée	A hidden Secondary	src/presentation/activations.ts:300
-SOUS LA PIOCHE	UNDER THE DRAW PILE	src/presentation/activations.ts:303
-{what} retourne sous votre pioche.	{what} goes back under your draw pile.	src/presentation/activations.ts:305
-{what} retourne dans votre main.	{what} returns to your hand.	src/presentation/activations.ts:305
-{what} retourne sous la pioche du rival.	{what} goes back under the rival’s draw pile.	src/presentation/activations.ts:306
-{what} retourne dans la main du rival.	{what} returns to the rival’s hand.	src/presentation/activations.ts:306
-Effet masqué ({famille})	Masked effect ({famille})	src/presentation/activations.ts:318
-{name} (vous) : {detail}	{name} (you): {detail}	src/presentation/activations.ts:319
-{name} (rival) : {detail}	{name} (rival): {detail}	src/presentation/activations.ts:319
-Conditions non remplies	Conditions not met	src/presentation/activations.ts:322
-Condition non remplie	Condition not met	src/presentation/activations.ts:322
+ÉTEINT PAR SILENCE	SHUT DOWN BY SILENCE	src/presentation/activations.ts:278
+ABSORPTION DE MOITIÉ	HALF ABSORPTION	src/presentation/activations.ts:278
+{detail} (neutralisé par une Secondaire {famille} masquée).	{detail} (neutralized by a masked {famille} Secondary).	src/presentation/activations.ts:279
+−{drain} INSIGHT	−{drain} INSIGHT	src/presentation/activations.ts:290
+Soin	Heal	src/presentation/activations.ts:297
++{amount} PV	+{amount} HP	src/presentation/activations.ts:297
+Une Secondaire cachée	A hidden Secondary	src/presentation/activations.ts:301
+SOUS LA PIOCHE	UNDER THE DRAW PILE	src/presentation/activations.ts:304
+{what} retourne sous votre pioche.	{what} goes back under your draw pile.	src/presentation/activations.ts:306
+{what} retourne dans votre main.	{what} returns to your hand.	src/presentation/activations.ts:306
+{what} retourne sous la pioche du rival.	{what} goes back under the rival’s draw pile.	src/presentation/activations.ts:307
+{what} retourne dans la main du rival.	{what} returns to the rival’s hand.	src/presentation/activations.ts:307
+Effet masqué ({famille})	Masked effect ({famille})	src/presentation/activations.ts:319
+{name} (vous) : {detail}	{name} (you): {detail}	src/presentation/activations.ts:320
+{name} (rival) : {detail}	{name} (rival): {detail}	src/presentation/activations.ts:320
+Conditions non remplies	Conditions not met	src/presentation/activations.ts:323
+Condition non remplie	Condition not met	src/presentation/activations.ts:323
 Cliquer pour continuer	Click to continue	src/presentation/activationStage.ts:188
 Carte masquée	Masked card	src/presentation/activationStage.ts:216
 {who} · privé	{who} · private	src/presentation/activationStage.ts:228
@@ -1006,51 +1017,51 @@ Le rival Interfère sur {target} : {issue}	The rival Interferes on {target}: {is
 Le soutien visé est ANNULÉ (il ne compte pas).	The targeted support is CANCELED (it does not count).	src/presentation/beats.ts:86
 Cette Interférence est elle-même annulée en retour (passe simultanée unique).	This Interference is itself canceled in return (single simultaneous pass).	src/presentation/beats.ts:86
 ∞ ({name}, Signature)	∞ ({name}, Signature)	src/presentation/beats.ts:100
-{name} (annulé)	{name} (canceled)	src/presentation/beats.ts:107
-{name} +{value} (affinité +1)	{name} +{value} (affinity +1)	src/presentation/beats.ts:107
-Rang : Vous {score} contre {scoreRival}	Rank: You {score} against {scoreRival}	src/presentation/beats.ts:113
-Vous : {vous}. Rival : {rival}. Le Rang décide la priorité ; la Puissance décide les blessures.	You: {vous}. Rival: {rival}. Rank decides priority; Power decides the damage.	src/presentation/beats.ts:114
-Égalité de priorité : impacts simultanés	Priority tie: simultaneous impacts	src/presentation/beats.ts:124
-Deux Gardes : aucun Clash offensif	Two Guards: no offensive Clash	src/presentation/beats.ts:125
-Votre Garde tient : Assaut bloqué	Your Guard holds: Assault blocked	src/presentation/beats.ts:126
-La Garde du rival tient : Assaut bloqué	The rival’s Guard holds: Assault blocked	src/presentation/beats.ts:126
-Vous gagnez au Rang… mais 0 blessure	You win on Rank… but 0 damage	src/presentation/beats.ts:127
-Le rival gagne au Rang… mais 0 blessure	The rival wins on Rank… but 0 damage	src/presentation/beats.ts:127
-Vous dominez le Clash	You dominate the Clash	src/presentation/beats.ts:128
-Le rival domine le Clash	The rival dominates the Clash	src/presentation/beats.ts:128
-La Garde absorbe tout : Puissance {power} − {absorbed} = 0. Victoire au Rang, aucune blessure.	The Guard absorbs everything: Power {power} − {absorbed} = 0. Win on Rank, no damage.	src/presentation/beats.ts:133
-Vous perdez {amount} PV (dont {fixed} fixes)	You lose {amount} HP ({fixed} of it fixed)	src/presentation/beats.ts:147
-Vous perdez {amount} PV	You lose {amount} HP	src/presentation/beats.ts:147
-Le rival perd {amount} PV (dont {fixed} fixes)	The rival loses {amount} HP ({fixed} of it fixed)	src/presentation/beats.ts:148
-Le rival perd {amount} PV	The rival loses {amount} HP	src/presentation/beats.ts:148
-Multiplicateur : vous ×{vous}, rival ×{rival}.	Multiplier: you ×{vous}, rival ×{rival}.	src/presentation/beats.ts:150
-Impacts simultanés.	Simultaneous impacts.	src/presentation/beats.ts:151
-Vous récupérez {amount} PV	You recover {amount} HP	src/presentation/beats.ts:163
-Le rival récupère {amount} PV	The rival recovers {amount} HP	src/presentation/beats.ts:163
-Soin appliqué après le Clash (sans dépasser le maximum).	Healing applied after the Clash (without exceeding the maximum).	src/presentation/beats.ts:163
-non rempli	not met	src/presentation/beats.ts:173
-Effet masqué (vous, {famille}) : {status}	Masked effect (you, {famille}): {status}	src/presentation/beats.ts:176
-Effet masqué (rival, {famille}) : {status}	Masked effect (rival, {famille}): {status}	src/presentation/beats.ts:176
-{name} (vous, masquée) : {status}	{name} (you, masked): {status}	src/presentation/beats.ts:179
-{name} (vous) : {status}	{name} (you): {status}	src/presentation/beats.ts:180
-{name} (rival) : {status}	{name} (rival): {status}	src/presentation/beats.ts:180
-{who} : +1 Insight	{who}: +1 Insight	src/presentation/beats.ts:197
-{who} : −{drain} Insight	{who}: −{drain} Insight	src/presentation/beats.ts:200
-{n} Secondaire(s) engagée(s) consommée(s)	{n} committed Secondary card(s) consumed	src/presentation/beats.ts:208
-Primaire {cardTitle} (vous) → retour en main	Primary {cardTitle} (you) → back to hand	src/presentation/beats.ts:212
-Primaire {cardTitle} (le rival) → retour en main	Primary {cardTitle} (the rival) → back to hand	src/presentation/beats.ts:212
-sommet de la pioche	top of the draw pile	src/presentation/beats.ts:216
-reste active ({reason})	stays active ({reason})	src/presentation/beats.ts:216
-Toutes rejoignent leur défausse ; les Secondaires conservées restent en jeu.	All join their discard pile; kept Secondaries stay in play.	src/presentation/beats.ts:217
-{who} renonce au Repoussement	{who} gives up the Repulsion	src/presentation/beats.ts:223
-Repoussement : {what} renvoyée	Repulsion: {what} sent back	src/presentation/beats.ts:223
-Sous la pioche de son propriétaire.	Under its owner’s draw pile.	src/presentation/beats.ts:223
-Dans la main de son propriétaire : elle devra être reposée et rechargée.	Into its owner’s hand: it will have to be placed again and recharged.	src/presentation/beats.ts:223
-DOUBLE K.-O. — prolongation	DOUBLE KO — overtime	src/presentation/beats.ts:227
-1 PV chacun ; cartes, terrain et Insight conservés.	1 HP each; cards, board, and Insight kept.	src/presentation/beats.ts:227
-Victoire !	Victory!	src/presentation/beats.ts:228
-Le rival tombe à 0 PV.	The rival drops to 0 HP.	src/presentation/beats.ts:228
-Vous tombez à 0 PV.	You drop to 0 HP.	src/presentation/beats.ts:228
+{name} (annulé)	{name} (canceled)	src/presentation/beats.ts:109
+{name} +{value} (affinité +1)	{name} +{value} (affinity +1)	src/presentation/beats.ts:109
+Rang : Vous {score} contre {scoreRival}	Rank: You {score} against {scoreRival}	src/presentation/beats.ts:118
+Vous : {vous}. Rival : {rival}. Le Rang décide la priorité ; la Puissance décide les blessures.	You: {vous}. Rival: {rival}. Rank decides priority; Power decides the damage.	src/presentation/beats.ts:119
+Égalité de priorité : impacts simultanés	Priority tie: simultaneous impacts	src/presentation/beats.ts:129
+Deux Gardes : aucun Clash offensif	Two Guards: no offensive Clash	src/presentation/beats.ts:130
+Votre Garde tient : Assaut bloqué	Your Guard holds: Assault blocked	src/presentation/beats.ts:131
+La Garde du rival tient : Assaut bloqué	The rival’s Guard holds: Assault blocked	src/presentation/beats.ts:131
+Vous gagnez au Rang… mais 0 blessure	You win on Rank… but 0 damage	src/presentation/beats.ts:132
+Le rival gagne au Rang… mais 0 blessure	The rival wins on Rank… but 0 damage	src/presentation/beats.ts:132
+Vous dominez le Clash	You dominate the Clash	src/presentation/beats.ts:133
+Le rival domine le Clash	The rival dominates the Clash	src/presentation/beats.ts:133
+La Garde absorbe tout : Puissance {power} − {absorbed} = 0. Victoire au Rang, aucune blessure.	The Guard absorbs everything: Power {power} − {absorbed} = 0. Win on Rank, no damage.	src/presentation/beats.ts:138
+Vous perdez {amount} PV (dont {fixed} fixes)	You lose {amount} HP ({fixed} of it fixed)	src/presentation/beats.ts:152
+Vous perdez {amount} PV	You lose {amount} HP	src/presentation/beats.ts:152
+Le rival perd {amount} PV (dont {fixed} fixes)	The rival loses {amount} HP ({fixed} of it fixed)	src/presentation/beats.ts:153
+Le rival perd {amount} PV	The rival loses {amount} HP	src/presentation/beats.ts:153
+Multiplicateur : vous ×{vous}, rival ×{rival}.	Multiplier: you ×{vous}, rival ×{rival}.	src/presentation/beats.ts:155
+Impacts simultanés.	Simultaneous impacts.	src/presentation/beats.ts:156
+Vous récupérez {amount} PV	You recover {amount} HP	src/presentation/beats.ts:168
+Le rival récupère {amount} PV	The rival recovers {amount} HP	src/presentation/beats.ts:168
+Soin appliqué après le Clash (sans dépasser le maximum).	Healing applied after the Clash (without exceeding the maximum).	src/presentation/beats.ts:168
+non rempli	not met	src/presentation/beats.ts:178
+Effet masqué (vous, {famille}) : {status}	Masked effect (you, {famille}): {status}	src/presentation/beats.ts:181
+Effet masqué (rival, {famille}) : {status}	Masked effect (rival, {famille}): {status}	src/presentation/beats.ts:181
+{name} (vous, masquée) : {status}	{name} (you, masked): {status}	src/presentation/beats.ts:184
+{name} (vous) : {status}	{name} (you): {status}	src/presentation/beats.ts:185
+{name} (rival) : {status}	{name} (rival): {status}	src/presentation/beats.ts:185
+{who} : +1 Insight	{who}: +1 Insight	src/presentation/beats.ts:202
+{who} : −{drain} Insight	{who}: −{drain} Insight	src/presentation/beats.ts:205
+{n} Secondaire(s) engagée(s) consommée(s)	{n} committed Secondary card(s) consumed	src/presentation/beats.ts:213
+Primaire {cardTitle} (vous) → retour en main	Primary {cardTitle} (you) → back to hand	src/presentation/beats.ts:217
+Primaire {cardTitle} (le rival) → retour en main	Primary {cardTitle} (the rival) → back to hand	src/presentation/beats.ts:217
+sommet de la pioche	top of the draw pile	src/presentation/beats.ts:221
+reste active ({reason})	stays active ({reason})	src/presentation/beats.ts:221
+Toutes rejoignent leur défausse ; les Secondaires conservées restent en jeu.	All join their discard pile; kept Secondaries stay in play.	src/presentation/beats.ts:222
+{who} renonce au Repoussement	{who} gives up the Repulsion	src/presentation/beats.ts:228
+Repoussement : {what} renvoyée	Repulsion: {what} sent back	src/presentation/beats.ts:228
+Sous la pioche de son propriétaire.	Under its owner’s draw pile.	src/presentation/beats.ts:228
+Dans la main de son propriétaire : elle devra être reposée et rechargée.	Into its owner’s hand: it will have to be placed again and recharged.	src/presentation/beats.ts:228
+DOUBLE K.-O. — prolongation	DOUBLE KO — overtime	src/presentation/beats.ts:232
+1 PV chacun ; cartes, terrain et Insight conservés.	1 HP each; cards, board, and Insight kept.	src/presentation/beats.ts:232
+Victoire !	Victory!	src/presentation/beats.ts:233
+Le rival tombe à 0 PV.	The rival drops to 0 HP.	src/presentation/beats.ts:233
+Vous tombez à 0 PV.	You drop to 0 HP.	src/presentation/beats.ts:233
 Début	Start	src/presentation/board.ts:33
 Engagement	Commitment	src/presentation/board.ts:35
 Révélation · Tactique	Reveal · Tactics	src/presentation/board.ts:37
@@ -1660,6 +1671,14 @@ Peu commune	Uncommon	src/art/palette.ts:41
 Rare	Rare	src/art/palette.ts:42
 Épique	Epic	src/art/palette.ts:43
 Légendaire	Legendary	src/art/palette.ts:44
+Partie non enregistrée	Game not saved	src/i18n/changer.ts:48
+Votre partie n’a pas pu être enregistrée dans ce navigateur. Changer de langue recharge le jeu : ce qui n’est pas enregistré serait perdu.	Your game could not be saved in this browser. Changing language reloads the game: anything not saved would be lost.	src/i18n/changer.ts:48
+Changer quand même	Change anyway	src/i18n/changer.ts:48
+Garder ma partie	Keep my game	src/i18n/changer.ts:48
+Changer de langue ?	Change language?	src/i18n/changer.ts:72
+Un duel est sauvegardé (aventure ou jeu standard). Changer de langue recommence vos duels en cours depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.	A duel is saved (adventure or standard game). Changing language restarts your duels in progress from the beginning (same opponent, same setup); nothing else is lost.	src/i18n/changer.ts:73
+Un duel est en cours. Changer de langue le recommence depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.	A duel is in progress. Changing language restarts it from the beginning (same opponent, same setup); nothing else is lost.	src/i18n/changer.ts:73
+Changer de langue	Change language	src/i18n/changer.ts:74
 et	and	src/i18n/index.ts:115
 Comment jouer	How to play	src/main.ts:94
 1. Début de tour : la main se complète à 4. 2. Préparation : cliquez vos Secondaires cachées pour les révéler (elles deviennent ACTIVES). 3. Engagement : glissez (ou cliquez puis cliquez la case) une carte sur la Primaire et choisissez ASSAUT ou GARDE ; une nouvelle Secondaire facultative se pose face cachée en CHARGEMENT. 4. Les Primaires sont révélées simultanément. 5. Cliquez vos Secondaires ACTIVES pour choisir en secret : Conserver, Rang, Dégâts (Assaut) ou Interférer (puis cible). 6. Résolution : Rang = priorité ; Puissance = dégâts et absorption.	1. Start of turn: your hand is topped up to 4. 2. Preparation: click your hidden Secondaries to reveal them (they become ACTIVE). 3. Commitment: drag (or click, then click the slot) a card onto the Primary and choose ASSAULT or GUARD; a new optional Secondary is placed face down and starts CHARGING. 4. The Primaries are revealed simultaneously. 5. Click your ACTIVE Secondaries to choose in secret: Keep, Rank, Damage (Assault) or Interfere (then a target). 6. Resolution: Rank = priority; Power = damage and absorption.	src/main.ts:95
@@ -1741,7 +1760,7 @@ Insight et Techniques	Insight and Techniques	src/shell/help.ts:36
 Insight : réserve de 0 à 2 (départ 1), +1 par tour au plus (Garde victorieuse contre Assaut, Interférence réussie, certains effets).	Insight: a reserve from 0 to 2 (starting at 1), at most +1 per turn (winning Guard against an Assault, successful Interference, some effects).	src/shell/help.ts:37
 Une Technique par tour, payée à la déclaration : Sondage (1), Recentrage (1), Lecture (2), Ancrage (1), Rupture (2), Dissipation (1). Leur fenêtre s’affiche dans les commandes.	One Technique per turn, paid on declaration: Probe (1), Refocus (1), Read (2), Anchor (1), Breach (2), Dispel (1). Their window appears in the controls.	src/shell/help.ts:38
 Apprendre en jouant	Learn by playing	src/shell/help.ts:40
-Le menu « Apprendre » (accueil) ouvre les leçons du maître de table : six leçons de base, une minute chacune (le Clash, Assaut ou Garde, les Secondaires, les choix tactiques, Interférer, Insight et Technique), puis une leçon par élément (familles, effets des variantes, regards privés, chaque Technique, la Signature, la prolongation). Chaque leçon se rejoue à volonté.	The “Learn” menu (home) opens the table master’s lessons: six basic lessons, one minute each (the Clash, Assault or Guard, Secondaries, tactical choices, Interfere, Insight and Technique), then one lesson per element (families, variant effects, private looks, each Technique, the Signature, overtime). Every lesson can be replayed at will.	src/shell/help.ts:41
+Le menu « Apprendre » (accueil) ouvre les leçons du maître de table : sept leçons de base, une minute chacune (le Clash, Assaut ou Garde, les Secondaires, les choix tactiques, Interférer, Insight et Technique, Repousser et remplacer), puis une leçon par élément (familles, effets des variantes, regards privés, chaque Technique, la Signature, la révision face à une Signature, la prolongation). Chaque leçon se rejoue à volonté.	The “Learn” menu (home) opens the table master’s lessons: seven basic lessons, one minute each (the Clash, Assault or Guard, Secondaries, tactical choices, Interfere, Insight and Technique, Repel and replace), then one lesson per element (families, variant effects, private looks, each Technique, the Signature, revising against a Signature, overtime). Every lesson can be replayed at will.	src/shell/help.ts:41
 Lire le rival	Reading the rival	src/shell/help.ts:43
 Le rival est une IA qui ne voit que ce que vous verriez à sa place. Ses expressions et répliques réagissent aux seuls faits publics : ce ne sont pas des indices sur ses choix secrets.	The rival is an AI that only sees what you would see in their place. Their expressions and lines react only to public facts: they are not clues about their secret choices.	src/shell/help.ts:44
 Vues, commandes et raccourcis	Views, controls, and shortcuts	src/shell/help.ts:46
@@ -1770,34 +1789,34 @@ Volume : {pourcent} % (son désactivé par l’adresse)	Volume: {pourcent}% (sou
 Musique : {pourcent} %	Music: {pourcent}%	src/shell/options.ts:51
 Musique : coupée	Music: off	src/shell/options.ts:51
 Modifiable hors duel	Changeable outside a duel	src/shell/options.ts:62
-Conseils pendant le duel	Tips during the duel	src/shell/options.ts:66
-Affichés	Shown	src/shell/options.ts:66
-Masqués	Hidden	src/shell/options.ts:66
-Conseils déjà lus : {nombre}	Tips already read: {nombre}	src/shell/options.ts:67
-Collection (mode démo)	Collection (demo mode)	src/shell/options.ts:68
-Progression	Progression	src/shell/options.ts:68
-Tout le catalogue	Full catalog	src/shell/options.ts:68
-démo	demo	src/shell/options.ts:69
- « Tout le catalogue » rend équipables les 48 variantes (A, B et C), 4 Signatures et 6 Techniques sans les débloquer : réversible, sans effet sur l’historique. Revenir en « Progression » peut rendre votre deck illégal : il faudra le corriger avant le prochain duel.	 “Full catalog” makes all 48 variants (A, B, and C), 4 Signatures, and 6 Techniques equippable without unlocking them: reversible, with no effect on history. Switching back to “Progression” may make your deck illegal: you will need to fix it before the next duel.	src/shell/options.ts:69
-Seed esthétique (illustrations, rival)	Aesthetic seed (illustrations, rival)	src/shell/options.ts:71
-Appliquer	Apply	src/shell/options.ts:74
-Seed esthétique : entier positif attendu.	Aesthetic seed: a positive integer is expected.	src/shell/options.ts:76
-N’affecte jamais le tirage des cartes	Never affects the card draw	src/shell/options.ts:82
-Sauvegarde locale	Local save	src/shell/options.ts:85
-Enregistrée automatiquement dans ce navigateur à chaque étape (aucun compte, aucun envoi réseau). Une copie de secours de la version précédente est conservée.	Saved automatically in this browser at every step (no account, no network sending). A backup copy of the previous version is kept.	src/shell/options.ts:86
-Stockage local indisponible : la progression sera perdue à la fermeture.	Local storage unavailable: progress will be lost when you close the page.	src/shell/options.ts:86
-Exporter (fichier)	Export (file)	src/shell/options.ts:88
-Effacer la sauvegarde…	Erase the save…	src/shell/options.ts:90
-Options	Options	src/shell/options.ts:92
-Duel en pause — les réglages s’appliquent immédiatement, sans rien changer aux règles.	Duel paused — settings apply immediately, without changing the rules.	src/shell/options.ts:92
-Présentation et accessibilité : aucun réglage ne modifie les règles du duel.	Presentation and accessibility: no setting changes the duel rules.	src/shell/options.ts:92
-Fichier de sauvegarde à importer	Save file to import	src/shell/options.ts:100
-Import refusé : {reason}	Import refused: {reason}	src/shell/options.ts:105
-Importer cette sauvegarde ?	Import this save?	src/shell/options.ts:106
-Profil « {nom} », {duels} duel(s). La progression actuelle sera remplacée (elle reste disponible une fois comme copie de secours).	Profile “{nom}”, {duels} duel(s). Your current progress will be replaced (it stays available once as a backup copy).	src/shell/options.ts:106
-Importer	Import	src/shell/options.ts:106
-Sauvegarde importée.	Save imported.	src/shell/options.ts:112
-Importer…	Import…	src/shell/options.ts:115
+Conseils pendant le duel	Tips during the duel	src/shell/options.ts:75
+Affichés	Shown	src/shell/options.ts:75
+Masqués	Hidden	src/shell/options.ts:75
+Conseils déjà lus : {nombre}	Tips already read: {nombre}	src/shell/options.ts:76
+Collection (mode démo)	Collection (demo mode)	src/shell/options.ts:77
+Progression	Progression	src/shell/options.ts:77
+Tout le catalogue	Full catalog	src/shell/options.ts:77
+démo	demo	src/shell/options.ts:78
+ « Tout le catalogue » rend équipables les 48 variantes (A, B et C), 4 Signatures et 6 Techniques sans les débloquer : réversible, sans effet sur l’historique. Revenir en « Progression » peut rendre votre deck illégal : il faudra le corriger avant le prochain duel.	 “Full catalog” makes all 48 variants (A, B, and C), 4 Signatures, and 6 Techniques equippable without unlocking them: reversible, with no effect on history. Switching back to “Progression” may make your deck illegal: you will need to fix it before the next duel.	src/shell/options.ts:78
+Seed esthétique (illustrations, rival)	Aesthetic seed (illustrations, rival)	src/shell/options.ts:80
+Appliquer	Apply	src/shell/options.ts:83
+Seed esthétique : entier positif attendu.	Aesthetic seed: a positive integer is expected.	src/shell/options.ts:85
+N’affecte jamais le tirage des cartes	Never affects the card draw	src/shell/options.ts:91
+Sauvegarde locale	Local save	src/shell/options.ts:94
+Enregistrée automatiquement dans ce navigateur à chaque étape (aucun compte, aucun envoi réseau). Une copie de secours de la version précédente est conservée.	Saved automatically in this browser at every step (no account, no network sending). A backup copy of the previous version is kept.	src/shell/options.ts:95
+Stockage local indisponible : la progression sera perdue à la fermeture.	Local storage unavailable: progress will be lost when you close the page.	src/shell/options.ts:95
+Exporter (fichier)	Export (file)	src/shell/options.ts:97
+Effacer la sauvegarde…	Erase the save…	src/shell/options.ts:99
+Options	Options	src/shell/options.ts:101
+Duel en pause — les réglages s’appliquent immédiatement, sans rien changer aux règles.	Duel paused — settings apply immediately, without changing the rules.	src/shell/options.ts:101
+Présentation et accessibilité : aucun réglage ne modifie les règles du duel.	Presentation and accessibility: no setting changes the duel rules.	src/shell/options.ts:101
+Fichier de sauvegarde à importer	Save file to import	src/shell/options.ts:109
+Import refusé : {reason}	Import refused: {reason}	src/shell/options.ts:114
+Importer cette sauvegarde ?	Import this save?	src/shell/options.ts:115
+Profil « {nom} », {duels} duel(s). La progression actuelle sera remplacée (elle reste disponible une fois comme copie de secours).	Profile “{nom}”, {duels} duel(s). Your current progress will be replaced (it stays available once as a backup copy).	src/shell/options.ts:115
+Importer	Import	src/shell/options.ts:115
+Sauvegarde importée.	Save imported.	src/shell/options.ts:121
+Importer…	Import…	src/shell/options.ts:124
 victoire	victory	src/shell/screens.ts:27
 défaite	defeat	src/shell/screens.ts:27
 abandon	forfeit	src/shell/screens.ts:27
@@ -1936,7 +1955,7 @@ Lire le Clash	Reading the Clash	src/shell/tips.ts:27
 Le RANG décide qui l’emporte ; la PUISSANCE fait les dégâts. Une Garde victorieuse bloque tout ; dominée, elle absorbe la moitié de sa Puissance, mais au moins 1 dégât passe. Une Garde gagnée contre un Assaut rapporte 1 Insight.	RANK decides who wins; POWER deals the damage. A winning Guard blocks everything; when dominated, it absorbs half its Power, but at least 1 damage gets through. A Guard that beats an Assault earns 1 Insight.	src/shell/tips.ts:27
 Pourquoi 0 dégât ?	Why 0 damage?	src/shell/tips.ts:28
 Victoire au Rang mais Puissance absorbée : la Garde adverse retranche la moitié de sa Puissance à la vôtre, sans jamais tout annuler (avenant 07 : ce cas n’arrive plus). Pour frapper plus fort, amplifiez les DÉGÂTS d’un Assaut.	Win on Rank but Power absorbed: the opposing Guard subtracts half its Power from yours, never canceling it all (amendment 07: this case no longer happens). To hit harder, amplify the DAMAGE of an Assault.	src/shell/tips.ts:28
-L’Insight paie vos deux Techniques équipées (coût 1 ou 2, une par tour). On en gagne surtout par une Garde victorieuse contre un Assaut ou une Interférence réussie (+1 par tour au plus).	Insight pays for your two equipped Techniques (cost 1 or 2, one per turn). You mostly gain it from a winning Guard against an Assault or a successful Interference (+1 per turn at most).	src/shell/tips.ts:29
+L’Insight paie vos Techniques équipées (coût 1 ou 2, une par tour). On en gagne surtout par une Garde victorieuse contre un Assaut ou une Interférence réussie (+1 par tour au plus).	Insight pays for your equipped Techniques (cost 1 or 2, one per turn). You mostly gain it from a winning Guard against an Assault or a successful Interference (+1 per turn at most).	src/shell/tips.ts:29
 RÉVÉLER : un effet à la révélation	REVEAL: an effect on reveal	src/shell/tips.ts:31
 Le bandeau « RÉVÉLER : … » signale une réserve dont l’effet joue au moment où vous la révélez (un regard, une pioche, un soin…). La révéler reste un choix : cachée, elle garde son mystère.	The “REVEAL: …” banner flags a reserve whose effect plays the moment you reveal it (a look, a draw, a heal…). Revealing it remains a choice: hidden, it keeps its mystery.	src/shell/tips.ts:31
 ARMÉ : un effet en attente	ARMED: a pending effect	src/shell/tips.ts:32
@@ -2113,7 +2132,7 @@ Rupture : ma Secondaire retourne en main.	Breach: my Secondary returns to hand.	
 Lever un camouflage avant l’engagement.	Lift a concealment before committing.	src/lecons/catalogue.ts:403
 J’ai révélé Dissimulation : mon autre Secondaire est masquée. Dissipation (1 Insight) neutralise ce camouflage jusqu’à la fin du tour. Utilise Dissipation sur ma Dissimulation.	I revealed Concealment: my other Secondary is masked. Dispel (1 Insight) neutralizes that concealment until the end of the turn. Use Dispel on my Concealment.	src/lecons/catalogue.ts:410
 Dissipation sur ma Dissimulation.	Dispel on my Concealment.	src/lecons/catalogue.ts:410
-Le camouflage est levé : tu as vu ma carte masquée. Ce que j’avais déjà vu, je l’ai vu ; Dissipation n’efface rien.	The concealment is lifted: you saw my masked card. What you had already seen, you saw; Dispel erases nothing.	src/lecons/catalogue.ts:411
+Le camouflage est levé : tu as vu ma carte masquée. Ce que j’avais déjà vu, je l’ai vu ; Dissipation n’efface rien.	The concealment is lifted: you saw my masked card. What I had already seen, I saw; Dispel erases nothing.	src/lecons/catalogue.ts:411
 Camouflage levé.	Concealment lifted.	src/lecons/catalogue.ts:411
 La Signature	The Signature	src/lecons/catalogue.ts:416
 Rang ∞, annoncée dès son engagement ; l’adversaire peut réviser.	Rank ∞, announced as soon as it is committed; the opponent may revise.	src/lecons/catalogue.ts:416
@@ -2179,7 +2198,7 @@ Du nouveau dans ton jeu : {noms}. Une minute à ma table pour l’essayer, avant
 {resume} Une minute à ma table pour l’essayer, avant de la jouer pour de bon ?	{resume} A minute at my table to try it out, before playing it for real?	src/lecons/ecrans.ts:124
 Elles restent dans le menu « Leçons ».	They stay in the “Lessons” menu.	src/lecons/ecrans.ts:125
 Je découvre les jeux de cartes	I’m new to card games	src/lecons/progression.ts:17
-Les six leçons, dans l’ordre, avec toutes les explications.	The six lessons, in order, with every explanation.	src/lecons/progression.ts:17
+Les sept leçons, dans l’ordre, avec toutes les explications.	The seven lessons, in order, with every explanation.	src/lecons/progression.ts:17
 J’ai l’habitude des jeux de cartes	I’m used to card games	src/lecons/progression.ts:18
 Les trois leçons de ce qui diffère des autres jeux, phrases courtes.	The three lessons on what differs from other games, in short sentences.	src/lecons/progression.ts:18
 Je connais Les Quatre Voies	I know Les Quatre Voies	src/lecons/progression.ts:19
@@ -2447,8 +2466,8 @@ Une piste : {piste}	A lead: {piste}	src/aventure/quetes.ts:114
 Une carte gardée ({quartier}) : une lueur, et quelqu’un devant	A guarded card ({quartier}): a glimmer, and someone standing in front	src/aventure/quetes.ts:115
 Une lueur quelque part ({quartier}) ; les passants en parlent	A glimmer somewhere ({quartier}); passersby are talking about it	src/aventure/quetes.ts:116
 Compétitions {deF} (facultatives)	Competitions {deF} (optional)	src/aventure/quetes.ts:123
-Épreuve du quartier (trois duels) : {nomV}	District Trial (three duels): {nomV}	src/aventure/quetes.ts:124
-Joute de la maison ({texte}) : {nomV}	House Joust ({texte}): {nomV}	src/aventure/quetes.ts:125
+Épreuve du quartier (trois duels) : une variante de {carte} au choix	District Trial (three duels): a {carte} variant of your choice	src/aventure/quetes.ts:124
+Joute de la maison ({texte}) : une variante de {carte} au choix	House Joust ({texte}): a {carte} variant of your choice	src/aventure/quetes.ts:125
 le Quai	the Quay	src/aventure/quetes.ts:134
 le Parvis	the Forecourt	src/aventure/quetes.ts:134
 les Ruelles	the Alleys	src/aventure/quetes.ts:134
@@ -2653,55 +2672,57 @@ pose de revue (QA)	review pose (QA)	src/app/controller.ts:625
 Les cartes se posent pendant la phase d’Engagement.	Cards are placed during the Commitment phase.	src/app/controller.ts:767
 Une Signature ne peut jamais être Secondaire (Primaire uniquement).	A Signature can never be a Secondary (Primary only).	src/app/controller.ts:770
 Emplacement occupé : utilisez l’emplacement libre.	Slot occupied: use the free slot.	src/app/controller.ts:773
-Recentrage : réponds d’abord « Utiliser » (puis choisis la carte) ou « Non ».	Refocus: first answer “Use” (then choose the card) or “No”.	src/app/controller.ts:816
-Posez d’abord une Primaire.	Place a Primary first.	src/app/controller.ts:874
-Une Primaire est obligatoire.	A Primary is required.	src/app/controller.ts:897
-Choisissez le mode de la Primaire : ASSAUT ou GARDE.	Choose the Primary’s mode: ASSAULT or GUARD.	src/app/controller.ts:898
-Recentrage : cliquez la carte de main à placer sous la pioche.	Refocus: click the hand card to place under the draw pile.	src/app/controller.ts:937
-Secondaire en chargement : révélation possible au tour suivant seulement.	Secondary charging: it can only be revealed next turn.	src/app/controller.ts:949
-Cette Secondaire est déjà active.	This Secondary is already active.	src/app/controller.ts:950
-Ancrage : désignez une de vos Secondaires engagées (Rang, Dégâts ou Interférer).	Anchor: designate one of your committed Secondaries (Rank, Damage, or Interfere).	src/app/controller.ts:984
-Secondaire en chargement : inutilisable ce tour.	Secondary charging: unusable this turn.	src/app/controller.ts:991
-Réserve cachée inactive : révélez-la au début d’un tour pour l’utiliser.	Hidden reserve inactive: reveal it at the start of a turn to use it.	src/app/controller.ts:992
-Dégâts exige une Primaire en Assaut	Damage requires an Assault Primary	src/app/controller.ts:1005
-Rang imprimé insuffisant	Printed Rank too low	src/app/controller.ts:1008
-Aucune Secondaire adverse active	No active opposing Secondary	src/app/controller.ts:1008
-Interférer : cliquez une Secondaire adverse active (surlignée).	Interfere: click an active opposing Secondary (highlighted).	src/app/controller.ts:1041
-Dissipation : visez la Secondaire adverse qui maintient le camouflage (Dissimulation).	Dispel: target the opposing Secondary maintaining the concealment (Concealment).	src/app/controller.ts:1056
-Cible de Repoussement non admissible (seules les Secondaires cachées, sauf Emprise/Rupture).	Invalid Repulsion target (hidden Secondaries only, except Grip/Breach).	src/app/controller.ts:1061
-Rupture : visez une Secondaire adverse active.	Breach: target an active opposing Secondary.	src/app/controller.ts:1066
-Interférence : la cible doit être une Secondaire adverse ACTIVE (pas cachée ni en chargement).	Interference: the target must be an ACTIVE opposing Secondary (not hidden or charging).	src/app/controller.ts:1074
-Interférence : Rang imprimé insuffisant contre cette cible.	Interference: printed Rank too low against this target.	src/app/controller.ts:1075
-Rupture exige une Primaire en Garde.	Breach requires a Guard Primary.	src/app/controller.ts:1091
-Ancrage : cliquez une de vos Secondaires engagées.	Anchor: click one of your committed Secondaries.	src/app/controller.ts:1094
-Rupture : cliquez une Secondaire adverse active.	Breach: click an active opposing Secondary.	src/app/controller.ts:1094
-Dissipation : aucune Dissimulation adverse à viser.	Dispel: no opposing Concealment to target.	src/app/controller.ts:1293
-sa Secondaire masquée peut changer l’issue	their masked Secondary may change the outcome	src/app/controller.ts:1358
- (sans sa Secondaire masquée)	 (without their masked Secondary)	src/app/controller.ts:1369
-Deux Gardes : aucune blessure	Two Guards: no damage	src/app/controller.ts:1401
-Égalité d’Assauts : impacts simultanés	Assault tie: simultaneous impacts	src/app/controller.ts:1402
-Votre Garde l’emporte	Your Guard wins	src/app/controller.ts:1403
-La Garde adverse l’emporte	The opposing Guard wins	src/app/controller.ts:1403
-Vous dominez au Rang mais la Garde absorbe tout (0)	You dominate on Rank but the Guard absorbs everything (0)	src/app/controller.ts:1404
-Vous dominez au Rang	You dominate on Rank	src/app/controller.ts:1404
-Le rival domine au Rang	The rival dominates on Rank	src/app/controller.ts:1404
-+{n} (affinité +1)	+{n} (affinity +1)	src/app/controller.ts:1419
-×{coef} (même famille)	×{coef} (same family)	src/app/controller.ts:1422
-×{coef} ({nom})	×{coef} ({nom})	src/app/controller.ts:1423
-impassible	impassive	src/app/controller.ts:1430
-concentré·e	focused	src/app/controller.ts:1430
-sûr·e de soi	confident	src/app/controller.ts:1430
-narquois·e	smug	src/app/controller.ts:1430
-satisfait·e	pleased	src/app/controller.ts:1430
-triomphant·e	triumphant	src/app/controller.ts:1431
-surpris·e	surprised	src/app/controller.ts:1431
-touché·e	pained	src/app/controller.ts:1431
-contrarié·e	annoyed	src/app/controller.ts:1431
-furieux·se	furious	src/app/controller.ts:1431
-soulagé·e	relieved	src/app/controller.ts:1432
-abattu·e	dejected	src/app/controller.ts:1432
-réfléchit	thinking	src/app/controller.ts:1432
-stupéfait·e	shocked	src/app/controller.ts:1432
+Cette carte part déjà à la défausse : choisissez-en une autre pour le Recentrage.	This card is already going to the discard pile: choose another one for Refocus.	src/app/controller.ts:809
+Recentrage : réponds d’abord « Utiliser » (puis choisis la carte) ou « Non ».	Refocus: first answer “Use” (then choose the card) or “No”.	src/app/controller.ts:821
+Posez d’abord une Primaire.	Place a Primary first.	src/app/controller.ts:879
+Une Primaire est obligatoire.	A Primary is required.	src/app/controller.ts:902
+Choisissez le mode de la Primaire : ASSAUT ou GARDE.	Choose the Primary’s mode: ASSAULT or GUARD.	src/app/controller.ts:903
+Recentrage : cliquez la carte de main à placer sous la pioche.	Refocus: click the hand card to place under the draw pile.	src/app/controller.ts:942
+Secondaire en chargement : révélation possible au tour suivant seulement.	Secondary charging: it can only be revealed next turn.	src/app/controller.ts:954
+Cette Secondaire est déjà active.	This Secondary is already active.	src/app/controller.ts:955
+Ancrage : désignez une de vos Secondaires engagées (Rang, Dégâts ou Interférer).	Anchor: designate one of your committed Secondaries (Rank, Damage, or Interfere).	src/app/controller.ts:989
+Secondaire en chargement : inutilisable ce tour.	Secondary charging: unusable this turn.	src/app/controller.ts:996
+Réserve cachée inactive : révélez-la au début d’un tour pour l’utiliser.	Hidden reserve inactive: reveal it at the start of a turn to use it.	src/app/controller.ts:997
+Dégâts exige une Primaire en Assaut	Damage requires an Assault Primary	src/app/controller.ts:1010
+Rang imprimé insuffisant	Printed Rank too low	src/app/controller.ts:1013
+Aucune Secondaire adverse active	No active opposing Secondary	src/app/controller.ts:1013
+Interférer : cliquez une Secondaire adverse active (surlignée).	Interfere: click an active opposing Secondary (highlighted).	src/app/controller.ts:1046
+Dissipation : visez la Secondaire adverse qui maintient le camouflage (Dissimulation).	Dispel: target the opposing Secondary maintaining the concealment (Concealment).	src/app/controller.ts:1061
+Cible de Repoussement non admissible (seules les Secondaires cachées, sauf Emprise/Rupture).	Invalid Repulsion target (hidden Secondaries only, except Grip/Breach).	src/app/controller.ts:1066
+Rupture : visez une Secondaire adverse active.	Breach: target an active opposing Secondary.	src/app/controller.ts:1071
+Interférence : la cible doit être une Secondaire adverse ACTIVE (pas cachée ni en chargement).	Interference: the target must be an ACTIVE opposing Secondary (not hidden or charging).	src/app/controller.ts:1079
+Interférence : Rang imprimé insuffisant contre cette cible.	Interference: printed Rank too low against this target.	src/app/controller.ts:1080
+Rupture exige une Primaire en Garde.	Breach requires a Guard Primary.	src/app/controller.ts:1096
+Ancrage : cliquez une de vos Secondaires engagées.	Anchor: click one of your committed Secondaries.	src/app/controller.ts:1099
+Rupture : cliquez une Secondaire adverse active.	Breach: click an active opposing Secondary.	src/app/controller.ts:1099
+Dissipation : aucune Dissimulation adverse à viser.	Dispel: no opposing Concealment to target.	src/app/controller.ts:1298
+sa Secondaire masquée peut changer l’issue	their masked Secondary may change the outcome	src/app/controller.ts:1363
+ (sans sa Secondaire masquée)	 (without their masked Secondary)	src/app/controller.ts:1374
+Deux Gardes : aucune blessure	Two Guards: no damage	src/app/controller.ts:1406
+Égalité d’Assauts : impacts simultanés	Assault tie: simultaneous impacts	src/app/controller.ts:1407
+Votre Garde l’emporte	Your Guard wins	src/app/controller.ts:1408
+La Garde adverse l’emporte	The opposing Guard wins	src/app/controller.ts:1408
+Vous dominez au Rang mais la Garde absorbe tout (0)	You dominate on Rank but the Guard absorbs everything (0)	src/app/controller.ts:1409
+Vous dominez au Rang	You dominate on Rank	src/app/controller.ts:1409
+Le rival domine au Rang	The rival dominates on Rank	src/app/controller.ts:1409
++{n} (affinité +1)	+{n} (affinity +1)	src/app/controller.ts:1434
++{n} ({nom})	+{n} ({nom})	src/app/controller.ts:1434
+×{coef} (même famille)	×{coef} (same family)	src/app/controller.ts:1437
+×{coef} ({nom})	×{coef} ({nom})	src/app/controller.ts:1438
+impassible	impassive	src/app/controller.ts:1445
+concentré·e	focused	src/app/controller.ts:1445
+sûr·e de soi	confident	src/app/controller.ts:1445
+narquois·e	smug	src/app/controller.ts:1445
+satisfait·e	pleased	src/app/controller.ts:1445
+triomphant·e	triumphant	src/app/controller.ts:1446
+surpris·e	surprised	src/app/controller.ts:1446
+touché·e	pained	src/app/controller.ts:1446
+contrarié·e	annoyed	src/app/controller.ts:1446
+furieux·se	furious	src/app/controller.ts:1446
+soulagé·e	relieved	src/app/controller.ts:1447
+abattu·e	dejected	src/app/controller.ts:1447
+réfléchit	thinking	src/app/controller.ts:1447
+stupéfait·e	shocked	src/app/controller.ts:1447
 Éclaireur	Scout	src/game/ai/memory.ts:40
 Clairvoyance voilée	Veiled Clairvoyance	src/game/ai/memory.ts:40
 Détour	Detour	src/game/ai/memory.ts:40
@@ -2719,60 +2740,61 @@ Rusé	Sly	src/game/ai/policy.ts:54
 Vicieux	Vicious	src/game/ai/policy.ts:55
 Masquée	Masked	src/game/ai/policy.ts:65
 Garde victorieuse	Winning Guard	src/game/engine/clash.ts:84
-neutralisée par Silence	neutralized by Silence	src/game/engine/clash.ts:290
-gagne l’égalité : les dégâts adverses ne s’appliquent pas	wins the tie: the opponent’s damage does not apply	src/game/engine/clash.ts:295
-égalité contre une autre Équinoxe	tie against another Equinox	src/game/engine/clash.ts:296
-pas d’égalité de score	no score tie	src/game/engine/clash.ts:296
-Interférée	Interfered with	src/game/engine/clash.ts:307
-la Garde absorbe 2 de moins	the Guard absorbs 2 less	src/game/engine/clash.ts:308
-la Garde n’absorbe que le quart de sa Puissance	the Guard only absorbs a quarter of its Power	src/game/engine/clash.ts:308
-victoire en Assaut contre une Garde requise	a win as an Assault against a Guard is required	src/game/engine/clash.ts:309
-neutralisé par Silence	neutralized by Silence	src/game/engine/clash.ts:313
-la Garde dominée absorbe les trois quarts de sa Puissance	the dominated Guard absorbs three quarters of its Power	src/game/engine/clash.ts:314
-la Garde n’est pas dominée	the Guard is not dominated	src/game/engine/clash.ts:314
-aucun Assaut à absorber	no Assault to absorb	src/game/engine/clash.ts:318
-+2 dégâts fixes	+2 fixed damage	src/game/engine/clash.ts:334
-soutien Dégâts valide présent	a valid Damage support is present	src/game/engine/clash.ts:335
-pas de victoire contre un Assaut	no win against an Assault	src/game/engine/clash.ts:335
-3 dégâts fixes simultanés	3 simultaneous fixed damage	src/game/engine/clash.ts:341
-pas de défaite contre un Assaut	no defeat against an Assault	src/game/engine/clash.ts:342
-+2 dégâts fixes (avance exacte de 1)	+2 fixed damage (exact lead of 1)	src/game/engine/clash.ts:349
-victoire blessante avec exactement 1 point d’avance requise	a damaging win with exactly 1 point of lead is required	src/game/engine/clash.ts:350
-Primaire battue : {n} dégâts fixes subis par son propriétaire	Defeated Primary: {n} fixed damage taken by its owner	src/game/engine/clash.ts:360
-+2 dégâts fixes à l’adversaire	+2 fixed damage to the opponent	src/game/engine/clash.ts:366
-annulée	canceled	src/game/engine/clash.ts:367
-Interférence sans succès	Interference without success	src/game/engine/clash.ts:367
-+{n} dégât fixe à l’adversaire	+{n} fixed damage to the opponent	src/game/engine/clash.ts:374
-+{n} dégâts fixes à l’adversaire	+{n} fixed damage to the opponent	src/game/engine/clash.ts:374
-la Garde ne gagne pas contre un Assaut	the Guard does not win against an Assault	src/game/engine/clash.ts:375
-la Garde victorieuse ne Repousse pas et ne gagne pas d’Insight	the winning Guard does not Repel and does not gain Insight	src/game/engine/clash.ts:398
-pas de défaite contre une Garde	no defeat against a Guard	src/game/engine/clash.ts:399
-soin 2 PV	heal 2 HP	src/game/engine/clash.ts:412
-la Garde ne gagne pas	the Guard does not win	src/game/engine/clash.ts:413
-+1 Insight (sous limite)	+1 Insight (under the limit)	src/game/engine/clash.ts:417
-Primaire Cendre gagnante et blessante requise	a winning, damaging Cendre Primary is required	src/game/engine/clash.ts:418
-observe une carte de main adverse	observes a card from the opponent’s hand	src/game/engine/clash.ts:421
-effet de Primaire adverse en attente neutralisé	pending opposing Primary effect neutralized	src/game/engine/clash.ts:425
-succès contre une Secondaire de Rang IV requis	success against a Rank IV Secondary required	src/game/engine/clash.ts:426
-Interférence adverse déjouée	opposing Interference foiled	src/game/engine/clash.ts:431
-observe le sommet de la pioche adverse	observes the top of the opponent’s draw pile	src/game/engine/clash.ts:438
-Interféré	Interfered with	src/game/engine/clash.ts:442
-victoire de la Primaire requise	a Primary win is required	src/game/engine/clash.ts:444
-l’adversaire perd 1 Insight et n’en gagne aucun ce tour	the opponent loses 1 Insight and gains none this turn	src/game/engine/clash.ts:448
-victoire blessante requise	a damaging win is required	src/game/engine/clash.ts:449
-soutien +2 au score	support +2 to the score	src/game/engine/clash.ts:453
-coefficient +1	multiplier +1	src/game/engine/clash.ts:453
-autre soutien d’une autre famille requis	another support from a different family required	src/game/engine/clash.ts:454
-retourne dans la main de son propriétaire	returns to its owner’s hand	src/game/engine/clash.ts:466
-victoire requise	a win is required	src/game/engine/clash.ts:468
-Garde victorieuse requise	a winning Guard is required	src/game/engine/clash.ts:468
-pas de défaite	no defeat	src/game/engine/clash.ts:468
-soutien replacé au sommet de la pioche	support placed back on top of the draw pile	src/game/engine/clash.ts:476
-victoire avec exactement un soutien valide requise	a win with exactly one valid support is required	src/game/engine/clash.ts:476
-retour sous la pioche	back under the draw pile	src/game/engine/clash.ts:483
-retour au sommet de la pioche	back to the top of the draw pile	src/game/engine/clash.ts:486
-reste active dans sa case	stays active in its slot	src/game/engine/clash.ts:489
-victoire en Assaut blessante avec soutien Dégâts valide requise	a damaging Assault win with a valid Damage support is required	src/game/engine/clash.ts:520
+neutralisée par Silence	neutralized by Silence	src/game/engine/clash.ts:293
+gagne l’égalité : les dégâts adverses ne s’appliquent pas	wins the tie: the opponent’s damage does not apply	src/game/engine/clash.ts:298
+égalité contre une autre Équinoxe	tie against another Equinox	src/game/engine/clash.ts:299
+pas d’égalité de score	no score tie	src/game/engine/clash.ts:299
+Interférée	Interfered with	src/game/engine/clash.ts:313
+la Garde absorbe 2 de moins	the Guard absorbs 2 less	src/game/engine/clash.ts:314
+effets compensés : la Garde absorbe la moitié de sa Puissance	effects offset: the Guard absorbs half its Power	src/game/engine/clash.ts:314
+la Garde n’absorbe que le quart de sa Puissance	the Guard only absorbs a quarter of its Power	src/game/engine/clash.ts:314
+victoire en Assaut contre une Garde requise	a win as an Assault against a Guard is required	src/game/engine/clash.ts:315
+neutralisé par Silence	neutralized by Silence	src/game/engine/clash.ts:319
+la Garde dominée absorbe les trois quarts de sa Puissance	the dominated Guard absorbs three quarters of its Power	src/game/engine/clash.ts:320
+la Garde n’est pas dominée	the Guard is not dominated	src/game/engine/clash.ts:320
+aucun Assaut à absorber	no Assault to absorb	src/game/engine/clash.ts:324
++2 dégâts fixes	+2 fixed damage	src/game/engine/clash.ts:340
+soutien Dégâts valide présent	a valid Damage support is present	src/game/engine/clash.ts:341
+pas de victoire contre un Assaut	no win against an Assault	src/game/engine/clash.ts:341
+3 dégâts fixes simultanés	3 simultaneous fixed damage	src/game/engine/clash.ts:347
+pas de défaite contre un Assaut	no defeat against an Assault	src/game/engine/clash.ts:348
++2 dégâts fixes (avance exacte de 1)	+2 fixed damage (exact lead of 1)	src/game/engine/clash.ts:355
+victoire blessante avec exactement 1 point d’avance requise	a damaging win with exactly 1 point of lead is required	src/game/engine/clash.ts:356
+Primaire battue : {n} dégâts fixes subis par son propriétaire	Defeated Primary: {n} fixed damage taken by its owner	src/game/engine/clash.ts:366
++2 dégâts fixes à l’adversaire	+2 fixed damage to the opponent	src/game/engine/clash.ts:372
+annulée	canceled	src/game/engine/clash.ts:373
+Interférence sans succès	Interference without success	src/game/engine/clash.ts:373
++{n} dégât fixe à l’adversaire	+{n} fixed damage to the opponent	src/game/engine/clash.ts:380
++{n} dégâts fixes à l’adversaire	+{n} fixed damage to the opponent	src/game/engine/clash.ts:380
+la Garde ne gagne pas contre un Assaut	the Guard does not win against an Assault	src/game/engine/clash.ts:381
+la Garde victorieuse ne Repousse pas et ne gagne pas d’Insight	the winning Guard does not Repel and does not gain Insight	src/game/engine/clash.ts:404
+pas de défaite contre une Garde	no defeat against a Guard	src/game/engine/clash.ts:405
+soin 2 PV	heal 2 HP	src/game/engine/clash.ts:418
+la Garde ne gagne pas	the Guard does not win	src/game/engine/clash.ts:419
++1 Insight (sous limite)	+1 Insight (under the limit)	src/game/engine/clash.ts:423
+Primaire Cendre gagnante et blessante requise	a winning, damaging Cendre Primary is required	src/game/engine/clash.ts:424
+observe une carte de main adverse	observes a card from the opponent’s hand	src/game/engine/clash.ts:427
+effet de Primaire adverse en attente neutralisé	pending opposing Primary effect neutralized	src/game/engine/clash.ts:431
+succès contre une Secondaire de Rang IV requis	success against a Rank IV Secondary required	src/game/engine/clash.ts:432
+Interférence adverse déjouée	opposing Interference foiled	src/game/engine/clash.ts:437
+observe le sommet de la pioche adverse	observes the top of the opponent’s draw pile	src/game/engine/clash.ts:444
+Interféré	Interfered with	src/game/engine/clash.ts:448
+victoire de la Primaire requise	a Primary win is required	src/game/engine/clash.ts:450
+l’adversaire perd 1 Insight et n’en gagne aucun ce tour	the opponent loses 1 Insight and gains none this turn	src/game/engine/clash.ts:454
+victoire blessante requise	a damaging win is required	src/game/engine/clash.ts:455
+soutien +2 au score	support +2 to the score	src/game/engine/clash.ts:459
+coefficient +1	multiplier +1	src/game/engine/clash.ts:459
+autre soutien d’une autre famille requis	another support from a different family required	src/game/engine/clash.ts:460
+retourne dans la main de son propriétaire	returns to its owner’s hand	src/game/engine/clash.ts:472
+victoire requise	a win is required	src/game/engine/clash.ts:474
+Garde victorieuse requise	a winning Guard is required	src/game/engine/clash.ts:474
+pas de défaite	no defeat	src/game/engine/clash.ts:474
+soutien replacé au sommet de la pioche	support placed back on top of the draw pile	src/game/engine/clash.ts:482
+victoire avec exactement un soutien valide requise	a win with exactly one valid support is required	src/game/engine/clash.ts:482
+retour sous la pioche	back under the draw pile	src/game/engine/clash.ts:489
+retour au sommet de la pioche	back to the top of the draw pile	src/game/engine/clash.ts:492
+reste active dans sa case	stays active in its slot	src/game/engine/clash.ts:495
+victoire en Assaut blessante avec soutien Dégâts valide requise	a damaging Assault win with a valid Damage support is required	src/game/engine/clash.ts:526
 Rival	Rival	src/game/engine/engine.ts:24
 Instance inconnue : {cardId}	Unknown instance: {cardId}	src/game/engine/engine.ts:40
 Deux Techniques équipées au maximum.	At most two Techniques equipped.	src/game/engine/engine.ts:98
@@ -2833,6 +2855,7 @@ cible engagée annulée	committed target canceled	src/game/engine/engine.ts:794
 cible Conservée	target Kept	src/game/engine/engine.ts:794
 sans succès contre une Secondaire masquée	no success against a masked Secondary	src/game/engine/engine.ts:794
 cible protégée par son effet	target protected by its effect	src/game/engine/engine.ts:794
+Bravade empêche tout Repoussement	Bravado prevents any Repulsion	src/game/engine/engine.ts:960
 une autre cible de Repoussement existe ou la cible n’est plus active	another Repulsion target exists or the target is no longer active	src/game/engine/engine.ts:960
 Secondaire active renvoyée en main adverse	active Secondary sent back to the opponent’s hand	src/game/engine/engine.ts:1029
 carte repoussée placée sous la pioche adverse	repelled card placed under the opponent’s draw pile	src/game/engine/engine.ts:1030
@@ -2997,8 +3020,10 @@ Vous dominez au Rang ({gagnant} contre {perdant}), mais 0 blessure : la Garde ab
 Le rival domine au Rang ({gagnant} contre {perdant}), mais 0 blessure : la Garde absorbe tout (Puissance {power} − {absorbed} = 0).	The rival dominates on Rank ({gagnant} against {perdant}), but 0 damage: the Guard absorbs everything (Power {power} − {absorbed} = 0).	src/game/visibility/journal.ts:316
 Vous dominez au Rang ({gagnant} contre {perdant}) ; {garde} : ({power} − {absorbed}) × {multiplier} = {damage}.	You dominate on Rank ({gagnant} against {perdant}); {garde}: ({power} − {absorbed}) × {multiplier} = {damage}.	src/game/visibility/journal.ts:319
 Le rival domine au Rang ({gagnant} contre {perdant}) ; {garde} : ({power} − {absorbed}) × {multiplier} = {damage}.	The rival dominates on Rank ({gagnant} against {perdant}); {garde}: ({power} − {absorbed}) × {multiplier} = {damage}.	src/game/visibility/journal.ts:319
-Vous remportez la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.	You win the Assault confrontation on Rank ({gagnant} against {perdant}): {power} × {multiplier} = {damage}.	src/game/visibility/journal.ts:322
-Le rival remporte la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.	The rival wins the Assault confrontation on Rank ({gagnant} against {perdant}): {power} × {multiplier} = {damage}.	src/game/visibility/journal.ts:322
+Assauts à égalité ({gagnant} contre {perdant}) : Équinoxe vous donne la victoire, {power} × {multiplier} = {damage}.	Tied Assaults ({gagnant} against {perdant}): Equinox gives you the win, {power} × {multiplier} = {damage}.	src/game/visibility/journal.ts:323
+Assauts à égalité ({gagnant} contre {perdant}) : Équinoxe donne la victoire au rival, {power} × {multiplier} = {damage}.	Tied Assaults ({gagnant} against {perdant}): Equinox gives the rival the win, {power} × {multiplier} = {damage}.	src/game/visibility/journal.ts:323
+Vous remportez la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.	You win the Assault confrontation on Rank ({gagnant} against {perdant}): {power} × {multiplier} = {damage}.	src/game/visibility/journal.ts:324
+Le rival remporte la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.	The rival wins the Assault confrontation on Rank ({gagnant} against {perdant}): {power} × {multiplier} = {damage}.	src/game/visibility/journal.ts:324
 Signature inconnue.	Unknown Signature.	src/product/deck.ts:59
 Équipez exactement deux Techniques ({nombre}/2).	Equip exactly two Techniques ({nombre}/2).	src/product/deck.ts:70
 Une même Technique ne peut être équipée deux fois.	The same Technique cannot be equipped twice.	src/product/deck.ts:71

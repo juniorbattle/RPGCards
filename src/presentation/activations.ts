@@ -271,11 +271,12 @@ export function buildActivations(events: readonly GameEvent[], ctx: ActivationCo
         const slot = d.own ? (d.slot as number | null) : slotOfEffect(d.player as PlayerId, eff);
         const detailText = cap(String(d.detail ?? ''));
         // `detail` est le texte déjà traduit par le moteur : l'extinction par Silence se reconnaît à ses deux formes (féminin, masculin)
+        const compense = (eff === 'fournaise' || eff === 'rempart') && String(d.detail) === tr('effets compensés : la Garde absorbe la moitié de sa Puissance');
         const parSilence = [tr('neutralisée par Silence'), tr('neutralisé par Silence')].includes(String(d.detail));
         out.push(base(cancelled ? 'annule' : 'effet', d.player, e, {
           defId: def?.defId ?? null, family: def?.family ?? null, title: EFFECTS[eff]?.name ?? String(eff),
-          consequence: cancelled ? (parSilence ? tr('ÉTEINT PAR SILENCE') : tr('ANNULÉ')) : CONSEQUENCE[eff] ?? tr('RÉUSSI'),
-          detail: cancelled ? (d.by ? tr('{detail} (neutralisé par une Secondaire {famille} masquée).', { detail: detailText, famille: d.by.family ?? tr('neutre') }) : `${detailText}.`) : EFFECT_SUMMARY[eff] ?? '',
+          consequence: cancelled ? (parSilence ? tr('ÉTEINT PAR SILENCE') : tr('ANNULÉ')) : compense ? tr('ABSORPTION DE MOITIÉ') : CONSEQUENCE[eff] ?? tr('RÉUSSI'),
+          detail: cancelled ? (d.by ? tr('{detail} (neutralisé par une Secondaire {famille} masquée).', { detail: detailText, famille: d.by.family ?? tr('neutre') }) : `${detailText}.`) : compense ? `${detailText}.` : EFFECT_SUMMARY[eff] ?? '',
           trigger: def ? (def.signature ? 'signature' : EFFECTS[eff].trigger) : null,
           from: primaryEffect ? `${sideOf(d.player)}-primary` : slot !== null && slot !== undefined ? `${sideOf(d.player)}-slot-${slot}` : null,
           // avenant 09 : le prix d'une défaite (Tison, Surenchère) frappe son propre camp

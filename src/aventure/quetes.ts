@@ -121,8 +121,8 @@ export function quetes(e: AventureEtat): Quete[] {
   for (const x of FAMILIES) {
     if (!aGain(e.registre, `basics:${x}`)) continue;
     out.push({ id: `competitions:${x}`, titre: tr('Compétitions {deF} (facultatives)', { deF: deF(x) }), type: 'facultative', etapes: [
-      { texte: tr('Épreuve du quartier (trois duels) : {nomV}', { nomV: nomV(varianteDe(x, 1)) }), faite: !!e.competitions.epreuves[x]?.gagnee },
-      { texte: tr('Joute de la maison ({texte}) : {nomV}', { texte: CONTRAINTE_JOUTE[x].texte, nomV: nomV(varianteDe(x, 2)) }), faite: !!e.competitions.joutes[x]?.gagnee },
+      { texte: tr('Épreuve du quartier (trois duels) : une variante de {carte} au choix', { carte: CATALOG[varianteDe(x, 1)]!.name }), faite: !!e.competitions.epreuves[x]?.gagnee },
+      { texte: tr('Joute de la maison ({texte}) : une variante de {carte} au choix', { texte: CONTRAINTE_JOUTE[x].texte, carte: CATALOG[varianteDe(x, 2)]!.name }), faite: !!e.competitions.joutes[x]?.gagnee },
     ] });
   }
   return out;

@@ -54,3 +54,8 @@ en français.
 - Les noms de lieux, de cartes, de Techniques et de personnages dépendent des décisions de la fiche (glossaire).
 - Coût : aucune dépendance ; le dictionnaire anglais (3 140 clés en neuf fichiers de zone) pèse environ 200 Ko avant compression, chargé à la demande.
 - Le texte anglais s'améliore par édition directe des fichiers JSON (la clé française ne change pas) ; `node tools/i18n-extraire.mjs --relecture` en tire le tableau de relecture (`docs/i18n/en-relecture.tsv`).
+
+## Complément du 2026-12-22 (passe 245)
+
+La langue est commune aux deux modes de jeu : la confirmation tient donc compte d'un duel entamé dans l'aventure **et** au Duel standard, et les deux
+repartent de zéro (`duelEntame`, `recommencerDuel`). Si la partie ne peut pas être enregistrée, le jeu ne recharge qu'avec l'accord du joueur.

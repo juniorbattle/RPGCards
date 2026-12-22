@@ -69,6 +69,8 @@ export interface AventureSave {
   duel: DuelAventure | null;
   historique: DuelResume[];
   compteur: number;
+  /** Passe 245 (B3) : rencontres déjà vaincues, étape d'Épreuve comprise (`epreuve:Cendre:1`) ; l'historique, lui, est coupé. */
+  dejaVaincus?: string[];
   /** M11-C : mémoire des dialogues (dernière réplique et nombre de répliques par locuteur : pas de répétition immédiate). */
   dialogues?: { dernier: Record<string, string>; n: Record<string, number> };
   /** M11 (cinématiques) : celles déjà vues dans cette aventure (`lieu-<îlot>` : la première arrivée dans un quartier). */
@@ -137,6 +139,7 @@ export function validerSauvegarde(x: unknown): string[] {
   if (!isObj(x.directeur) || !Number.isInteger((x.directeur as unknown as EtatDirecteur).battement)) errs.push(tr('directeur invalide'));
   if (!isObj(x.ville) || !isIlotId((x.ville as AventureSave['ville']).ilot)) errs.push(tr('ville invalide'));
   if (!Array.isArray(x.historique)) errs.push(tr('historique invalide'));
+  if (x.dejaVaincus !== undefined && !tableauDe(x.dejaVaincus, chaine)) errs.push(tr('dejaVaincus invalide'));
   if (x.recit !== undefined && x.recit !== 'guide') errs.push(tr('recit invalide'));
   const duel = x.duel as DuelAventure | null | undefined;
   if (duel !== null && duel !== undefined && !(isObj(duel) && chaine(duel.id) && chaine(duel.rencontre) && Array.isArray(duel.commands) && isObj(duel.config))) errs.push(tr('duel invalide'));

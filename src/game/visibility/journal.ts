@@ -319,5 +319,7 @@ export function verdictText(r: ClashReport, viewer: PlayerId): string {
     return W ? tr('Vous dominez au Rang ({gagnant} contre {perdant}) ; {garde} : ({power} − {absorbed}) × {multiplier} = {damage}.', g) : tr('Le rival domine au Rang ({gagnant} contre {perdant}) ; {garde} : ({power} − {absorbed}) × {multiplier} = {damage}.', g);
   }
   const a = { ...v, power: r.powers[w], multiplier: m, damage: r.baseDamage[l] };
+  // avenant 09 : Équinoxe gagne une égalité ; ce n'est pas une victoire au Rang
+  if (sc[w] === sc[l]) return W ? tr('Assauts à égalité ({gagnant} contre {perdant}) : Équinoxe vous donne la victoire, {power} × {multiplier} = {damage}.', a) : tr('Assauts à égalité ({gagnant} contre {perdant}) : Équinoxe donne la victoire au rival, {power} × {multiplier} = {damage}.', a);
   return W ? tr('Vous remportez la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.', a) : tr('Le rival remporte la confrontation des Assauts au Rang ({gagnant} contre {perdant}) : {power} × {multiplier} = {damage}.', a);
 }

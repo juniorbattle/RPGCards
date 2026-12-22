@@ -74,8 +74,8 @@ import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conse
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
 import { enumerer, LANGUES, langue, locale, type Langue, tn, tr } from '../i18n';
-import { ecrireQualite } from '../ville/qualiteVille';
-import { adresseDuJeu, appliquerLangue, confirmerAvecDuel, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
+import { ecrireQualite, lireQualite, qualiteAutoPermise } from '../ville/qualiteVille';
+import { adresseDuJeu, appliquerLangue, confirmerAvecDuel, duelEntame, NOM_LANGUE, recommencerDuel, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export interface DepsAventure {
   app: HTMLElement;
@@ -240,10 +240,11 @@ export class AventureApp {
 
   // ------------------------------------------------------------------ sauvegarde
 
-  persist(): void {
-    if (!this.save) return;
+  persist(): boolean {
+    if (!this.save) return true;
     const w = this.store.ecrire(this.save);
     if (!w.ok) this.toast(tr('Aventure non sauvegardée : {raison}', { raison: w.raison }));
+    return w.ok;
   }
 
   /** Applique un fait de l'aventure ; un refus est affiché (jamais un clic sans effet). */
@@ -1878,8 +1879,8 @@ export class AventureApp {
       h('h3', null, tr('Votre deck')),
       h('p', { class: 'av-transition', 'data-key': 'av-engagement-deck' }, deck, ap.standard ? h('b', { class: 'av-standard' }, ` ${STANDARD}`) : null),
       h('h3', null, tr('Ensuite'), pastille(m.siege
-        ? tr('Leur maison : {nom} ; ses figures reçoivent les défis {ou}. Dans le quartier, l’Épreuve ({epreuve}) ; après le bras droit, la Joute de la maison ({joute}).', { nom: m.nom, ou: OU_ILOT[m.ilot], epreuve: nomCarte(varianteDe(f, 1)), joute: nomCarte(varianteDe(f, 2)) })
-        : tr('Leur maison : {nom}, {ou}. Dans le quartier, l’Épreuve ({epreuve}) ; après le bras droit, la Joute de la maison ({joute}).', { nom: m.nom, ou: OU_ILOT[m.ilot], epreuve: nomCarte(varianteDe(f, 1)), joute: nomCarte(varianteDe(f, 2)) }))),
+        ? tr('Leur maison : {nom} ; ses figures reçoivent les défis {ou}. Dans le quartier, l’Épreuve (une variante de {epreuve} au choix) ; après le bras droit, la Joute de la maison (une variante de {joute} au choix).', { nom: m.nom, ou: OU_ILOT[m.ilot], epreuve: CATALOG[varianteDe(f, 1)]!.name, joute: CATALOG[varianteDe(f, 2)]!.name })
+        : tr('Leur maison : {nom}, {ou}. Dans le quartier, l’Épreuve (une variante de {epreuve} au choix) ; après le bras droit, la Joute de la maison (une variante de {joute} au choix).', { nom: m.nom, ou: OU_ILOT[m.ilot], epreuve: CATALOG[varianteDe(f, 1)]!.name, joute: CATALOG[varianteDe(f, 2)]!.name }))),
       h('ol', { class: 'av-etapes' },
         ...[c, b, ch].map((x) => info(h('li', null, h('span', null, h('b', null, x!.nom), `, ${x!.titre}`), h('span', null, enjeu(x))), capital(enjeuDetail(x))))),
       h('div', { class: 'ville-choices' },
@@ -1903,7 +1904,7 @@ export class AventureApp {
 
   private prochaineGraine(): number {
     const s = this.save!;
-    if (new URLSearchParams(location.search).has('seed')) return this.params.seed;
+    if (this.params.qa && new URLSearchParams(location.search).has('seed')) return this.params.seed;
     return duelSeed(s.profil.graine, s.compteur);
   }
 
@@ -2068,11 +2069,12 @@ export class AventureApp {
     }
   }
 
-  /** M18 (P1) : bascule le tour du duel (assisté ↔ classique), mémorisé dans ce navigateur ; l'adresse l'emporte. */
   /** Passe 243 : le réglage de la qualité graphique de la ville, tel qu'il se lit dans le menu. */
   private etatQualite(): string {
     const q = this.town?.qualite();
-    if (!q || !q.auto) return tr('toujours complète');
+    // ville pas encore construite (Préparation du Récit guidé) : le réglage seul, son niveau n'existe pas encore
+    if (!q) return qualiteAutoPermise(location.search, lireQualite(stockageLocal())) ? tr('automatique') : tr('toujours complète');
+    if (!q.auto) return tr('toujours complète');
     const niveau = q.niveau === 'full' ? tr('complète') : q.niveau === 'nobloom' ? tr('réduite') : tr('minimale');
     return q.logiciel ? tr('automatique, {niveau} (pas de carte graphique utilisée)', { niveau }) : tr('automatique, {niveau}', { niveau });
   }
@@ -2080,12 +2082,12 @@ export class AventureApp {
   /** Passe 243 : repli automatique de la qualité (par défaut) ou rendu toujours complet. */
   private basculerQualite(): void {
     const t = this.town;
-    if (!t) return;
-    const auto = !t.qualite().auto;
+    const auto = !(t ? t.qualite().auto : qualiteAutoPermise(location.search, lireQualite(stockageLocal())));
     ecrireQualite(stockageLocal(), auto ? 'auto' : 'fixe');
-    t.setQualiteAuto(auto);
+    t?.setQualiteAuto(auto);
   }
 
+  /** M18 (P1) : bascule le tour du duel (assisté ↔ classique), mémorisé dans ce navigateur ; l'adresse l'emporte. */
   private basculerTour(): void {
     if (tourDeLAdresse(location.search)) return;
     this.params.tour = this.params.tour === 'assiste' ? 'classique' : 'assiste';
@@ -2150,12 +2152,12 @@ export class AventureApp {
         h('h1', { class: 'av-h1' }, tr('Victoire')),
         h('p', { class: 'av-trait' }, h('span', null, tr('contre'), ' ', h('b', null, decouperTitre(prevu.titre).adversaire))),
         h('div', { class: 'av-bilan-panneau' },
-          h('h3', { class: 'av-choix-consigne' }, tr('Choisissez votre {name}', { name: ident.name }), pastille(tr('La variante choisie entre au registre et remplace la carte de base dans votre deck. Les deux autres se gagnent ensuite, en revanche ou au titre du Championnat.'))),
+          h('h3', { class: 'av-choix-consigne' }, tr('Choisissez votre {name}', { name: ident.name }), pastille(ids.length > 2 ? tr('La variante choisie entre au registre et remplace la carte de base dans votre deck. Les deux autres se gagnent ensuite, en revanche ou au titre du Championnat.') : tr('La variante choisie entre au registre et remplace la carte de base dans votre deck. L’autre se gagne ensuite, en revanche ou au titre du Championnat.'))),
         h('div', { class: 'av-choix-cartes' }, ...ids.map((id, i) => {
           const d = CATALOG[id]!;
           return h('div', { class: 'av-choix-carte', 'data-key': `av-choix-carte-${id}` },
             cardEl(id, { artSeed: this.params.artSeed, tag: 'div' }),
-            h('b', null, h('span', { class: 'av-choix-lettre' }, 'ABC'[i]!), d.effect ? EFFECTS[d.effect].name : d.name),
+            h('b', null, h('span', { class: 'av-choix-lettre' }, 'ABC'[variantesIdentite(d.identity).indexOf(id)] ?? ''), d.effect ? EFFECTS[d.effect].name : d.name),
             h('small', null, d.effect ? EFFECT_SUMMARY[d.effect] : ''),
             bouton(tr('Prendre cette carte'), () => ok(id), `av-choix-${id}`, i === 0));
         })))));
@@ -2188,7 +2190,7 @@ export class AventureApp {
         h('div', { class: 'av-bilan-panneau' },
           h('div', { class: 'av-bilan-cases' },
             h('div', { class: 'av-bilan-case' },
-              h('h3', null, tr('Entraînement'), pastille(pvMonte ? tr('+{PV_PAR_COMBAT} PV à chaque combat mené à son terme.', { PV_PAR_COMBAT }) : tr('Un abandon ne fait pas monter vos PV.'))),
+              h('h3', null, tr('Entraînement'), pastille(pvMonte ? tr('+{PV_PAR_COMBAT} PV pour une victoire qui apporte quelque chose : première contre cet adversaire, duel du récit ou carte gagnée.', { PV_PAR_COMBAT }) : r.issue === 'victoire' ? tr('Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.') : tr('Seule une victoire fait monter vos PV ; vous ne perdez rien.'))),
               h('p', { class: 'av-pv', 'data-key': 'av-pv' }, ...(pvMonte
                 ? [h('span', { class: 'av-pv-avant' }, String(r.pv[0])), h('span', { class: 'av-fleche', 'aria-label': tr('passent à') }, '→'), h('b', null, String(r.pv[1])), h('small', null, ' ', tr('PV'))]
                 : [h('b', null, String(r.pv[0])), h('small', null, ' ', tr('PV'))])),),
@@ -2507,7 +2509,7 @@ export class AventureApp {
       { label: tr('Tour du duel : {etat}', { etat: tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : tr('classique') }), key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
       ...(!this.params.qa || new URLSearchParams(location.search).has('qualite') ? [{ label: tr('Qualité graphique : {etat}', { etat: this.etatQualite() }), key: 'menu-qualite', run: () => { this.basculerQualite(); this.fermerDialogue(); this.menu(); } }] : []),
       ...(selecteurVisible() ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
-      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), [tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'), ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []), tr('Deck : seize cartes, quatre par Rang, une Signature au plus, deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque combat mené à son terme, victoire ou défaite ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.')].join(' '), [fermer(this)]) },
+      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), [tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'), ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []), tr('Deck : seize cartes, quatre par Rang, une Signature au plus, une ou deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque victoire qui apporte quelque chose : la première contre chaque adversaire, les duels du récit, une carte gagnée ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.')].join(' '), [fermer(this)]) },
       { label: tr('Écran titre'), key: 'menu-home', run: () => { this.fermerDialogue(); this.fondre(() => this.titre()); } },
     ], undefined, false, null, true);
   }
@@ -2516,10 +2518,11 @@ export class AventureApp {
   private async changerLangue(l: Langue): Promise<void> {
     if (l === langue()) return;
     const d = this.save?.duel;
-    if (!(await confirmerAvecDuel(!!d))) return;
+    if (!(await confirmerAvecDuel(!!d, duelEntame('standard')))) return;
     // le duel sauvegardé recommence depuis le début dans la nouvelle langue (son empreinte dépend de la langue)
     if (d && this.save?.duel === d) this.save.duel = { ...d, commands: [], hash: '', turn: 0 };
-    await appliquerLangue(l, { avant: () => { if (this.save) this.persist(); }, fermer: () => new Promise<void>((res) => this.rideau.fermer(res)), sansFondu: this.params.reducedMotion });
+    const fait = await appliquerLangue(l, { avant: () => { const ok = this.persist(); if (ok) recommencerDuel('standard'); return ok; }, fermer: () => new Promise<void>((res) => this.rideau.fermer(res)), sansFondu: this.params.reducedMotion });
+    if (!fait && d && this.save) this.save.duel = d;
   }
 
   /** Passe 165 : l'apparence du protagoniste (silhouette, coupe, visage, peau, cheveux, yeux), modifiable à tout moment ; sauvegardée. */
@@ -2840,7 +2843,7 @@ const ETAT_FAMILLE: Record<EtatFamille, string> = { inconnue: tr('pas encore ren
 function nomGain(g: Gain): string {
   if (g.kind === 'neutres') return tr('Seize cartes neutres');
   if (g.kind === 'basics') return tr('Cartes de base {deF}', { deF: deF(g.family!) });
-  if (g.kind === 'technique') return tr('Technique {v}', { v: g.items[0] ?? '' });
+  if (g.kind === 'technique') return tr('Technique {v}', { v: g.items[0] ? nomTechnique(g.items[0] as TechniqueId) : '' });
   return nomCarte(g.items[0]!);
 }
 
@@ -2908,7 +2911,7 @@ function decouperTitre(titre: string): { genre: string | null; adversaire: strin
 /** Chaque gain avec sa légende : nom de la carte, puis sa variante ou sa nature (Basic, Signature, Technique). */
 function gainLegendes(g: Gain, artSeed: number): HTMLElement[] {
   const fig = (el: HTMLElement | HTMLElement[], nom: string, nature: string, cls = '') => h('figure', { class: `av-gain ${cls}` }, ...(Array.isArray(el) ? el : [el]), h('figcaption', null, h('b', null, nom), h('small', null, nature)));
-  if (g.kind === 'technique') return [fig(gainEls(g, artSeed)[0]!, g.items[0]!, tr('Technique'))];
+  if (g.kind === 'technique') return [fig(gainEls(g, artSeed)[0]!, nomTechnique(g.items[0] as TechniqueId), tr('Technique'))];
   if (g.kind === 'neutres') return [fig(h('div', { class: 'av-gain-pile' }, ...gainEls(g, artSeed)), tr('Seize cartes grises'), tr('quatre par Rang'), 'av-gain-large')];
   return g.items.map((id) => {
     const d = CATALOG[id]!;
@@ -2917,7 +2920,7 @@ function gainLegendes(g: Gain, artSeed: number): HTMLElement[] {
 }
 
 function gainEls(g: Gain, artSeed: number): HTMLElement[] {
-  if (g.kind === 'technique') return [h('div', { class: 'av-tech', title: TECHNIQUES[g.items[0] as TechniqueId].text }, h('b', null, tr('Technique')), h('span', null, g.items[0]!))];
+  if (g.kind === 'technique') return [h('div', { class: 'av-tech', title: TECHNIQUES[g.items[0] as TechniqueId].text }, h('b', null, tr('Technique')), h('span', null, nomTechnique(g.items[0] as TechniqueId)))];
   if (g.kind === 'neutres') return [1, 2, 3, 4].map((r) => neutreEl(`neutre-${r}`, '×4'));
   return g.items.map((d) => cardEl(d, { artSeed, tag: 'div' }));
 }

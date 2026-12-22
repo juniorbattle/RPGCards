@@ -1,11 +1,11 @@
 // Repli automatique de la qualité de la ville (passe 243) : sur un poste dont la carte graphique ralentit (charge injectée par l'outil
 // seulement, `gpuStress`), la ville descend de niveau (complet, sans halo ni flou, image à 75 %) et retrouve des images plus courtes ;
 // sans charge elle reste au rendu complet ; avec `?qualite=fixe` elle ne change jamais ; en QA sans `?qualite=auto`, rien ne change.
-// Usage : npm run build && LQV_GPU=1 CHROMIUM_PATH=<Chrome> [LQV_VP=1920x1080] [LQV_STRESS_MS=9] node tools/qualite-ville.mjs
+// Usage : npm run build && LQV_GPU=1 CHROMIUM_PATH=<Chrome> [LQV_VP=1920x1080] [LQV_STRESS_MS=16] node tools/qualite-ville.mjs
 import { gpuStress, launch, startPreview, webglRenderer } from './browser.mjs';
 
 const [W, H] = (process.env.LQV_VP ?? '1920x1080').split('x').map(Number);
-const STRESS = Number(process.env.LQV_STRESS_MS ?? 26);
+const STRESS = Number(process.env.LQV_STRESS_MS ?? 16);
 const server = await startPreview(Number(process.env.LQV_PREVIEW_PORT) || 4397, process.env.LQV_DIST || 'dist');
 const browser = await launch();
 let ok = true;
@@ -35,19 +35,18 @@ async function essai(nom, query, stress) {
 try {
   const lent = await essai('ralenti', '&qualite=auto', STRESS);
   const fin = lent.lignes[lent.lignes.length - 1];
-  const debut = lent.lignes[0];
   verif('GPU ralenti : la ville descend d’au moins un niveau', fin.niveau !== 'full', `niveau final ${fin.niveau}`);
   verif('GPU ralenti : l’image calculée est plus petite au dernier niveau', fin.niveau !== 'direct' || fin.w < W, `canevas ${fin.w}×${fin.h}`);
-  // la charge injectée pèse un temps fixe par image : la médiane en reste dominée ; ce qui baisse, ce sont les images trop longues
-  const part = (l) => l.sup33 / l.images;
-  verif('GPU ralenti : moins d’images trop longues (> 33 ms)', part(fin) < part(debut) && fin.mediane <= debut.mediane, `${Math.round(part(debut) * 100)} % → ${Math.round(part(fin) * 100)} %, médiane ${debut.mediane} → ${fin.mediane} ms`);
+  const fixe = await essai('fixe', '&qualite=fixe', STRESS);
+  verif('?qualite=fixe : jamais de repli', fixe.lignes.every((l) => l.niveau === 'full' && l.auto === false));
+  // même charge, même durée, sans repli : c'est la seule comparaison juste (la charge injectée met quelques secondes à monter)
+  const moy = (e) => Math.round(e.lignes.slice(-4).reduce((a, l) => a + l.images, 0) / 4);
+  verif('GPU ralenti : plus d’images par seconde qu’au rendu complet sous la même charge', moy(lent) > moy(fixe), `${(moy(fixe) / 3).toFixed(0)} → ${(moy(lent) / 3).toFixed(0)} images par seconde`);
   if (process.env.LQV_SEUL === 'ralenti') { await browser.close(); server.stop(); process.exit(ok ? 0 : 1); }
   const modere = await essai('modéré', '&qualite=auto', 9);
   verif('GPU un peu chargé (55 images par seconde) : le rendu complet reste', modere.lignes.every((l) => l.niveau === 'full'), modere.lignes.map((l) => l.niveau).join(' '));
   const calme = await essai('calme', '&qualite=auto', 0);
   verif('GPU libre : la ville reste au rendu complet', calme.lignes.every((l) => l.niveau === 'full'), calme.lignes.map((l) => l.niveau).join(' '));
-  const fixe = await essai('fixe', '&qualite=fixe', STRESS);
-  verif('?qualite=fixe : jamais de repli', fixe.lignes.every((l) => l.niveau === 'full' && l.auto === false));
   const qa = await essai('qa', '', STRESS);
   verif('QA sans ?qualite=auto : jamais de repli', qa.lignes.every((l) => l.niveau === 'full' && l.auto === false));
 } finally { await browser.close(); server.stop(); }

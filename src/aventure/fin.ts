@@ -109,7 +109,9 @@ export function conclureDuel(s: AventureSave, duel: DuelAventure, events: readon
   const pvAvant = pvJoueur(s.etat.combats);
   // B3 (fiche de clôture) : ce qui comptait AVANT ce duel (première victoire contre cette rencontre, série déjà gagnée)
   const avant = s.etat;
-  const dejaVaincue = (figureOuNull(rencontre) && avant.vaincues.includes(rencontre))
+  // Épreuve : chacun de ses trois adversaires compte une fois, même si la série est à recommencer
+  const cle = rencontre.startsWith('epreuve:') ? `${rencontre}:${avant.competitions.epreuves[rencontre.slice(8) as Family]?.etape ?? 0}` : rencontre;
+  const dejaVaincue = !!s.dejaVaincus?.includes(cle) || (figureOuNull(rencontre) && avant.vaincues.includes(rencontre))
     || (rencontre.startsWith('epreuve:') && !!avant.competitions.epreuves[rencontre.slice(8) as Family]?.gagnee)
     || (rencontre.startsWith('joute:') && !!avant.competitions.joutes[rencontre.slice(6) as Family]?.gagnee)
     || (!figureOuNull(rencontre) && !/^(epreuve|joute):/.test(rencontre) && s.historique.slice(0, -1).some((h) => h.rencontre === rencontre && h.issue === 'victoire'));
@@ -146,6 +148,7 @@ export function conclureDuel(s: AventureSave, duel: DuelAventure, events: readon
   // AV-08 amendé (B3) : +3 PV pour une victoire qui apporte quelque chose : un gain au registre, un duel de la trame, ou la
   // première victoire contre cette rencontre ; ni défaite, ni abandon, ni revanche sans gain
   s.etat = appliquer(s.etat, { type: 'combat', issue, compte: gains.length > 0 || trame || !dejaVaincue }, at).etat;
+  if (issue === 'victoire' && !s.dejaVaincus?.includes(cle)) s.dejaVaincus = [...(s.dejaVaincus ?? []), cle];
   const pvApres = pvJoueur(s.etat.combats);
   return { gains, faits, pv: [pvAvant, pvApres], ...(refus ? { refus } : {}) };
 }

@@ -9,7 +9,7 @@ import { btn, chip, cls, confirmDialog, h, screen } from './ui';
 import { son } from '../son/moteur';
 import { ecrireTour, tourDeLAdresse } from '../app/params';
 import { LANGUES, langue, tr } from '../i18n';
-import { appliquerLangue, confirmerAvecDuel, NOM_LANGUE, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
+import { appliquerLangue, confirmerAvecDuel, duelEntame, NOM_LANGUE, recommencerDuel, selecteurVisible, TITRE_REGLAGE } from '../i18n/changer';
 
 export function renderOptions(sh: Shell, inDuel: boolean): HTMLElement {
   const save = sh.save;
@@ -63,10 +63,11 @@ export function renderOptions(sh: Shell, inDuel: boolean): HTMLElement {
         onclick: () => void (async () => {
           if (l === langue()) return;
           const a = sh.save?.activeDuel;
-          if (!(await confirmerAvecDuel(!!a))) return;
+          if (!(await confirmerAvecDuel(!!a, duelEntame('aventure')))) return;
           // le duel sauvegardé recommence depuis le début dans la nouvelle langue (son empreinte dépend de la langue)
           if (a && sh.save?.activeDuel === a) sh.save.activeDuel = { ...a, commands: [], hash: '', turn: 0 };
-          await appliquerLangue(l, { avant: () => { if (sh.save) sh.persist(); } });
+          const fait = await appliquerLangue(l, { avant: () => { const ok = !sh.save || sh.persist(); if (ok) recommencerDuel('aventure'); return ok; } });
+          if (!fait && a && sh.save) sh.save.activeDuel = a;
         })(),
       }, NOM_LANGUE[l])))));
   }

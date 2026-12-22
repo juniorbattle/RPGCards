@@ -19,7 +19,7 @@ export const EFFECT_SUMMARY: Readonly<Record<EffectId, string>> = {
   silence: tr('Interfère un Rang IV : éteint l’effet de la Primaire adverse'),
   racine: tr('Garde qui Repousse une carte cachée : vous voyez laquelle'),
   ecaille: tr('Garde victorieuse contre un Assaut : soin 2 PV'),
-  entrave: tr('Garde qui Repousse une Basic : sous la pioche adverse'),
+  entrave: tr('Garde qui Repousse une carte cachée : sous la pioche adverse'),
   tenacite: tr('Garde vaincue : revient sous votre pioche'),
   repere: tr('Révélée : voyez le sommet de votre pioche'),
   prisme: tr('Affinité +1 avec une Primaire de toute famille'),

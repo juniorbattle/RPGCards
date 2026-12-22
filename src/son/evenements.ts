@@ -3,6 +3,7 @@
  * événement public ou privé du joueur (`viewer`) ; jamais sur un événement privé de l'adversaire (ADR 011).
  */
 import type { GameEvent, PlayerId } from '../game/model/types';
+import { tr } from '../i18n';
 
 export type SonId =
   | 'ui' | 'ui-retour' | 'carte-pose' | 'revelation' | 'clash' | 'degats' | 'degats-adverse' | 'garde' | 'interference'
@@ -54,7 +55,7 @@ export function sonsDuDuel(events: readonly GameEvent[], viewer: PlayerId = 'p1'
 export function sonDuTempsFort(kind: string, consequence = ''): SonId | null {
   switch (kind) {
     case 'effet': case 'repousse': case 'camouflage': case 'dissipation': return 'activation';
-    case 'masque': return consequence === 'ANNULÉ' ? 'annule' : 'activation';
+    case 'masque': return consequence === tr('ANNULÉ') ? 'annule' : 'activation';
     case 'annule': return 'annule';
     case 'technique': return 'sceau';
     case 'regard': return 'regard';

@@ -34,6 +34,9 @@ export interface FallbackConfig {
   medianRatio: number;
   /** Plancher absolu de la médiane, ms (passe 243, ville) : en deçà, une tranche n'est jamais lente quel que soit le nominal ; 0 : sans plancher (l'arène). */
   medianFloorMs: number;
+  /** Rythme sain, ms (passe 245) : une tranche dont le premier quartile tient ce rythme (57 images par seconde ou plus) est
+   *  jugée contre lui-même, pas contre un écran plus rapide vu avant (165 Hz qui passe à 60 Hz : batterie, autre écran). */
+  steadyMs: number;
   /** Image en retard : intervalle > max(`lateRatio` × nominal, `lateFloorMs`). */
   lateRatio: number;
   lateFloorMs: number;
@@ -52,6 +55,7 @@ export const DEFAULT_FALLBACK: FallbackConfig = {
   settleSlices: 1,
   medianRatio: 1.6,
   medianFloorMs: 0,
+  steadyMs: 17.3,
   lateRatio: 1.6,
   // Sous 60 images/s, avec une marge pour la gigue : 16,7 ms (deux images d’un écran à 120 Hz) n’est pas un retard.
   lateFloorMs: 17.3,
@@ -157,7 +161,8 @@ export class PostFallback {
     this.sum = 0;
     const q = (k: number) => s[Math.min(n - 1, Math.floor(k * (n - 1)))]!;
     const low = q(this.cfg.nominalQuantile);
-    const nominal = (this.nominal = this.nominal === null ? low : Math.min(this.nominal, low));
+    this.nominal = this.nominal === null ? low : Math.min(this.nominal, low);
+    const nominal = low <= this.cfg.steadyMs ? low : this.nominal;
     const median = n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2;
     const lateMs = Math.max(this.cfg.lateRatio * nominal, this.cfg.lateFloorMs);
     let late = 0;

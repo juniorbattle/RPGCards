@@ -30,6 +30,11 @@ describe('qualité graphique de la ville (passe 243)', () => {
     for (let i = 0; i < 30; i++) expect(tranche(12.2)).toBeNull();
     expect(f.current).toBe('full');
   });
+  it('écran à 60 Hz : 42 images par seconde (une image sur deux à 33 ms) fait baisser le rendu, 55 non', () => {
+    const jouer = (une: number) => { const f = new PostFallback('full', true, SEUILS_VILLE); let t = 0; for (let i = 0; t < 20_000; i++) { const d = i % une === 0 ? 33.3 : 16.7; t += d; f.frame(d); } return f.current; };
+    expect(jouer(2)).toBe('direct');
+    expect(jouer(10)).toBe('full');
+  });
   it('mémorise le réglage sans jamais lever', () => {
     const m = new Map<string, string>();
     const s = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
