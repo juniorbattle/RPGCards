@@ -1,5 +1,7 @@
 # M14 — Deux manières de vivre le récit
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Date :** 2026-11-01. **Statut : MANDAT DU RESPONSABLE, LIVRÉ, À RECEVOIR.**
 **Contrat :** `docs/m14/01_RECIT_GUIDE.md` (révision 2) ; ADR 048 (proposé).
 

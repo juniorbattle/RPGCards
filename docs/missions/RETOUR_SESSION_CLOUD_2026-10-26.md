@@ -1,5 +1,7 @@
 # Retour de la session cloud du 2026-10-26 (M11, un monde qui réagit) à la session principale
 
+> **DOCUMENT HISTORIQUE.** Échange avec une session cloud, terminé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Brief :** `docs/missions/BRIEF_SESSION_CLOUD_2026-10-26_M11.md` (validé par le responsable). **Départ :** `bd93beb`.
 **Mode :** autonome ; toutes les décisions prises seules sont provisoires et listées dans la fiche
 `docs/FICHE_ARBITRAGES_M11.md` (à publier en fiche interactive). **Journal :** passes 142 à 148.

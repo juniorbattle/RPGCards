@@ -1,5 +1,7 @@
 # M05 — Boucle RPG compacte : rencontres, progression et sauvegardes
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 ## Résultat voulu
 
 Transformer une succession de duels isolés en une **expérience solo locale cohérente** sans fabriquer prématurément une ville HD-2D complète. Le joueur joue plusieurs adversaires, suit sa progression, enrichit ou configure son deck dans les limites du catalogue actuel, reprend une session ultérieure.

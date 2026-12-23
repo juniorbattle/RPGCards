@@ -1,5 +1,7 @@
 # Architecture cible indicative — A faire confirmer par audit Claude Code
 
+> **DOCUMENT HISTORIQUE.** Proposition du kit de départ. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 La structure ci-dessous exprime les responsabilités, **pas** une obligation de copier cette arborescence littéralement. Claude Code doit justifier les écarts par un ADR.
 
 ```text

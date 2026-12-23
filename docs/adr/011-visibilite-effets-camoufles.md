@@ -1,6 +1,6 @@
 # ADR 011 — Protéger l'origine des effets lorsque leur Secondaire est camouflée
 Date : 2026-10-16
-Statut : **mandat de sécurité/visibilité approuvé par l'opérateur**, à implémenter et tester ; pas une nouvelle mécanique de carte.
+Statut : **mandat de sécurité/visibilité approuvé par l'opérateur**, appliqué et testé (voir plus bas) ; pas une nouvelle mécanique de carte.
 
 ## Constat
 

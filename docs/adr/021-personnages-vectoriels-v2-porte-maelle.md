@@ -281,7 +281,7 @@ cloud.
 - **Retirés** : le paramètre `?qa=1&figure=v1` (désormais sans effet), `src/scene/figureStyle.ts`,
   `src/scene/rivalTextures.ts` (textures V1 : tête, buste, capuche, yeux, sourcils, paupières, bouches), les branches V1
   du rig (`MOODS` V1, paupière pivotante, rougeur unie) et du portrait (`portrait.ts`), les coûts `v1` du banc
-  (`figureBench.ts`), le champ `look` des personnalités (il ne servait qu'au V1), l'outil `tools/l5-planche.mjs`
+  (`figureBench.ts`), le champ `look` des personnalités (il ne servait qu'au V1), l'outil `tools/l5-planche.mjs` (retiré)
   (porte de validation V1 contre V2 de Maëlle). Le type `MouthShape` passe dans `figureV2.ts` ; `figureKitV2(f)` rend
   l'identité V2 d'une figure, avec repli sur le rival signature de sa famille (aucune donnée du jeu ne l'atteint).
 - **Outils adaptés** : `l5-identique` compare le rendu par défaut avant / après (et `LQV_IDENT_RIVALS` choisit les

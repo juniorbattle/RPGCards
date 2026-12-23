@@ -1,21 +1,30 @@
-# Etat du projet au transfert — sans survente
+# État du projet et limites
 
-## Disponible / vérifié antérieurement
+**Au 2026-12-22 (passe 246), version 0.18.0.** Ce document décrit le présent ; l'histoire est dans `JOURNAL.md`.
 
-- Règles intégrales V3.0 dans le kit, incluant variantes, Signatures, Insight/Techniques et cas limites.
-- Simulateur V3.2 JS indépendant du futur RPG avec tests existants et journal explicatif T2.
-- Delta d'affinité de Rang implémenté dans le simulateur V3.1/V3.2, non encore réédité dans le contrat V3.0 historique.
-- Audité en lecture : dépôt GitHub `juniorbattle/RPG-ArtByCode`, `AGENTS.md`, extraits du `JOURNAL.md`, `package.json`, structure source et outils, commit recent `d7c439b3b08280d7643d8cfe3f658de6ad49b928` au moment de l'audit. Il ne constitue pas un sous-module obligatoire.
-- Le simulateur est une référence de logique/régression : son UX antérieure est jugée compliquée et son art actuel n'est PAS la cible.
+## Livré
 
-## Non disponible à ce jour dans le projet de production
+| Partie | Contenu | Reçu par le responsable |
+|---|---|---|
+| Moteur de duel | V3.0 et avenants 02, 07, 08, 09 ; 16 cartes de base, 48 variantes, 4 Signatures, 6 Techniques ; IA de niveaux 1 et 2 | Oui |
+| Duel standard | Profil, deck, collection, duels libres, Tournoi du Quai, reprise exacte | Oui (RC 0.6 et 0.8) |
+| Aventure | Prologue, quatre familles, Épreuves, Joutes, Championnat, deux façons de vivre le récit | Oui jusqu'à la RC `0.10.0-rc.1` ; Récit guidé, cinématiques et interface refaite : au test complet |
+| Ville | Six quartiers en rangs, relief, volumes, repère d'objectif | Oui |
+| Apprentissage | Tour assisté, dix-neuf leçons, conseils | Au test complet |
+| Son | Bruitages, ambiances, six thèmes de jazz synthétisés | À l'oreille, au test complet |
+| Anglais | Tout le jeu | Choix reçus ; relecture au test complet |
+| Manette | Toute l'aventure et le duel | Au test complet |
 
-- Aucun repo spécifique nouveau configuré par ce kit, aucune branche/PR/commit de production, ni aucune génération HD-2D finale.
-- Pas de preuve que les scripts de production tournent : ils doivent être créés et exécutés par Claude Code.
-- Pas de test ergonomique de bout en bout de la future UI direct-manipulation.
-- Pas de cahier de mise en scène final : caméras, décors, environnement urbain, personnages et UX RPG hors combat sont encore ouverts.
-- Les estimations de performance du dépôt de référence sont liées à son hardware/scène ; ne jamais les recopier comme baseline de ce projet.
+## Limites connues
 
-## Ce que Claude doit rapporter
+- **Ralentissement signalé par le responsable** (2026-11-30, dès le premier duel) : non reproduit, cause inconnue (`JOURNAL.md`, passes 243 à 245).
+- RTX 4060 : dernière campagne en 2026-10 ; ni le relief en volumes, ni la traduction, ni le repli de qualité n'y sont mesurés.
+- L'anglais est écrit par un modèle, sans relecture humaine.
+- Mobile hors de la 1.0 : le plateau se chevauche sur petit écran.
+- Le repli de qualité ne remonte pas avant un rechargement (ville) ou un nouveau duel (arène).
+- Équilibre mesuré entre IA, pas entre joueurs.
+- Poids du dépôt : environ 550 Mo suivis, surtout des captures (nettoyage prévu avant la 1.0.0).
 
-Un inventaire **vrai** du code produit et exécuté à chaque pass, toute divergence entre moteur prototype et nouveau moteur, un échantillon de captures/vidéos, la liste de dettes et une proposition de prochain chantier soumise au responsable.
+## Avant la 1.0.0
+
+Test complet du responsable ; fiche de réception finale ; QA finale ; nettoyage ; numéro de version.

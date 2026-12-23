@@ -1,5 +1,7 @@
 # Plan de développement — Tranches verticales et portes de validation
 
+> **DOCUMENT HISTORIQUE.** Plan du kit de départ, réalisé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 ## Extension de production approuvée — M04 à M06 (16 octobre 2026)
 
 Le MVP de duel M03.2 est réceptionné comme baseline visuelle desktop (ADR 013). **Ne pas le reconstruire**. La suite autorisée en autonomie est : M04 accueil/deck et navigation complète, M05 rivaux/rencontres/collection/progression/sauvegarde locale, M06 fiabilisation et release candidate solo desktop. Détails dans `docs/missions/M04_M06_PROGRAMME_JEU_OPERATIONNEL.md`. Mobile paysage et art décoratif secondaire reportés. Ces nouveaux lots étendent le périmètre du kit initial et ne modifient pas les règles V3.0/V3.2 ni l'économie non encore ratifiée.

@@ -1,5 +1,7 @@
 # MISSION 01 — critères d'acceptation opérateur
 
+> **DOCUMENT HISTORIQUE.** Critères de M01, livré. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 ## Critères ajoutés par le mandat M01 autonome
 
 - Une **scène Three.js réelle** est montée et reliée au rythme du duel (au minimum arène/plateau procédural et feedback du Clash) ; la seule présence de `three` dans `package.json` n'est pas suffisante.

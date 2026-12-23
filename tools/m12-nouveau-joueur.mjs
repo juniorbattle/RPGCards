@@ -167,7 +167,9 @@ try {
   await p.click(`[data-key="av-choix-${choix[1]}"]`);
   await p.waitForSelector('[data-screen="av-resultat"]');
   e = await etat();
-  check(e.registre.length === reg0 + 1 && e.registre.at(-1).key === `variante:${choix[1]}` && e.deck.cartes.includes(choix[1]), `variante B choisie : au registre et dans le deck (${choix[1]})`);
+  // M16 : le premier cadet donne aussi l'autre Technique de la rue ; la variante choisie, elle, entre seule de son espèce
+  const nouveaux = e.registre.slice(reg0).filter((g) => g.kind === 'variante');
+  check(nouveaux.length === 1 && nouveaux[0].key === `variante:${choix[1]}` && e.deck.cartes.includes(choix[1]), `variante B choisie : au registre et dans le deck (${choix[1]})`);
   await shot('resultat-variante');
   await p.click('[data-key="av-retour"]');
   await townReady();

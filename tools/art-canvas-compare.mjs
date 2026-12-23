@@ -20,7 +20,7 @@ const swift = await chromium.launch({ executablePath: CHROMIUM, args: ['--use-gl
 async function gallery(browser, base) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
-  await page.goto(`${base}/?gallery=1&artSeed=7`);
+  await page.goto(`${base}/?gallery=1&qa=1&artSeed=7`);
   await page.waitForFunction(() => window.__artGenMs !== undefined);
   const r = await page.evaluate(() => ({ ms: window.__artGenMs, srcs: [...document.querySelectorAll('img.art')].map((i) => i.src) }));
   r.renderer = await webglRenderer(page);
@@ -40,7 +40,7 @@ for (let i = 0; i < ROUNDS; i++) {
 const sw = { avant: await gallery(swift, before.base), apres: await gallery(swift, after.base) };
 
 const cmpPage = await (await main.newContext()).newPage();
-await cmpPage.goto(`${after.base}/?gallery=1`);
+await cmpPage.goto(`${after.base}/?gallery=1&qa=1`);
 const compare = (A, B) => cmpPage.evaluate(async ({ A, B }) => {
   const load = (s) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = s; });
   const px = async (s) => { const im = await load(s); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };

@@ -1,5 +1,7 @@
 # M06 — Stabilisation et release candidate locale desktop
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 ## Objectif
 
 Livrer une **release candidate locale réellement jouable sur desktop** à partir de M04/M05 : la qualité de la boucle de jeu doit être mesurée par des parcours de joueur ordinaires, pas par des démonstrations QA scénarisées.

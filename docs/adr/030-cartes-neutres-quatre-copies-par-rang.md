@@ -1,5 +1,7 @@
 # ADR 030 — Lot de départ : seize cartes neutres sans famille (M10)
 
+> **Note du 2026-12-22.** Appliqué. M09 et M10 sont clos ; les neutres jouent en duel (`contracts/06`, ADR 033).
+
 Date : 2026-10-20  
 **Statut : APPROUVÉ pour la COMPOSITION du lot neutre initial et ses propriétés intrinsèques ; avenant moteur approuvé le 2026-10-20 : `contracts/06_AVENANT_M10A_MODE_AVENTURE.md` (AV-01 à AV-04), appliqué (ADR 033).**
 

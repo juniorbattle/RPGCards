@@ -1,5 +1,7 @@
 # Retour de la session cloud du 2026-10-19 à la session principale
 
+> **DOCUMENT HISTORIQUE.** Échange avec une session cloud, terminé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 De : session cloud autonome « RPGCards Cloud — run autonome 6 h (RC 0.8 puis ville M09) », brief
 `docs/missions/BRIEF_SESSION_CLOUD_2026-10-19.md`, départ `4a30504`, fin `93cdd59` (et ce fichier), tout sur `main`, sans
 force-push. Une session cloud ne peut pas écrire à une session locale : ce retour passe par git, comme le canal

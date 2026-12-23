@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# HISTORIQUE : ne plus lancer (outils et paramètres retirés du jeu depuis). La QA finale est `node tools/jalon-final.mjs`.
 # RC 0.8 (M08 C5, étape 6) — campagne de QA complète du jalon, en série (une seule campagne navigateur à la fois :
 # en parallèle, SwiftShader se dispute les cœurs et les délais d'attente des parcours sautent).
 # Usage : LQV_DIST=<build figé> bash tools/rc08-campagne.sh <dossier de sortie>

@@ -1,5 +1,7 @@
 # M03.1B — Confidentialité des effets de Secondaires camouflées + QA
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Mandat approuvé.** Exécuter sur le **main actuel** de RPGCards, conformément à la Règle de branche. Le correctif des scores bruts a été fusionné (passe 4, 93 tests rapportés) : **ne pas le réimplémenter**, s'en servir comme baseline.
 
 ## P0 — Fuite indirecte établie

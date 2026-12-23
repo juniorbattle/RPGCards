@@ -1,5 +1,7 @@
 # Brief — session cloud RPGCards, 6 heures en autonomie (2026-10-19)
 
+> **DOCUMENT HISTORIQUE.** Échange avec une session cloud, terminé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Commanditaire :** le responsable, validé en séance le 2026-10-19. **Exécutant :** une session cloud, seule et sans
 interlocuteur pendant 6 heures : ne pose pas de question (personne ne répondra). Décide dans les limites de ce brief ;
 ce qui les dépasse va dans la fiche d'arbitrages (phase 3) et tu continues le reste.

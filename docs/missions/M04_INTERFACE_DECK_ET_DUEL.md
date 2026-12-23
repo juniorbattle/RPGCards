@@ -1,5 +1,7 @@
 # M04 — Enveloppe de jeu, configuration du deck et transition de duel
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 ## État d'entrée
 
 Le runtime M03.2 est déjà jouable via l'écran de configuration duel actuel. Ne pas remplacer le moteur ; le point d'entrée Vite, le contrôleur d'app, l'IA, les personnalités, les règles de visibilité et le replay déterministe existent. Commencer par inventorier ce qui est réutilisable et les lacunes réelles ; ne pas générer un second moteur ni recopier les règles dans l'UI.

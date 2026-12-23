@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# HISTORIQUE : ne plus lancer (outils et paramètres retirés du jeu depuis). La QA finale est `node tools/jalon-final.mjs`.
 # M10-F — campagne de QA complète de la RC de l'aventure, en série (une campagne navigateur à la fois), sur GPU réel : pour la
 # Radeon 780M (adaptateur par défaut) et la RTX 4060 (`--force_high_performance_gpu`) :
 #   1. le jeu par défaut au pixel près contre le build du `main` de départ (`LQV_BEFORE`) ; la démo, l'aventure, la maison,

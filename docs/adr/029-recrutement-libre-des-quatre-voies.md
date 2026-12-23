@@ -1,5 +1,7 @@
 # ADR 029 — Recrutement par les Quatre Voies avec choix explicite du joueur (M10)
 
+> **Note du 2026-12-22.** Appliqué. Puissances, Signatures et Techniques ont été tranchées ensuite : `contracts/06` et `docs/FICHE_ARBITRAGES_M16.md`.
+
 **Date : 2026-10-20 — Statut : APPROUVÉ pour l'affiliation option B. L'ADR 030 ratifie séparément la composition de 16 cartes neutres, mais PAS encore leurs Puissances / Signature / Techniques ni l'implémentation.**
 
 ## Décision du responsable

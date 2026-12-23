@@ -1,4 +1,4 @@
-# M17 — Apprendre le duel : tutoriel de base et leçons des nouveaux éléments (contrat, PROPOSÉ)
+# M17 — Apprendre le duel : tutoriel de base et leçons des nouveaux éléments (contrat, APPROUVÉ)
 
 > **Statut : APPROUVÉ le 2026-11-09 (fiche remplie, consignée à la passe 214 ; `docs/FICHE_ARBITRAGES_M17.md`).** Treize
 > choix sur la recommandation ; **un écart (S1) : développé avant le test complet du responsable** ; clôture repoussée le

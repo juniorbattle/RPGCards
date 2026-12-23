@@ -1,4 +1,4 @@
-# M16 — Chasse aux cartes en ville et Techniques gagnées (contrat, PROPOSÉ)
+# M16 — Chasse aux cartes en ville et Techniques gagnées (contrat, APPROUVÉ)
 
 > **Statut : APPROUVÉ le 2026-11-05 (fiche remplie, consignée à la passe 212 ; `docs/FICHE_ARBITRAGES_M16.md`).** Onze choix sur la
 > recommandation ; **un écart (T3) : la Technique d'une famille se gagne à la victoire sur son chef, avec la Signature** (§3.3

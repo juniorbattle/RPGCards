@@ -1,5 +1,7 @@
 # LES QUATRE VOIES — KIT DE DEMARRAGE CLAUDE CODE
 
+> **DOCUMENT HISTORIQUE.** Guide du kit de départ (octobre 2026). Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Edition :** Handoff production 1.0 · 15 octobre 2026  
 **Mission :** nouveau RPG de cartes, moteur V3.0 + delta de production V3.2, direction procédurale by-code et HD-2D **non encore figée**.  
 **Dépôt de comparaison (méthode seulement) :** https://github.com/juniorbattle/RPG-ArtByCode (main consulté au commit `d7c439b3b08280d7643d8cfe3f658de6ad49b928`).

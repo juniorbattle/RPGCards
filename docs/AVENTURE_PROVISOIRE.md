@@ -1,5 +1,7 @@
 # Mode Aventure — prologue jouable (M10-B, PROVISOIRE)
 
+> **DOCUMENT HISTORIQUE.** Mode d'emploi du prototype de l'aventure ; elle est livrée depuis. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 Préparé par la session cloud du 2026-10-20 (brief `docs/missions/BRIEF_SESSION_CLOUD_2026-10-20_M10.md`). **Prototype** :
 derrière un paramètre d'URL ; le jeu par défaut (duels, Tournoi du Quai) et la démo `?demo=1` ne changent pas.
 Contrats : `docs/m10/` (avenant M10-A approuvé : `contracts/06_AVENANT_M10A_MODE_AVENTURE.md`) ; décisions du responsable : `docs/FICHE_ARBITRAGES_M10.md` ; architecture : ADR 032 (approuvé), ADR 033 (neutres dans le moteur).

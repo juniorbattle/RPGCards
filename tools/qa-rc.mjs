@@ -185,7 +185,8 @@ try {
       const h4 = s[3].heapMB;
       const h12 = s[11].heapMB;
       check(h12 <= h4 * 1.15 + 2, `tas JS après GC : ${h4} Mo (4e duel) → ${h12} Mo (12e)`);
-    });
+    // rendu logiciel seulement : Chrome signale ses propres relectures d'image (le jeu ne lit jamais de pixels)
+    }, { allowConsole: (x) => /GPU stall due to ReadPixels/.test(x) });
     await gcBrowser.close();
   }
 

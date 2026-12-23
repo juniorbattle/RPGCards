@@ -137,7 +137,7 @@ try {
   // Vidéo des réactions : quatre rivaux côte à côte.
   {
     const { ctx, p } = await page([1400, 420]);
-    await p.goto(`${server.base}/?gallery=1`);
+    await p.goto(`${server.base}/?gallery=1&qa=1`);
     const vids = RIVALS.map((r) => readFileSync(`${OUT}/.reaction-${r.id}.webm`).toString('base64'));
     const all = await p.evaluate(async ({ vids, names }) => {
       const within = (pr, ms, what) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error(`délai dépassé : ${what}`)), ms))]);

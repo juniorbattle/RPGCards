@@ -1,30 +1,26 @@
-# Décisions ouvertes, non à décider silencieusement
+# Décisions ouvertes
 
-## Arbitrages restés OUVERTS
+**Au 2026-12-22 (passe 246).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
 
-- Nom exact du **nouveau dépôt** GitHub et sa visibilité ; ne pas mélanger avec `RPG-ArtByCode`.
-- Framework UI ou vanilla TS ; découpage renderer Canvas/DOM/Three.js ; proposer alternatives et justifier.
-- Caméra et cadre HD-2D, composition de l'arène et nature du décor urbain : **hors premier lot**.
-- Direction artistique précise : palettes, typographies, proportions, dégradés, illustration des cartes, personnages et effets Signature.
-- Profil(s) de l'IA initiale : niveau de jeu à implémenter ; spécifier hypothèses, distinguer comportement réel d'une IA tactique avancée.
-- Formats évolués de sauvegarde RPG (collection durable, monnaie, ville, événements) ; absence de design détaillé pour ces modules ne doit pas bloquer le duel.
-- Ratification formelle de l'affinité de Rang dans un futur contrat numéroté V3.3 : le mandat 01 indique la version à tester mais **n'affirme pas que le V3.0 historique est réécrit**.
+## À trancher
 
-## Template ADR (Architecture Decision Record)
+| Sujet | Où |
+|---|---|
+| Amendement de l'avenant 06 (Techniques, variantes, PV, lieux) et mise à jour du contrat 00 | `docs/m10/AMENDEMENT_1_AVENANT_06_PROPOSE.md` |
+| Épreuve recommencée : +3 PV une fois par adversaire (choix de la session, passe 245) | même document, point 5 |
+| Son 16 bits (M15) : avant ou après la 1.0 ; jamais sans écoute comparée | `docs/m15/01_SON_16_BITS.md`, ADR 047 amendement 3 |
+| Décor : alléger le voile et la brume des rangs profonds ; épaisseur des façades | ADR 050 |
 
-Créer `docs/adr/NNN-slug.md` :
+## Au test complet, puis en fiche de réception finale (F3)
 
-```md
-# ADR NNN — [titre]
-Date : YYYY-MM-DD
-Statut : proposé / accepté par responsable / rejeté
-Contexte et preuves : ...
-Contraintes invariantes : ...
-Options considérées : A, B, C (avantages / risques / dette)
-Décision recommandée : ...
-Justification + conséquences / migrations : ...
-Tests + captures : ...
-Question nécessitant approbation : ...
-```
+- **M11** : cinématiques (C1), sons (R4), ambiances (S3). **M12** : sons des temps forts (R4).
+- **M13** : instruments (S1 à S5), suites de l'écoute (N1, N2).
+- **M14** : Récit guidé (R1), interface (R2), protagoniste (R3), marche (T1), relief (T2).
+- **M16, M17, M18**, retours T1 à T4 du 2026-11-13, manette, Préparation refaite, corrections des passes 224 à 229 et 245.
+- **Traduction** : relecture de l'anglais (M5).
+- **ADR** 043 (cinématiques), 048 (Récit guidé), 049 (interface) : à approuver avec ces réceptions.
 
-**Ne pas étiqueter « accepté » sans acceptation claire**. L'agent peut retenir un défaut technique localement réversible si le responsable ne l'a pas encore statué, en le marquant `proposé`.
+## Écrire un ADR
+
+`docs/adr/NNN-sujet.md` : date, statut, constat et preuves, décision, options écartées, conséquences, vérifications, question à approuver. Statut
+« approuvé » seulement sur une décision explicite du responsable ; sinon « proposé » ou « appliqué, à recevoir ».

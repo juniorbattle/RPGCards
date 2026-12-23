@@ -1,5 +1,7 @@
 # PROMPT DE DÉMARRAGE — CLAUDE CODE — LES QUATRE VOIES / MISSION 01
 
+> **DOCUMENT HISTORIQUE.** Mandat M01, livré. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 ## MANDAT ACTUALISÉ — M01 AUTONOME / THREE.JS / MVP (15 octobre 2026)
 
 **Ce mandat récent complète et prévaut sur les anciennes formulations de mission relatives à la stack, au rythme de livraison et aux explorations visuelles. Il ne change aucune règle de gameplay.** Le dépôt **`juniorbattle/RPGCards` existe déjà** ; le kit M01 a été importé sur `main`. Il ne faut pas recréer le dépôt ni attendre un autre ZIP.

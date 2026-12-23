@@ -1,6 +1,6 @@
 # ADR 009 — Composition fidèle à la preview validée : HUD compacts, centre libre, caméra ancrée
 Date : 2026-10-16
-Statut : proposé (mandat M03 §1–2 ; preview `reference/REFERENCE_VISUELLE_VALIDEE_M03.jpg` approuvée par le responsable)
+Statut au 2026-12-22 : **appliqué, en service** ; composition approuvée par l'ADR 013. Statut d'origine : proposé (mandat M03 §1–2 ; preview `reference/REFERENCE_VISUELLE_VALIDEE_M03.jpg` approuvée par le responsable)
 
 **Contexte.** La preview M03 devient la référence de composition. Elle rejette la bande HUD joueur
 M02 qui traversait l’écran et la colonne permanente journal/inspection. Les choix M02 contraires à la

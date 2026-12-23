@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# HISTORIQUE : ne plus lancer (outils et paramètres retirés du jeu depuis). La QA finale est `node tools/jalon-final.mjs`.
 # Jalon de QA du 2026-10, tout le jeu sur GPU réel, en série (une campagne navigateur à la fois) : suite de
 # `tools/m10f-campagne.sh`, avec ce qui est arrivé depuis la passe 140 (M11, M12, avenant 09, M13, retours du 2026-10-29,
 # protagoniste). Radeon 780M (adaptateur par défaut) et RTX 4060 (`--force_high_performance_gpu`).

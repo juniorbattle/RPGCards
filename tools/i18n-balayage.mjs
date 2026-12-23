@@ -3,7 +3,7 @@
 // journal, deck, Préparation, résultat), lit tout ce que le joueur lit (`tools/i18n-scan.mjs`) et signale :
 //   - en anglais : tout texte qui a l'air français (accent, mot courant) et tout texte identique au français (non traduit ?) ;
 //   - dans les deux langues : les débordements (texte coupé, panneau hors fenêtre) ;
-//   - la console du navigateur (erreurs) et les clés demandées au dictionnaire anglais mais absentes (`manquants`).
+//   - la console du navigateur (erreurs) ; les clés absentes du dictionnaire sont l'affaire de `test/i18n.test.ts`.
 // Usage : npm run build && node tools/i18n-balayage.mjs [--langues fr,en] [--vp 1280x720] [--dossier screenshots/qa/retours-2026-11-22]
 //          [--identique <dist d'avant>]
 //   --identique : le français d'un build d'avant (dist) et du build courant, mêmes parcours, écrans comparés au caractère près
@@ -51,8 +51,7 @@ async function parcourir(base, lang, { captures, stable }) {
       for (const x of c.querySelectorAll('canvas, script, style')) x.remove();
       return c.innerHTML.replace(/\s+/g, ' ');
     });
-    const manquants = await p.evaluate(async () => { try { const m = await import('/src/i18n/index.ts').catch(() => null); return m ? m.manquants() : []; } catch { return []; } }).catch(() => []);
-    ecrans.push({ nom, ...lu, dom, manquants });
+    ecrans.push({ nom, ...lu, dom });
     if (captures) { try { await p.screenshot({ path: `${captures}/${String(++n).padStart(2, '0')}-${nom}.png` }); } catch { /* écran fermé */ } }
   };
   const etape = async (nom, fn) => { try { await fn(); await ecran(nom); } catch (e) { ecrans.push({ nom, erreur: String(e.message ?? e).slice(0, 200), textes: [], deborde: [] }); console.log(`  ! ${lang} ${nom} : ${String(e.message ?? e).slice(0, 120)}`); } };
@@ -170,7 +169,7 @@ try {
     const fr = lang === 'en' ? resultats.fr : null;
     const noms = new Set();
     const nouveauxConsole = (r.issues ?? []).filter((m) => !(consoleIdentique?.avant ?? []).includes(m));
-    const items = { francais: [], identiques: [], debordements: [], debordementsEnPlus: [], erreurs: [], console: nouveauxConsole, manquants: [] };
+    const items = { francais: [], identiques: [], debordements: [], debordementsEnPlus: [], erreurs: [], console: nouveauxConsole };
     const sigFr = new Set((resultats.fr?.ecrans ?? []).flatMap((x) => (x.deborde ?? []).map((d) => `${x.nom}|${d.genre}|${d.ou}`)));
     for (const e of r.ecrans) {
       if (e.erreur) { items.erreurs.push(`${e.nom} : ${e.erreur}`); continue; }
@@ -183,7 +182,6 @@ try {
         for (const t of e.textes) { const why = ressembleFrancais(t.t); if (why) items.francais.push(`${e.nom} : « ${t.t.slice(0, 110)} » (${why}) — ${t.ou} ${t.genre}`); }
         const efr = fr?.ecrans.find((x) => x.nom === e.nom);
         if (efr && !efr.erreur) for (const t of identiques(e.textes, efr.textes)) { const k = `${e.nom}|${t.t}`; if (!noms.has(k)) { noms.add(k); items.identiques.push(`${e.nom} : « ${t.t.slice(0, 110)} » — ${t.ou} ${t.genre}`); } }
-        for (const m of e.manquants ?? []) items.manquants.push(`${e.nom} : ${m}`);
       }
     }
     rapport.langues[lang] = items;

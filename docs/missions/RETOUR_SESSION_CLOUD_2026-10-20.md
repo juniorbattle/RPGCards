@@ -1,5 +1,7 @@
 # Retour de la session cloud du 2026-10-20 (M10) à la session principale
 
+> **DOCUMENT HISTORIQUE.** Échange avec une session cloud, terminé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 De : session cloud autonome M10, brief `docs/missions/BRIEF_SESSION_CLOUD_2026-10-20_M10.md` (validé par le responsable),
 départ `255820c`, tout sur `main`, sans force-push ni rebase, sans branche. Une session cloud ne peut pas écrire à une
 session locale : ce retour passe par git. **À lire avant de reprendre le projet en local.** Aucune décision du

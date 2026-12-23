@@ -1,5 +1,7 @@
 # M08 — Consolidation du combat : décors variés et duellistes de la ville
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Décision du responsable — 18 octobre 2026**, en séance, après la livraison du lot 5 de M07 (personnages « vectoriel V2 »
 des quatre rivaux et du joueur, ADR 021). M07 est livré (L1 à L5) ; il reste sa **réception** par le responsable (revue des
 captures L3, L4 et L5). M08 ne change **aucune règle** du duel (V3.0 + delta V3.2) ni la confidentialité des secrets

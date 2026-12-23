@@ -1,5 +1,7 @@
 # M03.2 — Fidélité visuelle et fluidité du runtime, sans refonte
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Porte d'entrée obligatoire :** M03.1B P0 (confidentialité des noms d'effets) vérifiée, QA ciblée réussie et non-régression 93 tests de la baseline + nouveaux tests. Le travail se fait directement sur `main`, conformément à `AGENTS.md`. Aucun moteur ni mécanisme du duel à redéfinir.
 
 ## Référence intangible

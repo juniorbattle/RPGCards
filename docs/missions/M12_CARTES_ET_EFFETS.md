@@ -1,5 +1,7 @@
 # M12 — Les cartes et leurs effets : conception, lisibilité et mise en avant des activations
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Date :** 2026-10-27. **Statut : MANDAT DE PRODUCTION** (demande du responsable, session cloud, après M11).
 
 ## Demande du responsable

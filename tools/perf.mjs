@@ -97,7 +97,7 @@ try {
     await page.close();
   }
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  await page.goto(`${server.base}/?gallery=1&artSeed=123`);
+  await page.goto(`${server.base}/?gallery=1&qa=1&artSeed=123`);
   const art = await page.evaluate(() => window.__artGenMs);
   const t = await page.evaluate(() => performance.getEntriesByType('navigation')[0]?.toJSON?.() ?? null);
   scene.galleryLoad = { domContentLoadedMs: t ? Math.round(t.domContentLoadedEventEnd) : null, loadMs: t ? Math.round(t.loadEventEnd) : null, artGeneration37CardsMs: art };

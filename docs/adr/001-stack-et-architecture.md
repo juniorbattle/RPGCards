@@ -1,6 +1,6 @@
 # ADR 001 — Stack de production et découpage moteur / présentation
 Date : 2026-10-16
-Statut : proposé (mis en œuvre sur `claude/jolly-keller-w17gmp`, en attente d’acceptation du responsable)
+Statut au 2026-12-22 : **appliqué, en service** ; reçu avec les RC 0.6, 0.8 et 0.10. Statut d'origine : proposé (mis en œuvre sur `claude/jolly-keller-w17gmp`, en attente d’acceptation du responsable)
 
 **Contexte et preuves.** Mandat M01 : Vite + TypeScript strict + Three.js obligatoires ; moteur de duel pur, simulable sans navigateur ; secrets protégés par construction (contrat 03).
 

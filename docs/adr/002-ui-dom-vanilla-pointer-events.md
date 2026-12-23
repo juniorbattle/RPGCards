@@ -1,6 +1,6 @@
 # ADR 002 — Surface de jeu en DOM vanilla TS + Pointer Events (pas de framework UI)
 Date : 2026-10-16
-Statut : proposé
+Statut au 2026-12-22 : **appliqué, en service** ; reçu avec les RC 0.6, 0.8 et 0.10. Statut d'origine : proposé
 
 **Contexte.** Contrat 05 : manipulation directe (clic-pour-poser **et** glisser-déposer, tactile sans survol, clavier), lisibilité, aucun `<select>` comme mécanique. Three.js requis pour la scène, pas pour la surface des cartes.
 

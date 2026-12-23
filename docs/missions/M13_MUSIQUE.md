@@ -1,5 +1,7 @@
 # M13 — La musique du jeu : jazz synthétisé par code, des thèmes et leurs variations
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Date :** 2026-10-27. **Statut : MANDAT DE PRODUCTION** (demande du responsable, session cloud, après M12 et
 l'avenant 09 ; à mener en parallèle des points à vérifier en local).
 

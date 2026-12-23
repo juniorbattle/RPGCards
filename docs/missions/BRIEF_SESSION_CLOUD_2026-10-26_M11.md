@@ -1,5 +1,7 @@
 # Brief — session cloud RPGCards : M11, un monde qui réagit (rencontres en vue, rival, progression des PNJ, dialogues, IA, son) (2026-10-26)
 
+> **DOCUMENT HISTORIQUE.** Échange avec une session cloud, terminé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Statut :** **validé par le responsable le 2026-10-26** (« Je valide le brief M11 : pousse-le sur main et lance la
 session cloud dès que la fiche de finalisation est consignée. »).
 **Départ :** le dernier `main` au lancement (au moins `dae60f1`, journal passe 140).

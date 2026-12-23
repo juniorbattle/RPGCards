@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# HISTORIQUE : ne plus lancer (outils et paramètres retirés du jeu depuis). La QA finale est `node tools/jalon-final.mjs`.
 # Avenant 07 (règle V3.3) — jalon de QA sur GPU réel, en série (une campagne navigateur à la fois) : pour la Radeon 780M
 # (adaptateur par défaut) et la RTX 4060 (`--force_high_performance_gpu`), le jeu par défaut au pixel près contre le build
 # du `main` de départ, puis la démo, l'aventure, la maison, les voies, le Championnat, l'annonce des Signatures (avenant 08)

@@ -1,4 +1,6 @@
 # Mandat actif — M03.1B puis M03.2 (continuation sur main)
+
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
 Date : 2026-10-16 — Autorisation opérateur : « Go »
 
 ## Sources et état de départ

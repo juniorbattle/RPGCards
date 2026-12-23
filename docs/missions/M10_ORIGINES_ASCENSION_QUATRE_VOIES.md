@@ -1,5 +1,7 @@
 # M10 — Origines et ascension des Quatre Voies : cadrage narratif et produit
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Date : 2026-10-20. Statut : CADRAGE / conception, PAS une autorisation de modifier le moteur.**  
 **Décisions ratifiées :** (1) **OPTION B** : le joueur choisit sa famille après avoir été remarqué ; (2) **deck neutre initial de 16 cartes physiques** : quatre copies de chaque Rang I, II, III, IV, sans famille, bonus intrinsèque ni effet de carte. Voir ADR 029 et ADR 030. Ces décisions de conception ne valent pas autorisation de modifier le moteur.
 

@@ -39,6 +39,9 @@ décisions de clôture concordent (réserves ci-dessous sur B3 et E3) ; E6 (docu
 
 ## 3. Documents et outils
 
+> **Fait à la passe 246 :** documents d'entrée, statuts et script de QA finale (`tools/jalon-final.mjs`). L'amendement du contrat 06 est proposé et
+> attend l'accord du responsable (`docs/m10/AMENDEMENT_1_AVENANT_06_PROPOSE.md`). Le poids du dépôt reste pour le nettoyage.
+
 - **Trompeur** : `CLAUDE.md` et `README` donnent le contrat 02 comme seul delta (07, 08, 09 approuvés) ; mandats M01 à M03 dits « actifs » ; règle
   M18 « un clic sans valider » sans renvoi à T1 ; M09 « en pause », M11 à M13 « à recevoir », avenant 09 « proposé ».
 - **Contrat 06 dépassé par des décisions postérieures** : deux Techniques (M16), revanche sans récompense (contrat 09), PV à chaque combat (B3).

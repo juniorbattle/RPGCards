@@ -1,6 +1,6 @@
 # ADR 008 — Résolution présentée par temps successifs, l’état moteur restant l’autorité
 Date : 2026-10-16
-Statut : proposé
+Statut au 2026-12-22 : **appliqué, en service** ; reçu avec les RC ; le tour assisté (M18) enchaîne ces temps. Statut d'origine : proposé
 
 **Contexte.** M02 §4 : rendre intelligibles Interférences, Rang, Garde/absorption et dégâts, un enseignement à la fois, sans recalcul graphique ni blocage des commandes.
 

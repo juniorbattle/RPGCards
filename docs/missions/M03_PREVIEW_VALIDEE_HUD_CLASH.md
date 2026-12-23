@@ -1,4 +1,6 @@
 # RPGCards — Les Quatre Voies
+
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
 ## M03 — Fidélité à la preview validée, HUD joueur et chorégraphies du Clash
 
 **Type : mission de production et de raffinement, développement concret attendu.**  

@@ -1,5 +1,7 @@
 # Dépôt cible
 
+> **DOCUMENT HISTORIQUE.** Kit de départ ; la règle de branche a changé (tout sur `main`). Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **GitHub :** https://github.com/juniorbattle/RPGCards
 
 Les fichiers de ce kit sont destinés à la racine du dépôt. Ne pas ajouter un sous-dossier `KIT_*` autour d’eux.

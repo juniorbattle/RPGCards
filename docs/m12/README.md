@@ -1,6 +1,6 @@
 # M12 — Les cartes et leurs effets (index)
 
-**Statut : PROPOSÉ** (mandat du responsable du 2026-10-27, `docs/missions/M12_CARTES_ET_EFFETS.md`). Présentation
+**Statut : APPROUVÉ le 2026-11-01** (contrats 1 et 2, fiche M12 ; le contrat 3 est remplacé par `contracts/09`). À l'origine : proposé (mandat du responsable du 2026-10-27, `docs/missions/M12_CARTES_ET_EFFETS.md`). Présentation
 seulement : les règles du duel ne changent pas ; les variantes nouvelles sont une proposition d'avenant, jamais
 appliquée sans validation du texte canonique.
 

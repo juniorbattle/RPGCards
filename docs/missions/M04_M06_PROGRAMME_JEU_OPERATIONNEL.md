@@ -1,5 +1,7 @@
 # Programme M04–M06 — RPGCards opérationnel sur desktop
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Décision opérateur — 16 octobre 2026.** Ce programme remplace les priorités de peaufinage M03.2 ; il ne remplace pas les règles du duel. Référence d'entrée : main au commit 110525d, rapport M03.2, ADR 012. Relire le HEAD réel avant d'agir.
 
 ## Cap de production approuvé

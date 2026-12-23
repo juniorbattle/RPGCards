@@ -1,6 +1,6 @@
 # M11 — Un monde qui réagit : contrats (index)
 
-**Statut : PROPOSÉ** (session cloud autonome du 2026-10-26, brief validé
+**Statut : APPROUVÉ le 2026-11-01** (contrats 1 à 6, fiche M11 ; le contrat 7, cinématiques, attend le test complet). À l'origine : proposé (session cloud autonome du 2026-10-26, brief validé
 `docs/missions/BRIEF_SESSION_CLOUD_2026-10-26_M11.md`). Les décisions de principe sont celles du responsable (annexe A du
 brief) ; les valeurs et les choix de détail sont **provisoires jusqu'à la fiche** `docs/FICHE_ARBITRAGES_M11.md`.
 Aucun de ces documents ne change les règles du duel, le mode Duel standard par défaut ni l'annexe de calibrage.

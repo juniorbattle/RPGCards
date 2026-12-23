@@ -1,6 +1,6 @@
 # M12 — Contrat 3 : variantes proposées (avenant à valider)
 
-**Date :** 2026-10-27. **Statut : PROPOSÉ, NON APPLIQUÉ.** C'est un changement de règles : rien n'entre dans le code, le
+**Date :** 2026-10-27. **Statut : REMPLACÉ par `contracts/09_AVENANT_VARIANTES.md`.** À l'origine : proposé, non appliqué. C'est un changement de règles : rien n'entre dans le code, le
 catalogue ni l'IA tant que le responsable n'a pas validé le **texte canonique** (gouvernance,
 `contracts/00_GOUVERNANCE_AUTORITE.md`, § « Ordre d'autorité ») ; une fois validé, ce texte deviendrait l'avenant 09
 sous `contracts/`. Les faces des cartes (contrat 1) et les temps forts (contrat 2) sont prêts à recevoir ces cartes sans

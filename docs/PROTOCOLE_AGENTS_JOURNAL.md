@@ -1,5 +1,7 @@
 # Protocole AGENTS / JOURNAL — cadre multiconversation et non-intrusion
 
+> **DOCUMENT HISTORIQUE.** Kit de départ ; la règle de branche a changé (tout sur `main`). Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 `AGENTS.md` impose la discipline ; `JOURNAL.md` consigne l'état réel ; les `contracts/` portent les règles et frontières. Aucun de ces niveaux ne peut tenir lieu d'une preuve d'implémentation.
 
 ## Démarrage mission

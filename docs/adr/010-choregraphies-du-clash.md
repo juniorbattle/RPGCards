@@ -1,6 +1,6 @@
 # ADR 010 — Chorégraphies du Clash dérivées du résultat résolu (ClashMotionDirector + scène DOM)
 Date : 2026-10-16
-Statut : proposé (mandat M03 §3–4)
+Statut au 2026-12-22 : **appliqué, en service** ; chorégraphies approuvées avec l'ADR 013. Statut d'origine : proposé (mandat M03 §3–4)
 
 **Contexte.** M03 exige que les cartes s’affrontent à l’écran (Assaut contre Assaut, Assaut contre Garde
 dans ses trois issues, Garde contre Garde) sans jamais recalculer ni modifier les règles, avec les

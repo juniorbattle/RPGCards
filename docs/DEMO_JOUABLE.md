@@ -1,5 +1,7 @@
 # Démo jouable — le Quai (M09 V2, provisoire)
 
+> **DOCUMENT HISTORIQUE.** La démo `?demo=1` est retirée du jeu (fiche de clôture, E3). Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 Préparée par la session cloud du 2026-10-19 pour valider la démo : de l'écran d'accueil à la ville, aux tutoriels et
 aux duels. **Prototype** : la ville est derrière un paramètre d'URL, le jeu par défaut ne change pas.
 

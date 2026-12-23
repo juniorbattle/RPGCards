@@ -1,5 +1,7 @@
 # M09 — La ville d'exploration HD-2D : cadrage, caméra et première zone
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Décision du responsable — 19 octobre 2026**, en séance, après la réception de M07 et la consolidation du combat
 (M08). M09 démarre **après la release candidate du combat (M08, lot C5)** et seulement si le combat est sain (critères
 plus bas). Elle ne change **aucune règle** du duel (V3.0, delta V3.2, D-01 ratifié en V3.3) ni la confidentialité des

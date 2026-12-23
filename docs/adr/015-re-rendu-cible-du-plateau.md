@@ -1,7 +1,7 @@
 # ADR 015 — Re-rendu ciblé du plateau : arbre complet construit, seuls les nœuds changés touchés
 
 Date : 2026-10-17
-Statut : proposé (passe 13 ; complète ADR 002 sans le remplacer ; respecte ADR 013 sans le modifier)
+Statut au 2026-12-22 : **appliqué, en service** ; reçu avec les RC 0.6, 0.8 et 0.10. Statut d'origine : proposé (passe 13 ; complète ADR 002 sans le remplacer ; respecte ADR 013 sans le modifier)
 
 **Contexte.** Chaque commande acceptée et chaque réponse du rival appelaient `renderApp`, qui recréait
 tout `#app` (`replaceChildren`) : le navigateur recalculait style et mise en page de tout le plateau

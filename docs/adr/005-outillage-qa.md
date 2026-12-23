@@ -1,6 +1,6 @@
 # ADR 005 — Outillage de tests et de QA navigateur
 Date : 2026-10-16
-Statut : proposé
+Statut au 2026-12-22 : **appliqué, en service** ; outils en service (la QA a grandi depuis : `README.md`). Statut d'origine : proposé
 
 - **Tests moteur** : Vitest 4.1.11 (version corrigée des avis de sécurité tinypool/@vitest/mocker signalés par `npm audit` sur 3.x ; `npm audit` = 0 vulnérabilité). `.npmrc` `legacy-peer-deps=true` contourne un bug de résolution de pairs optionnels de npm 10.9.
 - **Navigateur** : `playwright-core` 1.56.1 + Chromium préinstallé (`/opt/pw-browsers/chromium`, surcharge `CHROMIUM_PATH`), WebGL logiciel **SwiftShader** (pas de GPU dans le conteneur). Aucun téléchargement de navigateur.

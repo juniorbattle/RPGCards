@@ -1,5 +1,7 @@
 # Mission M02 — Confrontation face à face, mise en scène des tours et première psychologie visuelle
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Projet :** Les Quatre Voies / RPGCards — Three.js + TypeScript + Vite.  
 **Responsable :** opérateur du projet.  
 **Point de départ :** MVP M01 sur `claude/jolly-keller-w17gmp`, dernier état connu `9eef5ac`.  

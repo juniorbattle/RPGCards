@@ -1,5 +1,7 @@
 # Brief — session cloud RPGCards : M10, structuration narrative et version jouable du mode Aventure (2026-10-20)
 
+> **DOCUMENT HISTORIQUE.** Échange avec une session cloud, terminé. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Commanditaire :** le responsable, brief validé en séance le 2026-10-20. **Exécutant :** une session cloud, seule et sans
 interlocuteur pendant tout le run (environ 6 heures, comme le précédent) : ne pose pas de question, personne ne
 répondra. Décide dans les limites de ce brief ; ce qui les dépasse va dans la fiche d'arbitrages (phase 3) et tu

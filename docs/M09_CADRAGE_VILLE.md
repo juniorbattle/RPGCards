@@ -1,5 +1,7 @@
 # M09 V0 — Cadrage de la ville d'exploration HD-2D
 
+> **DOCUMENT HISTORIQUE.** Premier cadrage de la ville (M09, clos). Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Statut : proposé** (session cloud autonome du 2026-10-19, sans le responsable). Rien ici n'est décidé : chaque choix
 structurant est repris dans `docs/FICHE_ARBITRAGES_M09.md` avec son option recommandée et ses alternatives. Aucune
 règle du duel ne change (V3.0, delta V3.2, D-01 en V3.3), aucune fuite de secret (ADR 011).

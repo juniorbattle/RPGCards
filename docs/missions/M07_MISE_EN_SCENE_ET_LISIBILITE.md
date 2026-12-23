@@ -1,5 +1,7 @@
 # M07 — Mise en scène du duel et lisibilité au premier coup d’œil
 
+> **DOCUMENT HISTORIQUE.** Mandat livré et clos. Il ne décrit plus l'état du projet et ne fait plus foi : lire `CLAUDE.md`, puis `JOURNAL.md`.
+
 **Décision du responsable — 17 octobre 2026**, en séance, après le bilan visuel de la passe 15 (référence
 `reference/REFERENCE_VISUELLE_VALIDEE_M03.jpg` comparée au runtime : composition atteinte, finition artistique en deçà).
 Ce mandat **amende l’ADR 013** (baseline desktop) sur la représentation du rival, du plateau et de la scène. Il ne change
