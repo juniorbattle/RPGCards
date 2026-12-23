@@ -30,7 +30,7 @@ parties sont gardées dans le navigateur (`lqv.aventure`, `lqv.save`), avec une 
 
 ## Règles
 
-Règlement V3.0 (`source/`) et ses avenants approuvés (`contracts/02`, `07`, `08`, `09` ; `06` pour l'aventure) : étiquette `V3.0+delta-V3.4`. L'aide et les
+Règlement V3.0 (`source/`) et ses avenants approuvés (`contracts/02`, `07`, `08`, `09` ; `06` et `10` pour l'aventure) : étiquette `V3.0+delta-V3.4`. L'aide et les
 leçons du jeu les expliquent.
 
 ## Paramètres d'adresse

@@ -1,13 +1,11 @@
 # Décisions ouvertes
 
-**Au 2026-12-22 (passe 246).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
+**Au 2026-12-22 (passe 247).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
 
 ## À trancher
 
 | Sujet | Où |
 |---|---|
-| Amendement de l'avenant 06 (Techniques, variantes, PV, lieux) et mise à jour du contrat 00 | `docs/m10/AMENDEMENT_1_AVENANT_06_PROPOSE.md` |
-| Épreuve recommencée : +3 PV une fois par adversaire (choix de la session, passe 245) | même document, point 5 |
 | Son 16 bits (M15) : avant ou après la 1.0 ; jamais sans écoute comparée | `docs/m15/01_SON_16_BITS.md`, ADR 047 amendement 3 |
 | Décor : alléger le voile et la brume des rangs profonds ; épaisseur des façades | ADR 050 |
 

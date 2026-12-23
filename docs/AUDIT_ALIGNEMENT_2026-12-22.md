@@ -39,8 +39,8 @@ décisions de clôture concordent (réserves ci-dessous sur B3 et E3) ; E6 (docu
 
 ## 3. Documents et outils
 
-> **Fait à la passe 246 :** documents d'entrée, statuts et script de QA finale (`tools/jalon-final.mjs`). L'amendement du contrat 06 est proposé et
-> attend l'accord du responsable (`docs/m10/AMENDEMENT_1_AVENANT_06_PROPOSE.md`). Le poids du dépôt reste pour le nettoyage.
+> **Fait à la passe 246 :** documents d'entrée, statuts et script de QA finale (`tools/jalon-final.mjs`). L'amendement du contrat 06, approuvé
+> par le responsable, est versé (`contracts/10_AMENDEMENT_1_MODE_AVENTURE.md`, passe 247). Le poids du dépôt reste pour le nettoyage.
 
 - **Trompeur** : `CLAUDE.md` et `README` donnent le contrat 02 comme seul delta (07, 08, 09 approuvés) ; mandats M01 à M03 dits « actifs » ; règle
   M18 « un clic sans valider » sans renvoi à T1 ; M09 « en pause », M11 à M13 « à recevoir », avenant 09 « proposé ».

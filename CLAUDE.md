@@ -23,9 +23,8 @@ sur les deux cartes graphiques et aux réglages par défaut d'un joueur (`tools/
 `V3.0+delta-V3.4` (`RULES_LABEL`, `src/game/model/types.ts`) :
 
 - `source/CONTRAT_REGLES_V3_0_HISTORIQUE.md`, modifié par `contracts/02` (affinité au Rang), `07` (Garde dominée), `08` (Signatures annoncées, une
-  révision) et `09` (48 variantes) ; `contracts/06` pour l'aventure seule (neutres, deck R-AV, progression).
-- Le contrat 06 est en retard sur des décisions plus récentes du responsable : l'amendement attend son accord
-  (`docs/m10/AMENDEMENT_1_AVENANT_06_PROPOSE.md`) ; d'ici là, les fiches citées dans ce texte font foi.
+  révision) et `09` (48 variantes) ; `contracts/06` et son amendement `10` pour l'aventure seule (neutres, deck R-AV,
+  progression).
 - **Aucune règle, valeur de carte ni annexe de calibrage (`docs/m10/CALIBRAGE_M10A.md`) ne change sans décision du responsable.** Une règle changée
   prend une nouvelle étiquette et des mesures avant / après.
 - Secrets (ADR 011) : ni l'interface, ni le journal, ni le son, ni l'IA ne révèlent ce que le joueur ne doit pas savoir.

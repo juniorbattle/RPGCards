@@ -3,14 +3,14 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 246 — documents d'entrée remis en ordre, amendement de l'avenant 06 proposé, script de QA finale.
+**Dernière passe :** 247 — amendement 1 de l'avenant 06 approuvé et versé.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3).
-2. **À trancher par le responsable :** amendement de l'avenant 06 (`docs/m10/AMENDEMENT_1_AVENANT_06_PROPOSE.md`) ; M15 avant ou après la 1.0.
+2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
 4. **QA finale** : `node tools/jalon-final.mjs`, sur les deux cartes graphiques, après le test complet.
 5. **Nettoyage** : captures anciennes non citées (E5), fichiers suivis mais ignorés, vieux scripts de campagne.
@@ -4016,3 +4016,7 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **Essai du lanceur** (Radeon 780M, 1280 × 720, trois voies, sans les coûts ni le pixel) : 34 étapes, 29 vertes au premier passage ; les cinq rouges venaient de trois outils, corrigés ci-dessous, et passent ensuite. Environ 50 minutes, seconds essais compris 1 h 15.
 - **Trois outils corrigés, aucun défaut du jeu :** `qa-rc` (longévité 7/7, mais Chrome signale désormais ses relectures d'image en rendu logiciel), `i18n-balayage` (il demandait un fichier absent d'un build : une erreur 404 par écran), `m12-nouveau-joueur` (le premier cadet donne deux gains depuis M16). Galerie de `perf`, `art-canvas-compare` et `l5-galerie` rouverte (`qa=1` manquait depuis E3).
 - **[?]** Non essayé : RTX 4060, 1920 × 1080, parties « couts » et « pixel » : ce sera la QA finale. **À faire :** test complet du responsable.
+
+## Passe 247 — amendement 1 de l'avenant 06 approuvé et versé — 2026-12-22
+
+**Décision du responsable :** « J'approuve », sur l'amendement proposé à la passe 246, point 5 (b) compris (dans une Épreuve, chaque adversaire rapporte ses 3 PV une seule fois). Versé sous `contracts/10_AMENDEMENT_1_MODE_AVENTURE.md` ; renvoi en tête du contrat 06, dont le texte ne change pas ; ordre d'autorité du contrat 00 mis à jour (point 3). `CLAUDE.md`, `AGENTS.md`, README et décisions ouvertes accordés. **Le jeu appliquait déjà tout : aucun code modifié.** **À faire :** test complet du responsable.

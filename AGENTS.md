@@ -9,7 +9,7 @@ Tu développes un jeu existant, complet et en clôture. Tu ne décides pas seul 
 direction artistique : tu proposes, avec preuves, et tu attends la décision.
 
 **Hiérarchie de vérité :** demande explicite et récente du responsable > ses décisions consignées (fiches `docs/FICHE_ARBITRAGES_*.md`) > avenants
-approuvés (`contracts/02`, `07`, `08`, `09` ; `06` pour l'aventure) > `source/CONTRAT_REGLES_V3_0_HISTORIQUE.md` > contrats d'architecture et d'interface
+approuvés (`contracts/02`, `07`, `08`, `09` ; `06` et `10` pour l'aventure) > `source/CONTRAT_REGLES_V3_0_HISTORIQUE.md` > contrats d'architecture et d'interface
 (qui ne changent pas les règles) > simulateur de référence > anciens documents. En cas de conflit entre deux textes : le signaler, ne pas choisir en
 silence (`contracts/00_GOUVERNANCE_AUTORITE.md`).
 

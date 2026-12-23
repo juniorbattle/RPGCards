@@ -1,5 +1,8 @@
 # 06 — Avenant M10-A : mode Aventure, cartes neutres et deck d'aventure
 
+> **Amendé par `contracts/10_AMENDEMENT_1_MODE_AVENTURE.md` (approuvé le 2026-12-22)** : Techniques, variantes et revanches, Joutes, lieux, PV du joueur,
+> sauvegarde. En cas d'écart, l'amendement prime. Le texte ci-dessous reste celui du 2026-10-20.
+
 **Ratification (2026-10-20) :** rédaction canonique **validée par le responsable** (« Validé, à verser dans contracts/ »,
 fiche d'arbitrages du lot M10-A <https://claude.ai/artifact/B6y9Qow8gbuNhk8ragTvni>, entrée C1, choix du 2026-10-20 à
 18:40 UTC, relu par la session M10-A), avec ses deux précisions confirmées : écriture épicène, sans point médian ni

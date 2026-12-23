@@ -1,6 +1,6 @@
 # ADR 031 — Récompenses de l'ascension familiale (M10)
 
-> **Note du 2026-12-22.** Appliqué. Le calendrier des Techniques a changé avec M16 (une au départ, l'autre au premier cadet, celle d'une famille à son chef) et les variantes avec `contracts/09`.
+> **Note du 2026-12-22.** Appliqué. Le calendrier des Techniques a changé avec M16 (une au départ, l'autre au premier cadet, celle d'une famille à son chef) et les variantes avec `contracts/09` (`contracts/10`).
 
 Date : 2026-10-20. **Statut : APPROUVÉ — ordre narratif et catégories des récompenses ; adaptations moteur à cadrer séparément.**
 

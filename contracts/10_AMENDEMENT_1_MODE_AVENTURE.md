@@ -1,10 +1,10 @@
-# Amendement 1 de l'avenant 06 (mode Aventure) — PROPOSÉ
+# 10 — Amendement 1 de l'avenant 06 (mode Aventure)
 
-**Date :** 2026-12-22 (passe 246). **Statut : proposé, à approuver par le responsable.** `contracts/06` et `contracts/00` ne sont pas modifiés avant son
-accord. Une fois approuvé, ce texte est versé sous `contracts/10_AMENDEMENT_1_MODE_AVENTURE.md` et une ligne de renvoi est ajoutée en tête du contrat 06.
+**Statut : FIGÉ / APPROUVÉ** par le responsable le 2026-12-22 (« J'approuve »), point 5 (b) compris. Proposé le 2026-12-22 (passe 246), versé à la passe 247.
+Il prime sur les passages du contrat 06 qu'il modifie ; le reste du contrat 06 ne change pas.
 
 **Pourquoi.** Le contrat 06 date du 2026-10-20. Le responsable a pris depuis des décisions qui le contredisent, déjà appliquées dans le jeu. Cet
-amendement **ne change rien au jeu** : il met le contrat d'accord avec ces décisions. Seul le point 5 (b) contient un choix fait par une session.
+amendement **ne change rien au jeu** : il met le contrat d'accord avec ces décisions.
 
 ## 1. Techniques (AV-03 point 5, AV-04, AV-05) — fiche M16, T1 à T6
 
@@ -35,17 +35,16 @@ Cendre : une variante Cendre IV équipée. Voile : au moins deux variantes Voile
 
 - **(a)** +3 PV, sans plafond, seulement pour une **victoire qui apporte quelque chose** : la première contre une rencontre, un duel de la trame, ou un gain
   au registre. Ni défaite, ni abandon, ni revanche sans gain. Remplace « à chaque combat ».
-- **(b) À confirmer (choix de la session, passe 245).** Dans une Épreuve, chacun des trois adversaires compte **une seule fois**, même si la série est à
-  recommencer. Autre lecture possible : +3 PV seulement quand la série entière est remportée.
+- **(b)** Dans une Épreuve, chacun des trois adversaires compte **une seule fois**, même si la série est à recommencer.
 
 ## 6. Sauvegarde (AV-09)
 
 Schéma `aventure/2` (une sauvegarde `aventure/1` se migre sans perte, son original gardé à part) ; catalogue `catalogue-V3.0+48v+4s+6t+4n`.
 
-## 7. Contrat 00 (ordre d'autorité), même accord
+## 7. Contrat 00 (ordre d'autorité)
 
-Au point 3, remplacer « `contracts/02` prime sur les seuls passages qu'il modifie » par « `contracts/02`, `07`, `08` et `09` priment sur les seuls passages
-qu'ils modifient, le plus récent l'emportant ; `06` et son amendement 1 pour le seul mode Aventure ». La section « Gestion du delta V3.2 » devient historique.
+`contracts/02`, `07`, `08` et `09` priment sur les seuls passages qu'ils modifient, le plus récent l'emportant ; `06` et le présent amendement pour le seul mode
+Aventure. Appliqué dans `contracts/00`.
 
 ## Preuves dans le code
 
