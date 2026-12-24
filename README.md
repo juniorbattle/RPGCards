@@ -73,6 +73,7 @@ Les parcours au navigateur demandent un build et un Chrome local : `CHROMIUM_PAT
 | `npm run qa:product`, `qa:browser`, `qa:techniques`, `qa:rc` | Duel standard : parcours complets, reprise, sauvegarde, secrets, lieux |
 | `npm run qa:aventure`, `qa:maison`, `qa:voies`, `qa:championnat`, `qa:vivante`, `qa:vue` | aventure, du prologue au titre |
 | `node tools/m19-carte-quai.mjs`, `m19-carte-recit.mjs` | la carte : le Quai, puis tout le récit |
+| `npx tsx tools/m19-gardiens-mesure.ts [N]` | cartes gardées : mesure IA contre IA, avant et après |
 | `node tools/m19-carte-joueur.mjs` | la carte aux réglages d'un joueur, duels joués pour de bon ; mémoire et fluidité |
 | `node tools/m14-recit-guide.mjs`, `m14-preparation.mjs`, `m14-fluidite.mjs` | ancien Récit guidé (en QA) et transitions |
 | `node tools/m16-chasse.mjs`, `m17-lecons.mjs`, `m18-tour.mjs`, `manette.mjs`, `repere-objectif.mjs` | chasse aux cartes, leçons, tour assisté, manette, repère |

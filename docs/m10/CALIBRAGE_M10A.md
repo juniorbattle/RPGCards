@@ -149,3 +149,10 @@ la variante suivante compte, puisqu'elle apporte une carte) ; la voie directe ne
 premières victoires de la trame). Le tableau du §2 donne désormais les PV du bras droit au niveau 2 tels que le code les
 applique depuis la passe 87 (**80**, et non 75 : écart relevé par l'audit de fin de projet). Mesure de la voie directe au
 calendrier M16 : `artifacts/qa/cloture/README.md` (chefs 45,5 à 53,0 %, Championnat 47,0 à 52,3 %, au-dessus du seuil G3).
+
+## 8. Amendement 3 — les duels pour une carte de la ville (décision du responsable, 2026-12-24)
+
+Chaque carte qui brille se gagne en duel : la carte est dans le deck adverse (à la place de la carte de même identité, sinon d'une neutre de
+même Rang), adversaire de niveau **rue aux chapitres I et II, cadet à partir du III**, Techniques à armes égales, **aucun PV** gagné (les trois
+gardiens d'avant ne donnent plus +3). Victoires du joueur, IA contre IA : 68 à 78 % (`artifacts/qa/m19/gardiens/mesure.md`). Aucune règle ni
+valeur de carte ne change ; la trame et ses seuils ne sont pas touchés.

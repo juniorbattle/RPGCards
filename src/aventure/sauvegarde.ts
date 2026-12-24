@@ -113,7 +113,7 @@ function formeEtat(e: Record<string, unknown>): string[] {
   const r = e.rival;
   if (r !== undefined && !(isObj(r) && isObj(r.faits) && Object.entries(r.faits).every(([k, v]) => isKId(k) && ['victoire', 'defaite', 'scene'].includes(v as string)) && (r.perdus === undefined || tableauDe(r.perdus, (x) => chaine(x) && isKId(x))))) errs.push(tr('etat.rival invalide'));
   const c = e.collecte;
-  if (c !== undefined && !(isObj(c) && tableauDe(c.trouves, chaine) && tableauDe(c.gardiens, chaine) && tableauDe(c.pistes, chaine))) errs.push(tr('etat.collecte invalide'));
+  if (c !== undefined && !(isObj(c) && tableauDe(c.trouves, chaine) && tableauDe(c.gardiens, chaine) && tableauDe(c.pistes, chaine) && (c.annonces === undefined || (isObj(c.annonces) && Object.values(c.annonces).every(chaine))))) errs.push(tr('etat.collecte invalide'));
   if (e.calendrier !== undefined && e.calendrier !== 'm16') errs.push(tr('etat.calendrier invalide'));
   return errs;
 }

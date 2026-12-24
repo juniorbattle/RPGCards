@@ -3,13 +3,13 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 253 — la carte jouée comme un joueur ; premier duel réparé.
+**Dernière passe :** 254 — les cartes de la ville se gagnent en duel.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-0. **Carte d’aventure** (passes 249 à 251, `docs/m19/`, ADR 052) : seul mode du joueur. Contrat `contracts/10` §2 à jour ; le code de la marche se retire au nettoyage.
+0. **Carte d’aventure** (passes 249 à 254, `docs/m19/`, ADR 052 et 053) : seul mode du joueur ; les cartes qui brillent se gagnent en duel. Le code de la marche se retire au nettoyage. **En attente du responsable :** la phrase de `contracts/10` §5 (a) (`docs/m19/04` §4).
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Il porte désormais sur le jeu par la carte.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
@@ -4084,3 +4084,14 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **[OK] Séance longue** (Radeon 780M, 1280 × 720) : 14 duels sur 14 joués, jusqu'au chapitre III ; aucun blocage, aucun changement d'écran sans voile, console vide ; mémoire de la page 15 à 20 Mo, 60 à 61 images par seconde du début à la fin.
 - **[OK] Vérifié :** `tsc`, 1 069 tests, construction ; `m19-carte-quai` 58/58 ; `m19-carte-recit` 25/25 (Voile).
 - **[~] Limites :** le son est lancé mais pas écouté ; le pilote joue vite et ne lit pas ; mémoire graphique non mesurée ; le ralentissement signalé n'est toujours pas reproduit.
+
+## Passe 254 — les cartes de la ville se gagnent en duel — 2026-12-24
+
+**Demande du responsable :** sur la carte de zone, les cartes à trouver ne sont plus un défi ; « Oui, fais-le » à la proposition « chaque carte qui brille devient un duel » (ADR 053, `docs/m19/04`).
+
+- **[OK] Fait :** dix gardiens (sept nouveaux, silhouettes existantes, aucune image) ; carte montrée avant le duel, placée dans le deck adverse, gagnée à la victoire ; rue aux chapitres I et II, cadet ensuite ; aucun PV ; défaite sans perte. Explication en une phrase à la première carte gardée. Français et anglais. Sauvegardes relues (`collecte.annonces` facultatif, cartes acquises conservées).
+- **[OK] Règle de jeu changée sur décision :** annexe `docs/m10/CALIBRAGE_M10A.md` §8 (niveau, pas de PV) ; aucune règle de duel ni valeur de carte.
+- **[OK] Mesuré** (IA contre IA, 800 duels par ligne) : victoires du joueur 68,0 % / 78,0 % aux chapitres I et II (avant 67,6 / 77,0), 68,1 à 75,8 % aux chapitres III à V (avant 80,8 à 85,9).
+- **[OK] Vérifié :** `tsc`, 1 071 tests, 0 texte sans traduction, construction ; `m19-carte-recit` 37/37, `m19-carte-quai` 58/58, `m16-chasse` 28/28 ; pilote aux réglages d'un joueur : une carte gardée disputée et gagnée, console vide, aucun changement d'écran sans voile.
+- **[~] Limites :** la carte en jeu n'est jouée que dans environ six duels sur dix (pioche) ; après le titre, qui donne toutes les variantes, plus rien ne brille ; anglais et plaisir de jeu au test complet.
+- **[?] En attente :** phrase de `contracts/10` §5 (a), non versée sans accord.

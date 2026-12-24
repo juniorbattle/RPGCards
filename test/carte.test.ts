@@ -160,14 +160,14 @@ describe('ce qui ne se trouvait qu’à pied', () => {
         expect(vues.map((m) => m.id).sort(), `${d} ${zone}`).toEqual(attendues.map((p) => `collecte:${p.id}`).sort());
         for (const m of vues) {
           const p = attendues.find((x) => `collecte:${x.id}` === m.id)!;
-          expect(m.apparence).toBe(p.gardien?.apparence ?? '');
+          expect(m.apparence).toBe(p.gardien.apparence);
         }
         expect(c.quartiers.find((q) => q.id === zone)!.lueurs).toBe(attendues.length);
       }
     }
   });
 
-  it('une carte ramassée disparaît ; un gardien battu s’efface, sa carte reste', () => {
+  it('aventure d’avant : un gardien déjà battu s’efface, sa carte reste à ramasser', () => {
     const s = partie('Cendre', 'II');
     s.etat = faire(s.etat, { type: 'gardien', point: 'parvis-tableau', issue: 'victoire' });
     expect(dans(s, 'parvis').marques.find((m) => m.point === 'parvis-tableau')!.apparence).toBe('');

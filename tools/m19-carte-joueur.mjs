@@ -3,7 +3,8 @@
 // durée des scènes et des duels, les changements d'écran sans voile noir, les blocages, les sons lancés et la console.
 // Le son n'est pas écouté : on vérifie seulement qu'il part. Après chaque duel : mémoire, nœuds de la page, images par seconde.
 // Le pilote n'est pas fort : après LQV_DEFAITES défaites contre la même personne, la victoire est imposée (et notée).
-// Usage : npm run build && [LQV_DUELS=4] [LQV_VP=1280x720] [LQV_REDUIT_SYSTEME=1] node tools/m19-carte-joueur.mjs [dossier]
+// Dès qu'une carte gardée se voit, il la dispute (LQV_CARTES fois, une par défaut) : fiche, explication, duel.
+// Usage : npm run build && [LQV_DUELS=4] [LQV_CARTES=1] [LQV_VP=1280x720] [LQV_REDUIT_SYSTEME=1] node tools/m19-carte-joueur.mjs [dossier]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, startPreview, watchConsole, webglRenderer } from './browser.mjs';
 import { aDefausser, decisionIa } from './pilote-qa.mjs';
@@ -12,6 +13,8 @@ const VP = (process.env.LQV_VP ?? '1280x720').split('x').map(Number);
 const DUELS = Number(process.env.LQV_DUELS) || 4;
 const DEFAITES = Number(process.env.LQV_DEFAITES) || 2;
 const defaites = {};
+const CARTES = Number(process.env.LQV_CARTES ?? 1);
+let cartes = 0;
 const mesures = [];
 const DIR = process.argv[2] ?? `screenshots/qa/m19/carte-joueur-${VP[0]}`;
 mkdirSync(DIR, { recursive: true });
@@ -91,7 +94,7 @@ try {
   const LIMITE = 40 * 60000;
 
   while (Date.now() - t0 < LIMITE) {
-    const vu = await av(() => {
+    const vu = await av((chercher) => {
       const a = window.__lqvAventure;
       const q = (s) => document.querySelector(s);
       const vis = (s) => { const x = q(s); return !!x && !x.hidden && x.getClientRects().length > 0; };
@@ -119,6 +122,8 @@ try {
         const c = a.carte.donnees;
         const fiche = q('[data-key="carte-fiche"]');
         const pin = c.marques.find((m) => m.cible);
+        const lueur = chercher && !fiche ? c.marques.find((m) => m.genre === 'lueur') : null;
+        if (lueur) return lueur.groupe ? `lueur:${lueur.groupe[0].id}:${lueur.id}` : `lueur:${lueur.id}:`;
         if (fiche) return `fiche:${fiche.dataset.pour}`;
         if (q('[data-key^="carte-choix-"]')) return `choix:${c.objectif.cle}`;
         if (pin) return `pin:${pin.id}:${c.objectif.titre}`;
@@ -127,7 +132,7 @@ try {
         return `sans-issue:${c.objectif.cle}:${c.zone}`;
       }
       return `attente:${a.ecran}`;
-    });
+    }, cartes < CARTES);
 
     if (vu !== dernier) { dernier = vu; depuis = Date.now(); journal.push(`${Math.round((Date.now() - t0) / 1000)}s ${vu}`); } else if (Date.now() - depuis > 90000) {
       await shot(`bloque-${vu}`);
@@ -208,6 +213,7 @@ try {
       duels.push({ ...duel, duree: (Date.now() - duel.debut) / 1000, issue: gagne?.issue ?? gagne?.resultat ?? JSON.stringify(gagne).slice(0, 80), sons: (await av(() => window.__sons)) - (duel.sonsAvant ?? 0) });
       duel = null;
       dire(`duel ${duels.length} : ${JSON.stringify(duels.at(-1))}`);
+      if (gagne?.rencontre?.startsWith('gardien:')) dire(`carte gardée : ${gagne.issue}, gagnées ${await av(() => window.__lqvAventure.etat.collecte?.trouves.join(',') ?? '')}`);
       await mesurer(`après le duel ${duels.length}`);
       const d = duels.at(-1);
       if (d.issue === 'defaite') defaites[d.rival] = (defaites[d.rival] ?? 0) + 1;
@@ -233,7 +239,17 @@ try {
       dire('DÉFAUT : « Je connais » ramène à la carte au lieu de lancer le duel du prologue');
       duelAttendu = false;
     } else if (vu === 'aide') { await unefois('aide'); await essayer('[data-key="carte-compris"]'); }
-    else if (vu.startsWith('fiche:')) { await unefois(`fiche-${vu.slice(6)}`, 700); await essayer('[data-key="carte-go"]'); }
+    else if (vu.startsWith('fiche:')) {
+      await unefois(`fiche-${vu.slice(6)}`, 700);
+      if (await p.$('[data-key="carte-lecon"]')) dire('carte gardée : expliquée à la première');
+      await essayer('[data-key="carte-go"]');
+    } else if (vu.startsWith('lueur:')) {
+      const [, , id, groupe] = vu.split(':');
+      const clef = `collecte:${id}`;
+      await unefois(`lueur-${id}`, 900);
+      const ok = groupe ? (await essayer(`[data-key="carte-${groupe}"]`)) && (await essayer(`[data-key="carte-prendre-${clef}"]`)) : await essayer(`[data-key="carte-${clef}"]`);
+      if (ok) { cartes++; dire(`carte gardée disputée : ${id}`); }
+    }
     else if (vu.startsWith('choix:')) { await unefois('choix-voie'); await essayer('[data-key^="carte-choix-"]'); }
     else if (vu.startsWith('pin:')) { await unefois(`carte-${vu.split(':')[1]}`, 1200); await essayer(`[data-key="carte-${vu.split(':')[1]}"]`); }
     else if (vu.startsWith('aller:')) await essayer('[data-key="carte-aller"]');

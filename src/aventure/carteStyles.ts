@@ -113,6 +113,7 @@ export function installerStylesCarte(): void {
 .carte-gain small { font-size: ${u(13)}; color: #c3b8a2; }
 .carte-rien, .carte-pv, .carte-pasencore p { margin: 0; font-size: ${u(15)}; }
 .carte-pv b { font-size: ${u(18)}; }
+.carte-lecon { margin: ${u(10)} 0 0; padding: ${u(8)} ${u(10)}; border: 1px solid rgba(94,208,196,.55); border-radius: ${u(8)}; background: rgba(94,208,196,.12); font-size: ${u(13)}; }
 .carte-perdre { margin: ${u(10)} 0 0; padding-top: ${u(9)}; border-top: 1px solid rgba(201,163,92,.3); font-size: ${u(13)}; color: #c3b8a2; }
 .carte-fiche-actions { margin-top: ${u(10)}; }
 .carte-fiche-pied { display: flex; gap: ${u(10)}; margin-top: ${u(10)}; }
@@ -185,6 +186,7 @@ export function installerStylesCarte(): void {
   .carte-pv, .carte-pasencore p { font-size: 12px; }
   .carte-pv b { font-size: 14px; }
   .carte-perdre { margin-top: 4px; padding-top: 3px; font-size: 11px; }
+  .carte-lecon { margin-top: 4px; padding: 3px 6px; font-size: 11px; }
   /* les boutons restent sous les yeux : sur une ligne, au bas de la fiche, même quand le texte défile */
   .carte-fiche-actions { position: sticky; bottom: 0; display: flex; gap: 6px; margin-top: 6px; padding: 6px 0 8px; background: #0a0d18; }
   .carte-fiche-actions .carte-gros { flex: 3; min-height: 44px; font-size: 16px; }

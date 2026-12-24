@@ -25,6 +25,8 @@ puis « Entraînement », puis « Cartes ». Personne n'est perdu.
 
 La fiche M16 C5 (« points réservés à la Promenade libre ») n'a plus d'objet. Mêmes conditions, mêmes cartes, mêmes points de vie.
 
+> **2026-12-24.** Les cartes qui brillent sont désormais toutes gardées et se gagnent en duel : `04_LES_CARTES_GARDEES.md` (ADR 053).
+
 ## 3. Ce qui disparaît (ambiance, sans effet sur le jeu)
 
 Les rumeurs des passants, les phrases de la foule, les descriptions des places et du Fanal. Les rumeurs ne servaient à la chasse qu'à

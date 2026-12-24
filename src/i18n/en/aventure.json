@@ -63,7 +63,6 @@
  "{capitale} garde cette carte : battez-le d’abord.": "{capitale} guards this card: defeat them first.",
  "Cette carte ne peut pas se trouver ici.": "This card cannot be found here.",
  "Ce point a une carte à donner.": "This spot has a card to give.",
- "Ce point n’a pas de gardien.": "This spot has no guardian.",
  "{f} : cartes de base sans invitation": "{f}: basic cards without an invitation",
  "{f} : Signature sans chef vaincu": "{f}: Signature without a defeated leader",
  "affiliation incohérente": "inconsistent affiliation",
@@ -258,8 +257,9 @@
  "À ramasser": "Pick up",
  "Une carte brille ici": "A card is glittering here",
  "Ils vous attendent ici": "Waiting for you here",
- "Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte à ramasser. Gris : plus tard.": "Gold: the story moves on. Purple: a card to win. Blue: training. Turquoise: a card to pick up. Grey: later.",
  "Cartes": "Cards",
  "Des cartes brillent ici": "Cards are glittering here",
- "{n} à ramasser": "{n} to pick up"
+ "{n} cartes à gagner": "{n} cards to win",
+ "Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte gardée à disputer. Gris : plus tard.": "Gold: the story moves on. Purple: a card to win. Blue: practice. Turquoise: a guarded card to play for. Grey: later.",
+ "Les autres cartes sont venues avec le titre du Championnat": "The other cards came with the Championship title"
 }

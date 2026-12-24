@@ -298,6 +298,8 @@ export function enjeuFiche(s: AventureSave, rencontre: string, enjeu: string | n
 }
 
 export function pvEnJeu(s: AventureSave, rencontre: string, carte: boolean): number {
+  // M19 (ADR 053) : une carte gardée ne met pas de PV en jeu
+  if (rencontre.startsWith('gardien:')) return 0;
   if (!carte && dejaBattue(s.etat, s.dejaVaincus, s.historique, rencontre)) return 0;
   return pvJoueur(s.etat.combats + 1) - pvJoueur(s.etat.combats);
 }

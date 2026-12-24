@@ -5,7 +5,7 @@
  * M10-A, AV-08 : pas de format miroir ni de PV égaux). Aucune règle de duel n'est touchée : la configuration est un
  * `GameConfig` ordinaire du moteur.
  */
-import { FAMILIES, type Family } from '../game/catalog/cards';
+import { CATALOG, cardTitle, FAMILIES, type Family } from '../game/catalog/cards';
 import type { GameConfig } from '../game/model/types';
 import { personalityById, type RivalPersonality } from '../presentation/personalities';
 import type { VenueId } from '../presentation/venues';
@@ -16,7 +16,7 @@ import { deF, figure, FIGURES, KAI_PROLOGUE, TECHNIQUES_RUE, TENANTE } from './m
 import { ELITE_JOUTE, famillesDominantes, MEMBRES_EPREUVE, signatureTenante, varianteDe } from './competitions';
 import { evenementDef, type KId } from './rival';
 import { NOM_TEMPERAMENT, profilTemperament, temperamentDe } from './temperaments';
-import { adversaire, adversaireMiroir, PALIER_NOM, pvJoueur, type Adversaire, type RoleAdverse } from './paliers';
+import { adversaire, adversaireGardien, adversaireMiroir, PALIER_NOM, pvJoueur, type Adversaire, type RoleAdverse } from './paliers';
 import { collectionDe, prochaineVariante } from './registre';
 import { pointCollecte } from './collecteDonnees';
 import { tr } from '../i18n';
@@ -60,20 +60,19 @@ function config(e: AventureEtat, seed: number, adv: Adversaire, nom: string): Ga
 }
 
 /**
- * M16 (fiche C3) : le duel contre le gardien d'un point de collecte : un joueur de rue de son quartier (palier `rue`),
- * sans autre récompense que la carte qu'il garde (le point se ramasse ensuite).
+ * M16 (fiche C3), M19 (ADR 053) : le duel contre le gardien d'une carte de la ville. `carte` (`recompensePoint`) est dans
+ * son deck : la victoire la donne, sans PV ni autre récompense.
  */
-export function duelGardien(pointId: string, e: AventureEtat, seed: number): DuelPrevu {
+export function duelGardien(pointId: string, e: AventureEtat, seed: number, carte: string): DuelPrevu {
   const p = pointCollecte(pointId);
-  if (!p?.gardien) throw new Error(`Point sans gardien : ${pointId}`);
+  if (!p) throw new Error(`Point sans gardien : ${pointId}`);
   const g = p.gardien;
-  const base = personalityById(g.apparence)!;
-  const adv = adversaire('rue', base.family, niveauDe(e));
+  const adv = adversaireGardien(carte, p.chapitre, niveauDe(e));
   const nom = g.nom.charAt(0).toUpperCase() + g.nom.slice(1);
-  const pers = personnalite(g.apparence, { nom, titre: tr('garde une carte trouvée en ville'), profil: adv.profil });
+  const pers = personnalite(g.apparence, { nom, titre: tr('garde une carte'), famille: CATALOG[carte]!.family as Family, profil: adv.profil });
   return {
-    rencontre: `gardien:${p.id}`, titre: tr('Une carte en jeu — {nom}', { nom }), personnalite: pers, venue: 'rue', enjeu: null,
-    config: config(e, seed, adv, nom), note: tr('{note} En jeu : la carte qu’il garde, {lieu}.', { note: note(nom, adv), lieu: p.lieu }),
+    rencontre: `gardien:${p.id}`, titre: tr('Une carte en jeu — {nom}', { nom }), personnalite: pers, venue: 'rue', enjeu: carte,
+    config: config(e, seed, adv, nom), note: tr('{note} En jeu : {carte}, qui est dans ce deck.', { note: note(nom, adv), carte: cardTitle(CATALOG[carte]!) }),
   };
 }
 const note = (nom: string, adv: Adversaire): string => tr('{nom} (palier : {palier}) joue {deck}.', { nom, palier: PALIER_NOM[adv.palier], deck: adv.texte });

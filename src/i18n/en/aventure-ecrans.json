@@ -266,7 +266,6 @@
  "en revanche": "on a rematch",
  "Aucune récompense en jeu.": "No reward at stake.",
  "En jeu": "At stake",
- "La carte qu’il garde, à ramasser après votre victoire.": "The card they guard, to pick up after your victory.",
  "Technique": "Technique",
  "Points de vie": "Hit points",
  "Vous": "You",
@@ -445,8 +444,6 @@
  "Joute remportée : ses trois variantes sont déjà à vous.": "Joust won: you already own its three variants.",
  "Kaï encaisse : rien à gagner au registre, mais il ne l’oubliera pas.": "Kaï takes it: nothing to gain in the register, but he won’t forget.",
  "Kaï reviendra : tant que vous ne l’avez pas battu, il reste sur votre chemin.": "Kaï will be back: as long as you haven’t beaten him, he stays on your path.",
- "Le gardien s’écarte : la carte qu’il gardait est à vous.": "The guardian steps aside: the card they were guarding is yours.",
- "Le gardien garde sa carte : revenez le défier.": "The guardian keeps their card: come back to challenge them.",
  "Rien n’est perdu : le défi reste ouvert.": "Nothing is lost: the challenge stays open.",
  "Votre victoire entre au registre : la variante de votre choix.": "Your victory enters the register: the variant of your choice.",
  "Revanche : la variante suivante entre au registre.": "Rematch: the next variant enters the register.",
@@ -537,6 +534,13 @@
  "Une carte brille": "A glittering card",
  "Une variante à découvrir": "A variant to discover",
  "Toutes les variantes de vos familles sont déjà à vous.": "You already own every variant of your families.",
- "Si vous perdez : rien n’est perdu, la carte vous attend.": "If you lose: nothing is lost, the card waits for you.",
- "La carte de la ville : chaque personne dans la rue porte un médaillon ; choisissez-le pour voir sa fiche (ce que vous gagnez, les points de vie), puis lancez le duel. En haut à gauche, ce que vous avez à faire ; « ★ Objectif » marque le quartier de la suite, et les vignettes du bas mènent d’un quartier à l’autre. Des cartes brillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, qu’il faut d’abord battre. Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. Au clavier : Tab pour passer d’un bouton à l’autre, Entrée pour choisir, Échap pour fermer une fiche ou ouvrir le menu. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour passer d’un bouton à l’autre, A (Croix) pour valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start.": "The city map: every person in the street carries a medallion; pick it to see their card (what you win, the health points), then start the duel. Top left, what you have to do; “★ Objective” marks the district where the story goes on, and the thumbnails along the bottom take you from one district to another. Cards glitter around the city, one or two per chapter: pick them up; some are guarded by a street player, whom you must beat first. Only one Technique at the start: the street’s other Technique is won against a first junior member, each family’s against its leader. With the keyboard: Tab to move from one button to the next, Enter to choose, Esc to close a panel or open the menu. With a controller (Xbox, PlayStation…): left stick or D-pad to move from one button to the next, A (Cross) to confirm, B (Circle) to go back, Start (Options) for the menu; a cutscene is skipped with B or Start."
+ "La carte de la ville : chaque personne dans la rue porte un médaillon ; choisissez-le pour voir sa fiche (ce que vous gagnez, les points de vie), puis lancez le duel. En haut à gauche, ce que vous avez à faire ; « ★ Objectif » marque le quartier de la suite, et les vignettes du bas mènent d’un quartier à l’autre. Des cartes brillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, qu’il faut d’abord battre. Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. Au clavier : Tab pour passer d’un bouton à l’autre, Entrée pour choisir, Échap pour fermer une fiche ou ouvrir le menu. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour passer d’un bouton à l’autre, A (Croix) pour valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start.": "The city map: every person in the street carries a medallion; pick it to see their card (what you win, the health points), then start the duel. Top left, what you have to do; “★ Objective” marks the district where the story goes on, and the thumbnails along the bottom take you from one district to another. Cards glitter around the city, one or two per chapter: pick them up; some are guarded by a street player, whom you must beat first. Only one Technique at the start: the street’s other Technique is won against a first junior member, each family’s against its leader. With the keyboard: Tab to move from one button to the next, Enter to choose, Esc to close a panel or open the menu. With a controller (Xbox, PlayStation…): left stick or D-pad to move from one button to the next, A (Cross) to confirm, B (Circle) to go back, Start (Options) for the menu; a cutscene is skipped with B or Start.",
+ "elle est dans le deck adverse": "it is in your opponent’s deck",
+ "Si vous perdez : rien n’est perdu, la carte reste gardée.": "If you lose: nothing is lost, the card stays guarded.",
+ "si vous gagnez": "if you win",
+ "Ce duel met une carte en jeu, pas de PV.": "This duel puts a card at stake, no HP.",
+ "La carte en jeu est à vous.": "The card at stake is yours.",
+ "La carte reste gardée : revenez la disputer.": "The card stays guarded: come back and play for it.",
+ "Voir la carte": "See the card",
+ "Carte gardée : gagnez, elle est à vous ; perdez, elle vous attend. Aucun PV en jeu.": "Guarded card: win and it is yours; lose and it waits for you. No HP at stake."
 }

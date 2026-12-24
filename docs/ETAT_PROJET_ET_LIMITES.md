@@ -1,6 +1,6 @@
 # État du projet et limites
 
-**Au 2026-12-22 (passe 246), version 0.18.0.** Ce document décrit le présent ; l'histoire est dans `JOURNAL.md`.
+**Au 2026-12-24 (passe 254), version 0.18.0.** Ce document décrit le présent ; l'histoire est dans `JOURNAL.md`.
 
 ## Livré
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | Moteur de duel | V3.0 et avenants 02, 07, 08, 09 ; 16 cartes de base, 48 variantes, 4 Signatures, 6 Techniques ; IA de niveaux 1 et 2 | Oui |
 | Duel standard | Profil, deck, collection, duels libres, Tournoi du Quai, reprise exacte | Oui (RC 0.6 et 0.8) |
-| Aventure | Prologue, quatre familles, Épreuves, Joutes, Championnat, un seul mode mené par la carte de la ville (M19) | Oui jusqu'à la RC `0.10.0-rc.1` ; carte, cinématiques et interface refaite : au test complet |
+| Aventure | Prologue, quatre familles, Épreuves, Joutes, Championnat, un seul mode mené par la carte de la ville (M19), dix cartes à gagner en duel en ville | Oui jusqu'à la RC `0.10.0-rc.1` ; carte, cinématiques et interface refaite : au test complet |
 | Ville | Six quartiers en rangs, relief, volumes : décor des scènes et fond de la carte | Oui |
 | Apprentissage | Tour assisté, dix-neuf leçons, conseils | Au test complet |
 | Son | Bruitages, ambiances, six thèmes de jazz synthétisés | À l'oreille, au test complet |

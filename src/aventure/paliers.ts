@@ -11,7 +11,7 @@
  * `contracts/06_AVENANT_M10A_MODE_AVENTURE.md`, fiche du lot M10-A, K1 à K5), mesurées par simulation IA contre IA ;
  * elles ne changent que sur une nouvelle décision du responsable.
  */
-import { FAMILIES, type Family, type OrdinaryRank } from '../game/catalog/cards';
+import { CATALOG, FAMILIES, type Family, type OrdinaryRank } from '../game/catalog/cards';
 import type { TechniqueId } from '../game/catalog/techniques';
 import type { RivalPersonality } from '../presentation/personalities';
 import type { DeckAv } from './deck';
@@ -135,6 +135,28 @@ export interface Adversaire {
   profil: RivalPersonality['aiProfile'] | null;
   /** Composition en clair (préparation du duel). */
   texte: string;
+}
+
+/** Le deck avec cette carte : à la place de celle de la même identité, sinon d'une carte grise du même Rang. */
+export function avecCarte(d: DeckAv, defId: string): DeckAv {
+  const c = CATALOG[defId]!;
+  const cartes = [...d.cartes];
+  let i = cartes.findIndex((x) => CATALOG[x]?.identity === c.identity);
+  if (i < 0) i = cartes.indexOf(NEUTRES[c.rank as OrdinaryRank].defId);
+  if (i < 0) i = cartes.findIndex((x) => CATALOG[x]?.rank === c.rank);
+  cartes[i] = defId;
+  return { ...d, cartes };
+}
+
+/**
+ * M19 (décision du responsable du 2026-12-24, ADR 053) : le gardien d'une carte de la ville l'a dans son deck et la joue.
+ * Aux chapitres I et II il joue comme la rue ; à partir du III, comme un cadet.
+ */
+export const roleGardien = (chapitre: 'I' | 'II' | 'III' | 'IV' | 'V'): 'rue' | 'cadet' => (chapitre === 'I' || chapitre === 'II' ? 'rue' : 'cadet');
+export function adversaireGardien(carte: string, chapitre: 'I' | 'II' | 'III' | 'IV' | 'V', niveau: number, techniques?: TechniqueId[]): Adversaire {
+  const a = adversaire(roleGardien(chapitre), CATALOG[carte]!.family as Family, niveau, techniques);
+  const deck = avecCarte(a.deck, carte);
+  return { ...a, deck, palier: palierDe(deck), texte: texteDeck(deck) };
 }
 
 /** Description d'un deck (préparation du duel). */

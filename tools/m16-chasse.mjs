@@ -1,9 +1,8 @@
 // M16 — chasse aux cartes en ville et Techniques gagnées, parcours navigateur (contrat `docs/m16/01_CHASSE_ET_TECHNIQUES.md`) :
 // (1) la nouvelle aventure propose la Technique de départ (Sondage présélectionnée), Recentrage choisie ; une seule apprise ;
-// (2) chapitre I : les cartes du Quai scintillent, le HUD le dit ; on ramasse la carte au clavier : la découverte (carte,
-// lieu, compte de la chasse), le registre, le point éteint ; (3) le premier cadet met en jeu l'autre Technique de la rue
-// (dialogue, préparation), la victoire la donne (résultat) ; (4) chapitre II : le gardien du Parvis garde sa carte (« ! »),
-// le duel d'abord, puis la carte ; (5) le Journal tient « Les cartes de la ville » ; (6) en Récit guidé, aucune carte.
+// (2) chapitre I : les cartes du Quai scintillent, le HUD le dit ; au clavier, le gardien propose le duel : la préparation
+// montre la carte, la victoire la donne (registre, point éteint), sans PV (M19, ADR 053) ; (3) le premier cadet met en jeu l'autre Technique de la rue
+// (dialogue, préparation), la victoire la donne (résultat) ; (4) chapitre II : la gardienne du Parvis, de même ; (5) le Journal tient « Les cartes de la ville » ; (6) en Récit guidé, aucune carte.
 // Usage : npm run build && [LQV_VP=1920x1080] node tools/m16-chasse.mjs [dossier] [rapport.json]
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -71,21 +70,32 @@ try {
   await av(() => window.__lqvAventure.town.place({ x: 6.4, z: 1.2 }, 'droite'));
   await p.waitForTimeout(500);
   const bulle = await av(() => window.__lqvAventure.town.zone()?.label ?? null);
-  check(bulle === 'Ramasser la carte', `la bulle propose de ramasser (${bulle})`);
+  check(bulle === 'Approcher de la lueur', `la bulle propose d’approcher (${bulle})`);
   await p.keyboard.press('e');
-  await p.waitForSelector('[data-key="av-decouverte"]');
-  await p.waitForTimeout(1100);
-  await shot('decouverte');
+  await p.waitForSelector('.ville-dialog [data-key="dlg-duel"]');
+  check(/une carte en jeu/.test(await p.textContent('.ville-dialog')), 'le gardien propose le duel');
+  const combats = await av(() => window.__lqvAventure.etat.combats);
+  await p.click('.ville-dialog [data-key="dlg-duel"]');
+  await p.waitForSelector('[data-key="av-preparation"]');
+  const enJeu = await av(() => window.__lqvAventure.save.etat.collecte?.annonces?.['quai-caisses'] ?? null);
+  check(!!enJeu && !!(await p.$('[data-key="av-preparation"] .av-enjeu .card')), `la préparation montre la carte (${enJeu})`);
+  await shot('preparation-carte-gardee');
+  await p.click('[data-key="av-duel-go"]');
+  await fin();
+  await p.waitForSelector('[data-screen="av-resultat"]');
+  await p.waitForTimeout(800);
+  await shot('resultat-carte-gagnee');
   const dec = await av(() => {
     const e = window.__lqvAventure.save.etat;
     const g = e.registre.find((x) => x.source === 'collecte:quai-caisses');
-    return { g: g ? g.items[0] : null, fam: g?.family, compte: document.querySelector('[data-key="av-decouverte-compte"]')?.textContent, carte: !!document.querySelector('.av-decouverte .card'), trouves: e.collecte?.trouves ?? [] };
+    return { g: g ? g.items[0] : null, fam: g?.family, trouves: e.collecte?.trouves ?? [], combats: e.combats };
   });
-  check(!!dec.g && dec.fam === 'Cendre' && dec.carte, `la découverte montre une variante de la Cendre (${dec.g})`);
-  check(/1 \/ 10/.test(dec.compte ?? ''), `le compte de la chasse (${dec.compte})`);
-  await p.click('[data-key="av-decouverte"] [data-key="av-continuer"]');
+  check(dec.g === enJeu && dec.fam === 'Cendre', `la victoire donne la carte montrée (${dec.g})`);
+  check(dec.combats === combats, 'sans PV de plus');
+  await p.click('[data-key="av-retour"]');
+  await pret();
   await p.waitForTimeout(700);
-  check(!(await av(() => window.__lqvAventure.town.tresors())).includes('quai-caisses'), 'le point ramassé s’éteint');
+  check(!(await av(() => window.__lqvAventure.town.tresors())).includes('quai-caisses'), 'le point gagné s’éteint');
   check(/Une carte scintille dans ce quartier/.test(await av(() => document.querySelector('[data-key="av-lueurs"]')?.textContent ?? '')), 'le HUD n’en compte plus qu’une');
 
   // (3) le premier cadet : l'autre Technique de la rue
@@ -127,19 +137,13 @@ try {
   check(/une carte en jeu/.test(await p.textContent('.ville-dialog')), 'la lueur gardée : la gardienne propose le duel');
   await p.click('.ville-dialog [data-key="dlg-duel"]');
   await p.waitForSelector('[data-key="av-preparation"]');
-  check(/La carte qu’il garde/.test(await p.textContent('[data-key="av-preparation"]')), 'la préparation : la carte en jeu');
+  check(!!(await p.$('[data-key="av-preparation"] .av-enjeu .card')), 'la préparation : la carte en jeu');
   await p.click('[data-key="av-duel-go"]');
   await fin();
   await p.waitForSelector('[data-screen="av-resultat"]');
   await p.click('[data-key="av-retour"]');
   await pret();
-  check(await av(() => (window.__lqvAventure.save.etat.collecte?.gardiens ?? []).includes('parvis-tableau')), 'la gardienne battue');
-  await av(() => window.__lqvAventure.town.place({ x: 2.0, z: -13.6 }, 'droite'));
-  await p.waitForTimeout(400);
-  await p.keyboard.press('e');
-  await p.waitForSelector('[data-key="av-decouverte"]');
-  check(/2 \/ 10/.test(await p.textContent('[data-key="av-decouverte-compte"]')), 'la carte ramassée après le duel (2 / 10)');
-  await p.click('[data-key="av-decouverte"] [data-key="av-continuer"]');
+  check(await av(() => { const c = window.__lqvAventure.save.etat.collecte; return c.gardiens.includes('parvis-tableau') && c.trouves.includes('parvis-tableau'); }), 'la gardienne battue, sa carte gagnée (2 / 10)');
 
   // (5) le Journal
   await p.waitForTimeout(500);

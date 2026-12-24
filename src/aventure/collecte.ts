@@ -1,7 +1,8 @@
 /**
  * M16 — logique pure des points de collecte (contrat `docs/m16/01_CHASSE_ET_TECHNIQUES.md` §2, fiche C1 à C5) :
- * quels points sont allumés, ce qu'un point donne, s'il est gardé, quelle piste une rumeur peut donner. Depuis M19 (ADR 052),
- * ils se ramassent sur la carte ; C5 (réservés à la Promenade libre) ne vaut plus que pour l'ancien parcours de la QA.
+ * quels points sont allumés, quelle carte un point met en jeu, si son gardien est là, quelle piste une rumeur peut donner.
+ * Depuis M19 (ADR 052 et 053), ils se voient sur la carte et chaque carte se gagne en duel contre son gardien ; C5 (réservés
+ * à la Promenade libre) ne vaut plus que pour l'ancien parcours de la QA.
  */
 import { CATALOG, FAMILIES, type Family } from '../game/catalog/cards';
 import { hashString } from '../game/engine/rng';
@@ -18,13 +19,17 @@ export function pointActif(e: AventureEtat, p: PointCollecte): boolean {
   return ORDRE[chapitreDetaille(e)] >= ORDRE_POINT[p.chapitre] && !collecteDe(e).trouves.includes(p.id);
 }
 
-/** Points allumés et pas encore ramassés, dans un îlot (ou partout). */
+/**
+ * Points allumés et pas encore ramassés qui ont quelque chose à offrir, dans un îlot (ou partout). Sans variante à gagner,
+ * un point gardé s'éteint : il se rallume avec une famille de plus.
+ */
 export function pointsActifs(e: AventureEtat, ilot?: string): PointCollecte[] {
-  return POINTS_COLLECTE.filter((p) => (!ilot || p.ilot === ilot) && pointActif(e, p));
+  const reste = variantesATrouver(e).length > 0;
+  return POINTS_COLLECTE.filter((p) => (!ilot || p.ilot === ilot) && pointActif(e, p) && (reste || !gardienPresent(e, p)));
 }
 
-/** Le gardien d'un point se tient-il encore devant sa carte (point gardé, gardien pas encore battu) ? */
-export const gardienPresent = (e: AventureEtat, p: PointCollecte): boolean => p.garde === 'gardien' && !collecteDe(e).gardiens.includes(p.id);
+/** Le gardien d'un point se tient-il encore devant sa carte (pas encore battu) ? Faux seulement pour une aventure d'avant. */
+export const gardienPresent = (e: AventureEtat, p: PointCollecte): boolean => !collecteDe(e).gardiens.includes(p.id);
 
 /** Familles dont un point peut donner une variante (fiche C1) : rejointes ou engagées, cartes de base possédées. */
 export const famillesCollecte = (e: AventureEtat): Family[] =>
@@ -39,21 +44,26 @@ export function variantesATrouver(e: AventureEtat): string[] {
 export const varianteValable = (e: AventureEtat, v: string): boolean => variantesATrouver(e).includes(v);
 
 /**
- * Ce que donne un point : une variante qui manque, tirée à graine fixe (la même aventure retrouve la même carte au même
- * point) ; null s'il ne reste rien à trouver dans les familles du joueur.
+ * La carte qu'un point met en jeu : celle déjà annoncée tant qu'elle manque encore ; sinon une variante qui manque, tirée à
+ * graine fixe, différente de celles annoncées ailleurs quand c'est possible. Null s'il ne reste rien dans les familles du joueur.
  */
 export function recompensePoint(e: AventureEtat, pointId: string, graine: number): string | null {
-  const v = variantesATrouver(e);
-  if (!v.length) return null;
-  return v[hashString(`collecte:${graine >>> 0}:${pointId}`) % v.length]!;
+  const c = collecteDe(e);
+  const reste = variantesATrouver(e);
+  const note = c.annonces?.[pointId];
+  if (note && reste.includes(note)) return note;
+  const prises = new Set(Object.entries(c.annonces ?? {}).filter(([id]) => id !== pointId && !c.trouves.includes(id)).map(([, v]) => v));
+  const libres = reste.filter((v) => !prises.has(v));
+  const v = libres.length ? libres : reste;
+  return v.length ? v[hashString(`collecte:${graine >>> 0}:${pointId}`) % v.length]! : null;
 }
 
-/** Une piste à donner par une rumeur : un point allumé, pas ramassé, dont on n'a pas encore entendu parler (les recoins
- *  annoncés par rumeur d'abord, puis les plus proches du chapitre). */
+/** Une piste à donner par une rumeur : un point allumé, pas ramassé, dont on n'a pas encore entendu parler (les plus
+ *  proches du début d'abord). Entendue seulement à pied (QA) : la carte montre les gardiens. */
 export function pisteAEntendre(e: AventureEtat): PointCollecte | null {
   const c = collecteDe(e);
   const cand = pointsActifs(e).filter((p) => !c.pistes.includes(p.id));
-  cand.sort((a, b) => (a.garde === 'rumeur' ? 0 : 1) - (b.garde === 'rumeur' ? 0 : 1) || ORDRE_POINT[a.chapitre] - ORDRE_POINT[b.chapitre]);
+  cand.sort((a, b) => ORDRE_POINT[a.chapitre] - ORDRE_POINT[b.chapitre]);
   return cand[0] ?? null;
 }
 

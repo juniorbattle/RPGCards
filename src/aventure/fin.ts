@@ -13,6 +13,8 @@ import { isKId, type KId } from './rival';
 import { estGuetteur } from './vue';
 import { faitsPublics } from './faits';
 import { figure } from './modele';
+import { pointActif, recompensePoint } from './collecte';
+import { pointCollecte } from './collecteDonnees';
 import { pvJoueur } from './paliers';
 import { aGain, prochaineVariante, variantesIdentite, type Gain } from './registre';
 import type { DuelPrevu } from './rencontres';
@@ -142,8 +144,17 @@ export function conclureDuel(s: AventureSave, duel: DuelAventure, events: readon
     s.etat = r.etat;
     gains = r.gains;
   } else if (rencontre.startsWith('gardien:')) {
-    // M16 : le gardien d'un point de collecte battu laisse sa carte (le point se ramasse ensuite) ; perdu, il la garde
-    s.etat = appliquer(s.etat, { type: 'gardien', point: rencontre.slice(8), issue }, at).etat;
+    // M19 (ADR 053) : battu, le gardien rend sa carte sur-le-champ ; perdu, il la garde
+    const id = rencontre.slice(8);
+    s.etat = appliquer(s.etat, { type: 'gardien', point: id, issue }, at).etat;
+    const p = pointCollecte(id);
+    if (issue === 'victoire' && p && pointActif(s.etat, p)) {
+      const carte = recompensePoint(s.etat, id, s.profil.graine);
+      const r = appliquer(s.etat, { type: 'collecte', point: id, ...(carte ? { variante: carte } : {}) }, at);
+      refus = r.refus;
+      s.etat = r.etat;
+      gains = r.gains;
+    }
   } else if (rencontre.startsWith('rival:') && isKId(rencontre.slice(6))) {
     // M11-A : événement fixe du rival ; accompli à l'issue d'un duel mené à son terme (un abandon le laisse dû)
     s.etat = appliquer(s.etat, { type: 'rival', id: rencontre.slice(6) as KId, issue }, at).etat;
@@ -156,8 +167,9 @@ export function conclureDuel(s: AventureSave, duel: DuelAventure, events: readon
     if (rencontre === 'rival-kai') s.etat = appliquer(s.etat, { type: 'ombre', issue }, at).etat;
   }
   // AV-08 amendé (B3) : +3 PV pour une victoire qui apporte quelque chose : un gain au registre, un duel de la trame, ou la
-  // première victoire contre cette rencontre ; ni défaite, ni abandon, ni revanche sans gain
-  s.etat = appliquer(s.etat, { type: 'combat', issue, compte: gains.length > 0 || trame || !dejaVaincue }, at).etat;
+  // première victoire contre cette rencontre ; ni défaite, ni abandon, ni revanche sans gain. M19 (ADR 053) : la carte d'un
+  // gardien est sa seule récompense, aucun PV
+  s.etat = appliquer(s.etat, { type: 'combat', issue, compte: !rencontre.startsWith('gardien:') && (gains.length > 0 || trame || !dejaVaincue) }, at).etat;
   if (issue === 'victoire' && !s.dejaVaincus?.includes(cle)) s.dejaVaincus = [...(s.dejaVaincus ?? []), cle];
   const pvApres = pvJoueur(s.etat.combats);
   return { gains, faits, pv: [pvAvant, pvApres], ...(refus ? { refus } : {}) };

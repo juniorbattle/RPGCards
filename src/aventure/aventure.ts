@@ -69,7 +69,8 @@ export interface AventureEtat {
 }
 
 /** M16 : état des points de collecte (facultatif, sans migration). */
-export interface EtatCollecte { trouves: string[]; gardiens: string[]; pistes: string[] }
+/** `annonces` (M19) : la carte montrée pour un point, qui ne change plus tant qu'elle manque. */
+export interface EtatCollecte { trouves: string[]; gardiens: string[]; pistes: string[]; annonces?: Record<string, string> }
 export const collecteDe = (e: AventureEtat): EtatCollecte => e.collecte ?? { trouves: [], gardiens: [], pistes: [] };
 
 export type Evenement =
@@ -96,6 +97,8 @@ export type Evenement =
   | { type: 'rival'; id: KId; issue: Issue | 'scene' }
   /** M16 : un point de collecte ramassé ; `variante` : la carte tirée (`recompensePoint`), absente s'il n'y a plus rien à trouver. */
   | { type: 'collecte'; point: string; variante?: string }
+  /** M19 : la carte qu'un point gardé met en jeu, notée quand on la montre. */
+  | { type: 'annonce'; point: string; variante: string }
   /** M16 : le duel contre le gardien d'un point de collecte, mené à son terme. */
   | { type: 'gardien'; point: string; issue: Issue }
   /** M16 : une rumeur a donné la piste d'un point de collecte. */
@@ -456,9 +459,16 @@ function appliquerBrut(e0: AventureEtat, ev: Evenement, at: string): Resultat {
 
     case 'gardien': {
       const p = pointCollecte(ev.point);
-      if (!p || p.garde !== 'gardien') return refuse(tr('Ce point n’a pas de gardien.'));
+      if (!p) return refuse(tr('Point de collecte inconnu.'));
       const c = collecteDe(e);
       if (ev.issue === 'victoire' && !c.gardiens.includes(p.id)) e.collecte = { ...c, gardiens: [...c.gardiens, p.id] };
+      return { etat: e, gains };
+    }
+
+    case 'annonce': {
+      if (!pointCollecte(ev.point) || !varianteValable(e, ev.variante)) return refuse(tr('Cette carte ne peut pas se trouver ici.'));
+      const c = collecteDe(e);
+      e.collecte = { ...c, annonces: { ...c.annonces, [ev.point]: ev.variante } };
       return { etat: e, gains };
     }
 

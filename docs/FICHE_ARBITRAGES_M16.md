@@ -13,6 +13,7 @@
 
 > **Note du 2026-12-23.** C5 n'a plus d'objet : la carte est le seul mode (ADR 052), les points s'y ramassent (`contracts/10` §2). C3 : les
 > rumeurs ne sont plus lues ; les cartes qu'elles annonçaient restent visibles.
+> **Note du 2026-12-24.** C3 est remplacé : toutes les cartes qui brillent sont gardées et se gagnent en duel (accord du responsable, ADR 053).
 | T1 | Technique de départ | Au choix, Sondage ou Recentrage, à la nouvelle aventure |
 | T2 | Seconde Technique de rue | Première victoire sur un cadet |
 | T3 | Technique d'une famille | Victoire sur son bras droit (le chef garde la Signature) |

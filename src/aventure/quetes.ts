@@ -10,7 +10,7 @@ import { aGain } from './registre';
 import { EVENEMENTS_RIVAL } from './rival';
 import { collecteDe } from './aventure';
 import { POINTS_COLLECTE } from './collecteDonnees';
-import { bilanCollecte, pointActif } from './collecte';
+import { bilanCollecte, pointActif, variantesATrouver } from './collecte';
 import { tn, tr } from '../i18n';
 
 export interface Quete {
@@ -107,15 +107,16 @@ export function quetes(e: AventureEtat): Quete[] {
   // M16 : la chasse aux cartes de la ville (Promenade libre) : les points allumés, ceux trouvés, les pistes entendues
   if (f) {
     const c = collecteDe(e);
-    const vus = POINTS_COLLECTE.filter((p) => c.trouves.includes(p.id) || pointActif(e, p));
+    // sans variante à gagner, les lueurs sont éteintes : le Journal ne tient que les cartes gagnées
+    const reste = variantesATrouver(e).length > 0;
+    const vus = POINTS_COLLECTE.filter((p) => c.trouves.includes(p.id) || (reste && pointActif(e, p)));
     if (vus.length) {
       out.push({ id: 'collecte', titre: tr('Les cartes de la ville ({trouves}/{total})', { trouves: bilanCollecte(e).trouves, total: POINTS_COLLECTE.length }), type: 'facultative', etapes: vus.map((p) => ({
         texte: c.trouves.includes(p.id) ? tr('Trouvée {lieu} ({quartier})', { lieu: p.lieu, quartier: nomIlotCourt[p.ilot] ?? p.ilot })
           : c.pistes.includes(p.id) ? tr('Une piste : {piste}', { piste: p.piste.replace(/^(« |“)|(»|”)$/g, '').trim() })
-          : p.garde === 'gardien' ? tr('Une carte gardée ({quartier}) : une lueur, et quelqu’un devant', { quartier: nomIlotCourt[p.ilot] ?? p.ilot })
-          : tr('Une lueur quelque part ({quartier})', { quartier: nomIlotCourt[p.ilot] ?? p.ilot }),
+          : tr('Une carte gardée ({quartier}) : une lueur, et quelqu’un devant', { quartier: nomIlotCourt[p.ilot] ?? p.ilot }),
         faite: c.trouves.includes(p.id),
-      })) });
+      })).concat(e.competitions.championnat.titre && vus.length < POINTS_COLLECTE.length ? [{ texte: tr('Les autres cartes sont venues avec le titre du Championnat'), faite: true }] : []) });
     }
   }
   for (const x of FAMILIES) {

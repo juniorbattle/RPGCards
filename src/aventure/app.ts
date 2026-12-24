@@ -116,6 +116,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  */
 const carteDemandee = (search: string): boolean => { const q = new URLSearchParams(search); return q.get('qa') !== '1' || q.get('carte') === '1'; };
 const CLE_AIDE_CARTE = 'lqv.carte.aide';
+const CLE_CARTES_GARDEES = 'lqv.carte.gardees';
 /** Stockage du navigateur pour les réglages (un accès refusé ne casse rien). */
 const stockageLocal = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 const minuscule = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -1483,7 +1484,8 @@ export class AventureApp {
     const graine = this.prochaineGraine();
     if (id.startsWith('collecte:')) {
       const p = pointCollecte(id.slice(9));
-      return p && gardienPresent(e, p) ? duelGardien(p.id, e, graine) : null;
+      const carte = p && gardienPresent(e, p) ? this.carteGardee(p.id) : null;
+      return p && carte ? duelGardien(p.id, this.etat, graine, carte) : null;
     }
     const fig = figureOuNull(id);
     if (fig) return duelFigure(id, e, graine, statutDefi(e, fig).deja);
@@ -1557,38 +1559,69 @@ export class AventureApp {
     };
   }
 
-  /** La fiche d'une carte qui brille : qui la garde, et ce qu'elle donne (une variante, découverte en la ramassant). */
+  /** M19 : la carte qu'un point gardé met en jeu, notée dès qu'on la montre : elle ne change plus d'une visite à l'autre. */
+  private carteGardee(point: string): string | null {
+    const v = recompensePoint(this.etat, point, this.save!.profil.graine);
+    if (v && this.etat.collecte?.annonces?.[point] !== v) this.faire({ type: 'annonce', point, variante: v });
+    return v;
+  }
+
+  /** M19 : la première carte gardée qu'on regarde dit ce que c'est, une seule fois (`?lecons=0` la coupe ; en QA, `?lecons=1`). */
+  private leconGardee(): string | undefined {
+    const st = stockageLocal();
+    if (!leconsPermises(location.search) || st?.getItem(CLE_CARTES_GARDEES) === '1') return undefined;
+    try { st?.setItem(CLE_CARTES_GARDEES, '1'); } catch { /* stockage refusé */ }
+    return tr('Carte gardée : gagnez, elle est à vous ; perdez, elle vous attend. Aucun PV en jeu.');
+  }
+
+  /** La fiche d'une carte qui brille : qui la garde, et la carte en jeu, face visible. */
   private vueLueur(m: MarqueVue): VueFiche {
     const s = this.save!;
     const p = pointCollecte(m.point!)!;
     const prevu = this.prevuDeCarte(m.id, m.genre);
+    // gardée : la carte en jeu, face visible. Gardien déjà battu (aventure d'avant) : dos de carte, à ramasser
+    const jeu = prevu?.enjeu ?? null;
     const reste = variantesATrouver(s.etat).length > 0;
     return {
-      marque: m, nom: prevu ? capital(m.nom) : tr('Une carte brille'), titre: capital(p.lieu), replique: prevu ? p.gardien!.ligne : '',
-      cartes: reste ? [backEl(this.params.artSeed)] : [], choix: false, note: null, techniques: [],
-      lueur: reste ? tr('Une variante à découvrir') : tr('Toutes les variantes de vos familles sont déjà à vous.'),
-      pv: prevu ? pvEnJeu(s, prevu.rencontre, false) : 0,
+      marque: m, nom: prevu ? capital(m.nom) : tr('Une carte brille'), titre: capital(p.lieu), replique: prevu ? p.gardien.ligne : '',
+      cartes: jeu ? [cardEl(jeu, { artSeed: this.params.artSeed, tag: 'div' })] : reste ? [backEl(this.params.artSeed)] : [], choix: false,
+      note: jeu ? tr('elle est dans le deck adverse') : null, techniques: [],
+      lueur: jeu ? undefined : reste ? tr('Une variante à découvrir') : tr('Toutes les variantes de vos familles sont déjà à vous.'),
+      lecon: jeu ? this.leconGardee() : undefined,
+      pv: 0,
       duel: prevu ? [prevu.config.players.p1.hp, prevu.config.players.p2.hp] : null,
       adversaire: prevu ? prevu.personnalite.name : '',
-      perdre: prevu ? tr('Si vous perdez : rien n’est perdu, la carte vous attend.') : null,
+      perdre: prevu ? tr('Si vous perdez : rien n’est perdu, la carte reste gardée.') : null,
       lancer: prevu ? tr('Jouer pour la carte') : tr('Ramasser la carte'),
     };
   }
 
+  /** Un médaillon de la carte, ou une carte rangée sous le médaillon commun (elle a sa fiche, comme seule). */
+  private marqueDeCarte(id: string): MarqueVue | undefined {
+    const liste = this.carte?.marques ?? [];
+    const m = liste.find((x) => x.id === id);
+    if (m) return m;
+    for (const g of liste) {
+      const x = g.genre === 'lueur' ? g.groupe?.find((y) => y.id === id) : undefined;
+      if (x) return { ...g, ...x, point: id.slice(9), groupe: undefined, portrait: x.apparence ? this.portraitDe(x.apparence, x.nom, x.id) : cardBackUrl(this.params.artSeed), feminin: personalityById(x.apparence)?.gender === 'f' };
+    }
+    return undefined;
+  }
+
   private ouvrirFiche(id: string): void {
     const ici = this.carte;
-    const m = ici?.marques.find((x) => x.id === id);
+    const m = this.marqueDeCarte(id);
     if (!ici || !m || this.rideau.enCours || this.dialog || this.modal || this.aideEl) return;
     this.fiche?.remove();
     const el = m.groupe
       ? ficheGroupe(m, m.groupe.map((x) => ({
         id: x.id, nom: capital(x.nom), portrait: x.apparence ? this.portraitDe(x.apparence, x.nom, x.id) : cardBackUrl(this.params.artSeed),
-        geste: m.genre === 'revanches' ? tr('Rejouer') : m.genre !== 'lueur' ? tr('Défier') : x.apparence ? tr('Jouer pour la carte') : tr('Ramasser la carte'),
+        geste: m.genre === 'revanches' ? tr('Rejouer') : m.genre !== 'lueur' ? tr('Défier') : tr('Voir la carte'),
       })), { jouer: (x) => this.jouerDuGroupe(x), fermer: () => this.fermerFiche() })
       : ficheCarte(this.vueFiche(m), { lancer: () => this.lancerDeCarte(id), deck: () => this.collection(), fermer: () => this.fermerFiche() });
     this.fiche = el;
     ici.vue.el.append(el);
-    ici.vue.choisir(id);
+    ici.vue.choisir(ici.vue.bouton(id) ? id : ici.marques.find((x) => x.groupe?.some((y) => y.id === id))?.id ?? id);
     son().jouer('ui');
     // la personne choisie reste visible à côté de la fiche
     const p = this.town!.project({ x: m.at.x, y: 1, z: m.at.z });
@@ -1611,7 +1644,7 @@ export class AventureApp {
   /** « Défier » : au premier duel contre une figure du récit, une courte scène ; sinon le duel. */
   private lancerDeCarte(id: string): void {
     const ici = this.carte;
-    const m = ici?.marques.find((x) => x.id === id);
+    const m = this.marqueDeCarte(id);
     if (!ici || !m || this.rideau.enCours || this.dialog) return;
     // qui parle : sa scène habituelle, dans la ville (l'étape, ou le changement de voie)
     if (m.parler) return this.leverRideau(m.parler === 'etape' ? () => this.suite(id) : () => this.rejoindre(id));
@@ -1639,7 +1672,8 @@ export class AventureApp {
   private jouerDuGroupe(id: string): void {
     const prevu = this.prevuDeCarte(id, 'battue');
     if (!this.carte || this.rideau.enCours || this.dialog) return;
-    if (!prevu && id.startsWith('collecte:')) { this.fermerFiche(); this.ramasser(id.slice(9)); return; }
+    // une carte se montre avant le duel : sa ligne ouvre sa fiche
+    if (id.startsWith('collecte:')) { this.fermerFiche(); this.ouvrirFiche(id); return; }
     if (!prevu) return;
     this.deLaCarte = { rencontre: prevu.rencontre, id };
     this.fermerFiche();
@@ -1947,7 +1981,7 @@ export class AventureApp {
     const g = p.gardien;
     if (!gardienPresent(this.etat, p)) return this.dire(capital(g.nom), tr('« Une partie est une partie. La carte est à toi : ramasse-la. »'), [fermer(this)], g.apparence);
     this.dire(capital(g.nom), tr('{ligne} (une carte en jeu, {lieu})', { ligne: g.ligne, lieu: p.lieu }), [
-      { label: tr('Jouer pour la carte'), key: 'dlg-duel', primary: true, run: () => this.preparer(duelGardien(id, this.etat, this.prochaineGraine())) },
+      { label: tr('Jouer pour la carte'), key: 'dlg-duel', primary: true, run: () => { const c = this.carteGardee(id); if (c) this.preparer(duelGardien(id, this.etat, this.prochaineGraine(), c)); } },
       { label: tr('Plus tard'), key: 'dlg-close', refus: true, run: () => this.fermerDialogue() },
     ], g.apparence);
   }
@@ -2377,7 +2411,7 @@ export class AventureApp {
     const panel = h('div', { class: 'av-confirm av-prep', 'data-key': 'av-preparation' },
       h('div', { class: 'av-confirm-head' }, h('img', { class: 'ville-portrait', alt: '', src: portraitUrl(prevu.personnalite, this.params.artSeed) }), h('div', null, h('h2', null, prevu.titre), h('p', { class: 'av-devise' }, LIEU[prevu.venue]))),
       h('dl', { class: 'av-fiche' },
-        h('dt', null, tr('En jeu')), h('dd', null, prevu.rencontre.startsWith('gardien:') ? h('span', { class: 'av-rien' }, tr('La carte qu’il garde, à ramasser après votre victoire.')) : enjeuEl()),
+        h('dt', null, tr('En jeu')), h('dd', null, prevu.rencontre.startsWith('gardien:') && prevu.enjeu ? h('div', { class: 'av-enjeu' }, h('span', null, h('b', null, nomCarte(prevu.enjeu)), h('small', null, tr('si vous gagnez'))), carte(prevu.enjeu)) : enjeuEl()),
         ...(techniquesEnJeu(this.etat, prevu.rencontre).length ? [h('dt', null, tr('Technique')), h('dd', { 'data-key': 'av-tech-en-jeu' }, ...techniquesEnJeu(this.etat, prevu.rencontre).map((tq) => info(h('b', null, nomTechnique(tq)), TECHNIQUES[tq].text)), h('small', null, ' ', tr('à la première victoire')))] : []),
         h('dt', null, tr('Points de vie')), h('dd', { 'data-key': 'av-pv-duel' }, tr('Vous'), ' ', h('b', null, String(p1)), ' · ', prevu.personnalite.name, ' ', h('b', null, String(p2)))),
       h('div', { class: 'ville-choices' },
@@ -2641,7 +2675,7 @@ export class AventureApp {
         h('div', { class: 'av-bilan-panneau' },
           h('div', { class: 'av-bilan-cases' },
             h('div', { class: 'av-bilan-case' },
-              h('h3', null, tr('Entraînement'), pastille(pvMonte ? tr('+{PV_PAR_COMBAT} PV pour une victoire qui apporte quelque chose : première contre cet adversaire, duel du récit ou carte gagnée.', { PV_PAR_COMBAT }) : r.issue === 'victoire' ? tr('Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.') : tr('Seule une victoire fait monter vos PV ; vous ne perdez rien.'))),
+              h('h3', null, tr('Entraînement'), pastille(r.prevu.rencontre.startsWith('gardien:') ? tr('Ce duel met une carte en jeu, pas de PV.') : pvMonte ? tr('+{PV_PAR_COMBAT} PV pour une victoire qui apporte quelque chose : première contre cet adversaire, duel du récit ou carte gagnée.', { PV_PAR_COMBAT }) : r.issue === 'victoire' ? tr('Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.') : tr('Seule une victoire fait monter vos PV ; vous ne perdez rien.'))),
               h('p', { class: 'av-pv', 'data-key': 'av-pv' }, ...(pvMonte
                 ? [h('span', { class: 'av-pv-avant' }, String(r.pv[0])), h('span', { class: 'av-fleche', 'aria-label': tr('passent à') }, '→'), h('b', null, String(r.pv[1])), h('small', null, ' ', tr('PV'))]
                 : [h('b', null, String(r.pv[0])), h('small', null, ' ', tr('PV'))])),),
@@ -3261,7 +3295,7 @@ export function noteResultat(rencontre: string, issue: Issue, gains: readonly Ga
     return tr('Joute remportée : ses trois variantes sont déjà à vous.');
   }
   if (rencontre.startsWith('rival:') || rencontre === 'rival-kai') return v ? tr('Kaï encaisse : rien à gagner au registre, mais il ne l’oubliera pas.') : tr('Kaï reviendra : tant que vous ne l’avez pas battu, il reste sur votre chemin.');
-  if (rencontre.startsWith('gardien:')) return v ? tr('Le gardien s’écarte : la carte qu’il gardait est à vous.') : tr('Le gardien garde sa carte : revenez le défier.');
+  if (rencontre.startsWith('gardien:')) return v ? tr('La carte en jeu est à vous.') : tr('La carte reste gardée : revenez la disputer.');
   if (figureOuNull(rencontre)) {
     if (!v) return tr('Rien n’est perdu : le défi reste ouvert.');
     if (gains.length) return variante && choisie ? tr('Votre victoire entre au registre : la variante de votre choix.') : variante ? tr('Revanche : la variante suivante entre au registre.') : tr('Votre victoire entre au registre.');

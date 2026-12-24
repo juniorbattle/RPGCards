@@ -57,7 +57,7 @@ export function motDe(m: { genre: GenreMarque; feminin: boolean; id: string }): 
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const nomDe = (m: MarqueVue): string => (m.genre === 'epreuve' ? tr('3 duels, 1 carte') : m.genre === 'joute' ? tr('1 duel, 1 carte')
-  : m.groupe ? (m.genre === 'lueur' ? tr('{n} à ramasser', { n: m.groupe.length }) : tn(m.groupe.length, '{n} adversaire', '{n} adversaires'))
+  : m.groupe ? (m.genre === 'lueur' ? tr('{n} cartes à gagner', { n: m.groupe.length }) : tn(m.groupe.length, '{n} adversaire', '{n} adversaires'))
   : m.genre === 'lueur' && !m.apparence ? tr('À ramasser')
   // une Épreuve ou une Joute « plus tard » ou déjà gagnée : son nom court, le long est dans la fiche
   : m.id.startsWith('epreuve-') ? tr('Épreuve') : m.id.startsWith('joute-') ? tr('Joute') : capital(m.nom));
@@ -207,6 +207,8 @@ export interface VueFiche {
   sansGain?: boolean;
   /** Une carte à ramasser : montrée face cachée, avec ces mots. */
   lueur?: string;
+  /** Une explication dite une seule fois (la première carte gardée). */
+  lecon?: string;
 }
 
 export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; fermer(): void }): HTMLElement {
@@ -232,8 +234,10 @@ export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; ferme
         h('h3', null, f.offre ? tr('Ce que la maison offre') : tr('Ce que vous gagnez')), gain,
         f.duel ? h('h3', null, tr('Points de vie')) : null,
         f.duel ? h('p', { class: 'carte-pv', 'data-key': 'carte-pv' }, tr('Vous'), ' ', h('b', null, String(f.duel[0])), ' ', tr('contre'), ' ', f.adversaire, ' ', h('b', null, String(f.duel[1]))) : null,
-        f.perdre ? h('p', { class: 'carte-perdre' }, f.perdre) : null,
+        // l'explication de la première carte gardée le dit déjà
+        f.perdre && !f.lecon ? h('p', { class: 'carte-perdre' }, f.perdre) : null,
       ],
+    f.lecon ? h('p', { class: 'carte-lecon', 'data-key': 'carte-lecon' }, f.lecon) : null,
     h('div', { class: 'carte-fiche-actions' },
       f.lancer ? h('button', { class: 'carte-gros', type: 'button', 'data-key': 'carte-go', onclick: () => g.lancer() }, f.lancer) : null,
       h('div', { class: 'carte-fiche-pied' },
@@ -263,7 +267,7 @@ export function aideCarte(fermer: () => void): HTMLElement {
     h('ol', null,
       repere(1, tr('En haut à gauche, toujours : ce que vous avez à faire, et où vous en êtes.')),
       repere(2, tr('Choisissez une personne : sa fiche dit ce qu’elle propose.')),
-      repere(3, tr('Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte à ramasser. Gris : plus tard.')),
+      repere(3, tr('Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte gardée à disputer. Gris : plus tard.')),
       repere(4, tr('En bas, les quartiers de la ville : choisissez-en un pour vous y rendre.'))),
     h('button', { class: 'carte-gros', type: 'button', 'data-key': 'carte-compris', onclick: fermer }, tr('Compris')));
 }

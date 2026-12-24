@@ -1,6 +1,6 @@
 // M19 — la carte pour toute la ville (`docs/m19/02` et `03`), parcours navigateur : le récit entier sur la carte, du prologue
 // à l'après-titre, comme un joueur (objectif, médaillon, fiche, scène, duel à l'issue imposée, retour), puis les six
-// quartiers, « Revanches », « Entraînement », les cartes à ramasser, la reprise et le menu. Le titre lui-même est proclamé par le crochet après un duel
+// quartiers, « Revanches », « Entraînement », les cartes gardées, la reprise et le menu. Le titre lui-même est proclamé par le crochet après un duel
 // de Championnat (ses règles sont vérifiées par `qa:championnat`).
 // Usage : npm run build && [LQV_FAMILLE=Voile] [LQV_VP=1280x720] node tools/m19-carte-recit.mjs [dossier]
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -252,7 +252,7 @@ try {
   }
   check(revanche, 'un médaillon « Revanches » quand il y a trop de monde');
 
-  // la chasse aux cartes, depuis la carte : une carte gardée (duel, puis on la ramasse) et une carte libre
+  // les cartes gardées (M19, ADR 053) : la carte face visible sur la fiche ; perdu, elle reste gardée ; gagné, elle est à soi, sans PV
   const allerQuartier = async (q) => {
     if ((await av(() => window.__lqvAventure.carte.donnees.zone)) !== q) {
       await p.click(`[data-key="carte-quartier-${q}"]`);
@@ -260,17 +260,16 @@ try {
     }
     await surCarte();
   };
-  const lueurs = () => av(() => window.__lqvAventure.carte.donnees.marques.filter((m) => m.genre === 'lueur').flatMap((m) => (m.groupe ? m.groupe.map((x) => ({ ...x, groupe: m.id })) : [m])).map((m) => ({ id: m.id, gardee: !!m.apparence, groupe: m.groupe && typeof m.groupe === 'string' ? m.groupe : null })));
-  const trouves = () => av(() => window.__lqvAventure.etat.collecte?.trouves.length ?? 0);
-  const prendre = async (c) => {
-    if (c.groupe) { await p.click(`[data-key="carte-${c.groupe}"]`); await p.click(`[data-key="carte-prendre-${c.id}"]`); }
-    else {
-      await p.click(`[data-key="carte-${c.id}"]`);
-      await p.waitForSelector('[data-key="carte-go"]');
-      await p.waitForTimeout(500);
-      await shot(`fiche-${c.gardee ? 'gardee' : 'libre'}`);
-      await p.click('[data-key="carte-go"]');
-    }
+  const lueurs = () => av(() => window.__lqvAventure.carte.donnees.marques.filter((m) => m.genre === 'lueur').flatMap((m) => (m.groupe ? m.groupe.map((x) => ({ id: x.id, apparence: x.apparence, groupe: m.id })) : [{ id: m.id, apparence: m.apparence, groupe: null }])));
+  const bilan = () => av(() => { const e = window.__lqvAventure.etat; return { trouves: e.collecte?.trouves.length ?? 0, combats: e.combats, variantes: e.registre.filter((g) => g.kind === 'variante').map((g) => g.items[0]) }; });
+  const duelLance = async () => {
+    await p.waitForFunction(() => window.__lqvAventure.ecran === 'duel' && !!window.__lqvAventure.live && !!window.__lqv?.controller);
+    await calme();
+  };
+  const finir = async (issue) => {
+    await av((i) => window.__lqvAventure.qaTerminer(i), issue);
+    await p.waitForSelector('[data-screen="av-resultat"]');
+    await calme();
   };
   const duelGagne = async () => {
     await p.waitForFunction(() => window.__lqvAventure.ecran === 'duel' && !!window.__lqvAventure.live);
@@ -283,31 +282,78 @@ try {
     await p.click('[data-key="av-retour"]');
     await surCarte();
   };
-  for (const gardee of [true, false]) {
-    let c = null;
-    let ici = null;
-    for (const q of quartiers) {
-      await allerQuartier(q);
-      c = (await lueurs()).find((x) => x.gardee === gardee) ?? null;
-      if (c) { ici = q; break; }
+  // le titre a donné toutes les variantes : plus rien ne brille. Pour rallumer les lueurs, on rend les variantes (QA)
+  check(!(await lueurs()).length, 'après le titre, toutes les variantes acquises : aucune lueur');
+  await av(() => {
+    const a = window.__lqvAventure;
+    const e = a.save.etat;
+    e.registre = e.registre.filter((g) => g.kind !== 'variante');
+    e.deck.cartes = e.deck.cartes.map((c) => (c.startsWith('neutre-') || c.startsWith('sig-') ? c : c.replace(/-[^-]+$/, '-basic')));
+    a.persist();
+  });
+  await allerQuartier((await av(() => window.__lqvAventure.carte.donnees.zone)) === 'quai' ? 'parvis' : 'quai');
+  let lueur = null;
+  let ici = null;
+  for (const q of quartiers) {
+    await allerQuartier(q);
+    lueur = (await lueurs())[0] ?? null;
+    if (lueur) { ici = q; break; }
+  }
+  check(!!lueur, 'une carte brille en ville');
+  if (lueur) {
+    check(!!lueur.apparence, `${lueur.id} : quelqu'un la garde`);
+    await shot('lueur');
+    // la première carte gardée dit ce que c'est (?lecons=1 en QA), une seule fois
+    const adresse = await av(() => location.search);
+    await av((q) => history.replaceState(null, '', q), `${adresse}&lecons=1`);
+    const ouvrir = async () => {
+      if (lueur.groupe) { await p.click(`[data-key="carte-${lueur.groupe}"]`); await p.click(`[data-key="carte-prendre-${lueur.id}"]`); }
+      else await p.click(`[data-key="carte-${lueur.id}"]`);
+      await p.waitForSelector('[data-key="carte-go"]');
+      await p.waitForTimeout(500);
+    };
+    await ouvrir();
+    const fiche = await av((id) => { const a = window.__lqvAventure; const f = document.querySelector('[data-key="carte-fiche"]'); return { carte: a.etat.collecte?.annonces?.[id.slice(9)] ?? null, face: !!f.querySelector('.carte-gain .card'), texte: f.textContent, lecon: !!f.querySelector('[data-key="carte-lecon"]') }; }, lueur.id);
+    await shot('fiche-gardee');
+    const debord = await av(() => { const f = document.querySelector('[data-key="carte-fiche"]'); return f.scrollHeight - f.clientHeight; });
+    check(debord <= 1, `la fiche tient sans défiler, explication comprise (${debord} px)`);
+    check(!!fiche.carte && fiche.face && /deck adverse/.test(fiche.texte), `la fiche montre la carte en jeu (${fiche.carte})`);
+    check(fiche.lecon && !/\+\d+ PV/.test(fiche.texte), 'première carte gardée : expliquée, et aucun PV en jeu');
+    await p.click('[data-key="carte-fermer"]');
+    await ouvrir();
+    check(!(await p.$('[data-key="carte-lecon"]')), 'l’explication ne revient pas');
+    check(await av((id) => window.__lqvAventure.etat.collecte.annonces[id.slice(9)], lueur.id) === fiche.carte, 'la même carte à la seconde visite');
+    await av((q) => history.replaceState(null, '', q), adresse);
+    const avant = await bilan();
+    await p.click('[data-key="carte-go"]');
+    await duelLance();
+    check(await av((c) => Object.values(window.__lqv.controller.match.state.cards).some((x) => x.owner === 'p2' && x.defId === c), fiche.carte), 'le gardien a la carte dans son deck');
+    await p.waitForTimeout(1500);
+    await shot('duel-gardien');
+    await finir('defaite');
+    const perdu = await bilan();
+    check(perdu.trouves === avant.trouves && !perdu.variantes.includes(fiche.carte), 'perdu : la carte reste gardée');
+    await p.click('[data-key="av-rejouer"]');
+    // après le titre, « Rejouer » repasse par la préparation (qui remontre la carte) ; pendant le récit, le duel part tout de suite
+    await p.waitForSelector('[data-key="av-duel-go"], .duel-pret, [data-key="av-duel-go"]', { timeout: 5000 }).catch(() => null);
+    if (await p.$('[data-key="av-duel-go"]')) {
+      check(!!(await p.$('[data-key="av-preparation"] .av-enjeu .card')), 'la préparation remontre la carte');
+      await p.waitForTimeout(1200);
+      await shot('preparation-gardien');
+      await p.click('[data-key="av-duel-go"]');
     }
-    if (!c) { check(false, `aucune carte ${gardee ? 'gardée' : 'libre'} trouvée en ville`); continue; }
-    await shot(`lueur-${gardee ? 'gardee' : 'libre'}`);
-    const avant = await trouves();
-    await prendre(c);
-    if (gardee) {
-      await duelGagne();
-      await allerQuartier(ici);
-      const apres = (await lueurs()).find((x) => x.id === c.id);
-      check(apres && !apres.gardee, `carte gardée (${c.id}) : le gardien battu, la carte reste à ramasser`);
-      await prendre(apres);
-    }
-    await p.waitForSelector('[data-key="av-decouverte"]');
-    await p.waitForTimeout(900);
-    await shot(`decouverte-${gardee ? 'gardee' : 'libre'}`);
-    await p.click('[data-key="av-continuer"]');
+    await duelLance();
+    await finir('victoire');
+    await p.waitForTimeout(1200);
+    await shot('resultat-gardien');
+    const gagne = await bilan();
+    check(gagne.trouves === avant.trouves + 1 && gagne.variantes.includes(fiche.carte), `gagné : la carte est au registre (${avant.trouves} puis ${gagne.trouves})`);
+    check(gagne.combats === avant.combats, 'sans PV de plus');
+    check(/La carte en jeu est à vous/.test(await p.textContent('[data-screen="av-resultat"]')), 'le résultat le dit');
+    await p.click('[data-key="av-retour"]');
     await surCarte();
-    check((await trouves()) === avant + 1 && !(await lueurs()).some((x) => x.id === c.id), `carte ${gardee ? 'gardée' : 'libre'} ramassée : ${avant} puis ${await trouves()}`);
+    await allerQuartier(ici);
+    check(!(await lueurs()).some((x) => x.id === lueur.id), 'la lueur s’est éteinte');
   }
 
   // un joueur d'entraînement sous le médaillon commun, quand un quartier est plein
