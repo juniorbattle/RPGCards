@@ -36,8 +36,7 @@ Avec `?qa=1`, l'ancien parcours à pied reste celui par défaut, pour que les ou
 jeu du joueur. La QA finale (`tools/jalon-final.mjs`) joue aussi les deux parcours de la carte. Le code de la marche sera retiré au
 nettoyage, avec les outils qui l'emploient.
 
-## 5. À approuver : contrat de l'aventure
+## 5. Contrat de l'aventure : approuvé et versé (2026-12-23, « J'approuve »)
 
-`contracts/10` §2 dit encore « des variantes se trouvent aussi en ville, en Promenade libre ». Texte proposé, **non versé** tant que le
-responsable ne l'a pas approuvé : « Des variantes se trouvent aussi en ville : sur la carte, là où une carte brille (chasse aux cartes,
+`contracts/10` §2 disait « des variantes se trouvent aussi en ville, en Promenade libre (… C1 à C5) ». Il dit désormais : « Des variantes se trouvent aussi en ville : sur la carte, là où une carte brille (chasse aux cartes,
 fiche M16, C1 à C4). »

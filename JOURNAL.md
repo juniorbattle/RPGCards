@@ -3,13 +3,13 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 251 — la carte, seul écran de l'aventure ; plus de marche pour le joueur (mission M19).
+**Dernière passe :** 252 — contrat de l'aventure accordé à la carte.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-0. **Carte d’aventure** (passes 249 à 251, `docs/m19/`, ADR 052) : seul mode du joueur. Attend : l’approbation du texte proposé pour `contracts/10` §2 (`docs/m19/03` §5) ; le code de la marche se retire au nettoyage.
+0. **Carte d’aventure** (passes 249 à 251, `docs/m19/`, ADR 052) : seul mode du joueur. Contrat `contracts/10` §2 à jour ; le code de la marche se retire au nettoyage.
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Il porte désormais sur le jeu par la carte.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
@@ -4067,3 +4067,10 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **[OK] Vérifié :** `tsc`, 1 069 tests, construction ; `m19-carte-recit` 25/25 sur trois voies et tailles (1280 × 720, 844 × 390, 1024 × 768) ; `m19-carte-quai` 58/58 ; en QA sans `carte=1`, `m14-recit-guide` 45/45 et `m16-chasse` 27/27.
 - **[~] À approuver :** `contracts/10` §2 parle encore de la Promenade libre ; texte proposé dans le contrat 3, §5, non versé. Le code de la marche reste, pour la QA, jusqu'au nettoyage.
 - **[?] Non vu :** manette et doigt réels ; la RTX 4060 ; le son à l'oreille ; issues de duel imposées dans les parcours.
+
+## Passe 252 — contrat de l'aventure accordé à la carte — 2026-12-23
+
+**Accord du responsable :** « J'approuve », sur la phrase proposée pour `contracts/10` §2.
+
+- **[OK] Contrat :** les variantes en ville se trouvent « sur la carte, là où une carte brille (fiche M16, C1 à C4) ». C5 (points réservés à la Promenade libre) n'a plus d'objet ; note dans la fiche M16, documents et commentaire du code accordés.
+- **[OK] Vérifié :** `tsc`, 1 069 tests, construction. Aucun changement du jeu.

@@ -1,7 +1,7 @@
 /**
  * M16 — logique pure des points de collecte (contrat `docs/m16/01_CHASSE_ET_TECHNIQUES.md` §2, fiche C1 à C5) :
- * quels points sont allumés, ce qu'un point donne, s'il est gardé, quelle piste une rumeur peut donner. Promenade libre
- * seulement (C5) : l'appelant ne les montre pas en Récit guidé.
+ * quels points sont allumés, ce qu'un point donne, s'il est gardé, quelle piste une rumeur peut donner. Depuis M19 (ADR 052),
+ * ils se ramassent sur la carte ; C5 (réservés à la Promenade libre) ne vaut plus que pour l'ancien parcours de la QA.
  */
 import { CATALOG, FAMILIES, type Family } from '../game/catalog/cards';
 import { hashString } from '../game/engine/rng';

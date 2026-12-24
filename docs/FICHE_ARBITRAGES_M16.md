@@ -10,6 +10,9 @@
 | C3 | Garde | Mélange : libres, gardés par un joueur de rue, annoncés par rumeur |
 | C4 | Repère | Carte qui scintille au sol, dessinée par code, toujours visible |
 | C5 | Récit guidé | Points réservés à la Promenade libre |
+
+> **Note du 2026-12-23.** C5 n'a plus d'objet : la carte est le seul mode (ADR 052), les points s'y ramassent (`contracts/10` §2). C3 : les
+> rumeurs ne sont plus lues ; les cartes qu'elles annonçaient restent visibles.
 | T1 | Technique de départ | Au choix, Sondage ou Recentrage, à la nouvelle aventure |
 | T2 | Seconde Technique de rue | Première victoire sur un cadet |
 | T3 | Technique d'une famille | Victoire sur son bras droit (le chef garde la Signature) |

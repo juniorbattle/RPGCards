@@ -14,7 +14,7 @@
 - **M11** : cinématiques (C1), sons (R4), ambiances (S3). **M12** : sons des temps forts (R4).
 - **M13** : instruments (S1 à S5), suites de l'écoute (N1, N2).
 - **M14** : interface (R2), protagoniste (R3), relief (T2). Le Récit guidé (R1) et la marche (T1) n'ont plus d'objet depuis la carte (ADR 052).
-- **M19** : la carte, seul écran de l'aventure ; texte proposé pour `contracts/10` §2 (`docs/m19/03_LA_CARTE_SEUL_MODE.md` §5), à approuver.
+- **M19** : la carte, seul écran de l'aventure (ADR 052).
 - **M16, M17, M18**, retours T1 à T4 du 2026-11-13, manette, Préparation refaite, corrections des passes 224 à 229 et 245.
 - **Traduction** : relecture de l'anglais (M5).
 - **ADR** 043 (cinématiques), 049 (interface) : à approuver avec ces réceptions (048 est remplacé par 052).

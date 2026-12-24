@@ -1,6 +1,7 @@
 # 10 — Amendement 1 de l'avenant 06 (mode Aventure)
 
 **Statut : FIGÉ / APPROUVÉ** par le responsable le 2026-12-22 (« J'approuve »), point 5 (b) compris. Proposé le 2026-12-22 (passe 246), versé à la passe 247.
+§2, dernier point, remplacé le 2026-12-23 (« J'approuve », passe 252) : la carte est le seul mode de l'aventure (ADR 052).
 Il prime sur les passages du contrat 06 qu'il modifie ; le reste du contrat 06 ne change pas.
 
 **Pourquoi.** Le contrat 06 date du 2026-10-20. Le responsable a pris depuis des décisions qui le contredisent, déjà appliquées dans le jeu. Cet
@@ -19,7 +20,7 @@ amendement **ne change rien au jeu** : il met le contrat d'accord avec ces déci
 - Quarante-huit variantes, trois (A, B, C) par identité, au lieu de seize.
 - La première victoire qui donne une variante laisse **choisir** entre celles de l'identité. **Une revanche gagnée au même endroit donne la suivante**
   qui manque ; quand il n'en manque plus, rien. Le titre du Championnat donne toutes celles qui manquent.
-- Des variantes se trouvent aussi en ville, en Promenade libre (chasse aux cartes, fiche M16, C1 à C5).
+- Des variantes se trouvent aussi en ville : sur la carte, là où une carte brille (chasse aux cartes, fiche M16, C1 à C4).
 
 ## 3. Contraintes des Joutes (AV-07) — fiche de clôture, C1
 
