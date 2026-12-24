@@ -57,6 +57,7 @@ for (const gpu of GPUS) {
     outil('couts', `ville-${s}`, 'm10f-perf-ville.mjs', { sortie: false, args: [`${SORTIE}/couts/ville-${s}.json`], env: e, seul: true });
   }
   outil('joueur', `carte-quai-${gpu}`, 'm19-carte-quai.mjs', { env: g });
+  outil('joueur', `carte-joueur-${gpu}`, 'm19-carte-joueur.mjs', { env: g });
   outil('aventure', `prologue-au-titre-${gpu}`, 'm10d-voies.mjs', { env: { ...g, LQV_VOIES_TITRE: '1' } });
   outil('joueur', `activations-${gpu}`, 'm12-activations.mjs', { sortie: false, env: g });
   outil('joueur', `musique-${gpu}`, 'm14-musique-double.mjs', { sortie: false, args: ['2'], env: g });

@@ -3,7 +3,7 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 252 — contrat de l'aventure accordé à la carte.
+**Dernière passe :** 253 — la carte jouée comme un joueur ; premier duel réparé.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
@@ -4074,3 +4074,13 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 
 - **[OK] Contrat :** les variantes en ville se trouvent « sur la carte, là où une carte brille (fiche M16, C1 à C4) ». C5 (points réservés à la Promenade libre) n'a plus d'objet ; note dans la fiche M16, documents et commentaire du code accordés.
 - **[OK] Vérifié :** `tsc`, 1 069 tests, construction. Aucun changement du jeu.
+
+## Passe 253 — la carte jouée comme un joueur — 2026-12-24
+
+**Demande du responsable :** « Oui, vérifie » (la carte avec les réglages d'un joueur : scènes, son, duels).
+
+- **[OK] Nouveau parcours** `tools/m19-carte-joueur.mjs` : réglages d'un joueur, scènes regardées, duels joués carte par carte à la vraie cadence ; ajouté à `tools/jalon-final.mjs` (4 duels par carte graphique) et au README.
+- **[OK] Trouvé, corrigé :** au premier duel, « Volontiers » puis la question du maître de table : la ville passait pour « au repos », la carte et son aide se montaient sous la question, et le duel pouvait se perdre (il fallait reparler à Kaï). Une fenêtre de leçon compte maintenant comme une scène (`app.ts`).
+- **[OK] Séance longue** (Radeon 780M, 1280 × 720) : 14 duels sur 14 joués, jusqu'au chapitre III ; aucun blocage, aucun changement d'écran sans voile, console vide ; mémoire de la page 15 à 20 Mo, 60 à 61 images par seconde du début à la fin.
+- **[OK] Vérifié :** `tsc`, 1 069 tests, construction ; `m19-carte-quai` 58/58 ; `m19-carte-recit` 25/25 (Voile).
+- **[~] Limites :** le son est lancé mais pas écouté ; le pilote joue vite et ne lit pas ; mémoire graphique non mesurée ; le ralentissement signalé n'est toujours pas reproduit.

@@ -1016,7 +1016,8 @@ export class AventureApp {
         this.cadreGarde = false;
         scene();
       }
-      const enScene = !!(this.dialog || this.modal || this.force || this.cine);
+      // une fenêtre de leçon (hors de `dialog` et `modal`) est une scène aussi : sinon la carte passait dessous et le duel se perdait
+      const enScene = !!(this.dialog || this.modal || this.force || this.cine || document.querySelector('.lecon-dialog'));
       // une cinématique d'arrivée se joue à l'image, pas sous le noir ; un carton tient le noir
       const enRoute = this.enVoyage || (!!this.apresTransition && !this.cine) || !!document.querySelector('.ville-card');
       if (enScene && !enRoute) this.leverSurVille();
