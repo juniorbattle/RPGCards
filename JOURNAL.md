@@ -3,13 +3,13 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 248 — maquette de la carte d'aventure (un seul mode, le Récit guidé).
+**Dernière passe :** 249 — carte de zone du Quai jouable, en essai derrière `?carte=1` (mission M19).
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-0. **Carte d'aventure** (passe 248) : maquette en attente de l'avis du responsable, rien de codé. S'il la valide : un contrat court, puis le Quai jouable avant le reste.
+0. **Carte d'aventure** (passe 249, `docs/m19/01_CARTE_DE_ZONE.md`) : le Quai est jouable avec `?carte=1` ; attend l'essai du responsable. Ensuite, s'il le valide : les cinq autres quartiers et le reste du récit, puis seulement le retrait de la marche (contrats M14, ADR 048, avenant 06 à mettre à jour avec accord).
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Proposé, non décidé : le passer après la carte d'aventure, qui remplace des écrans à tester.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
@@ -4031,3 +4031,14 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **Données reprises du jeu** (chapitre I, voie de la Cendre) : répliques de Tessa et de Kaï, trois variantes de Cendre III, 53 PV contre 50, +3 PV, défi conservé après une défaite. Une première victoire contre un joueur de rue donne aussi +3 PV.
 - **Nouveau dans la maquette, à valider :** deux réponses du joueur dans la scène (sans effet sur les règles, texte à écrire pour chaque rival) ; tout le monde au premier plan du quartier ; l'aide en quatre repères.
 - **[?] Non décidé :** lancement du chantier ; retrait de la marche à pied, du repère d'objectif et des rivaux qui repèrent le joueur ; sort de la chasse aux cartes (fiche M16, C5) ; contrat M14, ADR 048 et avenant 10 à mettre à jour avec accord.
+
+## Passe 249 — carte de zone du Quai, jouable en essai — 2026-12-23
+
+**Accord du responsable :** « Oui, lance le Quai », après la maquette de la passe 248.
+
+- **[OK] Contrat** `docs/m19/01_CARTE_DE_ZONE.md` : statut d'essai, derrière `?carte=1` ; sauvegarde à part (`lqv.aventure.carte`), l'aventure du joueur n'est ni lue ni écrite ; sans le paramètre, rien ne change.
+- **[OK] Essai :** bouton « Essayer la carte du Quai » à l'écran titre (chapitre I, Cendre, Récit guidé). Quai vu de face, sans marche ; objectif en haut à gauche avec le chemin du chapitre ; médaillons par couleur ; fiche (gain, points de vie, un gros bouton) ; scène à deux réponses au premier duel contre une figure ; retour avec « Rejouer » et « Changer mon deck » après une défaite ; aide en quatre repères. La carte remplace la Préparation quand la suite est au Quai, chapitre II d'une maison du Quai compris ; sinon la Préparation reste.
+- **[OK] Code :** `src/aventure/carte.ts` (logique), `carteEcran.ts`, `carteStyles.ts` ; `fin.ts` (`dejaBattue` extrait), `sauvegarde.ts` (suffixe de clé) ; 70 textes anglais environ.
+- **[OK] Vérifié :** `tsc`, 1 062 tests, construction ; parcours `tools/m19-carte-quai.mjs` 52/52, console vide, sur la Radeon (1280 × 720, 1920 × 1080, 1024 × 768, 844 × 390, anglais, clavier, manette simulée) ; `tools/m14-recit-guide.mjs` 45/45 sans le paramètre. Chapitres I et II (Ronce) joués de bout en bout sur la carte, duels à issue imposée.
+- **Écarts avec la maquette :** pas d'étiquette « Carte à ramasser » (pas de point de collecte en Récit guidé, fiche M16 C5) ; les cinq autres quartiers sont « à venir ».
+- **[?] Non vu :** manette et doigt réels ; la RTX 4060 ; le son à l'oreille. Sur écran bas, les cartes en jeu de la fiche sont petites (30 px).

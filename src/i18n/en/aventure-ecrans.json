@@ -514,5 +514,22 @@
  "La variante choisie entre au registre et remplace la carte de base dans votre deck. L’autre se gagne ensuite, en revanche ou au titre du Championnat.": "The chosen variant enters the register and replaces the basic card in your deck. The other one is won later, on a rematch or through the Championship title.",
  "+{PV_PAR_COMBAT} PV pour une victoire qui apporte quelque chose : première contre cet adversaire, duel du récit ou carte gagnée.": "+{PV_PAR_COMBAT} HP for a win that brings something: first against this opponent, story duel, or card won.",
  "Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.": "Your HP do not rise: you had already defeated this opponent, and this duel brings no card.",
- "Seule une victoire fait monter vos PV ; vous ne perdez rien.": "Only a win raises your HP; you lose nothing."
+ "Seule une victoire fait monter vos PV ; vous ne perdez rien.": "Only a win raises your HP; you lose nothing.",
+ "Recommencer l’essai de la carte": "Restart the map trial",
+ "Essayer la carte du Quai": "Try the Quay map",
+ "Une aventure d’essai, au chapitre I : la vôtre n’est pas touchée.": "A trial adventure, at chapter I: yours is left untouched.",
+ "Recommencer l’essai ?": "Restart the trial?",
+ "L’essai en cours sera remplacé. Votre aventure n’est pas touchée.": "The current trial will be replaced. Your adventure is left untouched.",
+ "Chapitre I, votre maison : battre ses trois duellistes": "Chapter I, your house: beat its three duelists",
+ "Ce quartier arrivera avec la suite de la carte.": "This district will come with the rest of the map.",
+ "au bout des trois duels": "at the end of the three duels",
+ "Épreuve {de}": "Trial {de}",
+ "Joute {de}": "Joust {de}",
+ "Si vous perdez : la série reprend au premier duel.": "If you lose: the series starts again from the first duel.",
+ "Si vous perdez : rien n’est perdu ; cette personne reviendra au chapitre suivant.": "If you lose: nothing is lost; this person will be back next chapter.",
+ "Si vous perdez : rien n’est perdu, le défi reste ouvert.": "If you lose: nothing is lost, the challenge stays open.",
+ "Commencer le duel {n} sur 3": "Start duel {n} of 3",
+ "Rejouer contre {nom}": "Play {nom} again",
+ "Passer la scène": "Skip the scene",
+ "Changer mon deck": "Change my deck"
 }

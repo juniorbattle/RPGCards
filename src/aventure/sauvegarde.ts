@@ -175,18 +175,21 @@ function lire(text: string): { ok: true; save: AventureSave } | { ok: false; fut
 }
 
 export class MagasinAventure {
-  constructor(private readonly storage: StorageLike | null, private readonly now: () => Date = () => new Date()) {}
+  /** `suffixe` : une aventure à part, sous ses propres clés (M19 : l'essai de la carte, `.carte`). */
+  constructor(private readonly storage: StorageLike | null, private readonly now: () => Date = () => new Date(), private readonly suffixe = '') {}
+
+  private cle(k: string): string { return k + this.suffixe; }
 
   private get(k: string): string | null { try { return this.storage?.getItem(k) ?? null; } catch { return null; } }
 
   charger(): ChargeAventure {
     if (!this.storage) return { status: 'indisponible' };
-    const t = this.get(CLE_AVENTURE);
+    const t = this.get(this.cle(CLE_AVENTURE));
     if (t === null) return { status: 'vide' };
     const r = lire(t);
     if (r.ok) return { status: 'ok', save: r.save };
     if (r.future) return { status: 'future', raison: r.raison };
-    const b = this.get(CLE_SECOURS);
+    const b = this.get(this.cle(CLE_SECOURS));
     const s = b ? lire(b) : null;
     return { status: 'illisible', raison: r.raison, secours: s && s.ok ? s.save : null };
   }
@@ -199,12 +202,12 @@ export class MagasinAventure {
     if (errs.length) return { ok: false, raison: tr('Sauvegarde refusée : {join}', { join: errs.slice(0, 3).join(' ; ') }) };
     const text = JSON.stringify(next);
     try {
-      const prev = this.storage.getItem(CLE_AVENTURE);
-      if (prev !== null && prev !== text && lire(prev).ok) this.storage.setItem(CLE_SECOURS, prev);
+      const prev = this.storage.getItem(this.cle(CLE_AVENTURE));
+      if (prev !== null && prev !== text && lire(prev).ok) this.storage.setItem(this.cle(CLE_SECOURS), prev);
       // M11-A : la sauvegarde d'origine d'avant la migration est gardée telle quelle, une fois
-      if (prev !== null && prev.includes('"schema":"aventure/1"') && this.storage.getItem(CLE_V1) === null) this.storage.setItem(CLE_V1, prev);
-      this.storage.setItem(CLE_AVENTURE, text);
-      if (this.storage.getItem(CLE_AVENTURE) !== text) return { ok: false, raison: tr('Relecture différente de l’écriture.') };
+      if (prev !== null && prev.includes('"schema":"aventure/1"') && this.storage.getItem(this.cle(CLE_V1)) === null) this.storage.setItem(this.cle(CLE_V1), prev);
+      this.storage.setItem(this.cle(CLE_AVENTURE), text);
+      if (this.storage.getItem(this.cle(CLE_AVENTURE)) !== text) return { ok: false, raison: tr('Relecture différente de l’écriture.') };
       save.updatedAt = next.updatedAt;
       save.gameVersion = next.gameVersion;
       return { ok: true };
@@ -226,9 +229,9 @@ export class MagasinAventure {
   ecarter(): void {
     if (!this.storage) return;
     try {
-      const t = this.storage.getItem(CLE_AVENTURE);
-      if (t !== null) this.storage.setItem(CLE_ECART, JSON.stringify({ at: this.now().toISOString(), text: t }));
-      this.storage.removeItem(CLE_AVENTURE);
+      const t = this.storage.getItem(this.cle(CLE_AVENTURE));
+      if (t !== null) this.storage.setItem(this.cle(CLE_ECART), JSON.stringify({ at: this.now().toISOString(), text: t }));
+      this.storage.removeItem(this.cle(CLE_AVENTURE));
     } catch { /* stockage refusé */ }
   }
 }

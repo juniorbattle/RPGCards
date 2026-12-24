@@ -22,6 +22,18 @@ export const REGLES_DUEL = RULES_LABEL;
 
 export const figureOuNull = (id: string) => { try { return figure(id); } catch { return null; } };
 
+/** Épreuve : chacun de ses trois adversaires compte une fois, même si la série est à recommencer. */
+const cleRencontre = (e: AventureEtat, rencontre: string): string =>
+  (rencontre.startsWith('epreuve:') ? `${rencontre}:${e.competitions.epreuves[rencontre.slice(8) as Family]?.etape ?? 0}` : rencontre);
+
+/** Cette rencontre a-t-elle déjà été vaincue ? (B3 : la première victoire compte, pas la revanche sans gain.) */
+export function dejaBattue(e: AventureEtat, vaincus: readonly string[] | undefined, historique: ReadonlyArray<{ rencontre: string; issue: Issue }>, rencontre: string): boolean {
+  return !!vaincus?.includes(cleRencontre(e, rencontre)) || (!!figureOuNull(rencontre) && e.vaincues.includes(rencontre))
+    || (rencontre.startsWith('epreuve:') && !!e.competitions.epreuves[rencontre.slice(8) as Family]?.gagnee)
+    || (rencontre.startsWith('joute:') && !!e.competitions.joutes[rencontre.slice(6) as Family]?.gagnee)
+    || (!figureOuNull(rencontre) && !/^(epreuve|joute):/.test(rencontre) && historique.some((h) => h.rencontre === rencontre && h.issue === 'victoire'));
+}
+
 /**
  * Nouveau duel : numéroté par le compteur de la sauvegarde, avec la configuration de la préparation ; le défi d'une
  * figure structurante est lancé (fait `lancerDefi`). Renvoie le duel et le refus éventuel du lancement (affiché).
@@ -109,12 +121,8 @@ export function conclureDuel(s: AventureSave, duel: DuelAventure, events: readon
   const pvAvant = pvJoueur(s.etat.combats);
   // B3 (fiche de clôture) : ce qui comptait AVANT ce duel (première victoire contre cette rencontre, série déjà gagnée)
   const avant = s.etat;
-  // Épreuve : chacun de ses trois adversaires compte une fois, même si la série est à recommencer
-  const cle = rencontre.startsWith('epreuve:') ? `${rencontre}:${avant.competitions.epreuves[rencontre.slice(8) as Family]?.etape ?? 0}` : rencontre;
-  const dejaVaincue = !!s.dejaVaincus?.includes(cle) || (figureOuNull(rencontre) && avant.vaincues.includes(rencontre))
-    || (rencontre.startsWith('epreuve:') && !!avant.competitions.epreuves[rencontre.slice(8) as Family]?.gagnee)
-    || (rencontre.startsWith('joute:') && !!avant.competitions.joutes[rencontre.slice(6) as Family]?.gagnee)
-    || (!figureOuNull(rencontre) && !/^(epreuve|joute):/.test(rencontre) && s.historique.slice(0, -1).some((h) => h.rencontre === rencontre && h.issue === 'victoire'));
+  const cle = cleRencontre(avant, rencontre);
+  const dejaVaincue = dejaBattue(avant, s.dejaVaincus, s.historique.slice(0, -1), rencontre);
   const trame = rencontre === 'prologue' || rencontre.startsWith('champ:') || (rencontre.startsWith('rival:') && isKId(rencontre.slice(6)));
   if (rencontre === 'prologue') s.etat = appliquer(s.etat, { type: 'duelPrologue', issue, faits }, at).etat;
   else if (figureOuNull(rencontre)) {
