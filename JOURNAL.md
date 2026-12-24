@@ -3,13 +3,14 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 247 — amendement 1 de l'avenant 06 approuvé et versé.
+**Dernière passe :** 248 — maquette de la carte d'aventure (un seul mode, le Récit guidé).
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3).
+0. **Carte d'aventure** (passe 248) : maquette en attente de l'avis du responsable, rien de codé. S'il la valide : un contrat court, puis le Quai jouable avant le reste.
+1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Proposé, non décidé : le passer après la carte d'aventure, qui remplace des écrans à tester.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
 4. **QA finale** : `node tools/jalon-final.mjs`, sur les deux cartes graphiques, après le test complet.
@@ -4020,3 +4021,13 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 ## Passe 247 — amendement 1 de l'avenant 06 approuvé et versé — 2026-12-22
 
 **Décision du responsable :** « J'approuve », sur l'amendement proposé à la passe 246, point 5 (b) compris (dans une Épreuve, chaque adversaire rapporte ses 3 PV une seule fois). Versé sous `contracts/10_AMENDEMENT_1_MODE_AVENTURE.md` ; renvoi en tête du contrat 06, dont le texte ne change pas ; ordre d'autorité du contrat 00 mis à jour (point 3). `CLAUDE.md`, `AGENTS.md`, README et décisions ouvertes accordés. **Le jeu appliquait déjà tout : aucun code modifié.** **À faire :** test complet du responsable.
+
+## Passe 248 — maquette de la carte d'aventure (Récit guidé unique) — 2026-12-23
+
+**Demande du responsable :** faire du Récit guidé la structure par défaut et unique, « simple et efficace », avec des rivaux choisis sur une carte de zone et une courte scène interactive (dans l'esprit du jeu mobile Yu-Gi-Oh) ; ordinateur d'abord, mobile envisagé. Sur une première maquette : « On est sur la bonne direction », et demande d'un visuel qui dise clairement au joueur quoi faire. **Aucun code du jeu modifié ; aucune image générée.**
+
+- **[OK] Maquette cliquable**, page privée : https://claude.ai/artifact/9wxsiyfLbjAfqmLig6wrZ1 (14 écrans : zone, fiche, scène, duel, récompense, défaite, suite du récit, aide, téléphone à l'horizontale). Parcours complet vérifié au clic sur les rendus locaux ; **non vu** dans la page en ligne.
+- **Principes proposés :** un objectif en une phrase, toujours en haut à gauche, avec le chemin du chapitre (Tessa, Kaï, Bran, Signature) ; des médaillons posés sur les personnes, avec un mot et une couleur (or : récit ; violet : Épreuve ; bleu : entraînement ; gris : plus tard, raison donnée) ; une fiche avec ce qu'on gagne, ce qu'on risque et un seul gros bouton ; six vignettes de quartiers.
+- **Données reprises du jeu** (chapitre I, voie de la Cendre) : répliques de Tessa et de Kaï, trois variantes de Cendre III, 53 PV contre 50, +3 PV, défi conservé après une défaite. Une première victoire contre un joueur de rue donne aussi +3 PV.
+- **Nouveau dans la maquette, à valider :** deux réponses du joueur dans la scène (sans effet sur les règles, texte à écrire pour chaque rival) ; tout le monde au premier plan du quartier ; l'aide en quatre repères.
+- **[?] Non décidé :** lancement du chantier ; retrait de la marche à pied, du repère d'objectif et des rivaux qui repèrent le joueur ; sort de la chasse aux cartes (fiche M16, C5) ; contrat M14, ADR 048 et avenant 10 à mettre à jour avec accord.
