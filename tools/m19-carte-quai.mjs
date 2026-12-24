@@ -79,7 +79,8 @@ try {
 
   await p.click('[data-key="carte-cadet-Ronce"]');
   check(await p.textContent('[data-key="carte-raison"]'), `plus tard : ${await p.textContent('[data-key="carte-raison"]')}`);
-  check(!(await p.$('[data-key="carte-go"]')), 'aucun duel proposé à une personne « plus tard »');
+  // au premier pas, on peut encore changer de voie : la personne se laisse parler, sans duel
+  check((await p.textContent('[data-key="carte-go"]')).includes('Lui parler') && !(await p.$('[data-key="carte-gain"]')), 'personne « plus tard » : « Lui parler », aucun duel proposé');
   await p.waitForTimeout(400);
   await shot(p, 'fiche-plus-tard');
   await p.keyboard.press('Escape');
@@ -105,7 +106,7 @@ try {
   await p.click('[data-key="dlg-reponse-1"]');
   await terminer(p, 'defaite');
   await resultat(p);
-  check(await p.$('[data-key="av-rejouer"]') && await p.$('[data-key="av-changer-deck"]') && await p.$('[data-key="av-retour"]'), 'défaite : Rejouer, Changer mon deck, Retour au Quai');
+  check(await p.$('[data-key="av-rejouer"]') && await p.$('[data-key="av-changer-deck"]') && await p.$('[data-key="av-retour"]'), 'défaite : Rejouer, Changer mon deck, retour');
   await p.waitForTimeout(1500);
   check(await p.isVisible('[data-screen="av-resultat"] h1'), 'défaite : le résultat est à l’écran');
   await shot(p, 'defaite');
@@ -119,7 +120,7 @@ try {
   await shot(p, 'choix');
   await p.click('[data-screen="av-choix"] button[data-key^="av-choix-Cendre"]');
   await resultat(p);
-  check((await p.textContent('[data-key="av-retour"]')).includes('Retour au Quai'), 'victoire : « Retour au Quai »');
+  check((await p.textContent('[data-key="av-retour"]')).includes('Retour à la carte'), 'victoire : « Retour à la carte »');
   await p.click('[data-key="av-retour"]');
   await surCarte(p);
   check((await titre(p)) === 'La suite du récit', `après Tessa : ${await titre(p)}`);
@@ -168,15 +169,25 @@ try {
     await p.click('[data-key="carte-fermer"]');
   } else check(false, 'Épreuve absente de la carte');
 
-  // Journal et quartiers à venir : on reste sur la carte
+  // Journal : on reste sur la carte
   await p.click('[data-key="carte-journal"]');
   await p.waitForSelector('.av-modal');
   await p.keyboard.press('Escape');
   await p.waitForSelector('.av-modal', { state: 'detached' });
   check((await ecran(p)) === 'carte', 'Journal : ouvert puis fermé sur la carte');
+  // un autre quartier : sous le noir, ses personnes ; l'objectif dit toujours où aller
   await p.click('[data-key="carte-quartier-parvis"]');
-  await p.waitForTimeout(300);
-  check((await ecran(p)) === 'carte' && (await p.textContent('body')).includes('avec la suite de la carte'), 'quartier « à venir » : une phrase, pas de voyage');
+  await p.waitForSelector('[data-key="carte-quartier-parvis"].ici');
+  await surCarte(p);
+  check((await titre(p)) === 'Défiez Kaï' && !!(await p.$('[data-key="carte-aller"]')), 'Parvis : même objectif, et « Aller au Quai »');
+  check(!!(await p.$('[data-key="carte-cadet-Astre"]')), 'Parvis : les figures de l’Astre');
+  g = await geometrie(p);
+  check(!g.fautes.length, `Parvis : médaillons en place (${g.n}) ${g.fautes.join(', ')}`);
+  await shot(p, 'parvis');
+  await p.click('[data-key="carte-aller"]');
+  await p.waitForSelector('[data-key="carte-quartier-quai"].ici');
+  await surCarte(p);
+  check(!!(await p.$('[data-key="carte-brasDroit-Cendre"]')), '« Aller au Quai » ramène à la personne de l’étape');
 
   // menu : Promenade libre puis retour au Récit guidé
   await p.click('[data-key="carte-menu"]');

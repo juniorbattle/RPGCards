@@ -1,12 +1,12 @@
 /**
- * M19 — la carte de zone, l'écran (`docs/m19/01_CARTE_DE_ZONE.md`) : l'objectif en haut à gauche, les médaillons posés sur
- * les personnes, les outils, les quartiers, la fiche à droite et l'aide. Que du DOM : ce qui s'affiche vient de `carte.ts`,
- * les gestes remontent à l'application.
+ * M19 — la carte, l'écran (`docs/m19/01_CARTE_DE_ZONE.md`, `02_CARTE_DE_LA_VILLE.md`) : l'objectif en haut à gauche, les
+ * médaillons posés sur les personnes, les outils, les quartiers, la fiche à droite et l'aide. Que du DOM : ce qui s'affiche
+ * vient de `carte.ts`, les gestes remontent à l'application.
  */
 import type { IlotId } from '../ville/ilots';
 import { h } from '../presentation/dom';
-import { tr } from '../i18n';
-import type { Carte, GenreMarque, Marque } from './carte';
+import { tn, tr } from '../i18n';
+import { ALLER_QUARTIER, NOM_QUARTIER, type Carte, type GenreMarque, type Marque } from './carte';
 
 /** Une personne de la carte, avec son portrait et ce que son médaillon dit. */
 export interface MarqueVue extends Marque { portrait: string; feminin: boolean }
@@ -15,6 +15,8 @@ export interface VueCarte {
   carte: Carte;
   marques: MarqueVue[];
   nouveau: boolean;
+  /** Au tout premier pas de la maison : « Commencez ici ». */
+  debut: boolean;
   /** La ligne du chapitre, sous l'objectif. */
   chapitre: string;
   portraits: Readonly<Record<string, string>>;
@@ -25,11 +27,14 @@ export interface VueCarte {
 export interface GestesCarte {
   choisir(id: string): void;
   suite(): void;
+  /** Voir un autre quartier. */
+  aller(ilot: IlotId): void;
+  /** Une personne de l'étape désignée depuis l'objectif : son quartier, puis sa fiche. */
+  cible(id: string): void;
   deck(): void;
   journal(): void;
   menu(): void;
   aide(): void;
-  ailleurs(): void;
 }
 
 const ICONE: Record<GenreMarque, string> = {
@@ -39,47 +44,71 @@ const ICONE: Record<GenreMarque, string> = {
   entrainement: '<path d="M4 6h9v13H4zM13 8l6-2 2 12-8 2"/>',
   verrou: '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/>',
   battue: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  revanches: '<path d="M5 12a7 7 0 1 1 2 4.9M5 19v-5h5"/>',
 };
 const icone = (g: GenreMarque) => h('span', { class: 'carte-icone', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONE[g]}</svg>` });
 
 export function motDe(m: { genre: GenreMarque; feminin: boolean; id: string }): string {
+  if (m.genre === 'revanches') return tr('Revanches');
   if (m.genre === 'battue') return /^(epreuve|joute)-/.test(m.id) ? tr('Remportée') : m.feminin ? tr('Battue') : tr('Battu');
   return { recit: tr('Récit'), epreuve: tr('Épreuve'), joute: tr('Joute'), entrainement: tr('Entraînement'), verrou: tr('Plus tard') }[m.genre];
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const nomDe = (m: MarqueVue): string => (m.genre === 'epreuve' ? tr('3 duels, 1 carte') : m.genre === 'joute' ? tr('1 duel, 1 carte') : capital(m.nom));
+const nomDe = (m: MarqueVue): string => (m.genre === 'epreuve' ? tr('3 duels, 1 carte') : m.genre === 'joute' ? tr('1 duel, 1 carte')
+  : m.genre === 'revanches' ? tn(m.groupe!.length, '{n} adversaire', '{n} adversaires')
+  // une Épreuve ou une Joute « plus tard » ou déjà gagnée : son nom court, le long est dans la fiche
+  : m.id.startsWith('epreuve-') ? tr('Épreuve') : m.id.startsWith('joute-') ? tr('Joute') : capital(m.nom));
 
+const CADRE: Readonly<Record<IlotId, string>> = { quai: '36% 40%', parvis: '50% 42%', ruelles: '63% 40%', cour: '52% 30%', port: '52% 42%', haute: '48% 50%' };
+
+/** Les six quartiers : un clic y mène ; celui de l'objectif porte l'étoile, les autres disent combien de duels y attendent. */
 function quartiers(v: VueCarte, g: GestesCarte): HTMLElement {
-  const Q: Array<[IlotId, string, string]> = [
-    ['quai', tr('Le Quai'), '36% 40%'], ['parvis', tr('Le Parvis'), '50% 42%'], ['ruelles', tr('Les Ruelles'), '63% 40%'],
-    ['cour', tr('Grande Cour'), '52% 30%'], ['port', tr('Place du Fanal'), '52% 42%'], ['haute', tr('Ville haute'), '48% 50%'],
-  ];
-  return h('nav', { class: 'carte-quartiers', 'aria-label': tr('Quartiers') }, ...Q.map(([id, nom, cadre]) => {
-    const ici = id === 'quai';
+  return h('nav', { class: 'carte-quartiers', 'aria-label': tr('Quartiers') }, ...(Object.keys(CADRE) as IlotId[]).map((id) => {
+    const q = v.carte.quartiers.find((x) => x.id === id);
+    const ici = id === v.carte.zone;
+    const note = !q ? tr('Fermé') : ici ? tr('Vous êtes ici') : q.objectif ? tr('★ Objectif') : q.duels ? tn(q.duels, '{n} duel', '{n} duels') : '';
     return h('button', {
-      class: `carte-quartier${ici ? ' ici' : ' ferme'}`, type: 'button', 'data-key': `carte-quartier-${id}`,
-      'aria-current': ici ? 'true' : null, onclick: () => { if (!ici) g.ailleurs(); },
+      class: `carte-quartier${ici ? ' ici' : ''}${q?.objectif ? ' objectif' : ''}${q ? '' : ' clos'}`, type: 'button', 'data-key': `carte-quartier-${id}`,
+      'aria-current': ici ? 'true' : null, disabled: q ? null : 'true', onclick: () => { if (q && !ici) g.aller(id); },
     },
-    h('span', { class: 'carte-quartier-fond', 'aria-hidden': 'true', style: `background-image: url("${v.fonds[id]}"); background-position: ${cadre}` }),
-    h('span', { class: 'carte-quartier-note' }, ici ? tr('★ Vous êtes ici') : tr('À venir')),
-    h('span', { class: 'carte-quartier-nom' }, nom));
+    h('span', { class: 'carte-quartier-fond', 'aria-hidden': 'true', style: `background-image: url("${v.fonds[id]}"); background-position: ${CADRE[id]}` }),
+    note ? h('span', { class: 'carte-quartier-note' }, note) : null,
+    h('span', { class: 'carte-quartier-nom' }, NOM_QUARTIER[id]));
   }));
+}
+
+/** Ce qui fait avancer quand ce n'est pas un médaillon du quartier : choisir, aller voir, ou « Suite du récit ». */
+function gestes(v: VueCarte, g: GestesCarte): HTMLElement | null {
+  const o = v.carte.objectif;
+  if (o.cibles.length > 1) {
+    return h('ul', { class: 'carte-choix', 'data-key': 'carte-choix' }, ...o.cibles.map((x) => h('li', null,
+      h('button', { class: 'carte-outil', type: 'button', 'data-key': `carte-choix-${x.id}`, onclick: () => g.cible(x.id) },
+        // la famille d'abord : le quartier se lit à l'étoile des vignettes, et le clic y mène
+        h('img', { alt: '', src: v.portraits[x.id]! }), h('span', null, h('b', null, x.nom), h('small', null, x.titre))))));
+  }
+  const ici = v.marques.some((m) => m.cible);
+  const gros = (key: string, texte: string, run: () => void) => h('button', { class: 'carte-gros', type: 'button', 'data-key': key, 'data-shell-primary': ici ? null : 'true', onclick: run }, texte, ' ▸');
+  if (o.action === 'suite') return gros('carte-suite', tr('Suite du récit'), () => g.suite());
+  if (o.action === 'bannieres') return gros('carte-suite', tr('Aller à la Salle des Bannières'), () => g.suite());
+  if (o.action === 'championnat') return gros('carte-suite', tr('Entrer en lice'), () => g.suite());
+  return o.ilot && o.ilot !== v.carte.zone ? gros('carte-aller', ALLER_QUARTIER[o.ilot], () => g.aller(o.ilot!)) : null;
 }
 
 function objectif(v: VueCarte, g: GestesCarte): HTMLElement {
   const c = v.carte;
-  const chemin = c.chemin ? h('ol', { class: 'carte-chemin', 'data-key': 'carte-chemin' },
+  const choix = c.objectif.cibles.length > 1;
+  const chemin = c.chemin && !choix ? h('ol', { class: 'carte-chemin', 'data-key': 'carte-chemin' },
     ...c.chemin.map((x) => h('li', { class: `carte-pas ${x.etat}`, 'aria-current': x.etat === 'ici' ? 'step' : null },
       h('img', { alt: '', src: v.portraits[x.id]! }), h('span', null, x.nom))),
     h('li', { class: 'carte-pas signature' }, h('b', { 'aria-hidden': 'true' }, '★'), h('span', null, tr('Signature')))) : null;
-  return h('section', { class: 'carte-objectif', 'data-key': 'carte-objectif', 'aria-live': 'polite' },
+  return h('section', { class: `carte-objectif${choix ? ' a-choisir' : ''}`, 'data-key': 'carte-objectif', 'aria-live': 'polite' },
     h('span', { class: 'carte-sur' }, v.nouveau ? tr('Nouvel objectif') : tr('À faire maintenant')),
     h('h1', { 'data-key': 'carte-titre' }, c.objectif.titre),
     h('p', { class: 'carte-detail' }, c.objectif.detail),
     h('p', { class: 'carte-chapitre' }, v.chapitre),
     chemin,
-    c.objectif.suite ? h('button', { class: 'carte-gros', type: 'button', 'data-key': 'carte-suite', 'data-shell-primary': 'true', onclick: () => g.suite() }, tr('Suite du récit'), ' ▸') : null);
+    gestes(v, g));
 }
 
 export interface EcranCarte {
@@ -91,14 +120,14 @@ export interface EcranCarte {
 }
 
 export function ecranCarte(v: VueCarte, g: GestesCarte): EcranCarte {
-  // « Commencez ici » au tout premier pas seulement : sans chemin (chapitre II et après), le récit est déjà lancé
-  const debut = !!v.carte.chemin && v.carte.chemin.every((x) => x.etat !== 'fait');
+  // à plusieurs, le choix est dit par l'objectif : pas de bulle
+  const seule = v.carte.objectif.cibles.length <= 1;
   const ancres = v.marques.map((m) => {
     const pin = h('button', {
       class: `carte-pin ${m.genre}${m.cible ? ' cible' : ''}`, type: 'button', 'data-key': `carte-${m.id}`,
       'aria-label': `${capital(m.nom)}, ${motDe(m)}`, 'data-shell-primary': m.cible ? 'true' : null, onclick: () => g.choisir(m.id),
     },
-    m.cible ? h('span', { class: 'carte-bulle' }, debut ? tr('Commencez ici') : tr('La suite est ici')) : null,
+    m.cible && seule ? h('span', { class: 'carte-bulle' }, v.debut ? tr('Commencez ici') : tr('La suite est ici')) : null,
     h('span', { class: 'carte-medaillon' }, h('img', { alt: '', src: m.portrait })),
     h('span', { class: 'carte-etiquette' },
       h('span', { class: 'carte-mot' }, icone(m.genre), motDe(m)),
@@ -114,6 +143,7 @@ export function ecranCarte(v: VueCarte, g: GestesCarte): EcranCarte {
       h('button', { class: 'carte-outil', type: 'button', 'data-key': 'carte-journal', onclick: () => g.journal() }, tr('Journal')),
       h('button', { class: 'carte-outil', type: 'button', 'data-key': 'carte-menu', onclick: () => g.menu() }, tr('Menu')),
       h('button', { class: 'carte-outil rond', type: 'button', 'data-key': 'carte-aide', 'aria-label': tr('Aide'), onclick: () => g.aide() }, '?')),
+    v.marques.length ? null : h('p', { class: 'carte-vide', 'data-key': 'carte-vide' }, tr('Personne ne vous attend ici pour l’instant.')),
     ...ancres.map((a) => a.el),
     quartiers(v, g));
   return {
@@ -165,11 +195,16 @@ export interface VueFiche {
   adversaire: string;
   perdre: string | null;
   lancer: string | null;
+  /** À la place de « Ce que vous gagnez » : ce qu'une maison offre. */
+  offre?: string;
+  /** Une personne qu'on va seulement écouter : ni gain, ni points de vie. */
+  sansGain?: boolean;
 }
 
 export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; fermer(): void }): HTMLElement {
   const m = f.marque;
-  const gain = f.cartes.length || f.pv || f.techniques.length ? h('div', { class: 'carte-gain', 'data-key': 'carte-gain' },
+  const gain = f.offre ? h('div', { class: 'carte-gain', 'data-key': 'carte-gain' }, ...f.cartes, h('p', null, h('b', null, f.offre)))
+    : f.cartes.length || f.pv || f.techniques.length ? h('div', { class: 'carte-gain', 'data-key': 'carte-gain' },
     ...f.cartes,
     h('p', null,
       f.cartes.length ? h('b', null, f.choix ? tr('1 carte au choix') : tr('1 carte')) : null,
@@ -184,8 +219,8 @@ export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; ferme
     f.replique ? h('p', { class: 'carte-replique' }, f.replique) : null,
     m.genre === 'verrou'
       ? h('div', { class: 'carte-pasencore' }, h('h3', null, tr('Pas encore.')), h('p', { 'data-key': 'carte-raison' }, m.raison ?? ''))
-      : [
-        h('h3', null, tr('Ce que vous gagnez')), gain,
+      : f.sansGain ? null : [
+        h('h3', null, f.offre ? tr('Ce que la maison offre') : tr('Ce que vous gagnez')), gain,
         f.duel ? h('h3', null, tr('Points de vie')) : null,
         f.duel ? h('p', { class: 'carte-pv', 'data-key': 'carte-pv' }, tr('Vous'), ' ', h('b', null, String(f.duel[0])), ' ', tr('contre'), ' ', f.adversaire, ' ', h('b', null, String(f.duel[1]))) : null,
         f.perdre ? h('p', { class: 'carte-perdre' }, f.perdre) : null,
@@ -197,6 +232,17 @@ export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; ferme
         h('button', { class: 'carte-outil', type: 'button', 'data-key': 'carte-fermer', onclick: () => g.fermer() }, f.lancer ? tr('Plus tard') : tr('Fermer')))));
 }
 
+/** Les adversaires déjà battus d'un quartier, quand ils ne tiennent pas tous sur la carte. */
+export function ficheRevanches(m: MarqueVue, lignes: Array<{ id: string; nom: string; portrait: string }>, g: { rejouer(id: string): void; fermer(): void }): HTMLElement {
+  return h('aside', { class: 'carte-fiche battue', role: 'dialog', 'aria-label': tr('Revanches'), 'data-key': 'carte-fiche', 'data-pour': m.id },
+    h('header', null, h('div', null, h('span', { class: 'carte-mot' }, icone('revanches'), tr('Revanches')), h('h2', null, tr('Déjà battus ici')))),
+    h('ul', { class: 'carte-revanches' }, ...lignes.map((x) => h('li', null,
+      h('img', { alt: '', src: x.portrait }), h('b', null, x.nom),
+      h('button', { class: 'carte-outil', type: 'button', 'data-key': `carte-rejouer-${x.id}`, onclick: () => g.rejouer(x.id) }, tr('Rejouer'))))),
+    h('div', { class: 'carte-fiche-actions' }, h('div', { class: 'carte-fiche-pied' },
+      h('button', { class: 'carte-outil', type: 'button', 'data-key': 'carte-fermer', onclick: () => g.fermer() }, tr('Fermer')))));
+}
+
 // ------------------------------------------------------------------ l'aide (la leçon de la carte)
 
 export function aideCarte(fermer: () => void): HTMLElement {
@@ -206,6 +252,6 @@ export function aideCarte(fermer: () => void): HTMLElement {
       repere(1, tr('En haut à gauche, toujours : ce que vous avez à faire, et où vous en êtes.')),
       repere(2, tr('Choisissez une personne : sa fiche dit ce qu’elle propose.')),
       repere(3, tr('Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Gris : plus tard.')),
-      repere(4, tr('En bas, les quartiers de la ville ; pour cet essai, seul le Quai est sur la carte.'))),
+      repere(4, tr('En bas, les quartiers de la ville : choisissez-en un pour vous y rendre.'))),
     h('button', { class: 'carte-gros', type: 'button', 'data-key': 'carte-compris', onclick: fermer }, tr('Compris')));
 }

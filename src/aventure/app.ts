@@ -73,8 +73,8 @@ import { choixVariante, conclureDuel, enjeuVariante, figureOuNull, ouvrirDuel, R
 import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conseils';
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
-import { carteDuQuai, enjeuFiche, pvEnJeu, REPONSES, type Carte } from './carte';
-import { aideCarte, ecranCarte, ficheCarte, type EcranCarte, type MarqueVue, type VueFiche } from './carteEcran';
+import { carteDeLaVille, enjeuFiche, pvEnJeu, REPONSES, SCENES_CARTE, type Carte } from './carte';
+import { aideCarte, ecranCarte, ficheCarte, ficheRevanches, type EcranCarte, type MarqueVue, type VueFiche } from './carteEcran';
 import { installerStylesCarte } from './carteStyles';
 import { personalityById } from '../presentation/personalities';
 import { enumerer, LANGUES, langue, locale, type Langue, tn, tr } from '../i18n';
@@ -149,6 +149,8 @@ export class AventureApp {
   private fiche: HTMLElement | null = null;
   private aideEl: HTMLElement | null = null;
   private objectifVu: string | null = null;
+  /** M19 : le quartier qu'on regardait sur la carte, et l'objectif qu'on y lisait. */
+  private zoneVue: { zone: IlotId; cle: string } | null = null;
   /** M19 : pendant une scène, seule la personne à qui l'on parle reste sur le plateau. */
   private sujetCarte: string | null = null;
   /** M19 : le duel lancé depuis la carte (pour « Rejouer » et le retour). */
@@ -322,7 +324,7 @@ export class AventureApp {
       items.push(info(h('p', { class: 'av-profil' }, h('b', null, s.profil.nom), h('span', null, `${CHAPITRE[chapitreDetaille(s.etat)]} · ${s.etat.affiliation ? tr('voie {de}', { de: de(s.etat.affiliation) }) : tr('sans famille')}`)), tr('Collection : {cartes} · {variantes} · {signatures}', { cartes: tn(col.basics.length * 4, '{n} carte familiale', '{n} cartes familiales'), variantes: tn(col.variantes.length, '{n} variante', '{n} variantes'), signatures: tn(col.signatures.length, '{n} Signature', '{n} Signatures') })));
     }
     if (this.essai) {
-      items.push(info(bouton(s ? tr('Recommencer l’essai de la carte') : tr('Essayer la carte du Quai'), () => void this.essayerCarte(), 'av-essai-carte', !s), tr('Une aventure d’essai, au chapitre I : la vôtre n’est pas touchée.')));
+      items.push(info(bouton(s ? tr('Recommencer l’essai de la carte') : tr('Essayer la carte (chapitre I)'), () => void this.essayerCarte(), 'av-essai-carte', !s), tr('Une aventure d’essai, au chapitre I : la vôtre n’est pas touchée.')));
     }
     items.push(info(bouton(tr('Nouvelle aventure'), () => void this.nouveau(), 'av-new', !s && !this.essai), tr('Seize cartes grises, aucune famille : tout commence sur le Quai.')));
     // heure de ville (finalisation de la ville, passe 137) : `?aventure=1&depart=III[&famille=Ronce]`, une aventure d'essai
@@ -378,7 +380,7 @@ export class AventureApp {
     const input = h('input', { class: 'av-input', type: 'text', maxlength: '24', value: tr('Duelliste'), 'data-key': 'av-name', 'aria-label': tr('Votre nom') }) as HTMLInputElement;
     let apparence: Apparence = { ...APPARENCE_DEFAUT.a };
     // M14 : Promenade libre présélectionnée ; en QA, `?recit=guide`
-    let mode: ModeRecit = this.params.qa && new URLSearchParams(location.search).get('recit') === 'guide' ? 'guide' : 'libre';
+    let mode: ModeRecit = this.essai || (this.params.qa && new URLSearchParams(location.search).get('recit') === 'guide') ? 'guide' : 'libre';
     const nom = () => input.value.trim() || tr('Duelliste');
     // M16 (fiche T1) : une seule Technique au départ, au choix ; Sondage présélectionnée ; en QA, `?technique=Recentrage`
     const qTech = this.params.qa ? new URLSearchParams(location.search).get('technique') : null;
@@ -456,10 +458,16 @@ export class AventureApp {
     this.save.etat = appliquer(this.save.etat, { type: 'scene', id: 'P1' }, new Date().toISOString()).etat;
     if (depart) this.save.etat = depart(this.save.etat);
     if (mode === 'guide') this.save.recit = 'guide';
+    this.zoneVue = null;
+    this.objectifVu = null;
     this.persist();
     this.fondre(() => {
       this.detruireVille();
-      void this.decisionQuai.then(() => (this.carteCourante() ? this.preparation() : this.entrerVille(true)));
+      // M19 : la carte, sauf quand le récit s'ouvre sur une scène (le prologue)
+      void this.decisionQuai.then(() => {
+        const suite = this.carteCourante() ? this.prochaineSuite() : null;
+        if (suite && enchainement(suite) === 'preparation') this.preparation(); else this.entrerVille(true);
+      });
     });
   }
 
@@ -469,7 +477,7 @@ export class AventureApp {
     if (s.duel) { this.reprendreDuel(s.duel); return; }
     // reprise : la ville se relit telle qu'elle était, sans point de décision (un rechargement ne fait pas re-tirer) ;
     // M14 : le Récit guidé reprend à la Préparation, sans construire la ville
-    this.fondre(() => { void this.decisionQuai.then(() => { if (this.verrouRecit) this.preparation(); else this.entrerVille(false, undefined, true); }); });
+    this.fondre(() => { void this.decisionQuai.then(() => { if (this.verrouRecit || this.carteCourante()) this.preparation(); else this.entrerVille(false, undefined, true); }); });
   }
 
   // ------------------------------------------------------------------ la ville
@@ -480,7 +488,12 @@ export class AventureApp {
 
   private posesDe(id: IlotId): Pose[] {
     // M19 : sur la carte, chacun à sa place de présentation
-    if (this.carte && id === 'quai') return this.carte.donnees.marques.map((m) => ({ id: m.id, apparence: m.apparence, nom: m.nom, at: { ...m.at }, facing: m.facing, repere: null, genre: 'structurante' as const }));
+    if (this.carte && id === this.carte.donnees.zone) return this.carte.donnees.marques.map((m) => ({ id: m.id, apparence: m.apparence, nom: m.nom, at: { ...m.at }, facing: m.facing, repere: null, genre: 'structurante' as const }));
+    return this.posesReelles(id);
+  }
+
+  /** Les personnes d'un quartier, là où elles se tiennent à pied. */
+  private posesReelles(id: IlotId): Pose[] {
     let out = poses(this.save!.directeur, this.etat, id, this.quaiRangs);
     // P5 : le premier émissaire « fend la foule » sur le Quai ; il rejoint sa maison après la scène du choix (P6).
     const e = this.etat;
@@ -1000,7 +1013,7 @@ export class AventureApp {
       // une cinématique d'arrivée se joue à l'image, pas sous le noir ; un carton tient le noir
       const enRoute = this.enVoyage || (!!this.apresTransition && !this.cine) || !!document.querySelector('.ville-card');
       if (enScene && !enRoute) this.leverSurVille();
-      if (enScene || enRoute || this.rideau.enCours || this.ecran !== 'ville' || !this.verrouRecit) { this.calme = 0; return; }
+      if (enScene || enRoute || this.rideau.enCours || this.ecran !== 'ville' || (!this.verrouRecit && !this.carteApresTitre)) { this.calme = 0; return; }
       // quelques images calmes (`entrerVille` tourne une fois avant d'ouvrir ses scènes), et le dernier cadre respire avant le noir
       if (++this.calme === 1) this.calmeDepuis = performance.now();
       const attente = this.rideau.noir || this.sansMouvement ? 0 : FONDUS.respiration;
@@ -1189,6 +1202,9 @@ export class AventureApp {
     return suiteRecit(this.etat, { ilots: this.ilotsRecit, ici: this.town?.ilotId() ?? 'quai', quaiRangs: this.quaiRangs, dernier: this.save?.historique.at(-1)?.rencontre });
   }
 
+  /** M19 : la trame finie, la carte reste l'écran du Récit guidé (la Promenade libre se choisit au menu). */
+  private get carteApresTitre(): boolean { return this.essai && this.guide && !!this.save && this.prochaineSuite() === null; }
+
   /** La ville n'est qu'un décor tant que la trame a une suite ; après le titre, elle se parcourt de nouveau. */
   private get verrouRecit(): boolean { return this.guide && this.prochaineSuite() !== null; }
 
@@ -1212,7 +1228,7 @@ export class AventureApp {
   /** Une scène vient de finir : la suivante s'enchaîne, ou, avant un duel de la trame, la Préparation (contrat, §4). */
   private finDeScene(): void {
     const s = this.prochaineSuite();
-    if (!s) return;
+    if (!s) { if (this.carteApresTitre) this.fondre(() => this.preparation()); return; }
     const cle = cleSuite(s);
     if (enchainement(s) === 'scene' && this.enchaine !== cle) { this.enchaine = cle; this.suite(); return; }
     this.fondre(() => this.preparation());
@@ -1285,14 +1301,18 @@ export class AventureApp {
     if (this.deckAuRetour) { this.deckAuRetour = false; this.collection(); }
   }
 
-  // ------------------------------------------------------------------ M19 : la carte de zone (essai du Quai)
+  // ------------------------------------------------------------------ M19 : la carte (essai)
 
-  /** La carte du Quai, quand elle doit remplacer la Préparation (contrat `docs/m19`, §4). */
-  private carteCourante(): Carte | null {
+  /** La carte, quand elle doit remplacer la Préparation (contrat `docs/m19`) ; `voulu` : le quartier demandé. */
+  private carteCourante(voulu?: IlotId): Carte | null {
     if (!this.essai || !this.guide || !this.save) return null;
     const s = this.save;
-    const suite = suiteRecit(s.etat, { ilots: this.ilotsRecit, ici: 'quai', quaiRangs: this.quaiRangs, dernier: s.historique.at(-1)?.rencontre });
-    return carteDuQuai({ etat: s.etat, suite, poses: poses(s.directeur, s.etat, 'quai', this.quaiRangs), rue: joueursDeRue(s.directeur, s.etat, this.ilotsRecit, this.quaiRangs) });
+    const suite = suiteRecit(s.etat, { ilots: this.ilotsRecit, ici: this.zoneVue?.zone ?? 'quai', quaiRangs: this.quaiRangs, dernier: s.historique.at(-1)?.rencontre });
+    const garder = voulu ? { zone: voulu, cle: '' } : this.zoneVue;
+    const o = { etat: s.etat, suite, ilots: this.ilotsRecit, posesDe: (id: IlotId) => this.posesReelles(id), rue: joueursDeRue(s.directeur, s.etat, this.ilotsRecit, this.quaiRangs) };
+    const c = carteDeLaVille({ ...o, garder });
+    // un quartier demandé : on le garde, quel que soit l'objectif
+    return voulu && c.zone !== voulu && this.ilotsRecit.includes(voulu) ? carteDeLaVille({ ...o, garder: { zone: voulu, cle: c.objectif.cle } }) : c;
   }
 
   private async essayerCarte(): Promise<void> {
@@ -1324,7 +1344,7 @@ export class AventureApp {
     if (this.town && this.look !== this.lookJoueur()) this.detruireVille();
     this.carte = { donnees: c, vue: null as unknown as EcranCarte, marques: this.marquesVues(c) };
     if (!this.town) {
-      this.save!.ville = { ilot: 'quai', pos: null };
+      this.save!.ville = { ilot: c.zone, pos: null };
       try { this.creerVille(true); } catch (err) {
         console.warn('Ville indisponible', err);
         this.carte = null;
@@ -1337,7 +1357,7 @@ export class AventureApp {
     this.host!.hidden = false;
     if (this.bubble) this.bubble.el.hidden = true;
     t.setPaused(false);
-    if (t.ilotId() !== 'quai') { t.goTo('quai', 'arrivee'); this.posesAffichees = this.cle('quai'); } else this.rafraichir();
+    if (t.ilotId() !== c.zone) { t.goTo(c.zone, 'arrivee'); this.posesAffichees = this.cle(c.zone); } else this.rafraichir();
     t.setInputLocked(true);
     t.setMarkers({});
     t.setTresors([]);
@@ -1354,34 +1374,53 @@ export class AventureApp {
       ici.vue.ancrer((m) => { const p = ville.project({ x: m.at.x, y, z: m.at.z }); return p.devant === false ? null : p; });
     };
     boucle();
-    son().ambiance(ambianceIlot('quai'));
+    son().ambiance(ambianceIlot(c.zone));
     son().musique.vouloir({ version: 'I-3' });
     // le noir se lève quand le quartier est prêt (ou après trois secondes)
     void Promise.race([t.ready(), new Promise((res) => setTimeout(res, 3000))]).then(() => {
-      if (this.ecran !== 'carte') return;
+      if (this.ecran !== 'carte' || this.carte?.donnees !== c) return;
       this.rideau.ouvrir();
       if (this.deckAuRetour) { this.deckAuRetour = false; this.collection(); return; }
       if (stockageLocal()?.getItem(CLE_AIDE_CARTE) !== '1') this.montrerAide();
     });
   }
 
+  /** Un autre quartier, sous le noir ; `puis` : ce qu'on y ouvre (la fiche d'une personne de l'étape). */
+  private allerA(zone: IlotId, puis?: () => void): void {
+    if (this.rideau.enCours || this.modal || this.dialog) return;
+    this.fondre(() => {
+      const c = this.carteCourante(zone);
+      if (!c) return;
+      this.montrerCarte(c);
+      puis?.();
+    });
+  }
+
   private dessinerCarte(c: Carte): void {
     const ici = this.carte!;
     const e = this.etat;
+    this.zoneVue = { zone: c.zone, cle: c.objectif.cle };
     const portraits: Record<string, string> = {};
     for (const x of c.chemin ?? []) portraits[x.id] = this.portraitDe(x.apparence, x.nom, '');
+    for (const x of c.objectif.cibles) portraits[x.id] = this.portraitDe(x.apparence, x.nom, '');
     const vue = ecranCarte({
       carte: c, marques: ici.marques, portraits, fonds: FOND_PREPA,
       nouveau: this.objectifVu !== null && this.objectifVu !== c.objectif.cle,
-      chapitre: chapitre(e) === 'maison' ? tr('Chapitre I, votre maison : battre ses trois duellistes') : CHAPITRE[chapitreDetaille(e)],
+      debut: chapitre(e) === 'maison' && e.vaincues.length === 0,
+      chapitre: chapitre(e) === 'maison' && e.affiliation ? tr('Chapitre I, votre maison : battre ses trois duellistes') : CHAPITRE[chapitreDetaille(e)],
     }, {
       choisir: (id) => this.ouvrirFiche(id),
       suite: () => this.leverRideau(),
+      aller: (ilot) => this.allerA(ilot),
+      cible: (id) => {
+        const x = c.objectif.cibles.find((k) => k.id === id);
+        if (!x) return;
+        if (x.ilot === c.zone) this.ouvrirFiche(id); else this.allerA(x.ilot, () => this.ouvrirFiche(id));
+      },
       deck: () => this.collection(),
       journal: () => this.journal(),
       menu: () => this.menu(),
       aide: () => this.montrerAide(),
-      ailleurs: () => this.toast(tr('Ce quartier arrivera avec la suite de la carte.')),
     });
     ici.vue = vue;
     this.fiche = null;
@@ -1395,7 +1434,7 @@ export class AventureApp {
   private majCarte(): void {
     const ici = this.carte;
     if (!ici) return;
-    const c = this.carteCourante();
+    const c = this.carteCourante(ici.donnees.zone);
     if (c && JSON.stringify(c) !== JSON.stringify(ici.donnees)) {
       this.carte = { donnees: c, vue: ici.vue, marques: this.marquesVues(c) };
       this.rafraichir();
@@ -1418,8 +1457,8 @@ export class AventureApp {
     this.town?.cadrer(null, true);
   }
 
-  /** Vue d'ensemble du Quai ; plus loin quand la fenêtre est moins large que 16:9. */
-  private cadreDeCarte(x = -0.8): Cadrage {
+  /** Vue d'ensemble du quartier ; plus loin quand la fenêtre est moins large que 16:9. `x` : l'écart au centre. */
+  private cadreDeCarte(x = SCENES_CARTE[this.carte?.donnees.zone ?? 'quai'].centre): Cadrage {
     const r = window.innerWidth / Math.max(1, window.innerHeight);
     return { at: { x, z: -1 }, zoom: 1.08 * Math.max(1, 16 / 9 / r), tau: 0.45 };
   }
@@ -1428,14 +1467,15 @@ export class AventureApp {
   private placerHeros(c: Carte): void {
     const t = this.town!;
     const cible = c.marques.find((m) => m.cible);
-    const essais = cible ? [{ x: cible.at.x + 1.7, z: 0.9 }, { x: cible.at.x - 1.7, z: 0.9 }] : [{ x: 1.2, z: 1.4 }];
+    const centre = SCENES_CARTE[c.zone].centre;
+    const essais = cible ? [{ x: cible.at.x + 1.7, z: 0.9 }, { x: cible.at.x - 1.7, z: 0.9 }] : [{ x: centre + 1.8, z: 1.4 }, { x: centre - 1.8, z: 1.4 }];
     const pos = essais.find((p) => !blocked(t.ilot, p));
     if (pos) t.place(pos, cible ? regardVers(pos, cible.at) : 'face');
   }
 
   /** Le duel que propose une personne de la carte ; null si elle n'en propose pas encore. */
   private prevuDeCarte(id: string, genre: MarqueVue['genre']): DuelPrevu | null {
-    if (genre === 'verrou') return null;
+    if (genre === 'verrou' || genre === 'revanches' || id === 'heraut' || id === 'kai-prologue' || id.startsWith('emissaire-')) return null;
     const e = this.etat;
     const graine = this.prochaineGraine();
     const fig = figureOuNull(id);
@@ -1449,7 +1489,27 @@ export class AventureApp {
     return duelFacultatif(id, e, graine, this.save!.historique);
   }
 
+  private vueParole(m: MarqueVue): VueFiche {
+    const e = this.etat;
+    const base: VueFiche = {
+      marque: m, nom: capital(m.nom), titre: '', replique: '', cartes: [], choix: false, note: null, techniques: [], pv: 0, duel: null, adversaire: '', perdre: null,
+      lancer: tr('Lui parler'), sansGain: true,
+    };
+    if (m.id.startsWith('emissaire-')) {
+      const f = m.id.slice(10) as Family;
+      return {
+        ...base, titre: capital(emissaire(f).titre), replique: tr('« {offre} » {devise}', { offre: MAISONS[f].offre, devise: MAISONS[f].devise }), sansGain: false,
+        offre: tr('Les quatre cartes de base {de}', { de: de(f) }), cartes: [1, 2, 3, 4].map((r) => cardEl(`${f}-${r}-basic`, { artSeed: this.params.artSeed, tag: 'div' })), lancer: tr('L’écouter'),
+      };
+    }
+    if (m.id === 'kai-prologue') return { ...base, titre: capital(KAI_PROLOGUE.titre) };
+    if (m.id === 'heraut') return { ...base, titre: tr('Il ouvre les duels du Championnat.') };
+    const fig = figure(m.id);
+    return { ...base, titre: capital(fig.titre), replique: e.affiliation ? tr('Il est encore temps de choisir la voie {de}.', { de: de(fig.famille) }) : '', lancer: e.affiliation ? tr('Lui parler') : null };
+  }
+
   private vueFiche(m: MarqueVue): VueFiche {
+    if (m.parler) return this.vueParole(m);
     const s = this.save!;
     const e = this.etat;
     const prevu = this.prevuDeCarte(m.id, m.genre);
@@ -1494,7 +1554,9 @@ export class AventureApp {
     const m = ici?.marques.find((x) => x.id === id);
     if (!ici || !m || this.rideau.enCours || this.dialog || this.modal || this.aideEl) return;
     this.fiche?.remove();
-    const el = ficheCarte(this.vueFiche(m), { lancer: () => this.lancerDeCarte(id), deck: () => this.collection(), fermer: () => this.fermerFiche() });
+    const el = m.genre === 'revanches'
+      ? ficheRevanches(m, m.groupe!.map((x) => ({ id: x.id, nom: capital(x.nom), portrait: this.portraitDe(x.apparence, x.nom, x.id) })), { rejouer: (x) => this.rejouerDeCarte(x), fermer: () => this.fermerFiche() })
+      : ficheCarte(this.vueFiche(m), { lancer: () => this.lancerDeCarte(id), deck: () => this.collection(), fermer: () => this.fermerFiche() });
     this.fiche = el;
     ici.vue.el.append(el);
     ici.vue.choisir(id);
@@ -1503,7 +1565,7 @@ export class AventureApp {
     const p = this.town!.project({ x: m.at.x, y: 1, z: m.at.z });
     const libre = el.getBoundingClientRect().left;
     this.town!.cadrer(p.x > libre - 90 ? this.cadreDeCarte(m.at.x + 6) : this.cadreDeCarte(), this.sansMouvement);
-    el.querySelector<HTMLElement>('[data-key="carte-go"], [data-key="carte-fermer"]')?.focus({ preventScroll: true });
+    el.querySelector<HTMLElement>('[data-key="carte-go"], [data-key^="carte-rejouer-"], [data-key="carte-fermer"]')?.focus({ preventScroll: true });
   }
 
   private fermerFiche(): void {
@@ -1521,19 +1583,33 @@ export class AventureApp {
   private lancerDeCarte(id: string): void {
     const ici = this.carte;
     const m = ici?.marques.find((x) => x.id === id);
-    if (!m || this.rideau.enCours || this.dialog) return;
+    if (!ici || !m || this.rideau.enCours || this.dialog) return;
+    // qui parle : sa scène habituelle, dans la ville (l'étape, ou le changement de voie)
+    if (m.parler) return this.leverRideau(m.parler === 'etape' ? () => this.suite(id) : () => this.rejoindre(id));
     const prevu = this.prevuDeCarte(id, m.genre);
     if (!prevu) return;
     this.deLaCarte = { rencontre: prevu.rencontre, id };
-    const def = rencontreDef(id);
-    if (def?.genre === 'facultative') {
-      const place = def.lieux.findIndex((l) => l.ilot === 'quai' && (this.quaiRangs || !l.rangs));
-      const deja = this.save!.directeur.actives.quai?.find((a) => a.id === id);
-      this.save!.directeur = convoquer(this.save!.directeur, id, 'quai', deja?.place ?? Math.max(0, place));
-      this.persist();
-    }
+    this.convoquerDeCarte(id, ici.donnees.zone);
     if (REPONSES[id] && !this.save!.historique.some((h) => h.rencontre === id)) this.sceneDeCarte(m, prevu);
     else this.preparer(prevu);
+  }
+
+  /** Un joueur de rue défié depuis la carte est posé, comme depuis la Préparation. */
+  private convoquerDeCarte(id: string, zone: IlotId): void {
+    const def = rencontreDef(id);
+    if (def?.genre !== 'facultative') return;
+    const place = def.lieux.findIndex((l) => l.ilot === zone && (this.quaiRangs || !l.rangs));
+    const deja = this.save!.directeur.actives[zone]?.find((a) => a.id === id);
+    this.save!.directeur = convoquer(this.save!.directeur, id, zone, deja?.place ?? Math.max(0, place));
+    this.persist();
+  }
+
+  private rejouerDeCarte(id: string): void {
+    const prevu = this.prevuDeCarte(id, 'battue');
+    if (!prevu || this.rideau.enCours || this.dialog) return;
+    this.deLaCarte = { rencontre: prevu.rencontre, id };
+    this.fermerFiche();
+    this.preparer(prevu);
   }
 
   /** La scène : le protagoniste devant la personne, sa réplique, deux réponses (une couleur, sans effet), puis le duel. */
@@ -1575,7 +1651,7 @@ export class AventureApp {
   /** Les boutons du résultat : venu de la carte, on y revient ; après une défaite, rejouer ou changer son deck. */
   private suitesResultat(rencontre: string, issue: Issue): HTMLElement[] {
     const venu = this.deLaCarte?.rencontre === rencontre ? this.deLaCarte : null;
-    const retour = (primaire: boolean) => bouton(venu ? tr('Retour au Quai') : this.verrouRecit ? tr('Continuer') : tr('Retour en ville'), () => this.fondre(() => this.apresResultat()), 'av-retour', primaire);
+    const retour = (primaire: boolean) => bouton(venu ? tr('Retour à la carte') : this.verrouRecit ? tr('Continuer') : tr('Retour en ville'), () => this.fondre(() => this.apresResultat()), 'av-retour', primaire);
     if (!venu || issue === 'victoire') return [retour(true)];
     const genre: MarqueVue['genre'] = venu.id.startsWith('joute-') ? 'joute' : venu.id.startsWith('epreuve-') ? 'epreuve' : 'recit';
     return [
@@ -2244,8 +2320,8 @@ export class AventureApp {
   private preparer(prevu: DuelPrevu, forcee = false): void {
     if (prevu.rencontre === 'prologue' && this.offrirEntrainement(prevu)) return;
     this.fermerDialogue();
-    // M14 : la Préparation a déjà tout dit, et la scène l'enjeu : pas de fenêtre de plus devant le duel
-    if (this.verrouRecit) { this.lancer(prevu); return; }
+    // M14 : la Préparation a déjà tout dit, et la scène l'enjeu : pas de fenêtre de plus devant le duel ; M19 : la fiche de la carte de même
+    if (this.verrouRecit || (this.carte && this.deLaCarte)) { this.lancer(prevu); return; }
     // avenant 09 : une variante au choix (trois cartes) à la première victoire, la suivante qui manque en revanche
     const ev = enjeuVariante(this.etat, prevu.rencontre);
     const carte = (id: string) => cardEl(id, { artSeed: this.params.artSeed, tag: 'div' });

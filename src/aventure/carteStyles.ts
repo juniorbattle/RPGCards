@@ -54,7 +54,7 @@ export function installerStylesCarte(): void {
 .carte-pin.epreuve, .carte-pin.joute, .carte-fiche.epreuve, .carte-fiche.joute { --teinte: #c59bf2; }
 .carte-pin.entrainement, .carte-fiche.entrainement { --teinte: #8fc7ef; }
 .carte-pin.verrou, .carte-fiche.verrou { --teinte: #9aa0b0; }
-.carte-pin.battue, .carte-fiche.battue { --teinte: #8fd19a; }
+.carte-pin.battue, .carte-fiche.battue, .carte-pin.revanches { --teinte: #8fd19a; }
 .carte-bulle { position: relative; margin-bottom: ${u(14)}; padding: ${u(7)} ${u(14)}; border-radius: 999px; background: linear-gradient(#ffedb4, #e5b04a); color: #201604; font-size: ${u(15)}; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 18px #000b; }
 .carte-bulle::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-bottom: 0; border-top: 8px solid #e5b04a; }
 .carte-medaillon { display: block; width: ${u(66)}; height: ${u(66)}; border-radius: 50%; overflow: hidden; background: #141826; box-shadow: 0 0 0 3px var(--teinte), 0 6px 18px #000a; }
@@ -74,12 +74,28 @@ export function installerStylesCarte(): void {
 .carte-quartier { position: relative; height: max(44px, ${u(80)}); padding: 0; overflow: hidden; background: #0b0e18; border: 2px solid rgba(201,163,92,.35); border-radius: ${u(10)}; }
 .carte-quartier.ici { border-color: #ffe7a8; box-shadow: 0 0 16px #ffcf6a66; }
 .carte-quartier-fond { position: absolute; inset: 0; background-color: #2a3352; background-size: 230% auto; }
+.carte-quartier:hover:not(.clos):not(.ici) { border-color: #ffe7a8; }
 .carte-quartier.ici .carte-quartier-fond { filter: brightness(1.35); }
-.carte-quartier.ferme .carte-quartier-fond { filter: grayscale(.55) brightness(1.05); }
+.carte-quartier.objectif { border-color: #f2c75c; }
+.carte-quartier.clos { cursor: default; }
+.carte-quartier.clos .carte-quartier-fond { filter: grayscale(1) brightness(.6); }
 .carte-quartier-nom { position: absolute; left: 0; right: 0; bottom: 0; padding: ${u(4)} 2px ${u(5)}; background: rgba(8,10,18,.82); font-size: ${u(14)}; font-weight: 700; white-space: nowrap; }
-.carte-quartier.ferme .carte-quartier-nom { color: #a9a08e; }
+.carte-quartier.clos .carte-quartier-nom { color: #8d867a; }
 .carte-quartier-note { position: absolute; left: ${u(6)}; top: ${u(6)}; padding: 1px ${u(8)}; border-radius: 999px; background: rgba(8,10,18,.85); font-size: ${u(11)}; font-weight: 700; color: #c3b8a2; }
-.carte-quartier.ici .carte-quartier-note { background: #f2c75c; color: #201604; }
+.carte-quartier.objectif:not(.ici) .carte-quartier-note { background: #f2c75c; color: #201604; }
+.carte-quartier.ici .carte-quartier-note { background: #fff3d4; color: #201604; }
+
+/* l'objectif à plusieurs : un bouton par personne, avec son quartier */
+.carte-choix { display: grid; grid-template-columns: 1fr 1fr; gap: ${u(8)}; margin: ${u(10)} 0 0; padding: 0; list-style: none; }
+.carte-choix .carte-outil { width: 100%; justify-content: flex-start; gap: ${u(8)}; padding: ${u(4)} ${u(8)}; text-align: left; }
+.carte-choix img { flex: none; width: ${u(36)}; height: ${u(36)}; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #f2c75c; }
+.carte-choix span { display: flex; flex-direction: column; min-width: 0; }
+.carte-choix small { font-size: ${u(11)}; font-weight: 400; color: #c3b8a2; }
+.carte-vide { position: absolute; left: 50%; bottom: ${u(118)}; transform: translateX(-50%); margin: 0; padding: ${u(7)} ${u(16)}; border-radius: 999px; background: var(--fond); border: 1px solid var(--bord); font-size: ${u(14)}; white-space: nowrap; }
+.carte-revanches { margin: ${u(12)} 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: ${u(8)}; }
+.carte-revanches li { display: flex; align-items: center; gap: ${u(10)}; }
+.carte-revanches img { width: ${u(44)}; height: ${u(44)}; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #8fd19a; }
+.carte-revanches b { flex: 1; font-size: ${u(16)}; }
 
 .carte-fiche { --card-w: ${u(62)}; position: absolute; right: ${u(24)}; top: ${u(78)}; width: ${u(436)}; max-height: calc(100% - ${u(188)}); overflow: auto; padding: ${u(16)} ${u(20)}; }
 .carte-fiche header { display: flex; gap: ${u(14)}; align-items: center; }
@@ -145,6 +161,18 @@ export function installerStylesCarte(): void {
   .carte-quartiers { left: 8px; right: 8px; bottom: 6px; gap: 6px; }
   .carte-quartier { height: 44px; }
   .carte-quartier-fond, .carte-quartier-note { display: none; }
+  .carte-quartier.objectif .carte-quartier-nom::before { content: '★'; margin-right: 3px; color: #f2c75c; }
+  .carte-quartier.clos .carte-quartier-nom { opacity: .6; }
+  .carte-objectif.a-choisir { width: 232px; }
+  .carte-objectif.a-choisir .carte-chapitre { display: none; }
+  .carte-choix { gap: 4px; margin-top: 5px; }
+  .carte-choix .carte-outil { min-height: 44px; gap: 5px; padding: 2px 5px; font-size: 11px; }
+  .carte-choix img { width: 26px; height: 26px; }
+  .carte-choix small { font-size: 9px; }
+  .carte-vide { bottom: 56px; font-size: 12px; }
+  .carte-revanches { gap: 4px; margin-top: 6px; }
+  .carte-revanches img { width: 32px; height: 32px; }
+  .carte-revanches .carte-outil { font-size: 12px; }
   .carte-quartier-nom { top: 0; display: flex; align-items: center; justify-content: center; background: none; font-size: 12px; }
   .carte-fiche { --card-w: 30px; right: 8px; top: 8px; bottom: 8px; width: min(400px, 52vw); max-height: none; padding: 8px 13px 0; }
   .carte-fiche header img { width: 44px; height: 44px; }

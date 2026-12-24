@@ -516,12 +516,10 @@
  "Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.": "Your HP do not rise: you had already defeated this opponent, and this duel brings no card.",
  "Seule une victoire fait monter vos PV ; vous ne perdez rien.": "Only a win raises your HP; you lose nothing.",
  "Recommencer l’essai de la carte": "Restart the map trial",
- "Essayer la carte du Quai": "Try the Quay map",
  "Une aventure d’essai, au chapitre I : la vôtre n’est pas touchée.": "A trial adventure, at chapter I: yours is left untouched.",
  "Recommencer l’essai ?": "Restart the trial?",
  "L’essai en cours sera remplacé. Votre aventure n’est pas touchée.": "The current trial will be replaced. Your adventure is left untouched.",
  "Chapitre I, votre maison : battre ses trois duellistes": "Chapter I, your house: beat its three duelists",
- "Ce quartier arrivera avec la suite de la carte.": "This district will come with the rest of the map.",
  "au bout des trois duels": "at the end of the three duels",
  "Épreuve {de}": "Trial {de}",
  "Joute {de}": "Joust {de}",
@@ -531,5 +529,12 @@
  "Commencer le duel {n} sur 3": "Start duel {n} of 3",
  "Rejouer contre {nom}": "Play {nom} again",
  "Passer la scène": "Skip the scene",
- "Changer mon deck": "Change my deck"
+ "Changer mon deck": "Change my deck",
+ "Essayer la carte (chapitre I)": "Try the map (chapter I)",
+ "Lui parler": "Talk to them",
+ "Les quatre cartes de base {de}": "The four base cards {de}",
+ "L’écouter": "Hear them out",
+ "Il ouvre les duels du Championnat.": "The herald opens the duels of the Championship.",
+ "Retour à la carte": "Back to the map",
+ "Il est encore temps de choisir la voie {de}.": "There is still time to choose the path {de}."
 }

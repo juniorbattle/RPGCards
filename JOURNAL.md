@@ -3,13 +3,13 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 249 — carte de zone du Quai jouable, en essai derrière `?carte=1` (mission M19).
+**Dernière passe :** 250 — la carte pour toute la ville et tout le récit, en essai derrière `?carte=1` (mission M19).
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-0. **Carte d'aventure** (passe 249, `docs/m19/01_CARTE_DE_ZONE.md`) : le Quai est jouable avec `?carte=1` ; attend l'essai du responsable. Ensuite, s'il le valide : les cinq autres quartiers et le reste du récit, puis seulement le retrait de la marche (contrats M14, ADR 048, avenant 06 à mettre à jour avec accord).
+0. **Carte d’aventure** (passes 249 et 250, `docs/m19/`) : toute la ville et tout le récit se jouent avec `?carte=1` ; attend l’essai du responsable. Ensuite, avec son accord : retrait de la marche, carte sans paramètre, contrat M14, ADR 048 et avenant 06 à mettre à jour.
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Proposé, non décidé : le passer après la carte d'aventure, qui remplace des écrans à tester.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
@@ -4042,3 +4042,15 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **[OK] Vérifié :** `tsc`, 1 062 tests, construction ; parcours `tools/m19-carte-quai.mjs` 52/52, console vide, sur la Radeon (1280 × 720, 1920 × 1080, 1024 × 768, 844 × 390, anglais, clavier, manette simulée) ; `tools/m14-recit-guide.mjs` 45/45 sans le paramètre. Chapitres I et II (Ronce) joués de bout en bout sur la carte, duels à issue imposée.
 - **Écarts avec la maquette :** pas d'étiquette « Carte à ramasser » (pas de point de collecte en Récit guidé, fiche M16 C5) ; les cinq autres quartiers sont « à venir ».
 - **[?] Non vu :** manette et doigt réels ; la RTX 4060 ; le son à l'oreille. Sur écran bas, les cartes en jeu de la fiche sont petites (30 px).
+
+## Passe 250 — la carte pour toute la ville et tout le récit, en essai — 2026-12-23
+
+**Accord du responsable :** « La carte me va », après l’essai du Quai.
+
+- **[OK] Contrat** `docs/m19/02_CARTE_DE_LA_VILLE.md` : toujours derrière `?carte=1` ; la marche à pied ne bouge pas ; sans le paramètre, rien ne change.
+- **[OK] Essai :** six quartiers (les vignettes mènent d’un quartier à l’autre sous le noir, « ★ Objectif » sur celui de l’étape) ; toutes les étapes, choix de la voie à quatre personnes, Salle des Bannières, Championnat, Kaï et après-titre compris ; fiches de l’émissaire, du héraut et du changement de voie ; médaillon « Revanches » quand un quartier est plein ; plus de seconde fenêtre avant un duel lancé depuis la carte. « Nouvelle aventure » présélectionne le Récit guidé.
+- **[OK] Code :** `src/aventure/carte.ts` (réécrit), `carteEcran.ts`, `carteStyles.ts`, `app.ts` ; une soixantaine de textes anglais.
+- **[OK] Trouvé en jouant, corrigé :** nom long d’une Joute hors de l’écran ; personne de l’étape sous le panneau d’objectif ; confirmation en double après le titre ; lieu de Kaï qui suivait le joueur ; famille absente des boutons de choix.
+- **[OK] Vérifié :** `tsc`, 1 065 tests, construction ; `tools/m19-carte-recit.mjs` (tout le récit, du prologue à l’après-titre) 21/21 trois fois : Voile en 1280 × 720, Cendre en 844 × 390, Ronce en 1024 × 768, console vide ; `tools/m19-carte-quai.mjs` 55/55 ; `tools/m14-recit-guide.mjs` 45/45 sans le paramètre. Aucune fuite après 48 changements de quartier (nœuds, écouteurs, géométries et textures constants). Radeon 780M.
+- **[~] Limites du parcours :** issues de duel imposées ; un seul duel de Championnat joué, le titre proclamé par le crochet de QA (les manches sont le sujet de `qa:championnat`, non relancé ici).
+- **[?] Non vu :** manette et doigt réels sur les nouveaux écrans ; la RTX 4060 ; le son à l’oreille.
