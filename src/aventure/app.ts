@@ -20,7 +20,8 @@ import { CATALOG, cardTitle, EFFECTS, FAMILIES, type Family } from '../game/cata
 import { EFFECT_SUMMARY } from '../game/catalog/cardText';
 import { nomTechnique, TECHNIQUES, type TechniqueId } from '../game/catalog/techniques';
 import { viewFor } from '../game/visibility/view';
-import { cardEl } from '../presentation/cardView';
+import { cardBackUrl } from '../art/cardArt';
+import { backEl, cardEl } from '../presentation/cardView';
 import type { RivalPersonality } from '../presentation/personalities';
 import type { VenueId } from '../presentation/venues';
 import { duelSeed, SaveStore } from '../product/save';
@@ -46,14 +47,14 @@ import { basculerTechnique, choixPourCase, equiperSignature, rangDe, remplacerCa
 import { origineGain, vueCollection, type EntreeCollection } from './collection';
 import { conclure, convoquer, decider, poses, rencontreDef, type Pose } from './directeur';
 import { estDepart, estFamille, etatDepart, type Depart } from './departs';
-import { cleSuite, enchainement, etapeRecit, ILOTS_RECIT, joueursDeRue, NOM_RECIT, ACCROCHE_RECIT, quartierDe, suiteRecit, TEXTE_RECIT, type EtapeRecit, type JoueurRue, type ModeRecit } from './guide';
+import { cleSuite, enchainement, etapeRecit, ILOTS_RECIT, joueursDeCarte, joueursDeRue, NOM_RECIT, ACCROCHE_RECIT, quartierDe, suiteRecit, TEXTE_RECIT, type EtapeRecit, type JoueurRue, type ModeRecit } from './guide';
 import { ilotAventure, ilotBase, nomIlot } from './ilots';
 import { aF, deF, emissaire, figure, figureDe, leF, REPLIQUES, TENANTE, isNeutre, KAI_PROLOGUE, MAISONS, NEUTRES, RANGS, rangNeutre, roleDe, cheffe, chefVaincu, leChef, ROLES, ROMAIN, TECHNIQUES_RUE, type EtatFamille } from './modele';
 import { pvJoueur, PV_PAR_COMBAT } from './paliers';
 import { objectif, quetes } from './quetes';
 import { aGain, collectionDe, prochaineVariante, variantesIdentite, type Gain } from './registre';
 import { duelChampionnat, duelEpreuve, duelFacultatif, duelFigure, duelGardien, duelJoute, duelPrologue, duelRival, personnalite, type DuelPrevu } from './rencontres';
-import { bilanCollecte, gardienPresent, pisteAEntendre, pointActif, pointsActifs, recompensePoint } from './collecte';
+import { bilanCollecte, gardienPresent, pisteAEntendre, pointActif, pointsActifs, recompensePoint, variantesATrouver } from './collecte';
 import { pointCollecte } from './collecteDonnees';
 import { detecter, guetteursActifs, pointApproche, pointSurgissement, regardDe, regardVers, TOURNENT_LA_TETE } from './vue';
 import { evenementDef, evenementRival, isKId, type EvenementRival, type KId } from './rival';
@@ -74,7 +75,7 @@ import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conse
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
 import { carteDeLaVille, enjeuFiche, pvEnJeu, REPONSES, SCENES_CARTE, type Carte } from './carte';
-import { aideCarte, ecranCarte, ficheCarte, ficheRevanches, type EcranCarte, type MarqueVue, type VueFiche } from './carteEcran';
+import { aideCarte, ecranCarte, ficheCarte, ficheGroupe, type EcranCarte, type MarqueVue, type VueFiche } from './carteEcran';
 import { installerStylesCarte } from './carteStyles';
 import { personalityById } from '../presentation/personalities';
 import { enumerer, LANGUES, langue, locale, type Langue, tn, tr } from '../i18n';
@@ -109,8 +110,11 @@ const FOULE = [
 ];
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** M19 : la carte de zone s'essaie par `?carte=1`, avec sa propre sauvegarde ; sans lui, rien ne change. */
-const carteDemandee = (search: string): boolean => new URLSearchParams(search).get('carte') === '1';
+/**
+ * M19, contrat 3 : la carte est l'écran de l'aventure. En QA (`?qa=1`), l'ancien parcours à pied reste le défaut, pour les
+ * outils d'avant M19 ; `&carte=1` donne le jeu du joueur.
+ */
+const carteDemandee = (search: string): boolean => { const q = new URLSearchParams(search); return q.get('qa') !== '1' || q.get('carte') === '1'; };
 const CLE_AIDE_CARTE = 'lqv.carte.aide';
 /** Stockage du navigateur pour les réglages (un accès refusé ne casse rien). */
 const stockageLocal = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
@@ -128,9 +132,9 @@ export function startAventure(d: DepsAventure): AventureApp {
 }
 
 export class AventureApp {
-  /** M19 : essai de la carte de zone (`?carte=1`). */
-  private readonly essai = carteDemandee(location.search);
-  readonly store = new MagasinAventure(SaveStore.browser(), undefined, carteDemandee(location.search) ? '.carte' : '');
+  /** M19 : l'aventure se mène par la carte (toujours, hors QA). */
+  private readonly parCarte = carteDemandee(location.search);
+  readonly store = new MagasinAventure(SaveStore.browser());
   charge = this.store.charger();
   save: AventureSave | null = this.charge.status === 'ok' ? this.charge.save : null;
   town: Town | null = null;
@@ -317,16 +321,13 @@ export class AventureApp {
     const items: HTMLElement[] = [];
     if (s) {
       const col = collectionDe(s.etat.registre);
-      const sous = s.duel ? tr('Reprendre le duel en cours') : objectif(s.etat, s.recit === 'guide');
+      const sous = s.duel ? tr('Reprendre le duel en cours') : objectif(s.etat, this.parCarte || s.recit === 'guide');
       // passe 209 : l'objectif au survol ; un duel en cours reste dit sous le bouton
       items.push(s.duel ? bouton(tr('Continuer l’aventure'), () => this.continuer(), 'av-continue', true, sous) : info(bouton(tr('Continuer l’aventure'), () => this.continuer(), 'av-continue', true), sous));
       // la sauvegarde en trois temps : qui, où en est le récit, ce que contient la collection (accords au singulier comme au pluriel)
       items.push(info(h('p', { class: 'av-profil' }, h('b', null, s.profil.nom), h('span', null, `${CHAPITRE[chapitreDetaille(s.etat)]} · ${s.etat.affiliation ? tr('voie {de}', { de: de(s.etat.affiliation) }) : tr('sans famille')}`)), tr('Collection : {cartes} · {variantes} · {signatures}', { cartes: tn(col.basics.length * 4, '{n} carte familiale', '{n} cartes familiales'), variantes: tn(col.variantes.length, '{n} variante', '{n} variantes'), signatures: tn(col.signatures.length, '{n} Signature', '{n} Signatures') })));
     }
-    if (this.essai) {
-      items.push(info(bouton(s ? tr('Recommencer l’essai de la carte') : tr('Essayer la carte (chapitre I)'), () => void this.essayerCarte(), 'av-essai-carte', !s), tr('Une aventure d’essai, au chapitre I : la vôtre n’est pas touchée.')));
-    }
-    items.push(info(bouton(tr('Nouvelle aventure'), () => void this.nouveau(), 'av-new', !s && !this.essai), tr('Seize cartes grises, aucune famille : tout commence sur le Quai.')));
+    items.push(info(bouton(tr('Nouvelle aventure'), () => void this.nouveau(), 'av-new', !s), tr('Seize cartes grises, aucune famille : tout commence sur le Quai.')));
     // heure de ville (finalisation de la ville, passe 137) : `?aventure=1&depart=III[&famille=Ronce]`, une aventure d'essai
     // au début d'un chapitre (faits appliqués par la machine) ; sans ce paramètre, rien ne change
     const q = new URLSearchParams(location.search);
@@ -380,7 +381,7 @@ export class AventureApp {
     const input = h('input', { class: 'av-input', type: 'text', maxlength: '24', value: tr('Duelliste'), 'data-key': 'av-name', 'aria-label': tr('Votre nom') }) as HTMLInputElement;
     let apparence: Apparence = { ...APPARENCE_DEFAUT.a };
     // M14 : Promenade libre présélectionnée ; en QA, `?recit=guide`
-    let mode: ModeRecit = this.essai || (this.params.qa && new URLSearchParams(location.search).get('recit') === 'guide') ? 'guide' : 'libre';
+    let mode: ModeRecit = this.parCarte || (this.params.qa && new URLSearchParams(location.search).get('recit') === 'guide') ? 'guide' : 'libre';
     const nom = () => input.value.trim() || tr('Duelliste');
     // M16 (fiche T1) : une seule Technique au départ, au choix ; Sondage présélectionnée ; en QA, `?technique=Recentrage`
     const qTech = this.params.qa ? new URLSearchParams(location.search).get('technique') : null;
@@ -402,14 +403,16 @@ export class AventureApp {
     });
     const champNom = h('label', { class: 'av-nv-nom' }, h('span', { class: 'av-label' }, tr('Nom')), input);
     const nomFixe = h('p', { class: 'av-nv-nom-fixe' });
-    const etapes = [h('span', null, tr('1 · Personnage')), h('span', null, tr('2 · Récit'))];
+    const etapes = [h('span', null, tr('1 · Personnage')), h('span', null, this.parCarte ? tr('2 · Technique') : tr('2 · Récit'))];
     const page1 = h('div', { class: 'av-nv-page', 'data-etape': '1' },
       h('p', { class: 'av-label' }, tr('Apparence')),
       zone,
       h('div', { class: 'av-actions' }, bouton(tr('Retour'), () => this.titre(), 'av-back'), bouton(tr('Suivant'), () => montrer(2), 'av-suite', true)));
     const page2 = h('div', { class: 'av-nv-page', 'data-etape': '2' },
-      h('p', { class: 'av-nv-question' }, tr('Comment voulez-vous vivre le récit ?'), pastille(tr('Vous pourrez en changer à tout moment, dans le menu de l’aventure.'))),
-      h('div', { class: 'av-nv-modes', 'data-key': 'av-recit-texte' }, ...boutonsMode),
+      ...(this.parCarte ? [] : [
+        h('p', { class: 'av-nv-question' }, tr('Comment voulez-vous vivre le récit ?'), pastille(tr('Vous pourrez en changer à tout moment, dans le menu de l’aventure.'))),
+        h('div', { class: 'av-nv-modes', 'data-key': 'av-recit-texte' }, ...boutonsMode),
+      ]),
       h('p', { class: 'av-nv-question' }, tr('Votre première Technique ?'), pastille(tr('Une seule au départ. L’autre Technique de la rue se gagne contre un premier cadet ; celle de chaque famille, contre son chef.'))),
       h('div', { class: 'av-nv-techs' }, ...boutonsTech),
       h('div', { class: 'av-actions' }, bouton(tr('Retour'), () => montrer(1), 'av-nv-retour'), bouton(tr('Commencer'), go, 'av-start', true)));
@@ -423,6 +426,7 @@ export class AventureApp {
       nomFixe.hidden = n !== 2;
       nomFixe.textContent = nom();
       if (n === 1) input.focus();
+      else if (this.parCarte) boutonsTech[TECHNIQUES_RUE.indexOf(technique)]?.focus();
       else boutonsMode[mode === 'libre' ? 0 : 1]?.focus();
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') montrer(2); });
@@ -488,7 +492,7 @@ export class AventureApp {
 
   private posesDe(id: IlotId): Pose[] {
     // M19 : sur la carte, chacun à sa place de présentation
-    if (this.carte && id === this.carte.donnees.zone) return this.carte.donnees.marques.map((m) => ({ id: m.id, apparence: m.apparence, nom: m.nom, at: { ...m.at }, facing: m.facing, repere: null, genre: 'structurante' as const }));
+    if (this.carte && id === this.carte.donnees.zone) return this.carte.donnees.marques.filter((m) => m.apparence).map((m) => ({ id: m.id, apparence: m.apparence, nom: m.nom, at: { ...m.at }, facing: m.facing, repere: null, genre: 'structurante' as const }));
     return this.posesReelles(id);
   }
 
@@ -534,6 +538,9 @@ export class AventureApp {
 
   /** M16 : les cartes qui scintillent, pour toute la ville (la ville montre celles de l'îlot courant). */
   private majTresors(): void {
+    // M19 : sur la carte, la lueur est au pied du médaillon (à côté du gardien, quand il y en a un)
+    const c = this.carte?.donnees;
+    if (c) { this.town?.setTresors(c.marques.filter((m) => m.genre === 'lueur').map((m) => ({ id: m.point ?? m.id, ilot: c.zone, at: { x: m.at.x + (m.apparence ? 1.3 : 0), z: m.at.z } }))); return; }
     this.town?.setTresors(this.guide || !this.save ? [] : pointsActifs(this.etat).map((p) => ({ id: p.id, ilot: p.ilot, at: p.at })));
   }
 
@@ -678,14 +685,14 @@ export class AventureApp {
       const w = this.town?.walker();
       if (w?.moving && Math.floor(w.phase * 2) !== Math.floor(phase * 2)) son().jouer('pas');
       phase = w?.phase ?? 0;
-      if (!this.dialog && !this.modal && !this.verrouRecit) this.bubble?.update(); else this.bubble!.el.hidden = true;
+      if (!this.dialog && !this.modal && !this.sansMarche) this.bubble?.update(); else this.bubble!.el.hidden = true;
       this.majHud();
       this.tickMonde();
       this.majMusique();
       this.majRepere();
     };
     loop();
-    if (this.guide) this.town?.setInputLocked(this.verrouRecit);
+    if (this.guide) this.town?.setInputLocked(this.sansMarche);
     if (arrivee && !this.arrivee(this.town?.ilotId() ?? 'quai') && !this.guide) this.carton(tr('Le Quai'), tr('soir de tournoi'));
     // M11 : scènes d'entrée (chef vaincu, titre, carton de chapitre), jamais à la reprise
     if (!reprise && !arrivee) void this.scenesEntree();
@@ -728,7 +735,7 @@ export class AventureApp {
       h('div', { class: 'av-cartouche' },
         h('div', { class: 'ville-place' }, h('b', { 'data-key': 'ville-place' }, capital(t.ilot.name))),
         h('div', { class: 'av-hud-ligne' }, h('span', { class: 'av-chapitre', 'data-key': 'av-chapitre' }), h('span', { class: 'av-statut', 'data-key': 'av-statut' })),
-        h('div', { class: 'ville-objective', 'data-key': 'ville-objective' }, objectif(this.etat, this.save?.recit === 'guide')),
+        h('div', { class: 'ville-objective', 'data-key': 'ville-objective' }, objectif(this.etat, this.guide)),
         h('div', { class: 'av-lueurs', 'data-key': 'av-lueurs', hidden: true })),
       h('div', { class: 'ville-tools' }, b(tr('Journal'), 'av-journal', () => this.journal()), b(tr('Deck'), 'av-deck', () => this.collection()), h('button', { class: 'ville-btn', type: 'button', 'data-key': 'av-menu', onclick: (e: Event) => { (e.currentTarget as HTMLElement).blur(); this.menu(); } }, tr('Menu'), h('kbd', null, tr('Échap')))),
       h('div', { class: 'av-qa-decor', 'data-key': 'av-qa-decor', hidden: true }));
@@ -743,7 +750,7 @@ export class AventureApp {
       if (lu.textContent !== txt) { lu.textContent = txt; lu.hidden = !n; }
     }
     const o = this.hud?.querySelector<HTMLElement>('[data-key="ville-objective"]');
-    const txt = objectif(this.etat, this.save?.recit === 'guide');
+    const txt = objectif(this.etat, this.guide);
     if (o && o.textContent !== txt) o.textContent = txt;
     const pl = this.hud?.querySelector<HTMLElement>('[data-key="ville-place"]');
     const n = capital(this.town?.ilot.name ?? '');
@@ -848,7 +855,7 @@ export class AventureApp {
       this.sujetVoyage = null;
       this.save!.ville = { ilot: to, pos: { ...town.walker().pos } };
       this.faire({ type: 'visite', lieu: to });
-      town.setInputLocked(this.verrouRecit);
+      town.setInputLocked(this.sansMarche);
       this.enVoyage = false;
       son().ambiance(ambianceIlot(to));
       this.vue.armee = false;
@@ -886,7 +893,7 @@ export class AventureApp {
         // le dernier cadre est gardé pour le dialogue qui suit ; la ville cachée entre-temps : caméra rendue au joueur
         if (garder && this.ecran === 'ville' && !this.host?.hidden) this.cadreGarde = true;
         else if (garder) t.cadrer(null, true);
-        if (!this.dialog && !this.modal && !this.force) t.setInputLocked(this.verrouRecit);
+        if (!this.dialog && !this.modal && !this.force) t.setInputLocked(this.sansMarche);
       }
     }
   }
@@ -1191,7 +1198,7 @@ export class AventureApp {
 
   // ------------------------------------------------------------------ M14 : le Récit guidé (docs/m14/01_RECIT_GUIDE.md)
 
-  private get guide(): boolean { return this.save?.recit === 'guide'; }
+  private get guide(): boolean { return !!this.save && (this.parCarte || this.save.recit === 'guide'); }
 
   /** Quartiers ouverts dans cette ville (la ville d'aujourd'hui n'a ni Grande Cour ni quartiers ajoutés). */
   private get ilotsRecit(): IlotId[] {
@@ -1203,7 +1210,10 @@ export class AventureApp {
   }
 
   /** M19 : la trame finie, la carte reste l'écran du Récit guidé (la Promenade libre se choisit au menu). */
-  private get carteApresTitre(): boolean { return this.essai && this.guide && !!this.save && this.prochaineSuite() === null; }
+  private get carteApresTitre(): boolean { return this.parCarte && !!this.save && this.prochaineSuite() === null; }
+
+  /** On ne marche ni pendant une scène, ni quand la carte mène. */
+  private get sansMarche(): boolean { return this.verrouRecit || this.carteApresTitre; }
 
   /** La ville n'est qu'un décor tant que la trame a une suite ; après le titre, elle se parcourt de nouveau. */
   private get verrouRecit(): boolean { return this.guide && this.prochaineSuite() !== null; }
@@ -1305,22 +1315,14 @@ export class AventureApp {
 
   /** La carte, quand elle doit remplacer la Préparation (contrat `docs/m19`) ; `voulu` : le quartier demandé. */
   private carteCourante(voulu?: IlotId): Carte | null {
-    if (!this.essai || !this.guide || !this.save) return null;
+    if (!this.parCarte || !this.save) return null;
     const s = this.save;
     const suite = suiteRecit(s.etat, { ilots: this.ilotsRecit, ici: this.zoneVue?.zone ?? 'quai', quaiRangs: this.quaiRangs, dernier: s.historique.at(-1)?.rencontre });
     const garder = voulu ? { zone: voulu, cle: '' } : this.zoneVue;
-    const o = { etat: s.etat, suite, ilots: this.ilotsRecit, posesDe: (id: IlotId) => this.posesReelles(id), rue: joueursDeRue(s.directeur, s.etat, this.ilotsRecit, this.quaiRangs) };
+    const o = { etat: s.etat, suite, ilots: this.ilotsRecit, posesDe: (id: IlotId) => this.posesReelles(id), rue: joueursDeCarte(s.directeur, s.etat, this.ilotsRecit, this.quaiRangs, s.historique.at(-1)?.rencontre) };
     const c = carteDeLaVille({ ...o, garder });
     // un quartier demandé : on le garde, quel que soit l'objectif
     return voulu && c.zone !== voulu && this.ilotsRecit.includes(voulu) ? carteDeLaVille({ ...o, garder: { zone: voulu, cle: c.objectif.cle } }) : c;
-  }
-
-  private async essayerCarte(): Promise<void> {
-    if (this.save) {
-      const r = await confirmDialog({ title: tr('Recommencer l’essai ?'), text: tr('L’essai en cours sera remplacé. Votre aventure n’est pas touchée.'), confirm: tr('Recommencer') });
-      if (r !== 'confirm') return;
-    }
-    this.commencer('Duelliste', (e) => etatDepart(e, 'I', 'Cendre', new Date().toISOString()), undefined, 'guide');
   }
 
   private portraitDe(apparence: string, nom: string, titre: string): string {
@@ -1328,7 +1330,7 @@ export class AventureApp {
   }
 
   private marquesVues(c: Carte): MarqueVue[] {
-    return c.marques.map((m) => ({ ...m, portrait: this.portraitDe(m.apparence, m.nom, ''), feminin: (figureOuNull(m.id)?.gender ?? personalityById(m.apparence)?.gender) === 'f' }));
+    return c.marques.map((m) => ({ ...m, portrait: m.apparence ? this.portraitDe(m.apparence, m.nom, '') : cardBackUrl(this.params.artSeed), feminin: (figureOuNull(m.id)?.gender ?? personalityById(m.apparence)?.gender) === 'f' }));
   }
 
   /** La carte : le Quai vu de face sous le noir, chacun à sa place, puis le noir se lève. */
@@ -1360,7 +1362,7 @@ export class AventureApp {
     if (t.ilotId() !== c.zone) { t.goTo(c.zone, 'arrivee'); this.posesAffichees = this.cle(c.zone); } else this.rafraichir();
     t.setInputLocked(true);
     t.setMarkers({});
-    t.setTresors([]);
+    this.majTresors();
     this.dessinerCarte(c);
     this.objectifVu = c.objectif.cle;
     window.addEventListener('resize', this.surTaille);
@@ -1478,6 +1480,10 @@ export class AventureApp {
     if (genre === 'verrou' || genre === 'revanches' || id === 'heraut' || id === 'kai-prologue' || id.startsWith('emissaire-')) return null;
     const e = this.etat;
     const graine = this.prochaineGraine();
+    if (id.startsWith('collecte:')) {
+      const p = pointCollecte(id.slice(9));
+      return p && gardienPresent(e, p) ? duelGardien(p.id, e, graine) : null;
+    }
     const fig = figureOuNull(id);
     if (fig) return duelFigure(id, e, graine, statutDefi(e, fig).deja);
     const comp = id.match(/^(epreuve|joute)-(\w+)$/);
@@ -1510,6 +1516,7 @@ export class AventureApp {
 
   private vueFiche(m: MarqueVue): VueFiche {
     if (m.parler) return this.vueParole(m);
+    if (m.point) return this.vueLueur(m);
     const s = this.save!;
     const e = this.etat;
     const prevu = this.prevuDeCarte(m.id, m.genre);
@@ -1533,7 +1540,7 @@ export class AventureApp {
     const replique = fig ? REPLIQUES[m.id] ?? ''
       : comp?.[1] === 'epreuve' ? tr('« L’Épreuve du quartier : trois de nos membres, l’un après l’autre. Une défaite, et l’on recommence. »')
       : comp?.[1] === 'joute' ? tr('« La Joute de la maison se joue avec {contrainte}. »', { contrainte: CONTRAINTE_JOUTE[f!].texte })
-      : this.replique(m.id, 'parole', tr('« Une partie, pour passer le temps ? »'));
+      : this.paroleDe(m.id);
     const etape = comp?.[1] === 'epreuve' ? (e.competitions.epreuves[f!]?.etape ?? 0) + 1 : 0;
     return {
       marque: m, nom, titre, replique: m.genre === 'verrou' ? '' : replique, cartes, choix, note,
@@ -1549,13 +1556,34 @@ export class AventureApp {
     };
   }
 
+  /** La fiche d'une carte qui brille : qui la garde, et ce qu'elle donne (une variante, découverte en la ramassant). */
+  private vueLueur(m: MarqueVue): VueFiche {
+    const s = this.save!;
+    const p = pointCollecte(m.point!)!;
+    const prevu = this.prevuDeCarte(m.id, m.genre);
+    const reste = variantesATrouver(s.etat).length > 0;
+    return {
+      marque: m, nom: prevu ? capital(m.nom) : tr('Une carte brille'), titre: capital(p.lieu), replique: prevu ? p.gardien!.ligne : '',
+      cartes: reste ? [backEl(this.params.artSeed)] : [], choix: false, note: null, techniques: [],
+      lueur: reste ? tr('Une variante à découvrir') : tr('Toutes les variantes de vos familles sont déjà à vous.'),
+      pv: prevu ? pvEnJeu(s, prevu.rencontre, false) : 0,
+      duel: prevu ? [prevu.config.players.p1.hp, prevu.config.players.p2.hp] : null,
+      adversaire: prevu ? prevu.personnalite.name : '',
+      perdre: prevu ? tr('Si vous perdez : rien n’est perdu, la carte vous attend.') : null,
+      lancer: prevu ? tr('Jouer pour la carte') : tr('Ramasser la carte'),
+    };
+  }
+
   private ouvrirFiche(id: string): void {
     const ici = this.carte;
     const m = ici?.marques.find((x) => x.id === id);
     if (!ici || !m || this.rideau.enCours || this.dialog || this.modal || this.aideEl) return;
     this.fiche?.remove();
-    const el = m.genre === 'revanches'
-      ? ficheRevanches(m, m.groupe!.map((x) => ({ id: x.id, nom: capital(x.nom), portrait: this.portraitDe(x.apparence, x.nom, x.id) })), { rejouer: (x) => this.rejouerDeCarte(x), fermer: () => this.fermerFiche() })
+    const el = m.groupe
+      ? ficheGroupe(m, m.groupe.map((x) => ({
+        id: x.id, nom: capital(x.nom), portrait: x.apparence ? this.portraitDe(x.apparence, x.nom, x.id) : cardBackUrl(this.params.artSeed),
+        geste: m.genre === 'revanches' ? tr('Rejouer') : m.genre !== 'lueur' ? tr('Défier') : x.apparence ? tr('Jouer pour la carte') : tr('Ramasser la carte'),
+      })), { jouer: (x) => this.jouerDuGroupe(x), fermer: () => this.fermerFiche() })
       : ficheCarte(this.vueFiche(m), { lancer: () => this.lancerDeCarte(id), deck: () => this.collection(), fermer: () => this.fermerFiche() });
     this.fiche = el;
     ici.vue.el.append(el);
@@ -1565,7 +1593,7 @@ export class AventureApp {
     const p = this.town!.project({ x: m.at.x, y: 1, z: m.at.z });
     const libre = el.getBoundingClientRect().left;
     this.town!.cadrer(p.x > libre - 90 ? this.cadreDeCarte(m.at.x + 6) : this.cadreDeCarte(), this.sansMouvement);
-    el.querySelector<HTMLElement>('[data-key="carte-go"], [data-key^="carte-rejouer-"], [data-key="carte-fermer"]')?.focus({ preventScroll: true });
+    el.querySelector<HTMLElement>('[data-key="carte-go"], [data-key^="carte-rejouer-"], [data-key^="carte-defier-"], [data-key^="carte-prendre-"], [data-key="carte-fermer"]')?.focus({ preventScroll: true });
   }
 
   private fermerFiche(): void {
@@ -1587,6 +1615,8 @@ export class AventureApp {
     // qui parle : sa scène habituelle, dans la ville (l'étape, ou le changement de voie)
     if (m.parler) return this.leverRideau(m.parler === 'etape' ? () => this.suite(id) : () => this.rejoindre(id));
     const prevu = this.prevuDeCarte(id, m.genre);
+    // une carte que personne ne garde : on la ramasse
+    if (!prevu && m.point) { this.fermerFiche(); this.ramasser(m.point); return; }
     if (!prevu) return;
     this.deLaCarte = { rencontre: prevu.rencontre, id };
     this.convoquerDeCarte(id, ici.donnees.zone);
@@ -1604,11 +1634,15 @@ export class AventureApp {
     this.persist();
   }
 
-  private rejouerDeCarte(id: string): void {
+  /** Un choix dans un groupe : revanche, entraînement, ou carte à prendre. */
+  private jouerDuGroupe(id: string): void {
     const prevu = this.prevuDeCarte(id, 'battue');
-    if (!prevu || this.rideau.enCours || this.dialog) return;
+    if (!this.carte || this.rideau.enCours || this.dialog) return;
+    if (!prevu && id.startsWith('collecte:')) { this.fermerFiche(); this.ramasser(id.slice(9)); return; }
+    if (!prevu) return;
     this.deLaCarte = { rencontre: prevu.rencontre, id };
     this.fermerFiche();
+    this.convoquerDeCarte(id, this.carte.donnees.zone);
     this.preparer(prevu);
   }
 
@@ -1651,9 +1685,9 @@ export class AventureApp {
   /** Les boutons du résultat : venu de la carte, on y revient ; après une défaite, rejouer ou changer son deck. */
   private suitesResultat(rencontre: string, issue: Issue): HTMLElement[] {
     const venu = this.deLaCarte?.rencontre === rencontre ? this.deLaCarte : null;
-    const retour = (primaire: boolean) => bouton(venu ? tr('Retour à la carte') : this.verrouRecit ? tr('Continuer') : tr('Retour en ville'), () => this.fondre(() => this.apresResultat()), 'av-retour', primaire);
+    const retour = (primaire: boolean) => bouton(venu || this.carteApresTitre ? tr('Retour à la carte') : this.verrouRecit ? tr('Continuer') : tr('Retour en ville'), () => this.fondre(() => this.apresResultat()), 'av-retour', primaire);
     if (!venu || issue === 'victoire') return [retour(true)];
-    const genre: MarqueVue['genre'] = venu.id.startsWith('joute-') ? 'joute' : venu.id.startsWith('epreuve-') ? 'epreuve' : 'recit';
+    const genre: MarqueVue['genre'] = venu.id.startsWith('collecte:') ? 'lueur' : venu.id.startsWith('joute-') ? 'joute' : venu.id.startsWith('epreuve-') ? 'epreuve' : 'recit';
     return [
       bouton(tr('Rejouer'), () => { const p = this.prevuDeCarte(venu.id, genre); if (p) this.preparer(p); }, 'av-rejouer', true),
       bouton(tr('Changer mon deck'), () => { this.deckAuRetour = true; this.fondre(() => this.apresResultat()); }, 'av-changer-deck'),
@@ -1702,7 +1736,7 @@ export class AventureApp {
     // bannières, Championnat : les quatre emblèmes en grand, sur leur halo
     const emblemes = (titre: string) => h('div', { class: 'av-prepa-carte av-prepa-lieu' },
       h('div', { class: 'av-emblems av-prepa-emblemes', 'aria-hidden': 'true', html: FAMILIES.map((f, i) => `<span class="fam-${f}" style="--i: ${i}">${emblemSvg(f, 64)}</span>`).join('') }),
-      h('b', null, titre), h('p', { class: 'av-prepa-objectif' }, objectif(e, this.save?.recit === 'guide')));
+      h('b', null, titre), h('p', { class: 'av-prepa-objectif' }, objectif(e, this.guide)));
     if (rejouer) {
       const prevu = duelRival(rejouer.id, e, 0);
       return bloc(this.carteSuite(prevu.personnalite, tr('{titre} · une revanche à prendre', { titre: rejouer.titre }), prevu.config.players.p2.hp), rideau);
@@ -1710,7 +1744,7 @@ export class AventureApp {
     if (!etape) return bloc(this.carteKai(), rideau);
     if (etape.kind === 'bannieres') return bloc(emblemes(tr('La Salle des Bannières')), rideau);
     if (etape.kind === 'championnat') return bloc(emblemes(tr('Le Championnat des Champions')), rideau);
-    if (etape.kind === 'personne') return bloc(this.cartePersonne(etape.id), h('p', { class: 'av-prepa-objectif', 'data-key': 'av-prepa-objectif' }, objectif(e, this.save?.recit === 'guide')), rideau);
+    if (etape.kind === 'personne') return bloc(this.cartePersonne(etape.id), h('p', { class: 'av-prepa-objectif', 'data-key': 'av-prepa-objectif' }, objectif(e, this.guide)), rideau);
     // un choix entre deux personnes : deux cartes côte à côte, chacune son bouton
     return h('div', { class: 'av-prepa-suite av-prepa-choix', 'data-key': 'av-prepa-choix' }, h('h3', null, etape.titre), h('p', { class: 'av-prepa-consigne' }, etape.texte),
       h('div', { class: 'av-prepa-options' }, ...etape.ids.map((id, i) => h('div', { class: 'av-prepa-option' }, this.cartePersonne(id),
@@ -1815,8 +1849,9 @@ export class AventureApp {
       this.sujetVoyage = sujet;
       return this.transition(ilot, `npc-${id}`, () => this.parler(id));
     }
-    // garde-fou (parité testée) : plutôt la marche qu'un joueur bloqué
     console.warn('Récit guidé : personnage introuvable', id);
+    // garde-fou (parité testée) : plutôt la carte, ou la marche, qu'un joueur bloqué
+    if (this.parCarte) { this.preparation(); return; }
     delete this.save!.recit;
     this.persist();
     this.town?.setInputLocked(false);
@@ -1919,7 +1954,8 @@ export class AventureApp {
   /** M16 (fiche C1 à C4) : ramasser la carte d'un point de collecte : le gardien d'abord, puis la carte révélée. */
   private ramasser(id: string): void {
     const p = pointCollecte(id);
-    if (!p || !pointActif(this.etat, p) || this.guide) return;
+    // à pied en Promenade libre, ou depuis la carte
+    if (!p || !pointActif(this.etat, p) || (this.guide && !this.carte)) return;
     if (gardienPresent(this.etat, p)) return this.gardienDialog(id);
     const v = recompensePoint(this.etat, id, this.save!.profil.graine);
     const gains = this.faire({ type: 'collecte', point: id, ...(v ? { variante: v } : {}) });
@@ -2196,9 +2232,8 @@ export class AventureApp {
     ] : [{ label: tr('Ouvrir le deck'), key: 'dlg-deck', run: () => { this.fermerDialogue(); this.collection(); } }, fermer(this)], TENANTE.apparence);
   }
 
-  private facultatif(id: string): void {
-    const r = rencontreDef(id)!;
-    const kai = id === 'rival-kai';
+  /** Ce que dit un joueur facultatif : Kaï selon l'arc du rival, les autres selon leur maison, leur tempérament et vos duels. */
+  private paroleDe(id: string): string {
     // L'arc du rival (contrat narratif §4.1) : ses mots suivent le chapitre et les résultats publics de vos duels.
     const ch = chapitre(this.etat);
     const contreKai = this.save!.historique.filter((h) => h.rencontre === 'rival-kai' || h.rencontre.startsWith('rival:') || h.rencontre === 'prologue' || h.rencontre === 'brasDroit-Cendre');
@@ -2209,6 +2244,7 @@ export class AventureApp {
         : tr('« Alors, toujours sans famille ? Moi, la Cendre m’a pris. Une partie, pour voir qui a le plus appris ? »'))
       : ch === 'voies' ? tr('« Tu as fait tomber {chef}, à ce qu’on dit. Moi, je monte aussi. {suite} »', { chef: this.etat.affiliation && cheffe(this.etat.affiliation) ? tr('ta cheffe') : tr('ton chef'), suite: gagnes > contreKai.length / 2 ? tr('Tu mènes, mais pas pour longtemps.') : tr('Et je mène, ne l’oublie pas.') })
       : tr('« Le Championnat approche. On se retrouvera là-bas, j’en suis sûr. En attendant, une dernière pour la route ? »');
+    if (id === 'rival-kai') return ligneKai;
     // M10-E : les membres des familles ont la réplique de leur maison
     const MAISON: Record<Family, string> = {
       Cendre: tr('« Ici, on joue vite et on frappe fort. Une partie, pour voir ce que vaut ta braise ? »'),
@@ -2223,9 +2259,15 @@ export class AventureApp {
       'rue-haute': tr('« Ici, on joue sous les étoiles, et on compte chaque carte. Une partie ? »'),
     };
     // M11-C : les joueurs de la rue et les membres parlent selon leur tempérament et vos duels passés (catalogue)
-    const texte = kai
-      ? tr('{ligneKai} (défi facultatif, sans récompense ; vos duels contre lui : {victoires} sur {total})', { ligneKai, victoires: tn(gagnes, '{n} victoire', '{n} victoires'), total: contreKai.length })
-      : tr('{ligne} (duel de rue, sans récompense)', { ligne: this.replique(id, 'parole', membre ?? RUE[id] ?? tr('« Une partie, pour passer le temps ? »')) });
+    return this.replique(id, 'parole', membre ?? RUE[id] ?? tr('« Une partie, pour passer le temps ? »'));
+  }
+
+  private facultatif(id: string): void {
+    const r = rencontreDef(id)!;
+    const contreKai = this.save!.historique.filter((h) => h.rencontre === 'rival-kai' || h.rencontre.startsWith('rival:') || h.rencontre === 'prologue' || h.rencontre === 'brasDroit-Cendre');
+    const texte = id === 'rival-kai'
+      ? tr('{ligneKai} (défi facultatif, sans récompense ; vos duels contre lui : {victoires} sur {total})', { ligneKai: this.paroleDe(id), victoires: tn(contreKai.filter((h) => h.issue === 'victoire').length, '{n} victoire', '{n} victoires'), total: contreKai.length })
+      : tr('{ligne} (duel de rue, sans récompense)', { ligne: this.paroleDe(id) });
     this.dire(capital(r.nom), texte, [
       { label: tr('Accepter'), key: 'dlg-duel', primary: true, run: () => this.preparer(duelFacultatif(id, this.etat, this.prochaineGraine(), this.save!.historique)) },
       { label: tr('Refuser'), key: 'dlg-close', refus: true, run: () => { this.save!.directeur = conclure(this.save!.directeur, id, false); this.persist(); this.fermerDialogue(); } },
@@ -2784,7 +2826,7 @@ export class AventureApp {
         if (!this.cine && !this.verrouRecit) Cinema.rendre(this.town, this.sansMouvement);
       }, 0);
     }
-    if (!this.modal) this.town?.setInputLocked(this.verrouRecit);
+    if (!this.modal) this.town?.setInputLocked(this.sansMarche);
     this.rafraichir();
     this.rendrePreparation();
   }
@@ -2809,7 +2851,7 @@ export class AventureApp {
     const m = this.modal;
     if (m) effacer(m, 'av-modal', 'av-modal-sortie', this.sansMouvement || this.rideau.noir);
     this.modal = null;
-    if (!this.dialog) this.town?.setInputLocked(this.verrouRecit);
+    if (!this.dialog) this.town?.setInputLocked(this.sansMarche);
     if (m && !this.dialog && this.ecran === 'ville' && this.verrouRecit) this.rideau.poser();
     this.rendrePreparation();
   }
@@ -2892,6 +2934,18 @@ export class AventureApp {
     });
   }
 
+  /** L’aide du menu : la carte, ou la marche (QA), puis ce qui vaut dans les deux cas. */
+  private aideAventure(): string {
+    const commun = tr('Deck : seize cartes, quatre par Rang, une Signature au plus, une ou deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque victoire qui apporte quelque chose : la première contre chaque adversaire, les duels du récit, une carte gagnée ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe.');
+    if (this.parCarte) return [tr('La carte de la ville : chaque personne dans la rue porte un médaillon ; choisissez-le pour voir sa fiche (ce que vous gagnez, les points de vie), puis lancez le duel. En haut à gauche, ce que vous avez à faire ; « ★ Objectif » marque le quartier de la suite, et les vignettes du bas mènent d’un quartier à l’autre. Des cartes brillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, qu’il faut d’abord battre. Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. Au clavier : Tab pour passer d’un bouton à l’autre, Entrée pour choisir, Échap pour fermer une fiche ou ouvrir le menu. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour passer d’un bouton à l’autre, A (Croix) pour valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start.'), commun].join(' ');
+    return [
+      tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'),
+      ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []),
+      commun,
+      tr('« Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.'),
+    ].join(' ');
+  }
+
   private menu(): void {
     if (this.seance) return;
     // M11 : Échap passe une cinématique
@@ -2907,9 +2961,9 @@ export class AventureApp {
       { label: tr('Deck et collection'), key: 'menu-deck', run: () => { this.fermerDialogue(); this.collection(); } },
       { label: tr('Journal des quêtes'), key: 'menu-journal', run: () => { this.fermerDialogue(); this.journal(); } },
       { label: tr('Leçons'), key: 'menu-lecons', run: () => { this.fermerDialogue(); bibliotheque((ids) => this.lancerLecons(ids)); } },
-      { label: tr('Récit : {mode}', { mode: NOM_RECIT[this.guide ? 'guide' : 'libre'].toLowerCase() }), key: 'menu-recit', run: () => this.changerRecit() },
+      ...(this.parCarte ? [] : [{ label: tr('Récit : {mode}', { mode: NOM_RECIT[this.guide ? 'guide' : 'libre'].toLowerCase() }), key: 'menu-recit', run: () => this.changerRecit() }]),
       // passe 240 : le repère d'objectif de la Promenade libre (en QA, seulement avec `?repere=1` : le menu reste identique)
-      ...(this.params.qa && !reperePermis(location.search) ? [] : [{ label: tr('Repère d’objectif : {etat}', { etat: !reperePermis(location.search) ? tr('coupé par l’adresse') : lireRepere(stockageLocal()) ? tr('affiché') : tr('masqué') }), key: 'menu-repere', run: () => { if (reperePermis(location.search)) { ecrireRepere(stockageLocal(), !lireRepere(stockageLocal())); this.repereAffiche = lireRepere(stockageLocal()); } this.fermerDialogue(); this.menu(); } }]),
+      ...(this.parCarte || (this.params.qa && !reperePermis(location.search)) ? [] : [{ label: tr('Repère d’objectif : {etat}', { etat: !reperePermis(location.search) ? tr('coupé par l’adresse') : lireRepere(stockageLocal()) ? tr('affiché') : tr('masqué') }), key: 'menu-repere', run: () => { if (reperePermis(location.search)) { ecrireRepere(stockageLocal(), !lireRepere(stockageLocal())); this.repereAffiche = lireRepere(stockageLocal()); } this.fermerDialogue(); this.menu(); } }]),
       { label: tr('Apparence'), key: 'menu-apparence', run: () => { this.fermerDialogue(); void this.reglageApparence(); } },
       { label: tr('Son : {etat}', { etat: son().reglages().coupe ? tr('coupé') : `${Math.round(son().reglages().volume * 100)} %` }), key: 'menu-son', run: () => this.reglageSon() },
       { label: tr('Mouvement réduit : {etat}', { etat: new URLSearchParams(location.search).has('reducedMotion') ? tr('imposé par l’adresse') : this.params.reducedMotion ? tr('oui') : tr('non') }), key: 'menu-mouvement', run: () => { if (!new URLSearchParams(location.search).has('reducedMotion')) { this.params.reducedMotion = !this.params.reducedMotion; ecrireMouvementReduit(stockageLocal(), this.params.reducedMotion); this.bandesCine?.replier(true); this.bandesCine = null; this.appliquerMouvement(); } this.fermerDialogue(); this.menu(); } },
@@ -2919,7 +2973,7 @@ export class AventureApp {
       { label: tr('Tour du duel : {etat}', { etat: tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : tr('classique') }), key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
       ...(!this.params.qa || new URLSearchParams(location.search).has('qualite') ? [{ label: tr('Qualité graphique : {etat}', { etat: this.etatQualite() }), key: 'menu-qualite', run: () => { this.basculerQualite(); this.fermerDialogue(); this.menu(); } }] : []),
       ...(selecteurVisible() ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
-      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), [tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'), ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []), tr('Deck : seize cartes, quatre par Rang, une Signature au plus, une ou deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque victoire qui apporte quelque chose : la première contre chaque adversaire, les duels du récit, une carte gagnée ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe. « Récit », dans ce menu, passe de la Promenade libre, où l’on parcourt la ville, au Récit guidé, un film en séquences : les scènes s’enchaînent, et la Préparation, avant chaque duel, réunit le deck, le journal et les joueurs de rue ; on en change quand on veut, sans rien perdre.')].join(' '), [fermer(this)]) },
+      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), this.aideAventure(), [fermer(this)]) },
       { label: tr('Écran titre'), key: 'menu-home', run: () => { this.fermerDialogue(); this.fondre(() => this.titre()); } },
     ], undefined, false, null, true);
   }

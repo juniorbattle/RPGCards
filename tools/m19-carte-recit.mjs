@@ -1,6 +1,6 @@
-// M19 — la carte pour toute la ville (`docs/m19/02_CARTE_DE_LA_VILLE.md`), parcours navigateur : le Récit guidé entier sur la
-// carte, du prologue à l'après-titre, comme un joueur (objectif, médaillon, fiche, scène, duel à l'issue imposée, retour),
-// puis les six quartiers, « Revanches », la reprise et le menu. Le titre lui-même est proclamé par le crochet après un duel
+// M19 — la carte pour toute la ville (`docs/m19/02` et `03`), parcours navigateur : le récit entier sur la carte, du prologue
+// à l'après-titre, comme un joueur (objectif, médaillon, fiche, scène, duel à l'issue imposée, retour), puis les six
+// quartiers, « Revanches », « Entraînement », les cartes à ramasser, la reprise et le menu. Le titre lui-même est proclamé par le crochet après un duel
 // de Championnat (ses règles sont vérifiées par `qa:championnat`).
 // Usage : npm run build && [LQV_FAMILLE=Voile] [LQV_VP=1280x720] node tools/m19-carte-recit.mjs [dossier]
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -50,8 +50,8 @@ try {
   await p.click('[data-key="av-new"]');
   await p.fill('[data-key="av-name"]', 'Lou');
   await p.click('[data-key="av-suite"]');
-  await p.waitForSelector('[data-key="av-recit-guide"]', { state: 'visible' });
-  check((await p.getAttribute('[data-key="av-recit-guide"]', 'aria-pressed')) === 'true', 'essai : le Récit guidé est présélectionné');
+  await p.waitForSelector('[data-key="av-start"]', { state: 'visible' });
+  check(!(await p.$('[data-key="av-recit-guide"]')), 'nouvelle aventure : le personnage et la Technique, plus de choix du récit');
   await p.click('[data-key="av-start"]');
   // à chaque image : la ville au repos (ni scène ni noir) alors que la carte devrait l'avoir remplacée
   // à réinstaller après une reprise ; le pire est gardé d'une page à l'autre
@@ -252,16 +252,86 @@ try {
   }
   check(revanche, 'un médaillon « Revanches » quand il y a trop de monde');
 
-  // reprise, puis Promenade libre par le menu
+  // la chasse aux cartes, depuis la carte : une carte gardée (duel, puis on la ramasse) et une carte libre
+  const allerQuartier = async (q) => {
+    if ((await av(() => window.__lqvAventure.carte.donnees.zone)) !== q) {
+      await p.click(`[data-key="carte-quartier-${q}"]`);
+      await p.waitForSelector(`[data-key="carte-quartier-${q}"].ici`);
+    }
+    await surCarte();
+  };
+  const lueurs = () => av(() => window.__lqvAventure.carte.donnees.marques.filter((m) => m.genre === 'lueur').flatMap((m) => (m.groupe ? m.groupe.map((x) => ({ ...x, groupe: m.id })) : [m])).map((m) => ({ id: m.id, gardee: !!m.apparence, groupe: m.groupe && typeof m.groupe === 'string' ? m.groupe : null })));
+  const trouves = () => av(() => window.__lqvAventure.etat.collecte?.trouves.length ?? 0);
+  const prendre = async (c) => {
+    if (c.groupe) { await p.click(`[data-key="carte-${c.groupe}"]`); await p.click(`[data-key="carte-prendre-${c.id}"]`); }
+    else {
+      await p.click(`[data-key="carte-${c.id}"]`);
+      await p.waitForSelector('[data-key="carte-go"]');
+      await p.waitForTimeout(500);
+      await shot(`fiche-${c.gardee ? 'gardee' : 'libre'}`);
+      await p.click('[data-key="carte-go"]');
+    }
+  };
+  const duelGagne = async () => {
+    await p.waitForFunction(() => window.__lqvAventure.ecran === 'duel' && !!window.__lqvAventure.live);
+    await calme();
+    await av(() => window.__lqvAventure.qaTerminer('victoire'));
+    await p.waitForSelector('[data-screen="av-resultat"], [data-screen="av-choix"]');
+    if (await p.$('[data-screen="av-choix"]')) await p.click('[data-screen="av-choix"] .av-choix-carte button');
+    await p.waitForSelector('[data-screen="av-resultat"]');
+    await calme();
+    await p.click('[data-key="av-retour"]');
+    await surCarte();
+  };
+  for (const gardee of [true, false]) {
+    let c = null;
+    let ici = null;
+    for (const q of quartiers) {
+      await allerQuartier(q);
+      c = (await lueurs()).find((x) => x.gardee === gardee) ?? null;
+      if (c) { ici = q; break; }
+    }
+    if (!c) { check(false, `aucune carte ${gardee ? 'gardée' : 'libre'} trouvée en ville`); continue; }
+    await shot(`lueur-${gardee ? 'gardee' : 'libre'}`);
+    const avant = await trouves();
+    await prendre(c);
+    if (gardee) {
+      await duelGagne();
+      await allerQuartier(ici);
+      const apres = (await lueurs()).find((x) => x.id === c.id);
+      check(apres && !apres.gardee, `carte gardée (${c.id}) : le gardien battu, la carte reste à ramasser`);
+      await prendre(apres);
+    }
+    await p.waitForSelector('[data-key="av-decouverte"]');
+    await p.waitForTimeout(900);
+    await shot(`decouverte-${gardee ? 'gardee' : 'libre'}`);
+    await p.click('[data-key="av-continuer"]');
+    await surCarte();
+    check((await trouves()) === avant + 1 && !(await lueurs()).some((x) => x.id === c.id), `carte ${gardee ? 'gardée' : 'libre'} ramassée : ${avant} puis ${await trouves()}`);
+  }
+
+  // un joueur d'entraînement sous le médaillon commun, quand un quartier est plein
+  for (const q of quartiers) {
+    await allerQuartier(q);
+    if (!(await p.$('[data-key="carte-entrainement"]'))) continue;
+    await p.click('[data-key="carte-entrainement"]');
+    await p.waitForSelector('[data-key^="carte-defier-"]');
+    await p.waitForTimeout(500);
+    await shot('entrainement');
+    await p.click('[data-key^="carte-defier-"]');
+    await duelGagne();
+    check((await av(() => window.__lqvAventure.carte.donnees.zone)) === q, '« Entraînement » : défier, puis retour au même quartier');
+    break;
+  }
+
+  // reprise, puis le menu : un seul mode
   await p.reload();
   await p.click('[data-key="av-continue"]');
   await surCarte();
   check((await p.textContent('[data-key="carte-titre"]')) === 'Le titre est à vous', 'reprise après le titre : la carte');
   await p.click('[data-key="carte-menu"]');
-  await p.click('[data-key="menu-recit"]');
-  await p.waitForFunction(() => window.__lqvAventure.ecran === 'ville');
-  await calme();
-  check(!(await p.$('[data-screen="carte"]')), 'Promenade libre après le titre : la ville');
+  await p.waitForSelector('[data-key="menu-help"]');
+  check(!(await p.$('[data-key="menu-recit"]')) && !(await p.$('[data-key="menu-repere"]')), 'menu après le titre : ni choix du récit ni repère');
   await ctx.close();
 } catch (err) {
   checks.push(false);

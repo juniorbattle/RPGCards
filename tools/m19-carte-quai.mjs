@@ -1,6 +1,6 @@
-// M19 — la carte de zone, essai du Quai (`docs/m19/01_CARTE_DE_ZONE.md`), parcours navigateur : entrée par l'écran titre,
-// aide, fiche, scène, duel (issue imposée), rejouer, choix de carte, retour, Kaï qui surgit, personne « plus tard »,
-// joueur de rue, changement de mode, reprise, écran bas, anglais, sauvegarde du joueur intacte.
+// M19 — la carte de zone sur le Quai (`docs/m19/01` et `03`), parcours navigateur : aide, fiche, scène, duel (issue imposée),
+// rejouer, choix de carte, retour, Kaï qui surgit, personne « plus tard », joueur de rue, cartes à ramasser, menu sans choix
+// de mode, reprise, écran bas, anglais, et une aventure commencée à pied qui s'ouvre sur la carte, sans `?qa=1`.
 // Usage : npm run build && node tools/m19-carte-quai.mjs [dossier]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, startPreview, watchConsole } from './browser.mjs';
@@ -14,13 +14,11 @@ const checks = [];
 let n = 0;
 const check = (ok, what) => { checks.push(!!ok); console.log(`${ok ? 'OK' : 'ÉCHEC'} ${what}`); };
 // cinématiques comme chez un joueur (coupées en QA sans leur paramètre)
-const BASE = `${server.base}/?aventure=1&qa=1&carte=1&profileSeed=31&choix=1&cine=1`;
-// l'aventure du joueur : un témoin posé sous sa clé ne doit pas bouger d'un octet
-const TEMOIN = '{"temoin":"aventure du joueur"}';
+// heure de ville : une aventure au début du chapitre I, voie de la Cendre
+const BASE = `${server.base}/?aventure=1&qa=1&carte=1&profileSeed=31&choix=1&cine=1&depart=I&famille=Cendre`;
 
 async function page(vp, options = {}) {
   const ctx = await browser.newContext({ viewport: { width: vp[0], height: vp[1] }, deviceScaleFactor: 1, ...options });
-  await ctx.addInitScript((t) => { if (!localStorage.getItem('lqv.aventure')) localStorage.setItem('lqv.aventure', t); }, TEMOIN);
   const p = await ctx.newPage();
   p.setDefaultTimeout(60000);
   watchConsole(p, issues);
@@ -42,6 +40,8 @@ const geometrie = (p) => p.evaluate(() => {
     for (const y of pins) if (x.id < y.id && touche(x.r, y.r)) fautes.push(`${x.id} recouvre ${y.id}`);
     for (const sel of ['.carte-objectif', '.carte-outils', '.carte-quartiers']) if (touche(x.r, boite(document.querySelector(sel)))) fautes.push(`${x.id} sur ${sel}`);
   }
+  // chaque médaillon est un vrai médaillon (un style d'écran appliqué à l'un d'eux le rendrait immense)
+  for (const x of pins) if (x.r.width > innerWidth / 3 || x.r.height > innerHeight / 2 || x.r.width < 30) fautes.push(`${x.id} déformé ${Math.round(x.r.width)}×${Math.round(x.r.height)}`);
   return { n: pins.length, fautes };
 });
 const terminer = async (p, issue) => {
@@ -52,17 +52,27 @@ const terminer = async (p, issue) => {
 const resultat = async (p) => { await p.waitForSelector('[data-screen="av-resultat"]'); await calme(p); };
 const entrer = async (p, url) => {
   await p.goto(url);
-  await p.click('[data-key="av-essai-carte"]');
+  await p.click('[data-key="av-depart"]');
   await surCarte(p);
 };
 
 try {
-  // ------------------------------------------------ sans le paramètre, rien de neuf
-  const p0 = await page([1280, 720]);
-  await p0.goto(`${server.base}/?aventure=1&qa=1`);
-  await p0.waitForSelector('[data-key="av-new"]');
-  check(!(await p0.$('[data-key="av-essai-carte"]')), 'sans ?carte=1, l’écran titre ne propose pas l’essai');
-  await p0.context().close();
+  // ------------------------------------------------ une aventure commencée à pied, puis le jeu d'un joueur (sans ?qa=1)
+  const v = await page([1280, 720]);
+  await v.goto(`${server.base}/?aventure=1&qa=1&profileSeed=31&depart=I&famille=Cendre`);
+  await v.click('[data-key="av-depart"]');
+  await v.waitForFunction(() => window.__lqvAventure.ecran === 'ville');
+  await calme(v);
+  check(!(await v.$('[data-screen="carte"]')), 'en QA sans &carte=1 : l’ancien parcours à pied');
+  check(await v.evaluate(() => JSON.parse(localStorage.getItem('lqv.aventure')).recit === undefined), 'une aventure à pied : pas de champ « recit »');
+  await v.goto(`${server.base}/?aventure=1`);
+  await v.click('[data-key="av-continue"]');
+  await v.waitForSelector('[data-screen="carte"]');
+  await v.waitForSelector('.carte-pin', { state: 'visible' });
+  await v.waitForTimeout(1500);
+  check((await titre(v)) === 'Défiez Tessa', `chez un joueur, elle s’ouvre sur la carte : ${await titre(v)}`);
+  await shot(v, 'aventure-a-pied');
+  await v.context().close();
 
   // ------------------------------------------------ le parcours
   const p = await page([1280, 720]);
@@ -145,11 +155,18 @@ try {
   check(!g.fautes.length, `médaillons en place (${g.n}) ${g.fautes.join(', ')}`);
   await shot(p, 'kai-objectif');
 
-  // joueur de rue : duel direct, défaite, « Changer mon deck » ramène à la carte avec le deck ouvert
-  await p.click('[data-key="carte-rue-docker"]');
-  await p.waitForTimeout(500);
-  await shot(p, 'fiche-rue');
-  await p.click('[data-key="carte-go"]');
+  // joueur de rue, seul ou sous le médaillon commun : duel direct, défaite, « Changer mon deck » ramène à la carte
+  if (await p.$('[data-key="carte-rue-docker"]')) {
+    await p.click('[data-key="carte-rue-docker"]');
+    await p.waitForTimeout(500);
+    await shot(p, 'fiche-rue');
+    await p.click('[data-key="carte-go"]');
+  } else {
+    await p.click('[data-key="carte-entrainement"]');
+    await p.waitForTimeout(500);
+    await shot(p, 'fiche-entrainement');
+    await p.click('[data-key="carte-defier-rue-docker"]');
+  }
   await terminer(p, 'defaite');
   await resultat(p);
   await p.click('[data-key="av-changer-deck"]');
@@ -189,23 +206,17 @@ try {
   await surCarte(p);
   check(!!(await p.$('[data-key="carte-brasDroit-Cendre"]')), '« Aller au Quai » ramène à la personne de l’étape');
 
-  // menu : Promenade libre puis retour au Récit guidé
-  await p.click('[data-key="carte-menu"]');
-  await p.click('[data-key="menu-recit"]');
-  await p.waitForFunction(() => window.__lqvAventure.ecran === 'ville');
-  await calme(p);
-  check(!(await p.$('[data-screen="carte"]')), 'Promenade libre : plus de carte');
-  await shot(p, 'promenade');
-
-  // retour au Récit guidé, sans recharger : la carte revient à la fermeture du menu
+  // menu : un seul mode ; Échap l'ouvre et le ferme, sur la carte
   await p.keyboard.press('Escape');
-  await p.click('[data-key="menu-recit"]');
+  await p.waitForSelector('[data-key="menu-help"]');
+  check(!(await p.$('[data-key="menu-recit"]')) && !(await p.$('[data-key="menu-repere"]')), 'menu : ni choix du récit ni repère d’objectif');
+  check((await p.$$('.ville-dialog')).length === 1, 'menu : une seule fenêtre');
+  await p.click('[data-key="menu-help"]');
+  check((await p.textContent('.ville-dialog')).includes('La carte de la ville') && !(await p.textContent('.ville-dialog')).includes('Promenade'), 'aide du menu : la carte, plus la marche');
+  await shot(p, 'aide-du-menu');
   await p.keyboard.press('Escape');
-  const revenue = await p.waitForSelector('[data-screen="carte"]', { timeout: 8000 }).then(() => true, () => false);
-  check(revenue, `retour au Récit guidé : la carte revient (écran « ${await ecran(p)} »)`);
-  await calme(p);
-  await p.waitForTimeout(800);
-  await shot(p, 'retour-guide');
+  await p.waitForSelector('.ville-dialog', { state: 'detached' });
+  check((await ecran(p)) === 'carte', 'Échap referme l’aide : la carte');
 
   // reprise : « Continuer » rouvre la carte
   await p.reload();
@@ -217,7 +228,6 @@ try {
   check(await p.$('[data-key="carte-aide-voile"]'), '« ? » rouvre l’aide');
   await p.keyboard.press('Escape');
   check(!(await p.$('[data-key="carte-aide-voile"]')), 'Échap ferme l’aide');
-  check(await p.evaluate((t) => localStorage.getItem('lqv.aventure') === t, TEMOIN), 'l’aventure du joueur n’a pas bougé');
   await p.context().close();
 
   // ------------------------------------------------ clavier seul, puis manette (simulée : disposition « standard »)

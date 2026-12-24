@@ -45,18 +45,20 @@ const ICONE: Record<GenreMarque, string> = {
   verrou: '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/>',
   battue: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   revanches: '<path d="M5 12a7 7 0 1 1 2 4.9M5 19v-5h5"/>',
+  lueur: '<path d="M7 4h10v16H7zM12 9v6M9 12h6"/>',
 };
 const icone = (g: GenreMarque) => h('span', { class: 'carte-icone', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONE[g]}</svg>` });
 
 export function motDe(m: { genre: GenreMarque; feminin: boolean; id: string }): string {
   if (m.genre === 'revanches') return tr('Revanches');
   if (m.genre === 'battue') return /^(epreuve|joute)-/.test(m.id) ? tr('Remportée') : m.feminin ? tr('Battue') : tr('Battu');
-  return { recit: tr('Récit'), epreuve: tr('Épreuve'), joute: tr('Joute'), entrainement: tr('Entraînement'), verrou: tr('Plus tard') }[m.genre];
+  return { recit: tr('Récit'), epreuve: tr('Épreuve'), joute: tr('Joute'), entrainement: tr('Entraînement'), verrou: tr('Plus tard'), lueur: tr('Carte') }[m.genre];
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const nomDe = (m: MarqueVue): string => (m.genre === 'epreuve' ? tr('3 duels, 1 carte') : m.genre === 'joute' ? tr('1 duel, 1 carte')
-  : m.genre === 'revanches' ? tn(m.groupe!.length, '{n} adversaire', '{n} adversaires')
+  : m.groupe ? (m.genre === 'lueur' ? tr('{n} à ramasser', { n: m.groupe.length }) : tn(m.groupe.length, '{n} adversaire', '{n} adversaires'))
+  : m.genre === 'lueur' && !m.apparence ? tr('À ramasser')
   // une Épreuve ou une Joute « plus tard » ou déjà gagnée : son nom court, le long est dans la fiche
   : m.id.startsWith('epreuve-') ? tr('Épreuve') : m.id.startsWith('joute-') ? tr('Joute') : capital(m.nom));
 
@@ -74,6 +76,7 @@ function quartiers(v: VueCarte, g: GestesCarte): HTMLElement {
     },
     h('span', { class: 'carte-quartier-fond', 'aria-hidden': 'true', style: `background-image: url("${v.fonds[id]}"); background-position: ${CADRE[id]}` }),
     note ? h('span', { class: 'carte-quartier-note' }, note) : null,
+    q?.lueurs ? h('span', { class: 'carte-quartier-lueur', role: 'img', 'aria-label': tr('Une carte brille ici') }, '✦') : null,
     h('span', { class: 'carte-quartier-nom' }, NOM_QUARTIER[id]));
   }));
 }
@@ -161,6 +164,9 @@ export function ecranCarte(v: VueCarte, g: GestesCarte): EcranCarte {
       const ecart = (u: { w: number }, v: { w: number }) => Math.ceil((u.w + v.w) / 2) + 2;
       for (let k = fixe + 1; k < poses.length; k++) poses[k]!.x = Math.max(poses[k]!.x, poses[k - 1]!.x + ecart(poses[k - 1]!, poses[k]!));
       for (let k = fixe - 1; k >= 0; k--) poses[k]!.x = Math.min(poses[k]!.x, poses[k + 1]!.x - ecart(poses[k]!, poses[k + 1]!));
+      // à sept, la rangée peut pousser quelqu'un hors de la fenêtre : on la ramène depuis le bord
+      for (let k = poses.length - 1, bord = innerWidth - 4; k >= 0; k--) { const o = poses[k]!; o.x = Math.min(o.x, Math.floor(bord - o.w / 2)); bord = o.x - o.w / 2 - 2; }
+      for (let k = 0, bord = 4; k < poses.length; k++) { const o = poses[k]!; o.x = Math.max(o.x, Math.ceil(bord + o.w / 2)); bord = o.x + o.w / 2 + 2; }
       for (const { a, x, y, w } of poses) {
         a.el.classList.toggle('dehors', x - w / 2 < 0 || x + w / 2 > innerWidth);
         if (a.el.style.left !== `${x}px`) a.el.style.left = `${x}px`;
@@ -199,11 +205,14 @@ export interface VueFiche {
   offre?: string;
   /** Une personne qu'on va seulement écouter : ni gain, ni points de vie. */
   sansGain?: boolean;
+  /** Une carte à ramasser : montrée face cachée, avec ces mots. */
+  lueur?: string;
 }
 
 export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; fermer(): void }): HTMLElement {
   const m = f.marque;
   const gain = f.offre ? h('div', { class: 'carte-gain', 'data-key': 'carte-gain' }, ...f.cartes, h('p', null, h('b', null, f.offre)))
+    : f.lueur ? h('div', { class: 'carte-gain', 'data-key': 'carte-gain' }, ...f.cartes, h('p', null, h('b', null, f.lueur), f.pv ? h('span', null, tr('et +{n} PV', { n: f.pv })) : null))
     : f.cartes.length || f.pv || f.techniques.length ? h('div', { class: 'carte-gain', 'data-key': 'carte-gain' },
     ...f.cartes,
     h('p', null,
@@ -232,13 +241,16 @@ export function ficheCarte(f: VueFiche, g: { lancer(): void; deck(): void; ferme
         h('button', { class: 'carte-outil', type: 'button', 'data-key': 'carte-fermer', onclick: () => g.fermer() }, f.lancer ? tr('Plus tard') : tr('Fermer')))));
 }
 
-/** Les adversaires déjà battus d'un quartier, quand ils ne tiennent pas tous sur la carte. */
-export function ficheRevanches(m: MarqueVue, lignes: Array<{ id: string; nom: string; portrait: string }>, g: { rejouer(id: string): void; fermer(): void }): HTMLElement {
-  return h('aside', { class: 'carte-fiche battue', role: 'dialog', 'aria-label': tr('Revanches'), 'data-key': 'carte-fiche', 'data-pour': m.id },
-    h('header', null, h('div', null, h('span', { class: 'carte-mot' }, icone('revanches'), tr('Revanches')), h('h2', null, tr('Déjà battus ici')))),
+/** Les personnes d’un quartier rangées sous un médaillon, quand elles ne tiennent pas toutes sur la carte. */
+export function ficheGroupe(m: MarqueVue, lignes: Array<{ id: string; nom: string; portrait: string; geste: string }>, g: { jouer(id: string): void; fermer(): void }): HTMLElement {
+  const [classe, sorte, mot, titre, cle] = m.genre === 'revanches' ? ['battue', 'revanches', tr('Revanches'), tr('Déjà battus ici'), 'rejouer'] as const
+    : m.genre === 'lueur' ? ['lueur', 'lueur', tr('Cartes'), tr('Des cartes brillent ici'), 'prendre'] as const
+    : ['entrainement', 'entrainement', tr('Entraînement'), tr('Ils vous attendent ici'), 'defier'] as const;
+  return h('aside', { class: `carte-fiche ${classe}`, role: 'dialog', 'aria-label': mot, 'data-key': 'carte-fiche', 'data-pour': m.id },
+    h('header', null, h('div', null, h('span', { class: 'carte-mot' }, icone(sorte), mot), h('h2', null, titre))),
     h('ul', { class: 'carte-revanches' }, ...lignes.map((x) => h('li', null,
       h('img', { alt: '', src: x.portrait }), h('b', null, x.nom),
-      h('button', { class: 'carte-outil', type: 'button', 'data-key': `carte-rejouer-${x.id}`, onclick: () => g.rejouer(x.id) }, tr('Rejouer'))))),
+      h('button', { class: 'carte-outil', type: 'button', 'data-key': `carte-${cle}-${x.id}`, onclick: () => g.jouer(x.id) }, x.geste)))),
     h('div', { class: 'carte-fiche-actions' }, h('div', { class: 'carte-fiche-pied' },
       h('button', { class: 'carte-outil', type: 'button', 'data-key': 'carte-fermer', onclick: () => g.fermer() }, tr('Fermer')))));
 }
@@ -251,7 +263,7 @@ export function aideCarte(fermer: () => void): HTMLElement {
     h('ol', null,
       repere(1, tr('En haut à gauche, toujours : ce que vous avez à faire, et où vous en êtes.')),
       repere(2, tr('Choisissez une personne : sa fiche dit ce qu’elle propose.')),
-      repere(3, tr('Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Gris : plus tard.')),
+      repere(3, tr('Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte à ramasser. Gris : plus tard.')),
       repere(4, tr('En bas, les quartiers de la ville : choisissez-en un pour vous y rendre.'))),
     h('button', { class: 'carte-gros', type: 'button', 'data-key': 'carte-compris', onclick: fermer }, tr('Compris')));
 }

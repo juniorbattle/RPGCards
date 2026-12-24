@@ -9,6 +9,7 @@ import { tr } from '../i18n';
 import type { IlotId } from '../ville/ilots';
 import type { Facing, Vec2 } from '../ville/monde';
 import { chapitre, peutChanger, peutConfirmer, statutDefi, type AventureEtat } from './aventure';
+import { gardienPresent, pointsActifs } from './collecte';
 import { manche, statutEpreuve, statutJoute } from './competitions';
 import { rencontreDef, type Pose } from './directeur';
 import { dejaBattue, enjeuVariante, figureOuNull } from './fin';
@@ -17,8 +18,8 @@ import { deF, emissaire, figureDe, KAI_PROLOGUE, roleDe, ROLES } from './modele'
 import { pvJoueur } from './paliers';
 import type { AventureSave } from './sauvegarde';
 
-/** Or : le récit. Violet : Épreuve, Joute. Bleu : entraînement. Gris : plus tard. Vert : déjà gagné. */
-export type GenreMarque = 'recit' | 'epreuve' | 'joute' | 'entrainement' | 'verrou' | 'battue' | 'revanches';
+/** Or : le récit. Violet : Épreuve, Joute. Bleu : entraînement. Gris : plus tard. Vert : déjà gagné. Turquoise : une carte à ramasser. */
+export type GenreMarque = 'recit' | 'epreuve' | 'joute' | 'entrainement' | 'verrou' | 'battue' | 'revanches' | 'lueur';
 
 export interface Marque {
   /** L'identifiant de la personne posée (`cadet-Cendre`, `epreuve-Cendre`, `rue-docker`, `emissaire-Voile`, `heraut`). */
@@ -34,7 +35,9 @@ export interface Marque {
   raison?: string;
   /** La fiche fait parler la personne au lieu de proposer un duel : pour l'étape, ou pour changer de voie. */
   parler?: 'etape' | 'voie';
-  /** `revanches` : les adversaires déjà battus rangés sous ce médaillon. */
+  /** `lueur` (une carte qui brille) : le point de collecte (contrat 3) ; `apparence` est celle de son gardien, vide quand personne ne la garde. */
+  point?: string;
+  /** `revanches`, ou plusieurs entraînements : les personnes rangées sous ce médaillon. */
   groupe?: Array<{ id: string; apparence: string; nom: string }>;
 }
 
@@ -55,7 +58,7 @@ export interface Objectif {
 
 export interface EtapeChemin { id: string; nom: string; apparence: string; etat: 'fait' | 'ici' | 'apres' }
 
-export interface Quartier { id: IlotId; objectif: boolean; duels: number }
+export interface Quartier { id: IlotId; objectif: boolean; duels: number; lueurs: number }
 
 export interface Carte {
   /** Le quartier affiché. */
@@ -86,7 +89,7 @@ export const ALLER_QUARTIER: Readonly<Record<IlotId, string>> = {
 };
 
 /** Qui passe devant quand il y a plus de monde que de places. */
-const PRIORITE: readonly GenreMarque[] = ['recit', 'epreuve', 'joute', 'entrainement', 'revanches', 'battue', 'verrou'];
+const PRIORITE: readonly GenreMarque[] = ['recit', 'epreuve', 'joute', 'lueur', 'entrainement', 'revanches', 'battue', 'verrou'];
 
 const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const emissaireDe = (id: string) => (id.startsWith('emissaire-') ? emissaire(id.slice(10) as Family) : null);
@@ -109,19 +112,21 @@ type SansPlace = Omit<Marque, 'at' | 'facing'>;
 
 /**
  * Plus de monde que de places : les adversaires déjà battus se rangent sous un seul médaillon « Revanches », puis les
+ * joueurs d'entraînement sous un seul « Entraînement », puis les cartes à ramasser sous un seul « Cartes » ; enfin les
  * « plus tard » qui n'ont rien à dire s'effacent.
  */
 function ranger(liste: SansPlace[], places: number): SansPlace[] {
-  if (liste.length <= places) return liste;
   let out = liste;
-  const battues = out.filter((m) => m.genre === 'battue' && !m.cible);
-  if (battues.length > 1) {
-    out = out.filter((m) => !battues.includes(m));
-    out.push({
-      id: 'revanches', apparence: battues[0]!.apparence, nom: tr('Revanches'), genre: 'revanches', cible: false,
-      groupe: battues.map((m) => ({ id: m.id, apparence: m.apparence, nom: m.nom })),
-    });
-  }
+  const grouper = (genre: 'battue' | 'entrainement' | 'lueur', id: string, nom: string, comme: 'revanches' | 'entrainement' | 'lueur') => {
+    const eux = out.filter((m) => m.genre === genre && !m.cible);
+    if (out.length <= places || eux.length < 2) return;
+    out = out.filter((m) => !eux.includes(m));
+    // le groupe de cartes n'est personne : son médaillon montre un dos de carte
+    out.push({ id, apparence: genre === 'lueur' ? '' : eux[0]!.apparence, nom, genre: comme, cible: false, groupe: eux.map((m) => ({ id: m.id, apparence: m.apparence, nom: m.nom })) });
+  };
+  grouper('battue', 'revanches', tr('Revanches'), 'revanches');
+  grouper('entrainement', 'entrainement', tr('Entraînement'), 'entrainement');
+  grouper('lueur', 'cartes', tr('Cartes'), 'lueur');
   while (out.length > places) {
     const vain = [...out].reverse().find((m) => m.genre === 'verrou' && !m.parler);
     if (!vain) break;
@@ -243,7 +248,13 @@ function marquesDe(o: DonneesCarte, zone: IlotId, objectif: Objectif): SansPlace
   }
   for (const j of o.rue) {
     const r = j.ilot === zone ? rencontreDef(j.id) : undefined;
-    if (r && !liste.some((m) => m.apparence === r.apparence)) liste.push({ id: r.id, apparence: r.apparence, nom: r.nom, genre: 'entrainement', cible: false });
+    if (!r || (kaiAttendu && r.apparence === 'braise')) continue;
+    if (!liste.some((m) => m.apparence === r.apparence)) liste.push({ id: r.id, apparence: r.apparence, nom: r.nom, genre: 'entrainement', cible: false });
+  }
+  // les cartes qui brillent (chasse de M16) : avec leur gardien tant qu'il n'est pas battu
+  for (const p of pointsActifs(e, zone)) {
+    const g = gardienPresent(e, p) ? p.gardien! : null;
+    liste.push({ id: `collecte:${p.id}`, point: p.id, apparence: g?.apparence ?? '', nom: g?.nom ?? p.lieu, genre: 'lueur', cible: false });
   }
   return liste;
 }
@@ -273,6 +284,7 @@ export function carteDeLaVille(o: DonneesCarte): Carte {
     id,
     objectif: objectif.cibles.length ? objectif.cibles.some((c) => c.ilot === id) : objectif.ilot === id,
     duels: marquesDe(o, id, objectif).filter((m) => !m.parler && (m.genre === 'recit' || m.genre === 'epreuve' || m.genre === 'joute' || m.genre === 'entrainement')).length,
+    lueurs: pointsActifs(e, id).length,
   }));
   return { zone, objectif, marques: placer(marquesDe(o, zone, objectif), e.affiliation, zone, objectif.cibles.length > 1), chemin, quartiers };
 }

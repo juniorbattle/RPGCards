@@ -6,7 +6,7 @@ l'invitent, on choisit sa voie, on affronte cadets, bras droits et chefs, puis l
 
 **Version 0.18.0** : le jeu est complet et en clôture vers la 1.0.0 (`docs/ETAT_PROJET_ET_LIMITES.md`).
 
-- **Aventure** : une ville de nuit en six quartiers, en Promenade libre ou en Récit guidé, du prologue au titre ; leçons jouables ; chasse aux cartes.
+- **Aventure** : une ville de nuit en six quartiers, menée par la carte de la ville (on choisit ses rivaux, quartier par quartier), du prologue au titre ; leçons jouables ; chasse aux cartes.
 - **Duel standard** : duels libres et Tournoi du Quai, éditeur de deck, collection de 68 cartes, leçons (« Apprendre »).
 - **Commandes** : souris, clavier ou manette. Le jeu mobile n'est pas prévu pour la 1.0.
 - **Presque tout est dessiné, animé et joué par du code** : cartes, personnages du duel, lieux, bruitages, musique. Seules les images de la ville
@@ -55,6 +55,7 @@ nouveautés restent coupées sans leur propre paramètre.** Les principaux :
 | `tour=assiste`, `tenir=1`, `conseils=1`, `cine=1`, `vue=1`, `son=1`, `repere=1`, `choix=1`, `lecons=1`, `qualite=auto` | rétablit chacun un réglage normal d'un joueur |
 | `seed=N`, `profileSeed=N`, `aiDelay=0` | tirage des duels, profil créé, délai du rival |
 | `depart=III`, `recit=guide`, `famille=Ronce` | aventure ouverte à un chapitre, en Récit guidé, dans une famille |
+| `carte=1` | en QA, le jeu du joueur : la carte (sans lui, `qa=1` garde l'ancien parcours à pied) |
 | `autostart=1`, `scenario=…`, `rival=…`, `venue=salle\|rue\|bar\|arene` | duel direct, scénario préparé, rival et lieu imposés |
 | `freeze=1`, `gallery=1`, `setup=1` | images figées, galerie des cartes, ancien écran de réglage |
 
@@ -71,7 +72,8 @@ Les parcours au navigateur demandent un build et un Chrome local : `CHROMIUM_PAT
 | `node tools/jalon-final.mjs` | la QA finale entière (voir l'en-tête du script) |
 | `npm run qa:product`, `qa:browser`, `qa:techniques`, `qa:rc` | Duel standard : parcours complets, reprise, sauvegarde, secrets, lieux |
 | `npm run qa:aventure`, `qa:maison`, `qa:voies`, `qa:championnat`, `qa:vivante`, `qa:vue` | aventure, du prologue au titre |
-| `node tools/m14-recit-guide.mjs`, `m14-preparation.mjs`, `m14-fluidite.mjs` | Récit guidé et transitions |
+| `node tools/m19-carte-quai.mjs`, `m19-carte-recit.mjs` | la carte : le Quai, puis tout le récit |
+| `node tools/m14-recit-guide.mjs`, `m14-preparation.mjs`, `m14-fluidite.mjs` | ancien Récit guidé (en QA) et transitions |
 | `node tools/m16-chasse.mjs`, `m17-lecons.mjs`, `m18-tour.mjs`, `manette.mjs`, `repere-objectif.mjs` | chasse aux cartes, leçons, tour assisté, manette, repère |
 | `node tools/langue-duel-sauvegarde.mjs`, `langue-deux-modes.mjs`, `i18n-balayage.mjs` | langues ; `LQV_LANG=en` joue n'importe quel parcours en anglais |
 | `node tools/perf-duree.mjs`, `m10f-perf-ville.mjs`, `perf-play.mjs`, `qualite-ville.mjs` | performances |

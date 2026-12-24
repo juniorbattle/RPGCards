@@ -7,7 +7,9 @@ import { appliquer, nouvelleAventure, type AventureEtat, type Evenement } from '
 import { carteDeLaVille, enjeuFiche, pvEnJeu, REPONSES, SCENES_CARTE } from '../src/aventure/carte';
 import { etatDepart, type Depart } from '../src/aventure/departs';
 import { poses } from '../src/aventure/directeur';
-import { joueursDeRue, ILOTS_RECIT, suiteRecit } from '../src/aventure/guide';
+import { recompensePoint } from '../src/aventure/collecte';
+import { POINTS_COLLECTE } from '../src/aventure/collecteDonnees';
+import { joueursDeCarte, ILOTS_RECIT, suiteRecit } from '../src/aventure/guide';
 import { FIGURES } from '../src/aventure/modele';
 import { nouvelleSauvegarde } from '../src/aventure/sauvegarde';
 import { FAMILIES, type Family } from '../src/game/catalog/cards';
@@ -23,7 +25,7 @@ function partie(f: Family, chapitre: Depart = 'I') {
 
 function carte(s: ReturnType<typeof partie>, o: { dernier?: string; garder?: { zone: IlotId; cle: string } } = {}) {
   const suite = suiteRecit(s.etat, { ilots: ILOTS_RECIT, ici: 'quai', quaiRangs: true, dernier: o.dernier });
-  return carteDeLaVille({ etat: s.etat, suite, ilots: ILOTS_RECIT, posesDe: (ilot) => poses(s.directeur, s.etat, ilot, true), rue: joueursDeRue(s.directeur, s.etat, ILOTS_RECIT, true), garder: o.garder });
+  return carteDeLaVille({ etat: s.etat, suite, ilots: ILOTS_RECIT, posesDe: (ilot) => poses(s.directeur, s.etat, ilot, true), rue: joueursDeCarte(s.directeur, s.etat, ILOTS_RECIT, true, o.dernier), garder: o.garder });
 }
 
 function faire(e: AventureEtat, ev: Evenement): AventureEtat {
@@ -46,7 +48,8 @@ describe('carte d’un quartier', () => {
     const gaspard = c.marques.find((m) => m.id === 'cadet-Ronce')!;
     expect(gaspard.genre).toBe('verrou');
     expect(gaspard.raison).toBeTruthy();
-    expect(c.marques.find((m) => m.id === 'rue-docker')!.genre).toBe('entrainement');
+    // le docker est à l'entraînement, seul ou sous le médaillon commun
+    expect(c.marques.find((m) => m.id === 'rue-docker' || m.groupe?.some((x) => x.id === 'rue-docker'))!.genre).toBe('entrainement');
   });
 
   it('chacun a sa place, d’ouest en est, sans recouvrement, dans tous les quartiers', () => {
@@ -58,7 +61,9 @@ describe('carte d’un quartier', () => {
           expect(new Set(xs).size).toBe(xs.length);
           expect(xs).toEqual([...xs].sort((a, b) => a - b));
           expect(xs.every((x) => SCENES_CARTE[c.zone].places.includes(x))).toBe(true);
-          expect(new Set(c.marques.map((m) => m.apparence)).size).toBe(c.marques.length);
+          // une carte que personne ne garde n'a pas d'apparence
+          const gens = c.marques.filter((m) => m.apparence).map((m) => m.apparence);
+          expect(new Set(gens).size).toBe(gens.length);
         }
       }
     }
@@ -136,6 +141,74 @@ describe('carte d’un quartier', () => {
 
   it('chaque figure a ses deux réponses', () => {
     for (const f of FIGURES) expect(REPONSES[f.id], f.id).toHaveLength(2);
+  });
+});
+
+/** Les identifiants d'un quartier, groupes dépliés. */
+const tous = (c: ReturnType<typeof carte>) => c.marques.flatMap((m) => (m.groupe ? m.groupe.map((x) => x.id) : [m.id]));
+const dans = (s: ReturnType<typeof partie>, zone: IlotId) => carte(s, { garder: { zone, cle: carte(s).objectif.cle } });
+
+describe('ce qui ne se trouvait qu’à pied', () => {
+  it('chaque carte allumée de la chasse est sur la carte de son quartier, gardée ou non', () => {
+    for (const d of ['I', 'II', 'III', 'IV', 'V'] as const) {
+      const s = partie('Cendre', d);
+      const rang = ['I', 'II', 'III', 'IV', 'V'].indexOf(d);
+      for (const zone of ILOTS_RECIT) {
+        const attendues = POINTS_COLLECTE.filter((p) => p.ilot === zone && ['I', 'II', 'III', 'IV', 'V'].indexOf(p.chapitre) <= rang);
+        const c = dans(s, zone);
+        const vues = c.marques.filter((m) => m.genre === 'lueur').flatMap((m) => m.groupe ?? [m]);
+        expect(vues.map((m) => m.id).sort(), `${d} ${zone}`).toEqual(attendues.map((p) => `collecte:${p.id}`).sort());
+        for (const m of vues) {
+          const p = attendues.find((x) => `collecte:${x.id}` === m.id)!;
+          expect(m.apparence).toBe(p.gardien?.apparence ?? '');
+        }
+        expect(c.quartiers.find((q) => q.id === zone)!.lueurs).toBe(attendues.length);
+      }
+    }
+  });
+
+  it('une carte ramassée disparaît ; un gardien battu s’efface, sa carte reste', () => {
+    const s = partie('Cendre', 'II');
+    s.etat = faire(s.etat, { type: 'gardien', point: 'parvis-tableau', issue: 'victoire' });
+    expect(dans(s, 'parvis').marques.find((m) => m.point === 'parvis-tableau')!.apparence).toBe('');
+    s.etat = faire(s.etat, { type: 'collecte', point: 'parvis-tableau', variante: recompensePoint(s.etat, 'parvis-tableau', 31)! });
+    expect(dans(s, 'parvis').marques.some((m) => m.point === 'parvis-tableau')).toBe(false);
+  });
+
+  it('les membres des familles et la revanche de Kaï s’entraînent sur la carte, une fois par chapitre', () => {
+    const s = partie('Cendre', 'III');
+    s.etat = faire(s.etat, { type: 'rival', id: 'K3', issue: 'victoire' });
+    const dansLaVille = () => ILOTS_RECIT.flatMap((z) => tous(dans(s, z)));
+    expect(dansLaVille()).toContain('membre-Cendre');
+    expect(joueursDeCarte(s.directeur, s.etat, ILOTS_RECIT, true).map((j) => j.id)).toContain('rival-kai');
+    // jamais deux duels de suite contre Kaï
+    expect(joueursDeCarte(s.directeur, s.etat, ILOTS_RECIT, true, 'rival:K3').map((j) => j.id)).not.toContain('rival-kai');
+    s.directeur = { ...s.directeur, vus: { 'membre-Cendre': { issue: 'victoire', battement: 0, chapitre: 'III' } } };
+    expect(dansLaVille()).not.toContain('membre-Cendre');
+  });
+
+  it('trop de monde : les joueurs d’entraînement se rangent sous un seul médaillon, personne n’est perdu', () => {
+    let groupes = 0;
+    for (const f of FAMILIES) {
+      for (const d of ['II', 'III', 'IV', 'V'] as const) {
+        const s = partie(f, d);
+        const attendus = joueursDeCarte(s.directeur, s.etat, ILOTS_RECIT, true);
+        for (const zone of ILOTS_RECIT) {
+          const c = dans(s, zone);
+          expect(c.marques.length).toBeLessThanOrEqual(SCENES_CARTE[zone].places.length);
+          groupes += c.marques.filter((m) => m.id === 'entrainement').length;
+          const kaiAttendu = c.objectif.cle.startsWith('rival:');
+          const apparences = new Set(c.marques.flatMap((m) => [m.apparence]));
+          for (const j of attendus.filter((x) => x.ilot === zone)) {
+            // sauf la même personne déjà là sous un autre titre, ou Kaï qu'on attend
+            if (j.id === 'rival-kai' && (kaiAttendu || apparences.has('braise'))) continue;
+            expect(tous(c), `${f} ${d} ${zone}`).toContain(j.id);
+          }
+        }
+      }
+    }
+    // le cas se présente bien (le Quai, en fin de récit)
+    expect(groupes).toBeGreaterThan(0);
   });
 });
 

@@ -109,11 +109,11 @@ export function quetes(e: AventureEtat): Quete[] {
     const c = collecteDe(e);
     const vus = POINTS_COLLECTE.filter((p) => c.trouves.includes(p.id) || pointActif(e, p));
     if (vus.length) {
-      out.push({ id: 'collecte', titre: tr('Les cartes de la ville ({trouves}/{total}, en Promenade libre)', { trouves: bilanCollecte(e).trouves, total: POINTS_COLLECTE.length }), type: 'facultative', etapes: vus.map((p) => ({
+      out.push({ id: 'collecte', titre: tr('Les cartes de la ville ({trouves}/{total})', { trouves: bilanCollecte(e).trouves, total: POINTS_COLLECTE.length }), type: 'facultative', etapes: vus.map((p) => ({
         texte: c.trouves.includes(p.id) ? tr('Trouvée {lieu} ({quartier})', { lieu: p.lieu, quartier: nomIlotCourt[p.ilot] ?? p.ilot })
           : c.pistes.includes(p.id) ? tr('Une piste : {piste}', { piste: p.piste.replace(/^(« |“)|(»|”)$/g, '').trim() })
           : p.garde === 'gardien' ? tr('Une carte gardée ({quartier}) : une lueur, et quelqu’un devant', { quartier: nomIlotCourt[p.ilot] ?? p.ilot })
-          : tr('Une lueur quelque part ({quartier}) ; les passants en parlent', { quartier: nomIlotCourt[p.ilot] ?? p.ilot }),
+          : tr('Une lueur quelque part ({quartier})', { quartier: nomIlotCourt[p.ilot] ?? p.ilot }),
         faite: c.trouves.includes(p.id),
       })) });
     }

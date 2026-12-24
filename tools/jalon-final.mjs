@@ -47,6 +47,8 @@ for (const gpu of GPUS) {
     outil('standard', `revision-${s}`, 'v33-revision.mjs', { env: e });
     for (const [n, f] of [['aventure', 'm10-aventure'], ['maison', 'm10c-parcours'], ['voies', 'm10d-voies'], ['vivante', 'm10e-ville'], ['championnat', 'm10-championnat'], ['vue', 'm11-vue'], ['cinematiques', 'm11-cinematiques'], ['recit-guide', 'm14-recit-guide'], ['preparation', 'm14-preparation'], ['chasse', 'm16-chasse'], ['repere', 'repere-objectif']]) outil('aventure', `${n}-${s}`, `${f}.mjs`, { env: e });
     outil('joueur', `nouveau-joueur-${s}`, 'm12-nouveau-joueur.mjs', { env: e });
+    // M19 : le jeu du joueur, la carte (les autres parcours de l'aventure gardent l'ancien parcours à pied de la QA)
+    outil('joueur', `carte-recit-${s}`, 'm19-carte-recit.mjs', { env: e });
     outil('joueur', `lecons-${s}`, 'm17-lecons.mjs', { env: e });
     outil('joueur', `tour-${s}`, 'm18-tour.mjs', { env: e });
     outil('joueur', `manette-${s}`, 'manette.mjs', { env: e });
@@ -54,6 +56,7 @@ for (const gpu of GPUS) {
     outil('langue', `balayage-${s}`, 'i18n-balayage.mjs', { sortie: false, args: ['--vp', vp, '--dossier', `${TMP}/balayage-${s}`], env: g });
     outil('couts', `ville-${s}`, 'm10f-perf-ville.mjs', { sortie: false, args: [`${SORTIE}/couts/ville-${s}.json`], env: e, seul: true });
   }
+  outil('joueur', `carte-quai-${gpu}`, 'm19-carte-quai.mjs', { env: g });
   outil('aventure', `prologue-au-titre-${gpu}`, 'm10d-voies.mjs', { env: { ...g, LQV_VOIES_TITRE: '1' } });
   outil('joueur', `activations-${gpu}`, 'm12-activations.mjs', { sortie: false, env: g });
   outil('joueur', `musique-${gpu}`, 'm14-musique-double.mjs', { sortie: false, args: ['2'], env: g });

@@ -7,6 +7,7 @@ import { CATALOG, type Family } from '../game/catalog/cards';
 import { RULES_LABEL, type GameEvent } from '../game/model/types';
 import { appliquer, type AventureEtat, type Evenement, type FaitsPublics, type Issue } from './aventure';
 import { battre, conclure, noterVu } from './directeur';
+import { HORS_VUE } from './guide';
 import { chapitreDetaille } from './aventure';
 import { isKId, type KId } from './rival';
 import { estGuetteur } from './vue';
@@ -148,7 +149,8 @@ export function conclureDuel(s: AventureSave, duel: DuelAventure, events: readon
     s.etat = appliquer(s.etat, { type: 'rival', id: rencontre.slice(6) as KId, issue }, at).etat;
   } else {
     // M11-A : l'issue d'un duel contre un guetteur règle son repos (rencontres en vue)
-    if (estGuetteur(rencontre)) s.directeur = noterVu(s.directeur, rencontre, issue, chapitreDetaille(s.etat));
+    // M19 : de même pour les membres des familles et Kaï, qu'on défie depuis la carte
+    if (estGuetteur(rencontre) || HORS_VUE.includes(rencontre)) s.directeur = noterVu(s.directeur, rencontre, issue, chapitreDetaille(s.etat));
     s.directeur = conclure(s.directeur, rencontre, true);
     // M10-E : l'ombre de Kaï menée à son terme compte pour la quête du rival (chapitre en cours)
     if (rencontre === 'rival-kai') s.etat = appliquer(s.etat, { type: 'ombre', issue }, at).etat;

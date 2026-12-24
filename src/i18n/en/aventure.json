@@ -85,7 +85,7 @@
  "Gagner l’Épreuve du quartier {deF} (trois victoires d’affilée ; une variante au choix)": "Win the district Trial {deF} (three wins in a row; a variant of your choice)",
  "Gagner la Joute de la maison {deF} (une variante au choix)": "Win the House Joust {deF} (a variant of your choice)",
  "À l’affiliation {deF}, ou à l’engagement de son défi officiel": "Upon affiliation {deF}, or upon committing to its official challenge",
- "{voieVariante} ; ou la trouver en ville, en Promenade libre": "{voieVariante}; or find it in town, in Free Roam",
+ "{voieVariante} ; ou la trouver en ville": "{voieVariante}; or find it in town",
  "Battre {nom}, {titre}": "Beat {nom}, {titre}",
  "Battre un premier cadet, ou la choisir au départ": "Beat a first junior member, or choose it at the start",
  "Avec les cartes de base {deF}": "With the basic cards {deF}",
@@ -204,7 +204,6 @@
  "Voir mon deck": "See my deck",
  "En haut à gauche, toujours : ce que vous avez à faire, et où vous en êtes.": "Top left, always: what you have to do, and where you stand.",
  "Choisissez une personne : sa fiche dit ce qu’elle propose.": "Pick a person: their card says what they offer.",
- "Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Gris : plus tard.": "Gold: the story moves on. Purple: a card to win. Blue: training. Grey: later.",
  "+{n} PV dès ce duel": "+{n} HP from this duel",
  "Aller au Parvis": "Go to the Forecourt",
  "Aller aux Ruelles": "Go to the Alleys",
@@ -254,5 +253,13 @@
  "dans les Ruelles": "in the Alleys",
  "dans la Grande Cour": "in the Great Court",
  "sur la Place du Fanal": "in Fanal Square",
- "dans la Ville haute": "in the Upper Town"
+ "dans la Ville haute": "in the Upper Town",
+ "Carte": "Card",
+ "À ramasser": "Pick up",
+ "Une carte brille ici": "A card is glittering here",
+ "Ils vous attendent ici": "Waiting for you here",
+ "Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte à ramasser. Gris : plus tard.": "Gold: the story moves on. Purple: a card to win. Blue: training. Turquoise: a card to pick up. Grey: later.",
+ "Cartes": "Cards",
+ "Des cartes brillent ici": "Cards are glittering here",
+ "{n} à ramasser": "{n} to pick up"
 }

@@ -115,9 +115,25 @@ export interface JoueurRue { id: string; ilot: IlotId; place: number }
  * déjà affronté quitte la liste jusqu'au chapitre suivant. Un joueur déjà posé reste où il se tient.
  */
 export function joueursDeRue(d: EtatDirecteur, e: AventureEtat, ilots: readonly IlotId[], quaiRangs = true): JoueurRue[] {
+  return qui([...GUETTEURS], d, e, ilots, quaiRangs);
+}
+
+/** Les duels facultatifs qui ne se trouvaient qu'à pied, sans « regard » : membres des familles et revanche de Kaï. */
+export const HORS_VUE: readonly string[] = [...FAMILIES.map((f) => `membre-${f}`), 'rival-kai'];
+
+/**
+ * Tous les joueurs d'entraînement de la carte (M19, contrat 3) : ceux de la rue, les membres des familles et la revanche
+ * de Kaï, chacun une fois par chapitre ; jamais deux duels de suite contre Kaï.
+ */
+export function joueursDeCarte(d: EtatDirecteur, e: AventureEtat, ilots: readonly IlotId[], quaiRangs = true, dernier?: string): JoueurRue[] {
+  const autres = HORS_VUE.filter((id) => id !== 'rival-kai' || !kaiVientDeJouer(dernier));
+  return [...joueursDeRue(d, e, ilots, quaiRangs), ...qui(autres, d, e, ilots, quaiRangs)];
+}
+
+function qui(ids: readonly string[], d: EtatDirecteur, e: AventureEtat, ilots: readonly IlotId[], quaiRangs: boolean): JoueurRue[] {
   if (e.affiliation === null) return [];
   const ch = chapitreDetaille(e);
-  return [...GUETTEURS].flatMap((id) => {
+  return ids.flatMap((id) => {
     const r = rencontreDef(id);
     if (!r?.dispo(e) || d.vus?.[id]?.chapitre === ch) return [];
     for (const ilot of ilots) {

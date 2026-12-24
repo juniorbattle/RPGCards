@@ -55,6 +55,7 @@ export function installerStylesCarte(): void {
 .carte-pin.entrainement, .carte-fiche.entrainement { --teinte: #8fc7ef; }
 .carte-pin.verrou, .carte-fiche.verrou { --teinte: #9aa0b0; }
 .carte-pin.battue, .carte-fiche.battue, .carte-pin.revanches { --teinte: #8fd19a; }
+.carte-pin.lueur, .carte-fiche.lueur { --teinte: #6fe3d2; }
 .carte-bulle { position: relative; margin-bottom: ${u(14)}; padding: ${u(7)} ${u(14)}; border-radius: 999px; background: linear-gradient(#ffedb4, #e5b04a); color: #201604; font-size: ${u(15)}; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 18px #000b; }
 .carte-bulle::after { content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-bottom: 0; border-top: 8px solid #e5b04a; }
 .carte-medaillon { display: block; width: ${u(66)}; height: ${u(66)}; border-radius: 50%; overflow: hidden; background: #141826; box-shadow: 0 0 0 3px var(--teinte), 0 6px 18px #000a; }
@@ -62,7 +63,7 @@ export function installerStylesCarte(): void {
 .carte-pin.cible .carte-medaillon { width: ${u(92)}; height: ${u(92)}; box-shadow: 0 0 0 4px #ffe7a8, 0 0 28px 8px #ffcf6a99; }
 .carte-pin.verrou .carte-medaillon img, .carte-fiche.verrou header img { filter: grayscale(1) brightness(.6); }
 .carte-etiquette { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: ${u(7)}; padding: ${u(4)} ${u(11)} ${u(5)}; background: var(--fond); border: 1px solid color-mix(in srgb, var(--teinte) 60%, transparent); border-radius: ${u(8)}; white-space: nowrap; }
-.carte-etiquette b { font-size: ${u(15)}; color: #fff3d4; }
+.carte-etiquette b { max-width: ${u(132)}; font-size: ${u(15)}; line-height: 1.15; color: #fff3d4; white-space: normal; text-align: center; }
 .carte-mot { display: inline-flex; align-items: center; gap: ${u(5)}; font-size: ${u(12)}; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--teinte, #f2c75c); }
 .carte-icone { display: inline-flex; width: ${u(12)}; height: ${u(12)}; }
 .carte-icone svg { width: 100%; height: 100%; }
@@ -84,6 +85,7 @@ export function installerStylesCarte(): void {
 .carte-quartier-note { position: absolute; left: ${u(6)}; top: ${u(6)}; padding: 1px ${u(8)}; border-radius: 999px; background: rgba(8,10,18,.85); font-size: ${u(11)}; font-weight: 700; color: #c3b8a2; }
 .carte-quartier.objectif:not(.ici) .carte-quartier-note { background: #f2c75c; color: #201604; }
 .carte-quartier.ici .carte-quartier-note { background: #fff3d4; color: #201604; }
+.carte-quartier-lueur { position: absolute; right: ${u(5)}; top: ${u(5)}; padding: 0 ${u(5)}; border-radius: 999px; background: #6fe3d2; color: #06231f; font-size: ${u(11)}; line-height: 1.5; }
 
 /* l'objectif à plusieurs : un bouton par personne, avec son quartier */
 .carte-choix { display: grid; grid-template-columns: 1fr 1fr; gap: ${u(8)}; margin: ${u(10)} 0 0; padding: 0; list-style: none; }

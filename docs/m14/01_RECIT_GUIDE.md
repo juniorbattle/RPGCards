@@ -162,3 +162,5 @@ sa route. Le journal des quêtes les signale. Les duels de rue ne donnent pas de
 | **G2** | Écarts à la trame | **Tranché** : duels de rue par la Préparation ; Épreuves et Joutes par la Promenade libre |
 | **G3** | Garde-fou | **Gardé** : seuil de 40 % de victoires à la mesure, avant toute proposition de PV |
 | **G4** | Noms | **Gardés** : « Promenade libre » et « Récit guidé » |
+
+> Remplacé pour le joueur le 2026-12-23 par `docs/m19/03_LA_CARTE_SEUL_MODE.md` (plus de Promenade libre ni de Préparation).

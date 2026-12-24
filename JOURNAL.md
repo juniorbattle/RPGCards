@@ -3,14 +3,14 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 250 — la carte pour toute la ville et tout le récit, en essai derrière `?carte=1` (mission M19).
+**Dernière passe :** 251 — la carte, seul écran de l'aventure ; plus de marche pour le joueur (mission M19).
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-0. **Carte d’aventure** (passes 249 et 250, `docs/m19/`) : toute la ville et tout le récit se jouent avec `?carte=1` ; attend l’essai du responsable. Ensuite, avec son accord : retrait de la marche, carte sans paramètre, contrat M14, ADR 048 et avenant 06 à mettre à jour.
-1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Proposé, non décidé : le passer après la carte d'aventure, qui remplace des écrans à tester.
+0. **Carte d’aventure** (passes 249 à 251, `docs/m19/`, ADR 052) : seul mode du joueur. Attend : l’approbation du texte proposé pour `contracts/10` §2 (`docs/m19/03` §5) ; le code de la marche se retire au nettoyage.
+1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Il porte désormais sur le jeu par la carte.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
 4. **QA finale** : `node tools/jalon-final.mjs`, sur les deux cartes graphiques, après le test complet.
@@ -4054,3 +4054,16 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **[OK] Vérifié :** `tsc`, 1 065 tests, construction ; `tools/m19-carte-recit.mjs` (tout le récit, du prologue à l’après-titre) 21/21 trois fois : Voile en 1280 × 720, Cendre en 844 × 390, Ronce en 1024 × 768, console vide ; `tools/m19-carte-quai.mjs` 55/55 ; `tools/m14-recit-guide.mjs` 45/45 sans le paramètre. Aucune fuite après 48 changements de quartier (nœuds, écouteurs, géométries et textures constants). Radeon 780M.
 - **[~] Limites du parcours :** issues de duel imposées ; un seul duel de Championnat joué, le titre proclamé par le crochet de QA (les manches sont le sujet de `qa:championnat`, non relancé ici).
 - **[?] Non vu :** manette et doigt réels sur les nouveaux écrans ; la RTX 4060 ; le son à l’oreille.
+
+## Passe 251 — la carte, seul écran de l'aventure — 2026-12-23
+
+**Ordre du responsable :** « tu peux le faire de suite » (retirer la marche, faire de la carte le Récit guidé par défaut).
+
+- **[OK] Contrat** `docs/m19/03_LA_CARTE_SEUL_MODE.md`, ADR 052 (remplace 048 pour le joueur). Un seul mode : plus de choix à la nouvelle aventure ni au menu, plus de marche, plus de repère ; toute aventure commencée s'ouvre sur la carte, sans conversion ; bouton et sauvegarde d'essai retirés.
+- **[OK] Rien à gagner n'est perdu :** cartes à ramasser sur la carte (lueur au sol, médaillon, gardien à battre d'abord) ; membres des familles et revanche de Kaï parmi les entraînements, une fois par chapitre ; médaillons « Entraînement » et « Cartes » quand un quartier est plein.
+- **[OK] Perdu, ambiance seule :** rumeurs, phrases de la foule, descriptions des places.
+- **[OK] Code :** `carte.ts`, `carteEcran.ts`, `app.ts`, `guide.ts` ; aide du menu réécrite pour la carte ; anglais à jour ; `tools/jalon-final.mjs` joue aussi les parcours de la carte.
+- **[OK] Trouvé par les vérifications, corrigé :** médaillons de cartes invisibles (classe CSS `carte` en double) ; joueur d'entraînement évincé d'un quartier plein ; septième médaillon hors de l'écran au Parvis.
+- **[OK] Vérifié :** `tsc`, 1 069 tests, construction ; `m19-carte-recit` 25/25 sur trois voies et tailles (1280 × 720, 844 × 390, 1024 × 768) ; `m19-carte-quai` 58/58 ; en QA sans `carte=1`, `m14-recit-guide` 45/45 et `m16-chasse` 27/27.
+- **[~] À approuver :** `contracts/10` §2 parle encore de la Promenade libre ; texte proposé dans le contrat 3, §5, non versé. Le code de la marche reste, pour la QA, jusqu'au nettoyage.
+- **[?] Non vu :** manette et doigt réels ; la RTX 4060 ; le son à l'oreille ; issues de duel imposées dans les parcours.

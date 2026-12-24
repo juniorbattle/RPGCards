@@ -114,10 +114,10 @@ describe('M10-C — écran Collection (vue dérivée du registre)', () => {
     // avenant 09 : trois variantes par Rang, A, B et C, la même voie (une au choix)
     expect(cendre.variantes.map((x) => x.lettre)).toEqual(['A', 'B', 'C', 'A', 'B', 'C', 'A', 'B', 'C', 'A', 'B', 'C']);
     expect(cendre.variantes.filter((x) => x.lettre === 'A').map((x) => x.texte)).toEqual([
-      'Gagner l’Épreuve du quartier de la Cendre (trois victoires d’affilée ; une variante au choix) ; ou la trouver en ville, en Promenade libre',
-      'Gagner la Joute de la maison de la Cendre (une variante au choix) ; ou la trouver en ville, en Promenade libre',
-      'Battre Tessa, cadette de la Cendre (une variante au choix) ; ou la trouver en ville, en Promenade libre',
-      'Battre Kaï, la Braise du quai, bras droit de la Cendre (une variante au choix) ; ou la trouver en ville, en Promenade libre',
+      'Gagner l’Épreuve du quartier de la Cendre (trois victoires d’affilée ; une variante au choix) ; ou la trouver en ville',
+      'Gagner la Joute de la maison de la Cendre (une variante au choix) ; ou la trouver en ville',
+      'Battre Tessa, cadette de la Cendre (une variante au choix) ; ou la trouver en ville',
+      'Battre Kaï, la Braise du quai, bras droit de la Cendre (une variante au choix) ; ou la trouver en ville',
     ]);
     for (let i = 0; i < 12; i += 3) expect(new Set(cendre.variantes.slice(i, i + 3).map((x) => x.texte)).size).toBe(1);
     expect(cendre.signature.texte).toBe('Battre Bran, le Premier Feu, chef de la Cendre');
@@ -135,7 +135,7 @@ describe('M10-C — écran Collection (vue dérivée du registre)', () => {
     expect(v.compte.total).toBe(4 * 17);
     expect(v.familles[0]!.variantes).toHaveLength(12);
     // une variante de l'identité possédée : les deux autres se gagnent en revanche (ou au titre)
-    expect(astre.variantes.find((x) => x.lettre === 'B' && CATALOG[x.id]!.rank === 3)!.texte).toBe(`Battre de nouveau ${figureDe('Astre', 'cadet').nom} (revanche), ou remporter le Championnat ; ou la trouver en ville, en Promenade libre`);
+    expect(astre.variantes.find((x) => x.lettre === 'B' && CATALOG[x.id]!.rank === 3)!.texte).toBe(`Battre de nouveau ${figureDe('Astre', 'cadet').nom} (revanche), ou remporter le Championnat ; ou la trouver en ville`);
     expect(v.neutres.map((n) => n.dansDeck)).toEqual([3, 3, 3, 3]);
     for (const g of e.registre) expect(origineGain(g)).not.toBe(g.source);
   });

@@ -96,7 +96,7 @@ export function vueCollection(e: AventureEtat): VueCollection {
       const une = ids.some((id) => gain(`variante:${id}`));
       return ids.map((id) => {
         const g = gain(`variante:${id}`);
-        return { id, possedee: !!g, dansDeck: deck.has(id), texte: g ? origineGain(g) : tr('{voieVariante} ; ou la trouver en ville, en Promenade libre', { voieVariante: voieVariante(id, une) }), lettre: variantLetter(CATALOG[id]!) ?? undefined };
+        return { id, possedee: !!g, dansDeck: deck.has(id), texte: g ? origineGain(g) : tr('{voieVariante} ; ou la trouver en ville', { voieVariante: voieVariante(id, une) }), lettre: variantLetter(CATALOG[id]!) ?? undefined };
       });
     });
     const gs = gain(`signature:${f}`);
