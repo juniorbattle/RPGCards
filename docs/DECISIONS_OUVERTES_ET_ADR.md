@@ -1,12 +1,11 @@
 # Décisions ouvertes
 
-**Au 2026-12-24 (passe 254).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
+**Au 2026-12-25 (passe 255).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
 
 ## À trancher
 
 | Sujet | Où |
 |---|---|
-| Contrat de l'aventure §5 (a) : le duel pour une carte gardée ne donne pas de PV (phrase proposée) | `docs/m19/04_LES_CARTES_GARDEES.md` §4 |
 | Son 16 bits (M15) : avant ou après la 1.0 ; jamais sans écoute comparée | `docs/m15/01_SON_16_BITS.md`, ADR 047 amendement 3 |
 | Décor : alléger le voile et la brume des rangs profonds ; épaisseur des façades | ADR 050 |
 

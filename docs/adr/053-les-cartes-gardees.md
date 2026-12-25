@@ -11,7 +11,7 @@ rue aux chapitres I et II, cadet ensuite. La sauvegarde retient la carte annonc�
 **Options écartées.** Garder des cartes à ramasser (plus de défi) ; retirer les dix points (la ville perd une raison de s'y arrêter).
 
 **Conséquences.** Dix duels facultatifs de plus, tous disponibles après une défaite. Après le titre, qui donne toutes les variantes, plus rien ne
-brille. `contracts/10` §5 (a) reste à accorder.
+brille. `contracts/10` §5 (a) le dit (2026-12-25).
 
 **Vérifications.** Mesure IA contre IA avant et après ; tests (`test/m16.test.ts`) ; parcours de la carte et pilote aux réglages d'un joueur.
 

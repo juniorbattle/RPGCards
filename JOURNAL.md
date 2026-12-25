@@ -3,13 +3,13 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 254 — les cartes de la ville se gagnent en duel.
+**Dernière passe :** 255 — contrat de l'aventure accordé aux cartes gardées.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
 ## À reprendre
 
-0. **Carte d’aventure** (passes 249 à 254, `docs/m19/`, ADR 052 et 053) : seul mode du joueur ; les cartes qui brillent se gagnent en duel. Le code de la marche se retire au nettoyage. **En attente du responsable :** la phrase de `contracts/10` §5 (a) (`docs/m19/04` §4).
+0. **Carte d’aventure** (passes 249 à 254, `docs/m19/`, ADR 052 et 053) : seul mode du joueur ; les cartes qui brillent se gagnent en duel. Le code de la marche se retire au nettoyage.
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Il porte désormais sur le jeu par la carte.
 2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
@@ -4095,3 +4095,10 @@ Mettre aussi à jour les sections globales « À reprendre » et « Principes à
 - **[OK] Vérifié :** `tsc`, 1 071 tests, 0 texte sans traduction, construction ; `m19-carte-recit` 37/37, `m19-carte-quai` 58/58, `m16-chasse` 28/28 ; pilote aux réglages d'un joueur : une carte gardée disputée et gagnée, console vide, aucun changement d'écran sans voile.
 - **[~] Limites :** la carte en jeu n'est jouée que dans environ six duels sur dix (pioche) ; après le titre, qui donne toutes les variantes, plus rien ne brille ; anglais et plaisir de jeu au test complet.
 - **[?] En attente :** phrase de `contracts/10` §5 (a), non versée sans accord.
+
+## Passe 255 — contrat de l'aventure accordé aux cartes gardées — 2026-12-25
+
+**Accord du responsable :** « Oui, ajoute », sur la phrase proposée pour `contracts/10` §5 (a).
+
+- **[OK] Contrat :** le duel pour une carte gardée ne donne que la carte, pas de PV. Contrat 4 de M19, ADR 053 et décisions ouvertes accordés.
+- **[OK] Vérifié :** `tsc`, 1 071 tests, construction. Aucun changement du jeu.

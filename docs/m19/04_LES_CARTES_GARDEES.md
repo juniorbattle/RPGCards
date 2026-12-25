@@ -43,7 +43,7 @@ Avant, sept cartes sur dix se ramassaient sans duel ; ces pourcentages « avant 
 - La mesure compare des IA ; elle ne dit rien du plaisir de jeu, à juger au test complet.
 - Les images des sept nouvelles personnes reprennent des silhouettes provisoires de la ville.
 
-## 4. Contrat de l'aventure : une phrase à accorder (en attente)
+## 4. Contrat de l'aventure : approuvé et versé (2026-12-25, « Oui, ajoute »)
 
-`contracts/10` §5 (a) donne +3 PV pour tout « gain au registre ». Proposition, à approuver avant d'être versée : « … un duel de la trame, ou un
-gain au registre, **sauf le duel pour une carte gardée, qui ne donne que la carte**. »
+`contracts/10` §5 (a) donnait +3 PV pour tout « gain au registre ». Il dit désormais : « … un duel de la trame, ou un gain au registre, **sauf le
+duel pour une carte gardée, qui ne donne que la carte**. »

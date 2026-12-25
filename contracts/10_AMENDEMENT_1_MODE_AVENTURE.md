@@ -2,6 +2,7 @@
 
 **Statut : FIGÉ / APPROUVÉ** par le responsable le 2026-12-22 (« J'approuve »), point 5 (b) compris. Proposé le 2026-12-22 (passe 246), versé à la passe 247.
 §2, dernier point, remplacé le 2026-12-23 (« J'approuve », passe 252) : la carte est le seul mode de l'aventure (ADR 052).
+§5 (a), exception des cartes gardées ajoutée le 2026-12-25 (« Oui, ajoute », passe 255, ADR 053).
 Il prime sur les passages du contrat 06 qu'il modifie ; le reste du contrat 06 ne change pas.
 
 **Pourquoi.** Le contrat 06 date du 2026-10-20. Le responsable a pris depuis des décisions qui le contredisent, déjà appliquées dans le jeu. Cet
@@ -35,7 +36,7 @@ Cendre : une variante Cendre IV équipée. Voile : au moins deux variantes Voile
 ## 5. Points de vie du joueur (AV-08) — fiche de clôture, B3
 
 - **(a)** +3 PV, sans plafond, seulement pour une **victoire qui apporte quelque chose** : la première contre une rencontre, un duel de la trame, ou un gain
-  au registre. Ni défaite, ni abandon, ni revanche sans gain. Remplace « à chaque combat ».
+  au registre, **sauf le duel pour une carte gardée, qui ne donne que la carte**. Ni défaite, ni abandon, ni revanche sans gain. Remplace « à chaque combat ».
 - **(b)** Dans une Épreuve, chacun des trois adversaires compte **une seule fois**, même si la série est à recommencer.
 
 ## 6. Sauvegarde (AV-09)
