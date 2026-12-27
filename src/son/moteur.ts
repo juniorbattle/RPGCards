@@ -196,6 +196,8 @@ export function creerMoteurSon(search = typeof location !== 'undefined' ? locati
     rival: (d, t) => { for (const f of [196, 198.5, 147]) ton(d, t, f, 'sawtooth', 0.55, 0.07, { attaque: 0.03 }); ton(d, t, 80, 'sine', 0.5, 0.5, { vers: 50 }); return 0.6; },
     voyage: (d, t) => { souffle(d, t, 0.6, 'bandpass', 300, 1.2, 0.18, 1200); return 0.6; },
     gain: (d, t) => { [784, 988, 1175].forEach((f, i) => ton(d, t + i * 0.07, f, 'sine', 0.5, 0.14)); ton(d, t + 0.21, 1568, 'triangle', 0.6, 0.08); return 0.8; },
+    // M20 : une carte qui se brise : un coup sourd, un éclat de verre, des débris qui tintent en retombant
+    brise: (d, t) => { ton(d, t, 72, 'sine', 0.6, 0.85, { vers: 34 }); souffle(d, t, 0.34, 'highpass', 2600, 0.7, 0.42); souffle(d, t + 0.02, 0.8, 'bandpass', 5200, 1.4, 0.16); [2637, 3520, 2093, 3951, 3136, 2349].forEach((f, i) => ton(d, t + 0.05 + i * 0.075 + (i % 2) * 0.03, f, 'sine', 0.22, 0.05 - i * 0.005)); return 1; },
     // M12 : montée brève et scintillante (un effet agit), choc sourd (annulé), cloche grave et quinte (sceau), deux notes voilées (regard privé)
     activation: (d, t) => { ton(d, t, 330, 'triangle', 0.32, 0.16, { vers: 990, attaque: 0.02 }); [1319, 1760].forEach((f, i) => ton(d, t + 0.16 + i * 0.06, f, 'sine', 0.3, 0.07)); souffle(d, t, 0.25, 'bandpass', 1800, 1.2, 0.1, 5200); return 0.5; },
     annule: (d, t) => { ton(d, t, 140, 'sine', 0.3, 0.6, { vers: 60 }); souffle(d, t, 0.12, 'lowpass', 900, 0.8, 0.4); ton(d, t + 0.03, 233, 'square', 0.12, 0.05, { vers: 180 }); return 0.32; },

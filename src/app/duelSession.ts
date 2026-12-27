@@ -57,6 +57,11 @@ export interface DuelSessionOptions {
    * tout (`non` : leçon finie).
    */
   suite?: (c: Controller) => 'auto' | 'clic' | 'non';
+  /**
+   * M20 (ADR 054) : le Clash qui finit le duel est mis en scène (coup final), et l'image tient jusqu'à `dispose` ;
+   * l'enveloppe la couvre de noir avant de passer au résultat. Absent : fin d'avant (leçons, duel direct de la QA).
+   */
+  finale?: boolean;
 }
 
 export class DuelSession {
@@ -141,8 +146,16 @@ export class DuelSession {
     // Scène du Clash : hôte HORS de #app (les re-rendus du plateau n’interrompent jamais l’animation).
     let stageHost = document.getElementById('stage');
     if (!stageHost) { stageHost = document.createElement('div'); stageHost.id = 'stage'; document.body.append(stageHost); }
-    const stage = new ClashStage(stageHost, { artSeed: params.artSeed, rivalName: o.personality.name, reduced: () => params.reducedMotion, freeze: () => params.freeze, pace: () => c.paceFactor() });
+    const stage = new ClashStage(stageHost, { artSeed: params.artSeed, rivalName: o.personality.name, reduced: () => params.reducedMotion, freeze: () => params.freeze, pace: () => c.paceFactor(),
+      finale: () => c.finale, salle: () => document.getElementById('arena'),
+      onEclat: (perdant, gagnante) => {
+        if (c.disposed) return;
+        son().jouer('brise');
+        if (!params.reducedMotion) o.arena?.fx({ type: 'finale', side: perdant, family: cardDef(gagnante).family });
+      },
+    });
     this.stage = stage;
+    c.finale = !!o.finale && !params.freeze;
     c.onMotion((m) => {
       if (m.type === 'begin') stage.begin(m.script);
       else if (m.type === 'step') stage.step(m.step);
@@ -189,6 +202,9 @@ export class DuelSession {
     render();
     if (params.qa) this.exposeQa();
   }
+
+  /** M20 : le coup final tient l'image (rien à attendre de plus avant le noir). */
+  get enFinale(): boolean { return this.stage.enFinale; }
 
   /** Re-rendu complet du plateau (fusionné si un pointeur est enfoncé). */
   readonly render: () => void;

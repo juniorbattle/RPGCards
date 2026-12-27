@@ -110,6 +110,11 @@ export class ExpressionDirector {
     return out;
   }
 
+  /** M20 : le coup qui finit le duel (fait public) : l'impact se lit sur le visage tout de suite, avant le verdict. */
+  coupFinal(recu: boolean): Expression {
+    return recu ? this.x('pained', 1, 'table', 'recoil', 1.7, tr('reçoit le coup final')) : this.x('triumphant', 0.8, 'player', 'nod', 1.7, tr('porte le coup final'));
+  }
+
   /** Expression de repos selon la situation publique. */
   baseline(c: BaselineContext): Expression {
     if (c.phase === 'ENDED') return this.x(c.rivalHpRatio > 0 ? 'triumphant' : 'defeated', 0.7, c.rivalHpRatio > 0 ? 'player' : 'table', null, 0, tr('fin du duel'));

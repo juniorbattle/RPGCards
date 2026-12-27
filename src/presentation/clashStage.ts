@@ -10,6 +10,7 @@
  */
 import { cardEl } from './cardView';
 import type { ClashScript, MotionStep, Side } from './clashMotion';
+import { CoupFinal } from './coupFinal';
 import { cls, h } from './dom';
 import { STANCE_ICON, stanceBanner } from './stance';
 import { tr } from '../i18n';
@@ -23,6 +24,12 @@ export interface StageDeps {
   freeze(): boolean;
   /** Facteur de durée (normal 1, rapide 0,45). */
   pace(): number;
+  /** M20 : le coup final est mis en scène (sinon : la blessure ordinaire, puis les Primaires à la défausse). */
+  finale?(): boolean;
+  /** La salle en 3D, qui s'approche pendant le coup final. */
+  salle?(): HTMLElement | null;
+  /** L'instant où la carte vaincue se brise. */
+  onEclat?(perdant: Side, gagnante: string): void;
 }
 
 type Step = Exclude<MotionStep, null>;
@@ -50,11 +57,19 @@ export class ClashStage {
   private removeTimer = 0;
   private leaveAt = 0;
   private leaveMs = 0;
+  /** M20 : le coup final en scène ; il tient l'image jusqu'à `stop()` (l'enveloppe le couvre d'abord de noir). */
+  private final: CoupFinal | null = null;
+  private preparation = 0;
 
   constructor(private host: HTMLElement, private deps: StageDeps) {}
 
   get active(): boolean {
     return !!this.root;
+  }
+
+  /** M20 : le coup final a été montré ; l'image tient, il n'y a plus rien à attendre avant la suite. */
+  get enFinale(): boolean {
+    return !!this.final?.frappee;
   }
 
   /**
@@ -79,7 +94,7 @@ export class ClashStage {
     for (let i = 0; i <= idx; i++) {
       const s = ORDER[i]!;
       if (this.done.has(s)) continue;
-      this.finishRunning();
+      if (!this.enFinale) this.finishRunning();
       this.done.add(s);
       this.stepAnims = [];
       this.run(s, i < idx);
@@ -95,6 +110,9 @@ export class ClashStage {
   /** Arrêt immédiat (Passer, saut, nouvelle phase) : aucun clone ne subsiste. */
   stop(): void {
     window.clearTimeout(this.removeTimer);
+    window.clearTimeout(this.preparation);
+    this.final?.arreter();
+    this.final = null;
     for (const a of this.anims) a.cancel();
     this.anims = [];
     this.root?.remove();
@@ -216,6 +234,8 @@ export class ClashStage {
       if (sh) this.anim(sh, [{ opacity: 0 }, { opacity: 0 }], 1, { instant: true });
     }
     this.anim(F.verdict, [{ opacity: 0 }, { opacity: 0 }], 1, { instant: true });
+    // M20 : pendant que les cartes se font face, rien ne bouge : c'est là que le coup final se peint, sans accroc
+    if (sc.finalBlow && !instant && this.deps.finale?.()) this.preparation = window.setTimeout(() => this.preparerFinal(), 980 * this.deps.pace());
   }
 
   // --- Impact : chorégraphie selon l’issue RÉSOLUE par le moteur -----------------------------------
@@ -404,6 +424,7 @@ export class ClashStage {
   private damage(instant: boolean): void {
     const sc = this.script!;
     const P = this.parts!;
+    if (sc.finalBlow && !instant && this.deps.finale?.()) { this.preparerFinal(); this.final!.frapper(); return; }
     for (const s of SIDES) {
       if (sc.actors[s].damageTaken <= 0) continue;
       const p = P[s];
@@ -413,9 +434,30 @@ export class ClashStage {
     }
   }
 
+  /** M20 (ADR 054) : le Clash qui finit le duel ; la scène du coup final est peinte d'avance, une seule fois. */
+  private preparerFinal(): void {
+    window.clearTimeout(this.preparation);
+    const sc = this.script;
+    const G = sc?.finalBlow;
+    if (this.final || !this.root || !sc || !G) return;
+    const P = this.parts!;
+    const F = this.fx!;
+    const L: Side = G === 'me' ? 'opp' : 'me';
+    const camp = (s: Side) => ({ slot: P[s].slot, body: P[s].body, wrap: P[s].wrap, dmg: P[s].dmg, defId: sc.actors[s].defId });
+    this.final = new CoupFinal({
+      root: this.root!, gagnant: camp(G), perdant: camp(L), effacer: [F.vs, F.verdict, F.backdrop, F.flash, F.ring, F.ring2],
+      victoire: G === 'me', degats: sc.actors[L].damageTaken, tour: sc.turn, artSeed: this.deps.artSeed,
+      reduit: this.still(), rythme: this.deps.pace(), salle: this.deps.salle?.() ?? null,
+      anim: (el, kf, dur, o) => this.anim(el, kf, dur, o),
+      onEclat: () => this.deps.onEclat?.(L, sc.actors[G].defId),
+    });
+  }
+
   // --- Nettoyage : les DEUX Primaires rejoignent la défausse (même la gagnante) ----------------------
 
   private cleanup(instant: boolean): void {
+    // M20 : après un coup final, rien ne part à la défausse : la carte gagnante tient l'image jusqu'au noir
+    if (this.final?.frappee) { this.final.triomphe(); return; }
     const P = this.parts!;
     const F = this.fx!;
     const quick = instant || this.still();

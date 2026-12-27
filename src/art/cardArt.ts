@@ -11,6 +11,7 @@ import { cardDef, type CardDef, type Family } from '../game/catalog/cards';
 import { hashString, makeRng } from '../game/engine/rng';
 import { drawEffectMotif } from './cardMotifs';
 import { drawEmblem } from './emblems';
+import { peindreAgrandi } from './motifTools';
 import { FAMILY_PALETTE } from './palette';
 
 export const ART_W = 240;
@@ -380,6 +381,17 @@ export function paintCardArtUrl(defId: string, artSeed: number, v: ArtVersion = 
   const { c, ctx } = canvas(ART_W, ART_H);
   drawCardArt(ctx, defId, artSeed, v);
   return c.toDataURL('image/png');
+}
+
+/**
+ * M20 : la même illustration, peinte `k` fois plus grande, pour une carte montrée en grand (carte gagnée, choix d'une
+ * variante) : même tirage, mêmes tracés, sans l'agrandissement flou d'une petite image. Toile neuve à chaque appel.
+ */
+export function cardArtGrande(defId: string, artSeed: number, k = 2.5): HTMLCanvasElement {
+  const { c, ctx } = canvas(Math.round(ART_W * k), Math.round(ART_H * k));
+  ctx.scale(k, k);
+  peindreAgrandi(k, () => drawCardArt(ctx, defId, artSeed));
+  return c;
 }
 
 export function cardArtUrl(defId: string, artSeed: number): string {

@@ -5,6 +5,7 @@
  */
 import { installVilleStyles } from '../ville/ui';
 import { STYLES_CINEMA } from './cinema';
+import { STYLES_FINALE } from './finaleStyles';
 
 let done = false;
 
@@ -298,7 +299,7 @@ export function installAventureStyles(): void {
 .av-collection-registre .av-registre, .av-registre.large { columns: 2; }
 .av-quete ul { list-style: none; padding-left: 0; margin: 2px 0; } .av-quete li.faite { color: #b8e6a0; }
 .av-tech { display: grid; place-items: center; width: 74px; height: 104px; border-radius: 6px; border: 1px solid #e2c48a; background: #1a1622; color: #ffe7b0; font-size: 12px; text-align: center; }
-.av-tech b { font: 700 11px/1 system-ui, sans-serif; color: #cfc3ac; text-transform: uppercase; } .av-tech span { font: 700 14px/1.2 Georgia, serif; }
+.av-tech > i { display: none; } .av-tech b { font: 700 11px/1 system-ui, sans-serif; color: #cfc3ac; text-transform: uppercase; } .av-tech span { font: 700 14px/1.2 Georgia, serif; }
 .av-resultat .av-h1 { font-size: clamp(30px, min(3.4vw, 5.2vh), 56px); }
 .av-resultat.av-accroche { margin-bottom: 1.6vh; }
 @media (min-width: 1600px) and (min-height: 960px) { .av-titre.av-resultat { zoom: 1.2; } }
@@ -462,6 +463,6 @@ export function installAventureStyles(): void {
 @keyframes av-retourne { 0% { transform: rotateY(180deg) scale(0.6); opacity: 0; } 45% { opacity: 1; } 100% { transform: rotateY(0) scale(1); opacity: 1; } }
 @keyframes av-halo { 0%, 100% { transform: scale(0.94); opacity: 0.8; } 50% { transform: scale(1.06); opacity: 1; } }
 .av-decouverte.calme .av-decouverte-carte, .av-decouverte.calme .av-decouverte-halo { animation: none; }
-${STYLES_CINEMA}`
+${STYLES_CINEMA}${STYLES_FINALE}`
   document.head.append(s);
 }

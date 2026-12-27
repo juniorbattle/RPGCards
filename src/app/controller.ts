@@ -25,6 +25,7 @@ import { BEAT_ORDER, buildResolutionBeats, hpAfterBeat, hpBeforeSequence, resolu
 import { buildActivations, type Activation } from '../presentation/activations';
 import type { AppParams } from './params';
 import type { Scenario } from './scenarios';
+import { TEMPS_FINALE } from '../presentation/finale';
 import { tn, tr } from '../i18n';
 
 export type DropKey = 'primary' | 'slot0' | 'slot1' | 'hand';
@@ -377,7 +378,21 @@ export class Controller {
     return this.reached('interference');
   }
 
+  /** M20 (ADR 054) : le coup final est mis en scène (posé par la session ; jamais en gel ni au rythme instantané). */
+  finale = false;
+
+  /** Un Clash qui finit le duel, blessure comprise : ses temps suivent la mise en scène du coup final. */
+  private get enFinale(): boolean {
+    const q = this.seq;
+    return this.finale && !this.params.freeze && this.params.pace !== 'instant' && !!q?.script?.finalBlow && q.beats.some((b) => b.kind === 'damage');
+  }
+
   private beatDelay(b: Beat): number {
+    if (this.enFinale) {
+      if (b.kind === 'damage') return TEMPS_FINALE.coup * this.paceFactor();
+      if (b.kind === 'victory') return TEMPS_FINALE.tenue * this.paceFactor();
+      if (b.kind === 'destination' || b.kind === 'insight') return TEMPS_FINALE.muet;
+    }
     const base = b.kind === 'rank' || b.kind === 'outcome' ? 1700 : b.kind === 'damage' || b.kind === 'overtime' || b.kind === 'victory' ? 1500 : 1150;
     return base * this.paceFactor();
   }
@@ -398,7 +413,11 @@ export class Controller {
       for (const e of b.events) q.hidden.delete(e.seq);
       this.playFx(b.events);
       this.jouerSons(b.events, q.hp);
-      this.pushReactions(this.expr.observe(b.events));
+      // M20 : au coup final, le rival réagit au coup, puis au verdict ; rien de ce qui attendait ne passe avant
+      const final = this.enFinale && (b.kind === 'damage' || b.kind === 'victory');
+      if (final) { window.clearTimeout(this.exprTimer); this.exprTimer = 0; this.exprQueue = []; }
+      if (this.enFinale && b.kind !== 'victory' && this.reached('damage')) { if (b.kind === 'damage') this.pushReactions([this.expr.coupFinal(q.script!.finalBlow === 'me')]); }
+      else this.pushReactions(this.expr.observe(b.events));
       // Chorégraphie du Clash : émise AVANT la mise à jour du plateau (les cartes quittent leurs cases).
       const step = stepForBeat(b.kind);
       if (step) this.motionFn?.({ type: 'step', step });
@@ -671,7 +690,8 @@ export class Controller {
           this.arena?.fx({ type: 'overtime' });
           break;
         case 'victory':
-          this.arena?.fx({ type: 'victory', side: rel(d.winner) });
+          // M20 : après un coup final, la lumière vient de la carte gagnante, pas de la table
+          if (!this.enFinale) this.arena?.fx({ type: 'victory', side: rel(d.winner) });
           break;
       }
     }

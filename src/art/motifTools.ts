@@ -30,11 +30,18 @@ export function halo(ctx: Ctx, x: number, y: number, r: number, color: string, a
   ctx.fill();
 }
 
+/** M20 : une grande illustration est peinte à l'échelle ; le flou d'une ombre, lui, ne suit pas l'échelle du contexte. */
+let agrandi = 1;
+export function peindreAgrandi(k: number, peindre: () => void): void {
+  agrandi = k;
+  try { peindre(); } finally { agrandi = 1; }
+}
+
 /** Trace avec une lueur (ombre portée colorée, sans décalage). */
 export function glow(ctx: Ctx, color: string, blur: number, draw: () => void): void {
   ctx.save();
   ctx.shadowColor = color;
-  ctx.shadowBlur = blur;
+  ctx.shadowBlur = blur * agrandi;
   draw();
   ctx.restore();
 }

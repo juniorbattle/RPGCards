@@ -502,3 +502,15 @@
 #shell .sh-home-item.primary .ico { border-radius: 2px; color: var(--lqv-or-clair); background: #1a1408; }
 #shell .sh-home-item.compact { border-radius: 2px; }
 #shell .sh-home-item.compact .lbl { font-family: Georgia, serif; }
+
+/* M20 (ADR 054) : le rideau noir de l'aventure (`src/aventure/rideau.ts`), ici entre le coup final et le résultat */
+.ville-fade { position: fixed; inset: 0; z-index: 2950; pointer-events: none; background: #04060c; opacity: 0; transition: opacity 0.28s cubic-bezier(0.45, 0, 0.55, 1); }
+.ville-fade.in { opacity: 1; pointer-events: auto; }
+.ville-fade.plein { opacity: 1; transition: none; }
+/* M20 : à la première victoire du Duel standard, la récompense prenait trois rangées et poussait les boutons sous le bord */
+@media (max-height: 860px) {
+  .sh-effects .sh-reward-row { gap: 0.5rem; }
+  .sh-reward { width: 64px; }
+  .card.sh-reward-card { --card-w: 60px; --card-h: 84px; --radius: 5px; }
+  .sh-reward-tech { width: 60px; height: 84px; }
+}

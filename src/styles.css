@@ -612,6 +612,40 @@ button { font: inherit; color: inherit; }
 }
 
 /* ==========================================================================
+   M20 (ADR 054) — le coup final : la carte vaincue se brise, la gagnante s’avance seule
+   ========================================================================== */
+#app > :is(.hand, .inspector, .tools, .phasebar, .tip, .bilan-line, .board, .decision) { transition: opacity 0.35s ease; }
+.en-finale #app > :is(.hand, .inspector, .tools, .phasebar, .tip, .bilan-line, .board, .decision) { opacity: 0; pointer-events: none; }
+.clash-stage.cf { will-change: transform; }
+/* sombre partout, sauf autour du rival et de la carte : son visage reste lisible au-dessus d’elle */
+.cf-nuit, .cf-froid { position: absolute; inset: -4%; opacity: 0; }
+.cf-nuit { background: radial-gradient(ellipse 46% 64% at 50% 40%, rgba(5, 4, 10, 0.12), rgba(5, 4, 10, 0.55) 62%, rgba(5, 4, 10, 0.86) 100%); }
+.cf-froid { background: linear-gradient(180deg, rgba(16, 22, 40, 0.5), rgba(10, 13, 24, 0.72)); }
+.cf-halo, .cf-rais, .cf-embleme { position: absolute; left: 50%; top: var(--cfy, 54.5%); transform: translate(-50%, -50%); opacity: 0; }
+.cf-halo { width: 92vh; height: 92vh; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--cfc) 62%, transparent) 0%, color-mix(in srgb, var(--cfc) 26%, transparent) 30%, transparent 68%); }
+.cf-halo.froid { background: radial-gradient(circle, color-mix(in srgb, var(--cfc) 34%, transparent) 0%, color-mix(in srgb, var(--cfc) 12%, transparent) 34%, transparent 66%); }
+.cf-rais { width: 150vh; height: 150vh; }
+.rais > canvas { display: block; width: 100%; height: 100%; animation: rais-tourne 46s linear infinite; }
+@keyframes rais-tourne { to { transform: rotate(360deg); } }
+.cf-embleme { width: 74vh; height: 74vh; color: var(--cfc); }
+.cf-embleme svg { width: 100%; height: 100%; display: block; }
+.cf-fentes { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.cf-fentes svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cf-fentes path { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: bevel; stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: none; }
+.cf-fentes path.fin { stroke-width: 0.9; stroke: #fff3d6; }
+.cf-eclats { position: absolute; left: 0; top: 0; width: var(--cs-w); height: var(--cs-h); perspective: 900px; }
+.cf-eclat { position: absolute; will-change: transform, opacity; }
+.cf-nombre { position: absolute; z-index: 5; opacity: 0; font: 900 clamp(64px, 17vh, 190px)/1 Georgia, serif; letter-spacing: -0.03em; color: #fff; -webkit-text-stroke: 0.035em #7a1208; paint-order: stroke fill; text-shadow: 0 0 0.16em #ff4a2c, 0 0 0.42em rgba(255, 60, 30, 0.75), 0 0.05em 0.09em #000; white-space: nowrap; }
+.cf-eclair { position: absolute; width: 90vh; height: 90vh; margin: -45vh 0 0 -45vh; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(255, 236, 196, 0.6) 22%, color-mix(in srgb, var(--cfc) 32%, transparent) 46%, transparent 70%); }
+.cf-taille { position: absolute; width: 0; height: 0; transform: rotate(-27deg); }
+.cf-perd .cf-taille { transform: rotate(27deg); }
+.cf-taille > i { position: absolute; left: -62vh; top: -0.6vh; width: 124vh; height: 1.2vh; opacity: 0; border-radius: 50%; background: linear-gradient(90deg, transparent, var(--cfc) 22%, #fff 50%, var(--cfc) 78%, transparent); box-shadow: 0 0 2.6vh color-mix(in srgb, var(--cfc) 80%, transparent); }
+.cf-onde { position: absolute; width: 44vh; height: 44vh; margin: -22vh 0 0 -22vh; border-radius: 50%; opacity: 0; border: 0.7vh solid color-mix(in srgb, var(--cfc) 60%, #fff); box-shadow: 0 0 3vh var(--cfc), inset 0 0 3vh color-mix(in srgb, var(--cfc) 60%, transparent); }
+.cf-onde.cf-or { border-color: #ffeab4; border-width: 0.4vh; }
+.poussiere { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cf-gagne .cs-cardwrap .card, .cf-perd .cs-cardwrap .card { transition: none; }
+
+/* ==========================================================================
    M12 (contrat 2, ADR 045) — temps forts des activations : premier plan au centre (copies, Web Animations API)
    ========================================================================== */
 #activations { position: fixed; inset: 0; z-index: 3; pointer-events: none; }

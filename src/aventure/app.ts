@@ -66,6 +66,10 @@ import { consigneVille, numeroChapitre, proximiteFanal, REPOS_VILLE_S, roleDuelA
 import { CONTRAINTE_JOUTE, famillesDominantes, manche, ouvertChampionnat, statutEpreuve, statutFinale, statutJoute, statutPoule, varianteDe } from './competitions';
 import { CATALOG_AVENTURE, MagasinAventure, nouvelleSauvegarde, verifierDuel, type AventureSave, type DuelAventure } from './sauvegarde';
 import { installAventureStyles } from './styles';
+import { finalePermise, TEMPS_FINALE } from '../presentation/finale';
+import { prechaufferFinale } from '../presentation/prechauffe';
+import { techniqueSeal } from '../presentation/effectIcons';
+import { aReveler, carteEnGrand, compter, decorResultat, motResultat, Revelation } from './revelation';
 import { installerInfobulles, info, pastille } from './infobulle';
 import { aJouer, arriveeAJouer, cadreDialogue, cadreGroupe, CARTONS_CHAPITRE, cinePermise, DUREES, ecrireCine, ecrireMouvementReduit, lireMouvementReduit, estChapitreCarton, LIGNES_LIEU, lireCine, plansAffiliation, plansArrivee, plansArriveeRecit, plansChapitre, plansChef, plansEmissaire, plansGuetteur, plansKaiPrologue, plansRival, plansTitre, type CadreDialogue, type CinematiqueId } from './cinematiques';
 import { Bandes, Cinema, type FonduCinema } from './cinema';
@@ -263,6 +267,10 @@ export class AventureApp {
     // `.reduced *` (styles.css) coupe toute transition : posée au lancement d'après le système (main.ts), elle suit ici l'aventure
     document.documentElement.classList.toggle('reduced', this.params.reducedMotion);
   }
+  /** M20 (ADR 054) : la fin d'un duel mise en scène (coup final, mot du résultat, carte gagnée en grand). */
+  private readonly finale = finalePermise(location.search);
+  /** M20 : ce que l'écran de fin laisse tourner (poussière, révélation), arrêté dès qu'un autre écran le remplace. */
+  private quitterFin: (() => void) | null = null;
   get etat() { return this.save!.etat; }
 
   // ------------------------------------------------------------------ sauvegarde
@@ -303,6 +311,8 @@ export class AventureApp {
   /** Monte un écran de l'enveloppe, en fondu enchaîné sur le précédent ; sous le noir, directement. */
   private ecranShell(cls: string, ...content: HTMLElement[]): void {
     const host = this.d.shellHost;
+    this.quitterFin?.();
+    this.quitterFin = null;
     const enchaine = !host.hidden && host.childElementCount > 0 && !host.classList.contains('scr-ville') && !this.rideau.noir && !this.sansMouvement;
     if (enchaine) fantomeEcran(host);
     host.hidden = false;
@@ -2465,11 +2475,14 @@ export class AventureApp {
       // M13 : le rôle musical de la rencontre (Kaï, Championnat, Finale, Maison, duel ordinaire)
       musique: roleDuelAventure(prevu.rencontre, prevu.personnalite.id),
       lieu: prevu.venue,
+      finale: this.finale,
     });
     this.live = { session, duel, prevu };
     this.pointDeSauvegarde(id, session.controller);
-    if (this.sansMouvement) this.rideau.ouvrir();
-    else requestAnimationFrame(() => requestAnimationFrame(() => this.rideau.ouvrir()));
+    // M20 : au premier duel, les effets du coup final se préparent sous le noir
+    const pret = this.finale && this.rideau.noir ? prechaufferFinale(this.params.artSeed) : null;
+    if (this.sansMouvement) { if (pret) void pret.then(() => this.rideau.ouvrir()); else this.rideau.ouvrir(); return; }
+    void (pret ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => this.rideau.ouvrir())));
   }
 
   private pointDeSauvegarde(id: string, c: Controller): void {
@@ -2611,7 +2624,8 @@ export class AventureApp {
     // le plateau reste à l'écran : le dernier coup respire, puis le noir, et l'écran suivant se monte derrière lui (tout est déjà écrit)
     const sortir = (ecran: () => void) => {
       const aller = () => this.fondre(() => { live.session.dispose(); this.d.app.hidden = true; ecran(); });
-      if (abandon || this.sansMouvement) aller(); else setTimeout(aller, FONDUS.finDuel);
+      // M20 : le coup final a déjà tenu son image
+      if (abandon || this.sansMouvement) aller(); else setTimeout(aller, live.session.enFinale ? TEMPS_FINALE.avantNoir : FONDUS.finDuel);
     };
     // Avenant 09 : la première victoire qui donne une variante la laisse choisir (A, B ou C). En QA, sans `?choix=1`, la
     // variante A est prise d'office (parcours d'avant l'avenant inchangés).
@@ -2631,21 +2645,26 @@ export class AventureApp {
     this.d.arena()?.setPaused(false);
     son().jouer('gain');
     const ident = CATALOG[ids[0]!]!;
-    this.ecranShell('scr-result av-scr',
-      h('section', { class: 'av-titre av-resultat av-ecran-choix', 'data-screen': 'av-choix' },
+    const decor = this.finale ? decorResultat(true, this.sansMouvement) : null;
+    const carteDuChoix = (id: string) => (this.finale
+      ? h('div', { class: 'av-choix-vol' }, h('div', null, h('div', { class: 'rev-face dos', 'aria-hidden': 'true' }, backEl(this.params.artSeed)), h('div', { class: 'rev-face devant' }, carteEnGrand(id, this.params.artSeed))))
+      : cardEl(id, { artSeed: this.params.artSeed, tag: 'div' }));
+    this.ecranShell('scr-result av-scr', ...(decor ? [decor.el] : []),
+      h('section', { class: `av-titre av-resultat av-ecran-choix${this.finale ? ' av-finale av-serre issue-victoire' : ''}`, 'data-screen': 'av-choix' },
         decouperTitre(prevu.titre).genre ? h('p', { class: 'av-surtitre' }, decouperTitre(prevu.titre).genre!) : null,
-        h('h1', { class: 'av-h1' }, tr('Victoire')),
+        this.finale ? motResultat(tr('Victoire')) : h('h1', { class: 'av-h1' }, tr('Victoire')),
         h('p', { class: 'av-trait' }, h('span', null, tr('contre'), ' ', h('b', null, decouperTitre(prevu.titre).adversaire))),
         h('div', { class: 'av-bilan-panneau' },
           h('h3', { class: 'av-choix-consigne' }, tr('Choisissez votre {name}', { name: ident.name }), pastille(ids.length > 2 ? tr('La variante choisie entre au registre et remplace la carte de base dans votre deck. Les deux autres se gagnent ensuite, en revanche ou au titre du Championnat.') : tr('La variante choisie entre au registre et remplace la carte de base dans votre deck. L’autre se gagne ensuite, en revanche ou au titre du Championnat.'))),
         h('div', { class: 'av-choix-cartes' }, ...ids.map((id, i) => {
           const d = CATALOG[id]!;
-          return h('div', { class: 'av-choix-carte', 'data-key': `av-choix-carte-${id}` },
-            cardEl(id, { artSeed: this.params.artSeed, tag: 'div' }),
+          return h('div', { class: 'av-choix-carte', 'data-key': `av-choix-carte-${id}`, style: `--k:${i}` },
+            carteDuChoix(id),
             h('b', null, h('span', { class: 'av-choix-lettre' }, 'ABC'[variantesIdentite(d.identity).indexOf(id)] ?? ''), d.effect ? EFFECTS[d.effect].name : d.name),
             h('small', null, d.effect ? EFFECT_SUMMARY[d.effect] : ''),
             bouton(tr('Prendre cette carte'), () => ok(id), `av-choix-${id}`, i === 0));
         })))));
+    this.quitterFin = decor ? () => decor.arreter() : null;
     this.rideau.ouvrir();
   }
 
@@ -2654,8 +2673,10 @@ export class AventureApp {
     this.ecran = 'resultat';
     // M13 : après le jingle de fin, l'écran de résultat joue le lounge
     son().musique.vouloir({ version: 'I-2' });
-    // M11-E : une carte gagnée s'entend (après le son de fin du duel)
-    if (r.gains.length) setTimeout(() => son().jouer('gain'), 900);
+    // M20 : les cartes gagnées à montrer en grand (pas celle que le joueur vient de choisir, ni un paquet de cartes)
+    const revelees = this.finale && !r.choisie ? aReveler(r.gains) : [];
+    // M11-E : une carte gagnée s'entend (après le son de fin du duel) ; révélée, au moment où elle se retourne
+    if (r.gains.length && !revelees.length) setTimeout(() => son().jouer('gain'), 900);
     this.d.arena()?.setStaging('portrait');
     this.d.arena()?.setPaused(false);
     const titre = ISSUE[r.issue];
@@ -2667,17 +2688,18 @@ export class AventureApp {
     const pvMonte = r.pv[1] > r.pv[0];
     const stat = (n: number, legende: string) => h('div', { class: 'av-stat' }, h('b', null, String(n)), h('span', null, legende));
     const cartes = r.gains.flatMap((g) => gainLegendes(g, this.params.artSeed));
-    this.ecranShell('scr-result av-scr',
-      h('section', { class: `av-titre av-resultat av-accroche issue-${r.issue}`, 'data-screen': 'av-resultat' },
+    const decor = this.finale && r.issue !== 'abandon' ? decorResultat(r.issue === 'victoire', this.sansMouvement) : null;
+    const pvApres = h('b', null, String(r.pv[1]));
+    const section = h('section', { class: `av-titre av-resultat av-accroche issue-${r.issue}${this.finale ? ` av-finale${prologue || cartes.length > 4 ? ' av-serre' : ''}${r.choisie ? ' av-deja' : ''}` : ''}${revelees.length ? ' en-attente' : ''}`, 'data-screen': 'av-resultat' },
         t.genre ? h('p', { class: 'av-surtitre' }, t.genre) : null,
-        h('h1', { class: 'av-h1' }, titre),
+        this.finale ? motResultat(titre) : h('h1', { class: 'av-h1' }, titre),
         h('p', { class: 'av-trait' }, h('span', null, tr('contre'), ' ', h('b', null, t.adversaire), t.detail ? ` · ${t.detail}` : '', ` · ${tn(r.turns, '{n} tour', '{n} tours')}`)),
         h('div', { class: 'av-bilan-panneau' },
           h('div', { class: 'av-bilan-cases' },
             h('div', { class: 'av-bilan-case' },
               h('h3', null, tr('Entraînement'), pastille(r.prevu.rencontre.startsWith('gardien:') ? tr('Ce duel met une carte en jeu, pas de PV.') : pvMonte ? tr('+{PV_PAR_COMBAT} PV pour une victoire qui apporte quelque chose : première contre cet adversaire, duel du récit ou carte gagnée.', { PV_PAR_COMBAT }) : r.issue === 'victoire' ? tr('Vos PV ne montent pas : vous aviez déjà vaincu cet adversaire, et ce duel n’apporte aucune carte.') : tr('Seule une victoire fait monter vos PV ; vous ne perdez rien.'))),
               h('p', { class: 'av-pv', 'data-key': 'av-pv' }, ...(pvMonte
-                ? [h('span', { class: 'av-pv-avant' }, String(r.pv[0])), h('span', { class: 'av-fleche', 'aria-label': tr('passent à') }, '→'), h('b', null, String(r.pv[1])), h('small', null, ' ', tr('PV'))]
+                ? [h('span', { class: 'av-pv-avant' }, String(r.pv[0])), h('span', { class: 'av-fleche', 'aria-label': tr('passent à') }, '→'), pvApres, h('small', null, ' ', tr('PV'))]
                 : [h('b', null, String(r.pv[0])), h('small', null, ' ', tr('PV'))])),),
             prologue ? h('div', { class: 'av-bilan-case', 'data-key': 'av-faits' },
               h('h3', null, tr('Ce que la foule a vu')),
@@ -2689,8 +2711,40 @@ export class AventureApp {
             h('h3', null, r.gains.length ? tr('Entre au registre') : tr('Récompense')),
             cartes.length ? h('div', { class: `av-gains${cartes.length > 8 ? ' nombreuses' : cartes.length <= 2 ? ' peu' : ''}` }, ...cartes) : h('p', { class: 'av-bilan-rien' }, tr('Aucune carte cette fois.'))),
           h('p', { class: 'av-bilan-note' }, note)),
-        h('div', { class: 'av-items' }, ...this.suitesResultat(r.prevu.rencontre, r.issue))));
+        h('div', { class: 'av-items' }, ...this.suitesResultat(r.prevu.rencontre, r.issue)));
+    this.ecranShell('scr-result av-scr', ...(decor ? [decor.el] : []), section);
+    const monter = (attente: number) => { if (pvMonte && this.finale && !this.sansMouvement) compter(pvApres, r.pv[0], r.pv[1], attente); };
+    if (revelees.length) this.reveler(revelees, section, decor, () => monter(500));
+    else {
+      this.quitterFin = decor ? () => decor.arreter() : null;
+      monter(r.choisie ? 700 : 1900);
+    }
     this.rideau.ouvrir();
+  }
+
+  /** M20 : la carte gagnée montrée en grand, puis rangée dans sa case ; le bilan attend qu'elle soit rangée. */
+  private reveler(cartes: ReturnType<typeof aReveler>, section: HTMLElement, decor: ReturnType<typeof decorResultat> | null, bilan: () => void): void {
+    const attente = [...section.querySelectorAll<HTMLElement>('.av-bilan-panneau, .av-items')];
+    for (const el of attente) el.inert = true;
+    const derniere = cartes.at(-1)!;
+    const image = section.querySelector<HTMLElement>(derniere.genre === 'carte' ? `.av-gains [data-def="${derniere.id}"]` : '.av-gains .av-tech');
+    const caseGain = image?.closest<HTMLElement>('.av-gain') ?? null;
+    caseGain?.classList.add('vient');
+    const rev = new Revelation({
+      hote: this.d.shellHost, cartes, artSeed: this.params.artSeed, sansMouvement: this.sansMouvement,
+      cible: () => image,
+      onRetourne: () => son().jouer('gain'),
+      onRange: () => { section.classList.remove('en-attente', 'derriere'); section.classList.add('range'); bilan(); },
+      onFini: () => {
+        for (const el of attente) el.inert = false;
+        caseGain?.classList.remove('vient');
+        caseGain?.classList.add('posee');
+        section.querySelector<HTMLElement>('[data-shell-primary]')?.focus({ preventScroll: true });
+      },
+    });
+    // le mot « Victoire » d'abord, le temps de le lire
+    const m = window.setTimeout(() => { rev.lancer(); section.classList.add('derriere'); }, this.sansMouvement ? 0 : TEMPS_FINALE.avantCarte);
+    this.quitterFin = () => { window.clearTimeout(m); rev.arreter(); decor?.arreter(); };
   }
 
   private apresResultat(): void {
@@ -3420,7 +3474,7 @@ function gainLegendes(g: Gain, artSeed: number): HTMLElement[] {
 }
 
 function gainEls(g: Gain, artSeed: number): HTMLElement[] {
-  if (g.kind === 'technique') return [h('div', { class: 'av-tech', title: TECHNIQUES[g.items[0] as TechniqueId].text }, h('b', null, tr('Technique')), h('span', null, nomTechnique(g.items[0] as TechniqueId)))];
+  if (g.kind === 'technique') return [h('div', { class: 'av-tech', title: TECHNIQUES[g.items[0] as TechniqueId].text }, h('i', { 'aria-hidden': 'true', html: techniqueSeal(g.items[0] as TechniqueId, 34) }), h('b', null, tr('Technique')), h('span', null, nomTechnique(g.items[0] as TechniqueId)))];
   if (g.kind === 'neutres') return [1, 2, 3, 4].map((r) => neutreEl(`neutre-${r}`, '×4'));
   return g.items.map((d) => cardEl(d, { artSeed, tag: 'div' }));
 }

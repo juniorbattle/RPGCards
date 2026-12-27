@@ -58,7 +58,7 @@ try {
   const av = (fn, arg) => p.evaluate(fn, arg);
   const essayer = async (sel) => p.click(sel, { timeout: 2500 }).then(() => true, () => false);
 
-  await p.goto(`${server.base}/?aventure=1&qa=1&carte=1&tour=assiste&tenir=1&conseils=1&cine=1&vue=1&son=1&repere=1&choix=1&lecons=1&qualite=auto&profileSeed=31`, { timeout: 90000 });
+  await p.goto(`${server.base}/?aventure=1&qa=1&carte=1&tour=assiste&tenir=1&conseils=1&cine=1&vue=1&son=1&repere=1&choix=1&lecons=1&finale=1&qualite=auto&profileSeed=31`, { timeout: 90000 });
   dire(`rendu : ${await webglRenderer(p).catch(() => '?')}`);
   // à chaque image : un changement d'écran doit se faire sous le voile noir ou dans un fondu
   const guetter = () => av(() => {
@@ -104,6 +104,9 @@ try {
       if (q('.ville-fade.in') || a.rideau.enCours) return 'attente';
       if (vis('#activations .act.tenu')) return 'temps-fort';
       if (vis('[data-key="tip-ok"]')) return `conseil:${q('.tip')?.dataset.tip ?? ''}`;
+      // M20 : la carte gagnée se montre en grand ; le bilan attend qu'elle soit rangée
+      if (q('.av-revelation')) return 'revelation';
+      if (q('[data-screen="av-resultat"].en-attente')) return 'attente';
       if (vis('[data-screen="av-resultat"]')) return 'resultat';
       if (vis('[data-screen="av-choix"]')) return 'variante';
       if (a.ecran === 'duel') {
@@ -222,6 +225,7 @@ try {
       await essayer('[data-key="av-rejouer"]') || await essayer('[data-key="av-retour"], [data-key="av-continuer"]');
       await p.waitForTimeout(400);
     } else if (vu === 'variante') { await unefois('choix-variante'); await essayer('[data-screen="av-choix"] .av-choix-carte button'); }
+    else if (vu === 'revelation') { await unefois(`carte-gagnee-${duels.length + 1}`, 3400); await essayer('[data-key="av-rev-suite"]'); await p.waitForTimeout(700); }
     else if (vu === 'fenetre-de-duel') { await unefois(`preparation-${duels.length + 1}`); await essayer('[data-key="av-duel-go"]'); }
     else if (vu === 'lecon-offre') { await unefois('lecon-offre'); await essayer('[data-key="lecon-plus-tard"]'); }
     else if (vu.startsWith('question-')) {

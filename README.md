@@ -52,7 +52,7 @@ nouveautés restent coupées sans leur propre paramètre.** Les principaux :
 
 | Paramètre (avec `qa=1`) | Effet |
 |---|---|
-| `tour=assiste`, `tenir=1`, `conseils=1`, `cine=1`, `vue=1`, `son=1`, `repere=1`, `choix=1`, `lecons=1`, `qualite=auto` | rétablit chacun un réglage normal d'un joueur |
+| `tour=assiste`, `tenir=1`, `conseils=1`, `cine=1`, `vue=1`, `son=1`, `repere=1`, `choix=1`, `lecons=1`, `finale=1`, `qualite=auto` | rétablit chacun un réglage normal d'un joueur |
 | `seed=N`, `profileSeed=N`, `aiDelay=0` | tirage des duels, profil créé, délai du rival |
 | `depart=III`, `recit=guide`, `famille=Ronce` | aventure ouverte à un chapitre, en Récit guidé, dans une famille |
 | `carte=1` | en QA, le jeu du joueur : la carte (sans lui, `qa=1` garde l'ancien parcours à pied) |
@@ -75,6 +75,7 @@ Les parcours au navigateur demandent un build et un Chrome local : `CHROMIUM_PAT
 | `node tools/m19-carte-quai.mjs`, `m19-carte-recit.mjs` | la carte : le Quai, puis tout le récit |
 | `npx tsx tools/m19-gardiens-mesure.ts [N]` | cartes gardées : mesure IA contre IA, avant et après |
 | `node tools/m19-carte-joueur.mjs` | la carte aux réglages d'un joueur, duels joués pour de bon ; mémoire et fluidité |
+| `node tools/m20-finale.mjs` | la fin d'un duel, filmée et mesurée : `LQV_ISSUE=defaite`, `LQV_CIBLE=chef-Cendre\|cadet-Cendre\|standard`, `LQV_FILM=0` |
 | `node tools/m14-recit-guide.mjs`, `m14-preparation.mjs`, `m14-fluidite.mjs` | ancien Récit guidé (en QA) et transitions |
 | `node tools/m16-chasse.mjs`, `m17-lecons.mjs`, `m18-tour.mjs`, `manette.mjs`, `repere-objectif.mjs` | chasse aux cartes, leçons, tour assisté, manette, repère |
 | `node tools/langue-duel-sauvegarde.mjs`, `langue-deux-modes.mjs`, `i18n-balayage.mjs` | langues ; `LQV_LANG=en` joue n'importe quel parcours en anglais |

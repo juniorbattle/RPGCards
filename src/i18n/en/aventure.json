@@ -261,5 +261,10 @@
  "Des cartes brillent ici": "Cards are glittering here",
  "{n} cartes à gagner": "{n} cards to win",
  "Or : le récit avance. Violet : une carte à gagner. Bleu : s’entraîner. Turquoise : une carte gardée à disputer. Gris : plus tard.": "Gold: the story moves on. Purple: a card to win. Blue: practice. Turquoise: a guarded card to play for. Grey: later.",
- "Les autres cartes sont venues avec le titre du Championnat": "The other cards came with the Championship title"
+ "Les autres cartes sont venues avec le titre du Championnat": "The other cards came with the Championship title",
+ "Sceau": "Seal",
+ "Technique gagnée": "Technique won",
+ "Carte gagnée": "Card won",
+ "Ajouter au registre": "Add to the register",
+ "Carte suivante": "Next card"
 }

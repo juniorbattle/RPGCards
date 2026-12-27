@@ -58,6 +58,8 @@ for (const gpu of GPUS) {
   }
   outil('joueur', `carte-quai-${gpu}`, 'm19-carte-quai.mjs', { env: g });
   outil('joueur', `carte-joueur-${gpu}`, 'm19-carte-joueur.mjs', { env: g });
+  outil('joueur', `finale-${gpu}`, 'm20-finale.mjs', { env: { ...g, LQV_FILM: '0' } });
+  outil('joueur', `finale-standard-${gpu}`, 'm20-finale.mjs', { env: { ...g, LQV_FILM: '0', LQV_CIBLE: 'standard' } });
   outil('aventure', `prologue-au-titre-${gpu}`, 'm10d-voies.mjs', { env: { ...g, LQV_VOIES_TITRE: '1' } });
   outil('joueur', `activations-${gpu}`, 'm12-activations.mjs', { sortie: false, env: g });
   outil('joueur', `musique-${gpu}`, 'm14-musique-double.mjs', { sortie: false, args: ['2'], env: g });

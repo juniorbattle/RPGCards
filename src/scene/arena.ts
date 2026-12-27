@@ -44,7 +44,9 @@ export type ArenaFx =
   | { type: 'interfere'; side: 'me' | 'opp' }
   | { type: 'signature'; family: Family; side: 'me' | 'opp' }
   | { type: 'overtime' }
-  | { type: 'victory'; side: 'me' | 'opp' };
+  | { type: 'victory'; side: 'me' | 'opp' }
+  /** M20 : la carte vaincue se brise (`side` : le camp vaincu ; `family` : la famille de la carte gagnante). */
+  | { type: 'finale'; side: 'me' | 'opp'; family: Family | null };
 
 export { STAGING, type Staging } from './staging';
 
@@ -974,6 +976,17 @@ export function createArena(container: HTMLElement, opts: ArenaOptions): ArenaHa
           burst(0xffe08a, chestOf(fx.side), 160);
           ring(0xffe08a, zOf(fx.side), 5, 1.6);
           break;
+        case 'finale': {
+          const color = fx.family ? FAMILY_PALETTE[fx.family].hex : 0xffe0a8;
+          focus = 1;
+          center.color.setHex(color);
+          center.intensity = 16;
+          ring(color, CLASH_Z, 5, 0.6);
+          burst(color, new THREE.Vector3(0, TABLE_TOP + 0.25, CLASH_Z), 190);
+          if (fx.side === 'opp') burst(0xfff0c8, chestOf('opp'), 90);
+          shake = still() ? 0 : 0.6;
+          break;
+        }
       }
       if (still()) requestRender();
     },

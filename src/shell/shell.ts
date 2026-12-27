@@ -42,6 +42,9 @@ import { Seance, ouvrirSeance } from '../lecons/seance';
 import { bibliotheque, demanderProfil, leconsAProposer, offrirLecons } from '../lecons/ecrans';
 import { aRevoir, conseilsEteints, ecrireLecons, leconsPermises, lireLecons, marquerDemande, stockageLecons } from '../lecons/progression';
 import { estLeconId, type LeconId } from '../lecons/catalogue';
+import { finalePermise } from '../presentation/finale';
+import { prechaufferFinale } from '../presentation/prechauffe';
+import { Rideau } from '../aventure/rideau';
 import { son } from '../son/moteur';
 import { musiqueEcran } from '../son/musique/chef';
 import { tr } from '../i18n';
@@ -332,7 +335,7 @@ export class Shell {
     this.d.app.hidden = false;
     const session = new DuelSession({
       app: this.d.app, arena, config, params: this.params, scenario: null, personality, product: { menu: true }, resume,
-      lieu: meta.encounter.venue,
+      lieu: meta.encounter.venue, finale: this.finale,
       tip: (c) => this.tipFor(c),
       onTool: (t) => this.duelTool(t),
       onCommand: (c) => this.duelCommand(meta.id, c),
@@ -395,10 +398,22 @@ export class Shell {
     this.duelEnded(live.session.controller, true);
   }
 
+  /** M20 : le coup final mis en scène (`?finale=0` le coupe ; en QA, `?finale=1`). */
+  private readonly finale = finalePermise(location.search);
+  private readonly rideau = new Rideau(() => this.params.reducedMotion || this.params.freeze);
+
   /** Fin de duel (K.-O. ou abandon) : résumé public enregistré AVANT tout affichage. */
   private duelEnded(c: Controller, abandoned: boolean): void {
     const live = this.live;
     if (!live || !this.save) return;
+    // M20 (ADR 054) : le dernier coup, joué ou passé, ne se coupe pas : le noir, puis le résultat
+    if (!abandoned && this.finale && !this.rideau.enCours && !this.rideau.noir) {
+      this.rideau.fermer(() => {
+        this.duelEnded(c, false);
+        requestAnimationFrame(() => requestAnimationFrame(() => this.rideau.ouvrir()));
+      });
+      return;
+    }
     live.session.dispose();
     this.live = null;
     this.recordEnd(live, viewFor(c.match.state, 'p1'), c.match.events, c.config.players.p1.signature!, abandoned);
@@ -491,6 +506,8 @@ export class Shell {
     host.replaceChildren(...(veil ? [veil] : []), ...(content ? [content] : []));
     host.scrollTop = scroll;
     this.renderedScreen = screenKey;
+    // M20 : les effets du coup final se préparent sur la fiche du duel, une image fixe où un arrêt ne se voit pas
+    if (this.finale && s.screen === 'prep') window.setTimeout(() => { if (this.flow.screen === 'prep') void prechaufferFinale(this.params.artSeed); }, 700);
     document.title = TITLES[scr] ? tr('Les Quatre Voies — {titre}', { titre: TITLES[scr] }) : tr('Les Quatre Voies');
     const keep = focusKey ? host.querySelector<HTMLElement>(`[data-key="${CSS.escape(focusKey)}"]`) : null;
     const primary = keep ?? host.querySelector<HTMLElement>('[data-shell-primary]:not(:disabled)') ?? host.querySelector<HTMLElement>('.sh-title');
