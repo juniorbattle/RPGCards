@@ -3,7 +3,7 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 257 — les cartes neutres gardent leur dessin (décision du responsable).
+**Dernière passe :** 258 — le jeu rejoué comme une première fois ; trois défauts corrigés.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
@@ -4123,3 +4123,15 @@ qui se retourne en grand (aucune règle changée, aucune image générée). ADR 
 
 - **[OK] Essai montré, non retenu :** trois habillages dessinés par le code, essayés dans de vrais duels hors du code du jeu : estampe du Quai, étain frappé, jeu usé.
 - **[OK] Rien ne change dans le jeu.** ADR 054 et décisions ouvertes accordés ; ne pas reproposer cet habillage.
+
+## Passe 258 — le jeu rejoué comme une première fois — 2026-12-28
+
+**Question du responsable :** « tout est bon le jeu est prêt et cohérent, le joueur saura se retrouver et profiter de l'expérience apportée ? ». Réponse par la
+preuve : jeu ouvert sans aucun paramètre, puis vrais duels en 1920 × 1080, leçons, et toute l'aventure jusqu'au titre.
+
+- **[OK] Corrigé, grave :** au duel, Tab après la dernière carte entrait dans le journal fermé et tout l'écran glissait de 408 px (PV du joueur cachés), sans retour. Le journal fermé ne prend plus le focus (`inert`) et le duel ne peut plus défiler (`overflow: clip`). Vu sur une capture du pilote, reproduit au clavier en 1280 et 1920.
+- **[OK] Corrigé :** sur l'écran titre, une infobulle s'ouvrait seule et cachait le nom du jeu tant que la souris n'avait rien pressé. La bulle suit maintenant une touche, la manette ou le survol, jamais un focus posé par le code.
+- **[OK] Corrigé :** la flèche du bouton « Aller à la Salle des Bannières » tombait seule sur une seconde ligne.
+- **[OK] Nouvel outil** `tools/clavier-ecrans.mjs` : Tab sur quinze écrans, aucun ne doit glisser ; ajouté à `tools/jalon-final.mjs`.
+- **[OK] Vérifié :** `tsc`, 1 079 tests, 0 texte sans traduction, construction ; `m19-carte-recit` 37/37 (Voile, prologue au titre), `m17-lecons` 51/51 à la souris, `manette` 34/34, `m18-tour` 111/111, coup final rejoué ; `m19-carte-joueur` 3/3 duels en 1920 × 1080 (environ 100 s chacun), 59 à 61 images par seconde, console vide, aucun changement d'écran sans voile.
+- **[~] Limites :** Radeon 780M seule ; son lancé, pas écouté ; plaisir de jeu et clarté pour une vraie personne : au test complet. En 1920 × 1080, l'écran titre et les fenêtres (personnage, affiliation) restent petits au milieu du noir.

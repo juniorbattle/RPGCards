@@ -46,7 +46,8 @@ button { font: inherit; color: inherit; }
    (tête du rival, bord lointain de la table) sur cette mise en page (lues par main.ts).
    -------------------------------------------------------------------------- */
 #app {
-  position: fixed; inset: 0; z-index: 1; overflow: hidden;
+  /* `clip` : rien ne peut faire défiler le duel. Avec `hidden`, le focus posé sur le journal fermé (Tab) le poussait de 408 px. */
+  position: fixed; inset: 0; z-index: 1; overflow: hidden; overflow: clip;
   --g: clamp(8px, 1.05vw, 18px);
   --hud-w: clamp(230px, 21.5vw, 380px);
   --hud-me-w: clamp(260px, 25vw, 430px);

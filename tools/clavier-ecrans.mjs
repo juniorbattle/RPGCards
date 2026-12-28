@@ -1,0 +1,23 @@
+// Audit clavier : sur chaque écran (aventure, Duel standard), Tab 70 fois ; aucun cadre sans barre de défilement ne doit glisser.
+// Trouvé ainsi (passe 258) : le focus posé sur le journal fermé poussait tout le duel de 408 px, sans retour possible.
+// Usage : npm run build && [LQV_VP=1920x1080] [LQV_DIST=dist] node tools/clavier-ecrans.mjs
+import { launch, startPreview, watchConsole } from './browser.mjs';
+const s = await startPreview(Number(process.env.LQV_PREVIEW_PORT) || 4357, process.env.LQV_DIST || 'dist'), b = await launch(), issues = []; const [W, H] = (process.env.LQV_VP ?? '1280x720').split('x').map(Number);
+const page = async () => { const p = await (await b.newContext({ viewport: { width: W, height: H } })).newPage(); watchConsole(p, issues); return p; };
+let rate = 0;
+const audit = async (p, nom) => {
+  await p.waitForTimeout(700); let vu = null; const n = new Set();
+  for (let i = 0; i < 70 && !vu; i++) { await p.keyboard.press('Tab'); if (i % 3) { continue; } await p.waitForTimeout(15);
+    const e = await p.evaluate(() => { const g = []; for (const x of document.querySelectorAll('*')) { if (!x.scrollLeft && !x.scrollTop) continue; const c = getComputedStyle(x); if ((x.scrollLeft && !/auto|scroll/.test(c.overflowX)) || (x.scrollTop && !/auto|scroll/.test(c.overflowY))) g.push((x.id || x.className || x.tagName) + ' ' + Math.round(x.scrollLeft) + ',' + Math.round(x.scrollTop)); } return { g, a: document.activeElement?.dataset?.key ?? document.activeElement?.className ?? '' }; });
+    n.add(e.a); if (e.g.length) vu = e; }
+  if (vu) rate++;
+  console.log(vu ? 'GLISSE' : 'ok', nom, vu ? JSON.stringify(vu).slice(0, 240) : `(${n.size} arrêts relevés)`);
+};
+const aventure = async () => { const p = await page(); await p.goto(s.base + '/?aventure=1&qa=1&carte=1&choix=1&lecons=1&finale=1&profileSeed=31&depart=III&famille=Cendre'); await p.waitForSelector('[data-key="av-depart"]'); await audit(p, 'titre');
+  await p.evaluate(() => document.activeElement.blur()); await p.click('[data-key="av-depart"]'); await p.waitForFunction(() => window.__lqvAventure.ecran === 'carte' && !window.__lqvAventure.rideau.noir && !window.__lqvAventure.rideau.enCours, null, { timeout: 60000 }); await p.waitForTimeout(1200); if (await p.$('[data-key="carte-compris"]')) await p.click('[data-key="carte-compris"]'); await audit(p, 'carte');
+  for (const k of ['carte-deck', 'carte-journal', 'carte-menu', 'carte-aide']) { const x = await p.$(`[data-key="${k}"]`); if (!x) { console.log('absent', k); continue; } await x.click(); await audit(p, k); await p.keyboard.press('Escape'); await p.waitForTimeout(900); if (await p.evaluate(() => window.__lqvAventure.ecran !== 'carte')) { const r = await p.$('[data-key*="retour"], [data-key*="fermer"]'); await r?.click().catch(() => {}); await p.waitForTimeout(900); } }
+  await p.evaluate(() => { const a = window.__lqvAventure; a.preparer(a.prevuDeCarte('chef-Cendre', 'recit')); }); await p.waitForTimeout(1800); await audit(p, 'préparation'); await p.context().close(); };
+const nouveau = async () => { const p = await page(); await p.goto(s.base + '/'); await p.waitForSelector('[data-key="av-new"]'); await p.waitForTimeout(1200); await p.click('[data-key="av-new"]'); await p.waitForSelector('[data-key="av-suite"]'); await audit(p, 'nouvelle aventure'); await p.context().close(); };
+const standard = async () => { const p = await page(); await p.goto(s.base + '/?qa=1&tour=assiste'); await p.waitForSelector('[data-key="home-new"]'); await audit(p, 'standard, accueil'); await p.click('[data-key="home-new"]'); await p.waitForSelector('[data-key="new-create"]'); await audit(p, 'standard, profil'); await p.click('[data-key="new-create"]'); await p.waitForSelector('[data-key="enc-quai-1"]'); await audit(p, 'standard, tableau'); await p.click('[data-key="enc-quai-1"]'); await p.waitForSelector('[data-key="prep-start"]'); await audit(p, 'standard, préparation'); await p.click('[data-key="prep-start"]'); await p.waitForFunction(() => !!window.__lqv?.controller); await p.waitForTimeout(3500); await audit(p, 'standard, duel');
+  await p.click('[data-key="tool-journal"]'); await audit(p, 'duel, journal ouvert'); await p.click('[data-key="drawer-close"]'); await p.waitForTimeout(500); console.log('journal refermé :', await p.evaluate(() => { const d = document.querySelector('.drawer'); return !d.classList.contains('open') && d.inert; })); await p.context().close(); };
+try { await Promise.all([aventure, nouveau, standard].map((f) => f().catch((e) => { rate++; console.log('ARRÊT', f.name, e.message.split('\n')[0]); }))); console.log(issues.slice(0, 3).join(' | ') || 'console propre'); } finally { await b.close(); s.stop(); if (rate || issues.length) process.exitCode = 1; }

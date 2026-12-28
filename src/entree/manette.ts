@@ -102,8 +102,11 @@ export function marcheManette(): { x: number; z: number } { return marche?.actif
 
 /** Focus « visible » : posé au clavier, ou par la manette (infobulles, inspection des cartes). */
 export function focusVisible(el: Element): boolean {
-  return el.matches(':focus-visible') || (actif && el === focusManette);
+  return el.matches(':focus-visible') || focusDeManette(el);
 }
+
+/** Focus déplacé par la manette elle-même. */
+export function focusDeManette(el: Element): boolean { return actif && el === focusManette; }
 
 // ------------------------------------------------------------------ navigation dans la page
 

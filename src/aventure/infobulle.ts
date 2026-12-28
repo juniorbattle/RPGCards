@@ -5,9 +5,12 @@
  * que l'essentiel ; le détail (règle, origine d'une carte, conséquence d'un choix) se lit à la demande.
  */
 import { h } from '../presentation/dom';
-import { focusVisible } from '../entree/manette';
+import { focusDeManette } from '../entree/manette';
 
 const DELAI = 220;
+/** Un focus qui suit une touche d'aussi près vient du clavier du joueur, pas du code qui ouvre un écran. */
+const APRES_TOUCHE = 120;
+let touche = -Infinity;
 let bulle: HTMLElement | null = null;
 let cible: Element | null = null;
 let minuterie = 0;
@@ -48,10 +51,13 @@ export function installerInfobulles(): void {
     cible = el;
     minuterie = window.setTimeout(() => montrer(el), DELAI);
   });
-  // au clavier seulement : un focus posé par le code à l'ouverture d'une fenêtre n'ouvre pas de bulle
+  // au clavier ou à la manette seulement : un focus posé par le code à l'ouverture d'un écran n'ouvre pas de bulle. Le navigateur
+  // le dit « visible » tant que la souris n'a rien pressé (sur l'écran titre, la bulle cachait le nom du jeu) : on exige une touche.
+  document.addEventListener('keydown', () => { touche = performance.now(); }, true);
   document.addEventListener('focusin', (e) => {
     const el = (e.target as Element | null)?.closest?.('[data-info]') ?? null;
-    if (!el || !focusVisible(e.target as Element)) return;
+    const but = e.target as Element;
+    if (!el || !(focusDeManette(but) || (but.matches(':focus-visible') && performance.now() - touche < APRES_TOUCHE))) return;
     cacher();
     cible = el;
     montrer(el);

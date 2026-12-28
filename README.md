@@ -77,7 +77,7 @@ Les parcours au navigateur demandent un build et un Chrome local : `CHROMIUM_PAT
 | `node tools/m19-carte-joueur.mjs` | la carte aux réglages d'un joueur, duels joués pour de bon ; mémoire et fluidité |
 | `node tools/m20-finale.mjs` | la fin d'un duel, filmée et mesurée : `LQV_ISSUE=defaite`, `LQV_CIBLE=chef-Cendre\|cadet-Cendre\|standard`, `LQV_FILM=0` |
 | `node tools/m14-recit-guide.mjs`, `m14-preparation.mjs`, `m14-fluidite.mjs` | ancien Récit guidé (en QA) et transitions |
-| `node tools/m16-chasse.mjs`, `m17-lecons.mjs`, `m18-tour.mjs`, `manette.mjs`, `repere-objectif.mjs` | chasse aux cartes, leçons, tour assisté, manette, repère |
+| `node tools/m16-chasse.mjs`, `m17-lecons.mjs`, `m18-tour.mjs`, `manette.mjs`, `clavier-ecrans.mjs`, `repere-objectif.mjs` | chasse aux cartes, leçons, tour assisté, manette, clavier (aucun écran ne glisse), repère |
 | `node tools/langue-duel-sauvegarde.mjs`, `langue-deux-modes.mjs`, `i18n-balayage.mjs` | langues ; `LQV_LANG=en` joue n'importe quel parcours en anglais |
 | `node tools/perf-duree.mjs`, `m10f-perf-ville.mjs`, `perf-play.mjs`, `qualite-ville.mjs` | performances |
 | `npm run sim` | 200 duels entre IA |

@@ -79,6 +79,7 @@ try {
   });
   await guetter();
   await shot('titre');
+  if (await p.$('.lqv-infobulle.visible')) issues.push('une infobulle ouverte seule sur l’écran titre');
   await p.click('[data-key="av-new"]');
   await p.fill('[data-key="av-name"]', 'Lou');
   await p.click('[data-key="av-suite"]');

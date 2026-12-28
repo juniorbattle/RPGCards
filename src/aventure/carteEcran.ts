@@ -91,7 +91,7 @@ function gestes(v: VueCarte, g: GestesCarte): HTMLElement | null {
         h('img', { alt: '', src: v.portraits[x.id]! }), h('span', null, h('b', null, x.nom), h('small', null, x.titre))))));
   }
   const ici = v.marques.some((m) => m.cible);
-  const gros = (key: string, texte: string, run: () => void) => h('button', { class: 'carte-gros', type: 'button', 'data-key': key, 'data-shell-primary': ici ? null : 'true', onclick: run }, texte, ' ▸');
+  const gros = (key: string, texte: string, run: () => void) => h('button', { class: texte.length > 24 ? 'carte-gros long' : 'carte-gros', type: 'button', 'data-key': key, 'data-shell-primary': ici ? null : 'true', onclick: run }, `${texte}\u00a0▸`);
   if (o.action === 'suite') return gros('carte-suite', tr('Suite du récit'), () => g.suite());
   if (o.action === 'bannieres') return gros('carte-suite', tr('Aller à la Salle des Bannières'), () => g.suite());
   if (o.action === 'championnat') return gros('carte-suite', tr('Entrer en lice'), () => g.suite());

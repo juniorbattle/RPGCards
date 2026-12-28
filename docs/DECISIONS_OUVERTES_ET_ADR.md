@@ -1,6 +1,6 @@
 # Décisions ouvertes
 
-**Au 2026-12-27 (passe 257).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
+**Au 2026-12-28 (passe 258).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
 
 ## À trancher
 

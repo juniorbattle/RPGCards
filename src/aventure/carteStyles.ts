@@ -36,6 +36,7 @@ export function installerStylesCarte(): void {
 .carte-pas.fait img { box-shadow: 0 0 0 2px #8fd19a; }
 .carte-pas > b { display: flex; align-items: center; justify-content: center; border: 2px dashed #f2c75c; color: #f2c75c; font-size: ${u(20)}; }
 .carte-objectif .carte-gros { margin-top: ${u(12)}; }
+.carte-objectif .carte-gros.long { font-size: ${u(18.5)}; }
 
 .carte-outils { position: absolute; right: ${u(24)}; top: ${u(20)}; display: flex; gap: ${u(8)}; }
 .carte-outil { display: flex; align-items: center; justify-content: center; min-height: max(44px, ${u(44)}); padding: 0 ${u(18)}; box-sizing: border-box; font-size: ${u(15)}; font-weight: 700; background: var(--fond); border: 1px solid var(--bord); border-radius: ${u(10)}; }
@@ -152,7 +153,7 @@ export function installerStylesCarte(): void {
   .carte-sur { font-size: 10px; }
   .carte-detail, .carte-chemin { display: none; }
   .carte-chapitre { margin: 3px 0 0; padding: 0; border: 0; font-size: 11px; }
-  .carte-objectif .carte-gros { margin-top: 6px; min-height: 44px; font-size: 15px; }
+  .carte-objectif .carte-gros, .carte-objectif .carte-gros.long { margin-top: 6px; min-height: 44px; font-size: 15px; }
   .carte-outils { right: 10px; top: 8px; }
   .carte-outil[data-key="carte-journal"] { display: none; }
   .carte-bulle { margin-bottom: 9px; padding: 4px 10px; font-size: 12px; }

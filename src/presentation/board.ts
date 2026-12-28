@@ -918,7 +918,7 @@ function emblemText(f: string): string {
 }
 
 function drawer(c: Controller, hooks: BoardHooks): HTMLElement {
-  return h('aside', { class: cls('drawer', c.ui.journalOpen && 'open'), 'aria-label': tr('Journal du duel'), 'aria-hidden': c.ui.journalOpen ? null : 'true' },
+  return h('aside', { class: cls('drawer', c.ui.journalOpen && 'open'), 'aria-label': tr('Journal du duel'), 'aria-hidden': c.ui.journalOpen ? null : 'true', inert: c.ui.journalOpen ? null : 'true' },
     h('div', { class: 'drawer-head' }, h('b', null, tr('Journal')), h('span', { class: 'sub' }, tr('public + vos informations privées')),
       h('button', { class: 'tool sq', type: 'button', 'data-key': 'drawer-close', 'aria-label': tr('Fermer le journal'), onclick: () => hooks.onToggleTool('journal') }, '✕')),
     journal(c));
