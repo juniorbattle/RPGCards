@@ -3,6 +3,7 @@
 **Statut : FIGÉ / APPROUVÉ** par le responsable le 2026-12-22 (« J'approuve »), point 5 (b) compris. Proposé le 2026-12-22 (passe 246), versé à la passe 247.
 §2, dernier point, remplacé le 2026-12-23 (« J'approuve », passe 252) : la carte est le seul mode de l'aventure (ADR 052).
 §5 (a), exception des cartes gardées ajoutée le 2026-12-25 (« Oui, ajoute », passe 255, ADR 053).
+§4, premier point, accordé le 2026-12-28 (« Oui, accorde-le », passe 260) : l'écran titre ne mène plus au Duel standard.
 Il prime sur les passages du contrat 06 qu'il modifie ; le reste du contrat 06 ne change pas.
 
 **Pourquoi.** Le contrat 06 date du 2026-10-20. Le responsable a pris depuis des décisions qui le contredisent, déjà appliquées dans le jeu. Cet
@@ -29,7 +30,7 @@ Cendre : une variante Cendre IV équipée. Voile : au moins deux variantes Voile
 
 ## 4. Lieux et ouverture du jeu (AV-00, AV-10, AV-12) — fiches M09, M11 (D2), ordre du 2026-11-01
 
-- Le jeu s'ouvre sur l'aventure ; le Duel standard par l'écran titre ou `?standard=1`. La démo est retirée.
+- Le jeu s'ouvre sur l'aventure ; le Duel standard, par `?standard=1` seulement. La démo est retirée.
 - La maison de l'Astre est **l'Observatoire de la Ville haute** ; ses figures reçoivent les défis au Parvis.
 - Les images de la ville sont approuvées : les six quartiers en rangs sont le décor du jeu ; la ville dessinée par code reste en secours.
 

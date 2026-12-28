@@ -1,6 +1,6 @@
 # État du projet et limites
 
-**Au 2026-12-28 (passe 259), version 0.18.0.** Ce document décrit le présent ; l'histoire est dans `JOURNAL.md`.
+**Au 2026-12-28 (passe 260), version 0.18.0.** Ce document décrit le présent ; l'histoire est dans `JOURNAL.md`.
 
 ## Livré
 

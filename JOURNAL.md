@@ -3,7 +3,7 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 259 — écran titre et fenêtres agrandis, « Aide et règles » en pages courtes.
+**Dernière passe :** 260 — contrat de l'aventure accordé au retrait du lien « Jeu standard ».
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
@@ -4150,3 +4150,10 @@ preuve : jeu ouvert sans aucun paramètre, puis vrais duels en 1920 × 1080, le�
 - **[OK] Vérifié :** `tsc`, 1 082 tests, 0 texte sans traduction, construction ; `tailles-fenetres` sans écart en 1280 × 720, 1920 × 950, 1920 × 1080 et 2560 × 1440 ; `clavier-ecrans`, `m19-carte-recit` 37/37, `m19-carte-quai` 58/58, `m17-lecons` 131/131, `manette` 34/34 seule (27/34 quand trois parcours se partageaient la machine), `m14-enveloppe` 17/17 (accordé à la carte), langues ; `m19-carte-joueur` 4/4 duels en 1920 × 1080, 126 à 160 images par seconde, console vide.
 - **[~] Limites :** Radeon 780M seule ; anglais non relu par une personne ; clarté de l'aide au test complet.
 - **[?] En attente :** `contracts/10` §4 dit encore que le Duel standard s'ouvre depuis l'écran titre ; phrase non versée sans accord.
+
+## Passe 260 — contrat de l'aventure accordé au retrait du lien « Jeu standard » — 2026-12-28
+
+**Accord du responsable :** « Oui, accorde-le », sur `contracts/10` §4.
+
+- **[OK] Contrat :** le Duel standard s'ouvre par `?standard=1` seulement. ADR 049 et décisions ouvertes accordés.
+- **[OK] Vérifié :** `tsc`, 1 082 tests, construction. Aucun changement du jeu.

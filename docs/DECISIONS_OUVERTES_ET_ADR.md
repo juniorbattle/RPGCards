@@ -1,13 +1,12 @@
 # Décisions ouvertes
 
-**Au 2026-12-28 (passe 259).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
+**Au 2026-12-28 (passe 260).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
 
 ## À trancher
 
 | Sujet | Où |
 |---|---|
 | Son 16 bits (M15) : avant ou après la 1.0 ; jamais sans écoute comparée | `docs/m15/01_SON_16_BITS.md`, ADR 047 amendement 3 |
-| `contracts/10` §4 : le Duel standard ne s'ouvre plus depuis l'écran titre, par `?standard=1` seulement (retrait demandé le 2026-12-28) ; phrase à accorder | passe 259 |
 | Décor : alléger le voile et la brume des rangs profonds ; épaisseur des façades | ADR 050 |
 
 ## Au test complet, puis en fiche de réception finale (F3)
