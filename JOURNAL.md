@@ -3,7 +3,7 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 256 — la fin d'un duel mise en scène (M20).
+**Dernière passe :** 257 — les cartes neutres gardent leur dessin (décision du responsable).
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
@@ -11,7 +11,7 @@ passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026
 
 0. **Carte d’aventure** (passes 249 à 254, `docs/m19/`, ADR 052 et 053) : seul mode du joueur ; les cartes qui brillent se gagnent en duel. Le code de la marche se retire au nettoyage. La fin d'un duel est mise en scène (passe 256, `docs/m20/`, ADR 054).
 1. **Test complet du responsable** (ordre de clôture F2) ; liste dans `docs/DECISIONS_OUVERTES_ET_ADR.md`, puis fiche de réception finale (F3). Il porte désormais sur le jeu par la carte.
-2. **À trancher par le responsable :** habillage des cartes neutres, grises (ADR 054) ; M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
+2. **À trancher par le responsable :** M15 (son 16 bits) avant ou après la 1.0 ; décor (ADR 050), en option.
 3. **Ralentissement signalé** (passes 243 à 245) : non reproduit ; essai de Chrome sur la RTX 4060 demandé au responsable.
 4. **QA finale** : `node tools/jalon-final.mjs`, sur les deux cartes graphiques, après le test complet.
 5. **Nettoyage** : captures anciennes non citées (E5), fichiers suivis mais ignorés, vieux scripts de campagne.
@@ -4116,3 +4116,10 @@ qui se retourne en grand (aucune règle changée, aucune image générée). ADR 
 - **[OK] Vérifié :** `tsc`, 1 079 tests, 0 texte sans traduction, construction. Films lus image par image : victoire, défaite, choix, Signature, Duel standard, mouvement réduit, « Passer ». Parcours : `m19-carte-recit` 37/37, `m19-carte-quai` 58/58, `m16-chasse` 28/28 ; pilote aux réglages d'un joueur 3/3 duels, console vide, aucun changement d'écran sans voile. Planche : `screenshots/qa/m20/planche-victoire.png`.
 - **[~] Limites :** RTX 4060 non mesurée ; son du bris non écouté ; un arrêt de 100 à 160 ms reste au résultat ou à l'arrivée de la carte, la première fois.
 - **[?] En attente :** les cartes neutres, grises, tiennent le centre de l'écran au coup final ; leur habillage est proposé au responsable.
+
+## Passe 257 — les cartes neutres gardent leur dessin — 2026-12-27
+
+**Décision du responsable :** « finalement je préfère garder celui d'aujourd'hui car ce sont des cartes neutres et je pense que c'est bien ainsi ».
+
+- **[OK] Essai montré, non retenu :** trois habillages dessinés par le code, essayés dans de vrais duels hors du code du jeu : estampe du Quai, étain frappé, jeu usé.
+- **[OK] Rien ne change dans le jeu.** ADR 054 et décisions ouvertes accordés ; ne pas reproposer cet habillage.

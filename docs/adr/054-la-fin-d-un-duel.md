@@ -12,7 +12,8 @@ registre. Tout est dessiné par le code. Active pour le joueur, `?finale=0` la c
 (elle perdrait son poids et allongerait les duels) ; une révélation qui s'enchaîne seule (le joueur garde la main).
 
 **Conséquences.** La fin d'un duel dure environ trois secondes de plus, abrégeables par « Passer » puis d'un clic. Le Duel standard gagne un fondu au noir. Les cartes
-neutres, grises, tiennent maintenant le centre de l'écran : leur habillage reste à décider.
+neutres, grises, tiennent maintenant le centre de l'écran. **Décision du responsable (2026-12-27) :** elles gardent leur dessin actuel, sobre, parce
+qu'elles sont neutres ; trois habillages dessinés par le code ont été montrés et écartés (passe 257).
 
 **Vérifications.** `test/m20-finale.test.ts` ; `tools/m20-finale.mjs` filme et mesure victoire, défaite, choix, Signature, Duel standard et mouvement réduit.
 

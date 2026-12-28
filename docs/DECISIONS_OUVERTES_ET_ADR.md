@@ -1,13 +1,12 @@
 # Décisions ouvertes
 
-**Au 2026-12-27 (passe 256).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
+**Au 2026-12-27 (passe 257).** Ce qui attend le responsable ; rien ici ne se tranche en silence.
 
 ## À trancher
 
 | Sujet | Où |
 |---|---|
 | Son 16 bits (M15) : avant ou après la 1.0 ; jamais sans écoute comparée | `docs/m15/01_SON_16_BITS.md`, ADR 047 amendement 3 |
-| Cartes neutres (grises) : les habiller, par le code ou par des images ; elles tiennent le centre de l'écran au coup final | ADR 054 |
 | Décor : alléger le voile et la brume des rangs profonds ; épaisseur des façades | ADR 050 |
 
 ## Au test complet, puis en fiche de réception finale (F3)
