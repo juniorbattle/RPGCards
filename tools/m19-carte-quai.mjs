@@ -212,11 +212,13 @@ try {
   check(!(await p.$('[data-key="menu-recit"]')) && !(await p.$('[data-key="menu-repere"]')), 'menu : ni choix du récit ni repère d’objectif');
   check((await p.$$('.ville-dialog')).length === 1, 'menu : une seule fenêtre');
   await p.click('[data-key="menu-help"]');
-  check((await p.textContent('.ville-dialog')).includes('La carte de la ville') && !(await p.textContent('.ville-dialog')).includes('Promenade'), 'aide du menu : la carte, plus la marche');
+  await p.waitForSelector('.av-aide-duel');
+  const aide = await p.textContent('.av-aide-duel');
+  check(aide.includes('Choisissez une personne') && !aide.includes('Promenade'), 'aide du menu : la carte, plus la marche');
   await shot(p, 'aide-du-menu');
   await p.keyboard.press('Escape');
-  await p.waitForSelector('.ville-dialog', { state: 'detached' });
-  check((await ecran(p)) === 'carte', 'Échap referme l’aide : la carte');
+  await p.waitForSelector('.av-aide-duel', { state: 'detached' });
+  check((await ecran(p)) === 'carte' && !(await p.$('.ville-dialog')), 'Échap referme l’aide : la carte');
 
   // reprise : « Continuer » rouvre la carte
   await p.reload();

@@ -53,6 +53,7 @@ for (const gpu of GPUS) {
     outil('joueur', `tour-${s}`, 'm18-tour.mjs', { env: e });
     outil('joueur', `manette-${s}`, 'manette.mjs', { env: e });
     outil('joueur', `clavier-${s}`, 'clavier-ecrans.mjs', { sortie: false, env: e });
+    outil('joueur', `tailles-${s}`, 'tailles-fenetres.mjs', { env: e });
     outil('joueur', `fluidite-${s}`, 'm14-fluidite.mjs', { env: { ...e, LQV_SYSTEME_REDUIT: '1' } });
     outil('langue', `balayage-${s}`, 'i18n-balayage.mjs', { sortie: false, args: ['--vp', vp, '--dossier', `${TMP}/balayage-${s}`], env: g });
     outil('couts', `ville-${s}`, 'm10f-perf-ville.mjs', { sortie: false, args: [`${SORTIE}/couts/ville-${s}.json`], env: e, seul: true });

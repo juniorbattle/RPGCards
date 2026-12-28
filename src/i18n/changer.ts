@@ -70,7 +70,7 @@ export async function confirmerAvecDuel(duelIci: boolean, duelAilleurs = false):
   if (!duelIci && !duelAilleurs) return true;
   const r = await confirmDialog({
     title: tr('Changer de langue ?'),
-    text: duelAilleurs ? tr('Un duel est sauvegardé (aventure ou jeu standard). Changer de langue recommence vos duels en cours depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.') : tr('Un duel est en cours. Changer de langue le recommence depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.'),
+    text: duelAilleurs ? tr('Un duel est sauvegardé. Changer de langue recommence vos duels en cours depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.') : tr('Un duel est en cours. Changer de langue le recommence depuis le début (même adversaire, même configuration) ; rien d’autre n’est perdu.'),
     confirm: tr('Changer de langue'),
     cancel: tr('Annuler'),
   });

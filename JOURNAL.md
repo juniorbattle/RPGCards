@@ -3,7 +3,7 @@
 Journal de production. Passes dans l'ordre, la plus récente en bas ; statuts `[OK]`, `[KO]`, `[?]` ; preuves vérifiables. L'ancien en-tête (résumé de toutes les
 passes, ancien « À reprendre ») est dans `docs/historique/JOURNAL_ENTETE_2026-12-22.md`.
 
-**Dernière passe :** 258 — le jeu rejoué comme une première fois ; trois défauts corrigés.
+**Dernière passe :** 259 — écran titre et fenêtres agrandis, « Aide et règles » en pages courtes.
 
 **Garder cette ligne courte :** la passe et son sujet, rien d'autre.
 
@@ -4135,3 +4135,18 @@ preuve : jeu ouvert sans aucun paramètre, puis vrais duels en 1920 × 1080, le�
 - **[OK] Nouvel outil** `tools/clavier-ecrans.mjs` : Tab sur quinze écrans, aucun ne doit glisser ; ajouté à `tools/jalon-final.mjs`.
 - **[OK] Vérifié :** `tsc`, 1 079 tests, 0 texte sans traduction, construction ; `m19-carte-recit` 37/37 (Voile, prologue au titre), `m17-lecons` 51/51 à la souris, `manette` 34/34, `m18-tour` 111/111, coup final rejoué ; `m19-carte-joueur` 3/3 duels en 1920 × 1080 (environ 100 s chacun), 59 à 61 images par seconde, console vide, aucun changement d'écran sans voile.
 - **[~] Limites :** Radeon 780M seule ; son lancé, pas écouté ; plaisir de jeu et clarté pour une vraie personne : au test complet. En 1920 × 1080, l'écran titre et les fenêtres (personnage, affiliation) restent petits au milieu du noir.
+
+## Passe 259 — écran titre et fenêtres agrandis, « Aide et règles » en pages courtes — 2026-12-28
+
+**Demandes du responsable :** « Oui, agrandis » (écran titre et fenêtres petits au milieu du noir en 1920 × 1080) ; « tu peux retirer le lien du jeu standard » ;
+« les textes de la section Aide et règles sont trop bordéliques et pas assez mis en avant, on a de longs paragraphes que nous pourrions mieux structurer ».
+
+- **[OK] Taille** (`src/aventure/grand.ts`, paramètre `grand`) : l'écran titre et les fenêtres de l'aventure suivent la taille de l'écran ; une fenêtre trop haute se règle pour tenir. En 1920 × 1080, part de la largeur : titre 40 → 59 %, affiliation 41 → 61 %, personnage 68 → 81 %, deck 65 → 87 %. Rien ne change en 1280 × 720. Les écrans propres au Duel standard ne sont pas agrandis.
+- **[OK] Lien « Jeu standard » retiré** de l'écran titre, et deux messages qui en parlaient. Le Duel standard s'ouvre par `?standard=1`.
+- **[OK] « Aide et règles » refaite** (`src/shell/help.ts`) : cinq pages courtes, une idée en tête de chacune (L'essentiel, Qui gagne ?, Les Secondaires, Insight et Techniques, Les touches). Depuis le menu de la ville, deux pages de plus : La ville, Progresser. Aucune page ne défile en 1920 × 1080. En français et en anglais.
+- **[OK] Corrigé, trouvé en chemin :** dans un duel de l'aventure, « ? » n'ouvrait rien ; il ouvre l'aide et suspend le duel. Depuis la ville, Échap fermait l'aide mais rouvrait le menu.
+- **[OK] Corrigé, trouvé au contrôle final :** après une victoire, le choix d'une variante passait au résultat par une coupe nette ; il passe sous le noir, et un double clic ne compte qu'une fois.
+- **[OK] Nouvel outil** `tools/tailles-fenetres.mjs`, ajouté à `tools/jalon-final.mjs`.
+- **[OK] Vérifié :** `tsc`, 1 082 tests, 0 texte sans traduction, construction ; `tailles-fenetres` sans écart en 1280 × 720, 1920 × 950, 1920 × 1080 et 2560 × 1440 ; `clavier-ecrans`, `m19-carte-recit` 37/37, `m19-carte-quai` 58/58, `m17-lecons` 131/131, `manette` 34/34 seule (27/34 quand trois parcours se partageaient la machine), `m14-enveloppe` 17/17 (accordé à la carte), langues ; `m19-carte-joueur` 4/4 duels en 1920 × 1080, 126 à 160 images par seconde, console vide.
+- **[~] Limites :** Radeon 780M seule ; anglais non relu par une personne ; clarté de l'aide au test complet.
+- **[?] En attente :** `contracts/10` §4 dit encore que le Duel standard s'ouvre depuis l'écran titre ; phrase non versée sans accord.

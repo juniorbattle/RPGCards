@@ -54,7 +54,7 @@ sur les deux cartes graphiques et aux réglages par défaut d'un joueur (`tools/
 
 - Commandes, paramètres d'adresse et outils : `README.md`.
 - **En QA (`?qa=1`), toute nouveauté reste coupée sans son propre paramètre**, pour que les parcours et les comparaisons au pixel près restent
-  valables. Conséquence : la QA ne voit pas le jeu d'un joueur ; vérifier aussi avec ses réglages (`tour=assiste&tenir=1&conseils=1&cine=1&vue=1&son=1&repere=1&choix=1&lecons=1&finale=1&qualite=auto`).
+  valables. Conséquence : la QA ne voit pas le jeu d'un joueur ; vérifier aussi avec ses réglages (`tour=assiste&tenir=1&conseils=1&cine=1&vue=1&son=1&repere=1&choix=1&lecons=1&finale=1&grand=1&qualite=auto`).
 - Une sauvegarde existante doit toujours se relire : nouveaux champs facultatifs, jamais de perte.
 - Mesures d'images : la Radeon 780M affiche l'écran ; une autre charge dessus fausse les résultats, ceux de la RTX 4060 compris.
 - **Avant de finir une passe** : mettre à jour `JOURNAL.md` (une entrée en bas, la ligne « Dernière passe », « À reprendre »).

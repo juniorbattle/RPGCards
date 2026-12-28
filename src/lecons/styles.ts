@@ -22,6 +22,8 @@ const CSS = `
 .lecon-rideau.on { opacity: 1; pointer-events: auto; }
 .lecon-fin h2, .lecon-dialog h2 { margin: 0.2rem 0 0.4rem; }
 .lecon-dialog { max-width: min(42rem, 94vw); max-height: 88vh; overflow: auto; }
+/* passe 259 : à la taille de l'écran (aventure/grand.ts) */
+.lqv-grand .lecon-dialog { max-width: min(42rem, calc(94vw / var(--agr))); max-height: calc(88vh / var(--agr)); }
 .lecon-profils { display: grid; gap: 0.5rem; margin: 0.6rem 0; }
 .lecon-profil { display: grid; gap: 0.15rem; text-align: left; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid rgba(232, 185, 74, 0.5); background: rgba(255, 255, 255, 0.04); color: inherit; cursor: pointer; font: inherit; }
 .lecon-profil:hover, .lecon-profil:focus-visible { border-color: #ffd36b; background: rgba(255, 211, 107, 0.1); outline: none; }

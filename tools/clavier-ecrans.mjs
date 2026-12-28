@@ -13,7 +13,7 @@ const audit = async (p, nom) => {
   if (vu) rate++;
   console.log(vu ? 'GLISSE' : 'ok', nom, vu ? JSON.stringify(vu).slice(0, 240) : `(${n.size} arrêts relevés)`);
 };
-const aventure = async () => { const p = await page(); await p.goto(s.base + '/?aventure=1&qa=1&carte=1&choix=1&lecons=1&finale=1&profileSeed=31&depart=III&famille=Cendre'); await p.waitForSelector('[data-key="av-depart"]'); await audit(p, 'titre');
+const aventure = async () => { const p = await page(); await p.goto(s.base + '/?aventure=1&qa=1&carte=1&choix=1&lecons=1&finale=1&grand=1&profileSeed=31&depart=III&famille=Cendre'); await p.waitForSelector('[data-key="av-depart"]'); await audit(p, 'titre');
   await p.evaluate(() => document.activeElement.blur()); await p.click('[data-key="av-depart"]'); await p.waitForFunction(() => window.__lqvAventure.ecran === 'carte' && !window.__lqvAventure.rideau.noir && !window.__lqvAventure.rideau.enCours, null, { timeout: 60000 }); await p.waitForTimeout(1200); if (await p.$('[data-key="carte-compris"]')) await p.click('[data-key="carte-compris"]'); await audit(p, 'carte');
   for (const k of ['carte-deck', 'carte-journal', 'carte-menu', 'carte-aide']) { const x = await p.$(`[data-key="${k}"]`); if (!x) { console.log('absent', k); continue; } await x.click(); await audit(p, k); await p.keyboard.press('Escape'); await p.waitForTimeout(900); if (await p.evaluate(() => window.__lqvAventure.ecran !== 'carte')) { const r = await p.$('[data-key*="retour"], [data-key*="fermer"]'); await r?.click().catch(() => {}); await p.waitForTimeout(900); } }
   await p.evaluate(() => { const a = window.__lqvAventure; a.preparer(a.prevuDeCarte('chef-Cendre', 'recit')); }); await p.waitForTimeout(1800); await audit(p, 'préparation'); await p.context().close(); };

@@ -58,7 +58,7 @@ try {
   const av = (fn, arg) => p.evaluate(fn, arg);
   const essayer = async (sel) => p.click(sel, { timeout: 2500 }).then(() => true, () => false);
 
-  await p.goto(`${server.base}/?aventure=1&qa=1&carte=1&tour=assiste&tenir=1&conseils=1&cine=1&vue=1&son=1&repere=1&choix=1&lecons=1&finale=1&qualite=auto&profileSeed=31`, { timeout: 90000 });
+  await p.goto(`${server.base}/?aventure=1&qa=1&carte=1&tour=assiste&tenir=1&conseils=1&cine=1&vue=1&son=1&repere=1&choix=1&lecons=1&finale=1&grand=1&qualite=auto&profileSeed=31`, { timeout: 90000 });
   dire(`rendu : ${await webglRenderer(p).catch(() => '?')}`);
   // à chaque image : un changement d'écran doit se faire sous le voile noir ou dans un fondu
   const guetter = () => av(() => {

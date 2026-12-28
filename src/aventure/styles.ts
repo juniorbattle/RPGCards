@@ -41,7 +41,6 @@ export function installAventureStyles(): void {
 .av-profil { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 0; margin: 2px 0 0; color: #d8ccb4; font-size: 13.5px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
 .av-profil b { color: var(--lqv-or-clair); font-size: 16px; }
 .av-profil > span::before { content: "◆"; margin: 0 9px; color: var(--lqv-or); font-size: 8px; vertical-align: 2px; }
-.av-link { color: #b8c4dc; font-size: 13px; }
 .av-langues { display: flex; gap: 6px; margin-top: 2px; }
 .av-langue { background: rgba(8, 9, 14, 0.5); border: 1px solid rgba(184, 196, 220, 0.3); border-radius: 2px; color: #b8c4dc; font: 13px/1 Georgia, serif; padding: 7px 14px; cursor: pointer; }
 .av-langue:hover { border-color: var(--lqv-or-clair); color: #efe6d4; }
@@ -242,7 +241,7 @@ export function installAventureStyles(): void {
 .av-input:focus-visible { outline: 2px solid var(--lqv-or-clair); outline-offset: 1px; }
 .av-nouveau { width: min(1040px, 100%); }
 .av-nv-sur { margin: 0; color: var(--lqv-or); font: 700 12px/1.3 Georgia, serif; letter-spacing: 0.22em; text-transform: uppercase; }
-.av-nouveau .av-h1 { margin: 2px 0 0; font-size: clamp(30px, 3.4vw, 44px); }
+.av-nouveau .av-h1 { margin: 2px 0 8px; font-size: clamp(30px, 3.4vw, 44px); }
 .av-nouveau .av-sous { max-width: none; margin: 2px 0 14px; font-size: 15px; }
 .av-nv { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0; box-sizing: border-box; border: 14px solid transparent; border-image: var(--lqv-cadre) 14 / 14px stretch; background: var(--lqv-panneau) border-box; text-align: left; }
 .av-nv-perso { display: grid; grid-template-rows: 1fr auto; gap: 14px; padding: 10px 22px 14px 8px; border-right: 1px solid rgba(226, 196, 138, 0.2); }
@@ -432,6 +431,15 @@ export function installAventureStyles(): void {
 .av-info { display: inline-grid; place-items: center; width: 17px; height: 17px; margin: 0 0 0 8px; padding: 0; vertical-align: 0.12em; border: 1px solid rgba(226, 196, 138, 0.75); border-radius: 50%; background: rgba(226, 196, 138, 0.08); color: var(--lqv-or); font: italic 700 11px/1 Georgia, serif; letter-spacing: 0; text-transform: none; cursor: help; transition: background 0.15s, color 0.15s; }
 .av-info:hover, .av-info:focus-visible { background: var(--lqv-or); color: #1a1408; outline: none; }
 :is(.av-titre, .av-confirm, .av-prepa, .av-ecran, .av-modal, .shell) [data-info]:not(button):not(a) { cursor: help; }
+/* passe 259 : l'écran titre et les fenêtres à la taille de l'écran (grand.ts pose --ag, et --fen sur une fenêtre trop haute) ;
+   zoom multiplie aussi vw et vh, d'où les hauteurs divisées */
+.lqv-grand .av-titre:not(.av-resultat) { zoom: var(--ag); }
+.lqv-grand .av-confirm { zoom: var(--fen, var(--ag)); max-height: calc((100vh - 24px) / var(--fen, var(--ag))); }
+.lqv-grand .av-confirm.av-ecran { --fen: var(--agr); }
+.lqv-grand :is(.ville-dialog, .ville-dialog-sortie).av-panneau { top: 70px; zoom: var(--ag); max-height: calc(100vh / var(--ag) - 82px); }
+.lqv-grand :is(.ville-dialog, .ville-dialog-sortie).av-panneau .ville-btn { font-size: 14px; }
+.lqv-grand .lqv-infobulle { max-width: min(calc(340px * var(--ag)), calc(100vw - 16px)); font-size: calc(14px * var(--ag)); }
+.lqv-grand .ville-toast { padding: calc(9px * var(--ag)) calc(18px * var(--ag)); font-size: calc(14px * var(--ag)); }
 .av-tech-ligne { align-items: center; gap: 10px; }
 .av-tech-ligne > small { color: var(--lqv-or); font: 700 10.5px/1.3 Georgia, serif; letter-spacing: 0.14em; text-transform: uppercase; }
 .av-tech-ligne > b { color: var(--lqv-or-clair); font: 700 17px/1.2 Georgia, serif; }

@@ -15,11 +15,14 @@ import { prepStats, setPrepMode } from './scene/rival';
 import { playerFigure } from './art/portrait';
 import { DEFAULT_VENUE, type VenueId } from './presentation/venues';
 import { installerManette } from './entree/manette';
+import { installerGrand } from './aventure/grand';
 import { tr } from './i18n';
 
 const params = readParams();
 // manette de console : rien ne change tant qu'aucune ne se signale (src/entree/manette.ts)
 installerManette();
+// l'écran titre et les fenêtres à la taille de l'écran (`?grand=0` le coupe ; en QA, `?grand=1`)
+installerGrand(location.search);
 // M08 C1 : préparation des rivaux aux temps morts (`?qa=1&prep=art|off` pour la mesure) ; état lisible en QA.
 setPrepMode(params.prep);
 if (params.qa) (window as unknown as Record<string, unknown>).__lqvPrep = prepStats;

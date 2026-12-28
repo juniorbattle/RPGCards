@@ -67,6 +67,7 @@ import { CONTRAINTE_JOUTE, famillesDominantes, manche, ouvertChampionnat, statut
 import { CATALOG_AVENTURE, MagasinAventure, nouvelleSauvegarde, verifierDuel, type AventureSave, type DuelAventure } from './sauvegarde';
 import { installAventureStyles } from './styles';
 import { finalePermise, TEMPS_FINALE } from '../presentation/finale';
+import { ajusterFenetre } from './grand';
 import { prechaufferFinale } from '../presentation/prechauffe';
 import { techniqueSeal } from '../presentation/effectIcons';
 import { aReveler, carteEnGrand, compter, decorResultat, motResultat, Revelation } from './revelation';
@@ -78,6 +79,7 @@ import { choixVariante, conclureDuel, enjeuVariante, figureOuNull, ouvrirDuel, R
 import { conseilLu, conseilsPermis, ecrireConseils, lireConseils } from './conseils';
 import { ecrireRepere, guidage, lireRepere, reperePermis, type Guidage } from './repereObjectif';
 import { duelTip } from '../shell/tips';
+import { contenuAide, type OptionsAide } from '../shell/help';
 import { carteDeLaVille, enjeuFiche, pvEnJeu, REPONSES, SCENES_CARTE, type Carte } from './carte';
 import { aideCarte, ecranCarte, ficheCarte, ficheGroupe, type EcranCarte, type MarqueVue, type VueFiche } from './carteEcran';
 import { installerStylesCarte } from './carteStyles';
@@ -359,7 +361,6 @@ export class AventureApp {
     }
     if (this.charge.status === 'future') items.push(h('p', { class: 'warn' }, tr('{raison} « Nouvelle aventure » demandera confirmation et la mettra à l’écart (sans l’effacer).', { raison: this.charge.raison })));
     if (this.charge.status === 'indisponible') items.push(h('p', { class: 'warn' }, tr('Stockage local indisponible : l’aventure ne pourra pas être conservée.')));
-    items.push(info(h('a', { class: 'av-link', href: adresseDuJeu('standard=1'), 'data-key': 'av-standard' }, tr('Jeu standard')), tr('Duels libres et Tournoi du Quai, hors du récit.')));
     if (selecteurVisible()) items.push(h('div', { class: 'av-langues', role: 'group', 'aria-label': TITRE_REGLAGE }, ...LANGUES.map((l) => h('button', { class: `av-langue${langue() === l ? ' on' : ''}`, type: 'button', 'aria-pressed': String(langue() === l), 'data-key': `av-langue-${l}`, onclick: () => void this.changerLangue(l) }, NOM_LANGUE[l]))));
     this.ecranShell('scr-home av-scr',
       h('section', { class: 'av-titre av-accroche', 'data-screen': 'av-titre', 'aria-labelledby': 'av-t' },
@@ -381,7 +382,7 @@ export class AventureApp {
 
   private async nouveau(): Promise<void> {
     if (this.save) {
-      const r = await confirmDialog({ title: tr('Nouvelle aventure ?'), text: tr('L’aventure en cours sera remplacée (le jeu standard n’est pas touché).'), confirm: tr('Recommencer'), danger: true });
+      const r = await confirmDialog({ title: tr('Nouvelle aventure ?'), text: tr('L’aventure en cours sera remplacée.'), confirm: tr('Recommencer'), danger: true });
       if (r !== 'confirm') return;
     } else if (this.charge.status === 'future') {
       // lot de correction de clôture (audit) : une aventure d'une version plus récente du jeu n'est jamais écrasée sans accord
@@ -2463,6 +2464,7 @@ export class AventureApp {
       app: this.d.app, arena, config: duel.config, params: { ...this.params, ...(this.save?.profil.apparence ? { apparence: this.save.profil.apparence } : {}) }, scenario: null, personality: prevu.personnalite, product: { menu: true }, resume: duel.commands,
       onTool: (t) => {
         if (t === 'menu') { void this.menuDuel(); return true; }
+        if (t === 'help') { this.aideDuel(); return true; }
         // M12 : un conseil lu (« Compris ») est mémorisé dans la sauvegarde de l'aventure
         if (t.startsWith('tip:') && this.save) { this.save.conseils = conseilLu(this.save.conseils, t.slice(4)); this.persist(); this.live?.session.render(); return true; }
         // M17 (B3) : « Revoir en leçon » : proposée au prochain moment calme
@@ -2538,6 +2540,26 @@ export class AventureApp {
       : k === 'rival' && a && isKId(a) ? duelRival(a, e, d.seed)
       : rencontreDef(d.rencontre) ? duelFacultatif(d.rencontre, e, d.seed, this.save!.historique) : null;
     return base ? { ...base, config: d.config } : null;
+  }
+
+  /** « ? » pendant un duel : les règles, sans quitter la table (passe 259 : le bouton n'ouvrait rien dans l'aventure). */
+  private aideDuel(): void {
+    const live = this.live;
+    if (!live || document.querySelector('.av-pause')) return;
+    live.session.suspended = true;
+    this.ouvrirAide({ standard: false, equipees: live.duel.config.players.p1.techniques }, tr('Reprendre le duel'), () => { live.session.suspended = false; });
+  }
+
+  /** La fenêtre « Aide et règles », pendant un duel ou depuis le menu de la ville (`shell/help.ts`). */
+  private ouvrirAide(o: OptionsAide, retourTexte: string, puis: () => void): void {
+    const fermer = () => { overlay.remove(); document.removeEventListener('keydown', onKey, true); puis(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fermer(); } };
+    const retour = h('button', { class: 'btn', type: 'button', 'data-key': 'aide-retour', onclick: fermer }, retourTexte);
+    const overlay = h('div', { class: 'overlay sh-confirm av-pause', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('Aide et règles') },
+      h('div', { class: 'dialog sh-dialog av-aide-duel' }, h('div', { class: 'av-aide-tete' }, h('h2', null, tr('Aide et règles')), retour), contenuAide(o)));
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(overlay);
+    retour.focus({ preventScroll: true });
   }
 
   /** Menu de pause du duel (Échap ou bouton Menu) : reprendre, sauvegarder et quitter, abandonner (confirmé). */
@@ -2635,7 +2657,14 @@ export class AventureApp {
       sortir(() => this.resultat());
       return;
     }
-    sortir(() => this.choisirVariante(live.prevu, choix, (id) => { conclure(id); this.resultat(); }));
+    // passe 259 : le résultat vient sous le noir, lui aussi (coupe nette avant) ; un second clic pendant le fondu ne compte pas
+    let prise = false;
+    sortir(() => this.choisirVariante(live.prevu, choix, (id) => {
+      if (prise) return;
+      prise = true;
+      conclure(id);
+      this.fondre(() => this.resultat());
+    }));
   }
 
   /** Avenant 09 : écran du choix de la variante, après une victoire qui en donne une ; rien n'est écrit avant le choix. */
@@ -2932,6 +2961,7 @@ export class AventureApp {
     const m = h('div', { class: `av-modal${surNoir ? ' noire' : ''}${direct ? ' direct' : ''}`, role: 'dialog', 'aria-modal': 'true' }, panel);
     m.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); if (!forcee) this.fermerModal(); } });
     document.body.append(m);
+    ajusterFenetre(panel);
     this.modal = m;
     m.querySelector<HTMLElement>('.primary, button')?.focus({ preventScroll: true });
   }
@@ -3023,10 +3053,9 @@ export class AventureApp {
     });
   }
 
-  /** L’aide du menu : la carte, ou la marche (QA), puis ce qui vaut dans les deux cas. */
+  /** L’aide du menu pour la marche, qui ne vit plus qu'en QA ; sur la carte, `ouvrirAide` (passe 259). */
   private aideAventure(): string {
     const commun = tr('Deck : seize cartes, quatre par Rang, une Signature au plus, une ou deux Techniques ; la Collection dit comment gagner chaque carte. Vos PV montent de 3 à chaque victoire qui apporte quelque chose : la première contre chaque adversaire, les duels du récit, une carte gagnée ; une défaite ne fait rien perdre, le défi reste ouvert. Après votre chef, engagez les autres familles à la Salle des Bannières ; les quatre chefs vaincus ouvrent le Championnat des Champions. L’aventure est sauvegardée à chaque étape, un duel à chaque action (menu du duel : sauvegarder et quitter). Les duels se jouent comme dans le jeu standard (aide du duel : bouton « ? ») ; des conseils, un à la fois, expliquent chaque phase et chaque signal des cartes la première fois qu’il paraît (« Conseils du duel », dans ce menu). Le maître de table donne des leçons jouables d’une minute : les bases du duel avant le prologue, puis chaque nouvel élément quand vous l’obtenez ; « Leçons », dans ce menu, les rejoue toutes. Le son se règle dans ce menu (« Son »). Les grands moments de votre histoire se jouent en cinématique (première arrivée dans un quartier, Kaï qui surgit, votre affiliation, un chef vaincu, un nouveau chapitre, le Championnat) : Échap, Espace, Entrée ou « Passer » pour la passer ; « Cinématiques », dans ce menu, les coupe.');
-    if (this.parCarte) return [tr('La carte de la ville : chaque personne dans la rue porte un médaillon ; choisissez-le pour voir sa fiche (ce que vous gagnez, les points de vie), puis lancez le duel. En haut à gauche, ce que vous avez à faire ; « ★ Objectif » marque le quartier de la suite, et les vignettes du bas mènent d’un quartier à l’autre. Des cartes brillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, qu’il faut d’abord battre. Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. Au clavier : Tab pour passer d’un bouton à l’autre, Entrée pour choisir, Échap pour fermer une fiche ou ouvrir le menu. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour passer d’un bouton à l’autre, A (Croix) pour valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start.'), commun].join(' ');
     return [
       tr('Marcher : ZQSD, WASD, flèches ou clic au sol (Maj : pas lent). Parler, entrer, sortir : E, Entrée ou Espace, ou clic sur la bulle. Échap : menu. En Promenade libre, des cartes scintillent en ville, une ou deux par chapitre : ramassez-les ; certaines sont gardées par un joueur de rue, et les passants « ? » mettent sur la piste (Journal : « Les cartes de la ville »). Une seule Technique au départ : l’autre Technique de la rue se gagne contre un premier cadet, celle de chaque famille contre son chef. À la manette (Xbox, PlayStation…) : stick gauche ou croix pour marcher et pour passer d’un bouton à l’autre, A (Croix) pour parler et valider, B (Rond) pour revenir, Start (Options) pour le menu ; une cinématique se passe avec B ou Start. Repères : « ! » un défi ou une scène, « ? » quelqu’un à écouter. Les joueurs de cartes de la ville regardent devant eux : entrer dans leur regard, c’est accepter leur défi (une bulle « ! » s’allume, ils viennent à vous) ; passez derrière eux ou à l’abri d’un étal pour les éviter. Kaï surgit à certains moments de votre histoire ; l’objectif du moment s’affiche en haut, le Journal suit vos quêtes.'),
       ...(reperePermis(location.search) ? [tr('En Promenade libre, un losange d’or montre où se joue la prochaine étape du récit, ou le passage qui y mène ; « Repère d’objectif », dans ce menu, le masque.')] : []),
@@ -3037,6 +3066,8 @@ export class AventureApp {
 
   private menu(): void {
     if (this.seance) return;
+    // passe 259 : l'aide, les leçons ou une confirmation ouverte par-dessus se ferme elle-même ; la ville, qui voit Échap avant elle, rouvrait le menu
+    if (document.querySelector('.overlay')) return;
     // M11 : Échap passe une cinématique
     if (this.cine) { this.cine.passerDoux(); return; }
     // M11-A : une rencontre forcée ne s'esquive pas par le menu (on peut abandonner le duel, sans perte)
@@ -3062,7 +3093,7 @@ export class AventureApp {
       { label: tr('Tour du duel : {etat}', { etat: tourDeLAdresse(location.search) ? tr('imposé par l’adresse') : this.params.tour === 'assiste' ? tr('assisté') : tr('classique') }), key: 'menu-tour', run: () => { this.basculerTour(); this.fermerDialogue(); this.menu(); } },
       ...(!this.params.qa || new URLSearchParams(location.search).has('qualite') ? [{ label: tr('Qualité graphique : {etat}', { etat: this.etatQualite() }), key: 'menu-qualite', run: () => { this.basculerQualite(); this.fermerDialogue(); this.menu(); } }] : []),
       ...(selecteurVisible() ? [{ label: `${TITRE_REGLAGE} : ${NOM_LANGUE[langue()]} (→ ${NOM_LANGUE[langue() === 'fr' ? 'en' : 'fr']})`, key: 'menu-langue', run: () => void this.changerLangue(langue() === 'fr' ? 'en' : 'fr') }] : []),
-      { label: tr('Aide'), key: 'menu-help', run: () => this.dire(tr('Aide de l’aventure'), this.aideAventure(), [fermer(this)]) },
+      { label: tr('Aide'), key: 'menu-help', run: () => { if (this.parCarte) { this.fermerDialogue(); this.ouvrirAide({ standard: false, ville: true, equipees: this.etat.deck.techniques }, tr('Fermer'), () => this.carte?.vue.el.querySelector<HTMLElement>('[data-key="carte-menu"]')?.focus({ preventScroll: true })); } else this.dire(tr('Aide de l’aventure'), this.aideAventure(), [fermer(this)]); } },
       { label: tr('Écran titre'), key: 'menu-home', run: () => { this.fermerDialogue(); this.fondre(() => this.titre()); } },
     ], undefined, false, null, true);
   }

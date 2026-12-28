@@ -27,7 +27,7 @@ try {
   // depuis l'aventure
   await p.goto(`${server.base}/?aventure=1&${q}`); await p.click(cle('av-langue-en'));
   await p.waitForSelector(cle('confirm-ok'));
-  verif('l’aventure prévient du duel de l’autre mode', /aventure ou jeu standard/.test(await p.innerText('.sh-dialog')));
+  verif('l’aventure prévient du duel de l’autre mode', /Un duel est sauvegardé/.test(await p.innerText('.sh-dialog')));
   await p.click(cle('confirm-cancel')); await p.waitForTimeout(400);
   verif('« Annuler » : rien ne change', JSON.stringify(await lire()) === JSON.stringify(avant));
   await p.click(cle('av-langue-en')); await p.click(cle('confirm-ok'));

@@ -88,17 +88,18 @@ try {
   await j.click('[data-key="av-new"]');
   await j.waitForSelector('[data-key="av-suite"]');
   await j.click('[data-key="av-suite"]'); await j.click('[data-key="av-start"]');
-  await j.waitForSelector('.av-cartouche', { timeout: 120000 });
-  for (let i = 0; i < 14; i++) { await j.keyboard.press('Escape'); await j.waitForTimeout(350); }
-  check(await j.isVisible('.av-cartouche') && await j.$('.sh-home') === null, 'nouvelle aventure : le HUD en cartouche de la nouvelle interface');
-  check(images.includes('quai-facades.png'), `hors QA, le décor approuvé du Quai se charge (${images.length} images de décor)`);
+  // depuis la carte (M19) : le prologue s'ouvre en cinématique ou en scène, jamais sur l'accueil du prototype ni sur la ville à pied
+  await j.waitForFunction(() => !document.querySelector('.av-titre') && !!document.querySelector('.av-cine, .ville-dialog, .lecon-dialog, .carte-quartiers'), null, { timeout: 60000 });
+  check(await j.$('.sh-home') === null && !(await j.isVisible('.av-cartouche').catch(() => false)), 'nouvelle aventure : le récit commence, ni accueil du prototype ni ville à pied');
+  await j.waitForTimeout(2000);
+  check(images.some((i) => i.startsWith('quai-')), `hors QA, le décor approuvé du Quai se charge (${images.length} images de décor)`);
   writeFileSync(`${DIR}/${String(++n).padStart(2, '0')}-lancement-ville.png`, await j.screenshot());
   await j.goto(`${server.base}/`);
-  await j.waitForSelector('[data-key="av-standard"]');
-  await j.click('[data-key="av-standard"]');
-  await j.waitForURL(/standard=1/);
+  await j.waitForSelector('[data-key="av-new"]');
+  check(await j.$('[data-key="av-standard"]') === null, 'l’écran titre ne propose que l’aventure (passe 259)');
+  await j.goto(`${server.base}/?standard=1`);
   await j.waitForSelector('[data-key="home-aventure"]');
-  check(true, 'le lien de l’écran titre garde l’accès au jeu standard');
+  check(true, 'le jeu standard reste ouvert par son adresse');
   await neuf.close();
   await ctx.close();
 } finally {
